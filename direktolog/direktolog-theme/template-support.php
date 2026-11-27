@@ -11,7 +11,7 @@ $sp_status = $sp_state['status'];
 $sp_err    = $sp_state['errors'];
 $sp_val    = wp_parse_args( $sp_state['values'], array( 'name' => '', 'email' => '', 'phone' => '', 'device' => '', 'android' => '', 'type' => '', 'desc' => '', 'consent' => '' ) );
 $sp_mail   = direktolog_option( 'support_email' ) ? direktolog_option( 'support_email' ) : direktolog_option( 'email' );
-$sp_fixes = array( 1 => 'phone', 2 => 'bolt', 3 => 'bell', 4 => 'gauge', 5 => 'download', 6 => 'shield' );
+$sp_fixes = array( 1 => 'phone', 2 => 'bell', 3 => 'gauge', 4 => 'download' );
 $sp_faq    = array();
 for ( $i = 1; $i <= 5; $i++ ) {
     if ( dl_on( 'show_spfaq' . $i ) && direktolog_has_text( 'sp_q' . $i ) && direktolog_has_text( 'sp_a' . $i ) ) {

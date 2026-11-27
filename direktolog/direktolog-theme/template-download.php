@@ -8,7 +8,7 @@ if ( ! defined( 'ABSPATH' ) ) { exit; }
 get_header();
 
 /* Три шага установки: нумерованный вертикальный список с соединительной линией (образец 21st.dev: Vertical Titled Stepper). */
-$dl_why = array( 1 => 'layers', 2 => 'bell', 3 => 'hand', 4 => 'shield' );
+$dl_why = array( 1 => 'layers', 2 => 'hand', 3 => 'shield' );
 
 $dl_faq = array();
 for ( $i = 1; $i <= 5; $i++ ) {

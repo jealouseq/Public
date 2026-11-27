@@ -2,7 +2,7 @@
 /**
  * Лендинг. Одна цель: чтобы человек скачал приложение.
  * Блоки: первый экран (текст и телефон с приложением), «кабинет и Директолог», история возможностей
- * (закреплённый телефон, пять шагов), 12 дополнительных возможностей, «для кого», «попробуйте на примере», вопросы, финальный блок.
+ * (закреплённый телефон, четыре шага), 6 дополнительных возможностей, «для кого», «попробуйте на примере», вопросы, финальный блок.
  * Компоненты по образцам 21st.dev: Hero with Dashboard Mockup, Sticky Content Wrapper, Bento Grid Features, Notification Stack,
  * Number Ticker, Marquee, Background Pattern (прожектор за курсором), Ghost Accordion.
  */
@@ -56,7 +56,7 @@ get_header();
 
 <?php if ( dl_on( 'show_sec_features' ) ) :
     $dl_sc = array();
-    foreach ( array( 1, 2, 3, 4, 5 ) as $dl_n ) {
+    foreach ( array( 1, 2, 3, 4 ) as $dl_n ) {
         if ( dl_on( 'show_f' . $dl_n ) ) {
             $dl_sc[] = $dl_n;
         }
@@ -103,14 +103,14 @@ get_header();
 <?php endif; endif; ?>
 
 <?php if ( dl_on( 'show_sec_more' ) ) : ?>
-    <!-- Ещё двенадцать возможностей — сетка карточек -->
+    <!-- Ещё шесть возможностей — сетка карточек -->
     <section class="section" id="more">
         <div class="wrap">
             <h2 class="section-title" data-reveal data-split><?= dl_t('more_title') ?></h2>
 
             <div class="tiles">
-<?php foreach ( range( 6, 17 ) as $dl_n ) : if ( dl_on( 'show_f' . $dl_n ) ) : ?>
-                <article class="tile" data-reveal style="--i:<?= (int) ( $dl_n - 6 ) % 4 ?>">
+<?php foreach ( range( 5, 10 ) as $dl_n ) : if ( dl_on( 'show_f' . $dl_n ) ) : ?>
+                <article class="tile" data-reveal style="--i:<?= (int) ( $dl_n - 5 ) % 3 ?>">
                     <div class="tile-vis" aria-hidden="true"><?php dl_mock_card( 'f' . $dl_n ); ?></div>
                     <div class="tile-body">
                         <h3><?= dl_t( 'f' . $dl_n ) ?></h3>
@@ -125,13 +125,13 @@ get_header();
 <?php endif; ?>
 <?php if ( dl_on( 'show_sec_audience' ) ) :
     $dl_aud = array();
-    foreach ( array( 1, 2, 3, 4 ) as $dl_n ) {
+    foreach ( array( 1, 2, 3 ) as $dl_n ) {
         if ( direktolog_has_text( 'aud' . $dl_n . '_t' ) ) {
             $dl_aud[] = $dl_n;
         }
     }
     if ( $dl_aud ) : ?>
-    <!-- Для кого приложение: четыре карточки с фотографиями -->
+    <!-- Для кого приложение: три карточки с фотографиями -->
     <section class="section" id="audience">
         <div class="wrap">
             <h2 class="section-title" data-reveal data-split><?= dl_t('aud_title') ?></h2>

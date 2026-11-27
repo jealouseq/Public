@@ -45,7 +45,7 @@ $tools = array( 'ban', 'shield', 'trend', 'gauge', 'file' );
 <?php
     /* Телефон с тремя экранами приложения (те же, что в истории на главной). */
     $ios_inner = dl_ap_status() . '<div class="ap-body ios-slides" aria-live="off">';
-    foreach ( array( 'f2', 'f3', 'f4' ) as $ios_i => $ios_key ) {
+    foreach ( array( 'f1', 'f2', 'f3' ) as $ios_i => $ios_key ) {
         $ios_label  = ( $ios_i + 1 ) . ' / 3 · ' . dl_t_raw( $ios_key );
         $ios_inner .= '<div class="ios-slide sc-slide' . ( 0 === $ios_i ? ' is-active is-live' : '' ) . '" data-slide role="group" aria-roledescription="slide" aria-label="' . esc_attr( $ios_label ) . '">' . dl_screen( $ios_key ) . '</div>';
     }
