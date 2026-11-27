@@ -316,21 +316,26 @@ function dl_mock_digest() {
 }
 
 /**
- * Телефон на серой панели (первый экран и страница установки).
- * $floats — живые карточки рядом с телефоном (только на главной): счётчик утечки и статус сайта.
- * Они идут в такт 16-секундной ленте внутри телефона (CSS, без скрипта).
+ * Телефон на сцене. $hero = true: первый экран главной (веер фотографий, плашки возможностей, две «живые» карточки,
+ * которые идут в такт 16-секундной ленте в телефоне: CSS, без скрипта). $hero = false: просто телефон (страница установки).
  */
-function dl_stage( $floats = false ) {
+function dl_stage( $hero = false ) {
     ob_start();
     ?>
-    <div class="stage<?= $floats ? ' has-floats' : '' ?>" data-stage aria-hidden="true">
-        <div class="stage-clip">
-            <div class="phone">
-                <span class="phone-notch"></span>
-                <div class="phone-screen"><?php dl_mock_phone_screen(); ?></div>
-            </div>
+    <div class="stage<?= $hero ? ' stage-hero' : ' stage-plain' ?>" data-stage aria-hidden="true">
+<?php if ( $hero ) : ?>
+        <figure class="fan fan-l"><img src="<?= dl_photo( 'hero-1.jpg' ) ?>" alt="" width="620" height="826" decoding="async" fetchpriority="high"><figcaption><?= dl_icon( 'wallet', 14 ) // phpcs:ignore ?>Кофейня</figcaption></figure>
+        <figure class="fan fan-r"><img src="<?= dl_photo( 'hero-2.jpg' ) ?>" alt="" width="620" height="826" decoding="async" fetchpriority="high"><figcaption><?= dl_icon( 'layers', 14 ) // phpcs:ignore ?>Интернет-магазин</figcaption></figure>
+<?php endif; ?>
+        <div class="phone">
+            <span class="phone-notch"></span>
+            <div class="phone-screen"><?php dl_mock_phone_screen(); ?></div>
         </div>
-<?php if ( $floats ) : ?>
+<?php if ( $hero ) : ?>
+        <span class="chip chip-a"><?= dl_icon( 'check', 16 ) // phpcs:ignore ?><?= dl_t( 'f1' ) ?></span>
+        <span class="chip chip-b"><?= dl_icon( 'check', 16 ) // phpcs:ignore ?><?= dl_t( 'f2' ) ?></span>
+        <span class="chip chip-c"><?= dl_icon( 'check', 16 ) // phpcs:ignore ?><?= dl_t( 'f3' ) ?></span>
+        <span class="chip chip-d"><?= dl_icon( 'check', 16 ) // phpcs:ignore ?><?= dl_t( 'f4' ) ?></span>
         <div class="float f-leak">
             <span class="fl-ic"><?= dl_icon( 'ban', 16 ) // phpcs:ignore ?></span>
             <span class="fl-t"><small><i class="s-a">Уходит без заявок</i><i class="s-b">Остановлено</i></small><b class="fl-n"></b></span>

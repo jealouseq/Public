@@ -1,0 +1,13 @@
+Фотографии — бесплатные стоковые снимки Pexels (лицензия Pexels: можно использовать на сайте, в том числе в рекламе, указывать авторов не обязательно).
+https://www.pexels.com/license/
+
+hero-1.jpg  — Pexels 6612701  «A Woman Taking Order Through Cellphone»        https://www.pexels.com/photo/6612701/
+hero-2.jpg  — Pexels 10375885 «Smiling Woman Using Smart Phone at Cafe»        https://www.pexels.com/photo/10375885/
+aud-1.jpg   — Pexels 3823425  «Thoughtful adult worker using laptop ... workshop» https://www.pexels.com/photo/3823425/
+aud-2.jpg   — Pexels 10041278 «Portrait of Brown Haired Woman Using Phone in Office» https://www.pexels.com/photo/10041278/
+aud-3.jpg   — Pexels 3767407  «Woman in White Blazer Holding Black Smartphone» https://www.pexels.com/photo/3767407/
+aud-4.jpg   — Pexels 7289743  «Man on the Phone while Woman Busy Packing»       https://www.pexels.com/photo/7289743/
+final.jpg   — Pexels 7289726  «Woman Taking Orders by Phone»                    https://www.pexels.com/photo/7289726/
+
+Это стоковые снимки с моделями: они иллюстрируют тему и не изображают реальных клиентов. Когда появятся свои фотографии
+(клиенты, команда), замените файлы с теми же именами или поменяйте картинки в front-page.php.

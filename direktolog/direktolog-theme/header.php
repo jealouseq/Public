@@ -5,8 +5,8 @@ if ( ! defined( 'ABSPATH' ) ) { exit; }
 <head>
     <meta charset="<?php bloginfo( 'charset' ); ?>">
     <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
-    <meta name="theme-color" content="#ffffff">
-    <meta name="color-scheme" content="light">
+    <meta name="theme-color" content="#05070d">
+    <meta name="color-scheme" content="dark">
     <?php /* "js" hides the blocks that fade in while scrolling. If the page script does not arrive within 4 s
        (slow in-app browser, a cache plugin that delays scripts, a blocker), the mark is removed so nothing stays invisible. */ ?>
     <script>(function(d){d.className+=' js';setTimeout(function(){if(!/(^|\s)dl-ready(\s|$)/.test(d.className))d.className=d.className.replace(/(^|\s)js(?=\s|$)/g,' ');},4000);})(document.documentElement);</script>

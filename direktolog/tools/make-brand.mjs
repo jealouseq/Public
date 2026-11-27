@@ -30,7 +30,7 @@ await og.locator('.og').screenshot({ path: resolve(out, 'og-image.jpg'), type: '
 
 const shot = await browser.newPage({ viewport: { width: 1200, height: 900 } });
 await shot.goto('file://' + resolve(root, 'tools/brand/og.html'));
-await shot.evaluate(() => { const o = document.querySelector('.og'); o.style.height = '900px'; o.querySelector('.og-copy').style.top = '150px'; const p = o.querySelector('.og-panel'); p.style.top = '100px'; p.style.height = '700px'; });
+await shot.evaluate(() => { const o = document.querySelector('.og'); o.style.height = '900px'; o.querySelector('.og-copy').style.top = '150px'; o.querySelector('.phone').style.top = '130px'; });
 await shot.locator('.og').screenshot({ path: resolve(root, 'direktolog-theme/screenshot.jpg'), type: 'jpeg', quality: 88 });
 await browser.close();
 console.log('Готово: favicon-32/48, apple-touch-icon, og-image.jpg, screenshot.jpg');

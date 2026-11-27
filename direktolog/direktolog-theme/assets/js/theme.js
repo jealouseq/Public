@@ -603,6 +603,15 @@
       });
     }, { rootMargin: '-42% 0px -42% 0px' });
     steps.forEach(function (st) { io.observe(st); });
+    /* Если телефон уже на экране, а ни один шаг ещё не в центре, показываем первый экран сразу (без пустого телефона). */
+    var pin = root.querySelector('.sc-pin');
+    if (pin) {
+      var first = new IntersectionObserver(function (entries) {
+        if (entries[0].isIntersecting && cur === -1 && wide.matches) { set(0); }
+        if (entries[0].isIntersecting) first.disconnect();
+      }, { threshold: 0.35 });
+      first.observe(pin);
+    }
   }
 
   /* «Попробуйте на примере»: стопка уведомлений, кнопки работают; счётчик утечки идёт, пока слив не заблокирован. */

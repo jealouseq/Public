@@ -29,6 +29,7 @@ $tools = array( 'ban', 'shield', 'trend', 'gauge', 'file' );
 
     <!-- Hero: coming soon + the phone with the app inside -->
     <section class="hero ios-hero">
+        <div class="hero-bg" aria-hidden="true"></div>
         <div class="wrap ios-hero-in">
             <div class="hero-copy ios-copy-main">
                 <p class="h-badge ios-badge-soon" data-reveal style="--i:0"><span class="ios-live" aria-hidden="true"></span><?= dl_t( 'ios_badge' ) ?></p>

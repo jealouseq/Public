@@ -36,12 +36,12 @@ $dl_icons = array( 1 => 'ban', 2 => 'shield', 3 => 'trend', 4 => 'chart', 5 => '
                 </div>
             </div>
 
-            <div class="hero-visual" data-reveal style="--i:2">
-                <?= dl_stage( true ) // phpcs:ignore ?>
+        </div>
+        <div class="wrap hero-stage-wrap" data-reveal style="--i:3">
+            <?= dl_stage( true ) // phpcs:ignore ?>
 <?php if ( direktolog_has_text( 'demo_note' ) ) : ?>
-                <p class="demo-note"><?= dl_t('demo_note') ?></p>
+            <p class="demo-note"><?= dl_t('demo_note') ?></p>
 <?php endif; ?>
-            </div>
         </div>
     </section>
 
@@ -112,6 +112,7 @@ $dl_icons = array( 1 => 'ban', 2 => 'shield', 3 => 'trend', 4 => 'chart', 5 => '
                             <p class="row-label"><span class="row-ic"><?= dl_icon( $dl_icons[ $dl_n ], 14 ) ?></span><span><?= dl_t( 'f' . $dl_n . '_c' ) ?></span></p>
                             <h3><?= dl_t( 'f' . $dl_n ) ?></h3>
                             <p><?= dl_t( 'f' . $dl_n . '_t' ) ?></p>
+                            <?= dl_cta( 'feature-' . $dl_n, 'btn-ghost btn-sm' ) ?>
                         </div>
                         <div class="row-vis" aria-hidden="true"><div class="panel"><?php dl_mock_card( 'f' . $dl_n ); ?></div></div>
                     </article>
@@ -151,6 +152,34 @@ $dl_icons = array( 1 => 'ban', 2 => 'shield', 3 => 'trend', 4 => 'chart', 5 => '
         </div>
     </section>
 <?php endif; ?>
+<?php if ( dl_on( 'show_sec_audience' ) ) :
+    $dl_aud = array();
+    foreach ( array( 1, 2, 3, 4 ) as $dl_n ) {
+        if ( direktolog_has_text( 'aud' . $dl_n . '_t' ) ) {
+            $dl_aud[] = $dl_n;
+        }
+    }
+    if ( $dl_aud ) : ?>
+    <!-- Для кого приложение: четыре карточки с фотографиями -->
+    <section class="section" id="audience">
+        <div class="wrap">
+            <h2 class="section-title" data-reveal><?= dl_t('aud_title') ?></h2>
+            <div class="aud-grid">
+<?php foreach ( $dl_aud as $dl_i => $dl_n ) : ?>
+                <article class="aud" data-reveal style="--i:<?= (int) $dl_i ?>">
+                    <img src="<?= dl_photo( 'aud-' . $dl_n . '.jpg' ) ?>" alt="" width="640" height="853" loading="lazy" decoding="async">
+                    <div class="aud-body">
+                        <h3><?= dl_t( 'aud' . $dl_n . '_t' ) ?></h3>
+                        <p><?= dl_t( 'aud' . $dl_n ) ?></p>
+                    </div>
+                </article>
+<?php endforeach; ?>
+            </div>
+            <div class="sec-cta" data-reveal><?= dl_cta( 'audience', 'btn-primary btn-lg' ) ?></div>
+        </div>
+    </section>
+<?php endif; endif; ?>
+
 <?php if ( dl_on( 'show_sec_demo' ) ) : ?>
     <!-- Попробуйте на примере: рабочие кнопки в телефоне (образец: Notification Stack) -->
     <section class="section demo" id="demo" data-demo>
@@ -200,12 +229,12 @@ $dl_icons = array( 1 => 'ban', 2 => 'shield', 3 => 'trend', 4 => 'chart', 5 => '
                     <h2><?= dl_t('final_title') ?></h2>
                     <p><?= dl_t('final_text') ?></p>
                     <div class="final-act">
-                        <?= dl_cta( 'final', 'btn-light btn-xl' ) ?>
+                        <?= dl_cta( 'final', 'btn-primary btn-xl' ) ?>
                     </div>
                 </div>
-                <div class="final-toasts" aria-hidden="true">
+                <div class="final-visual" aria-hidden="true">
+                    <img src="<?= dl_photo( 'final.jpg' ) ?>" alt="" width="1200" height="799" loading="lazy" decoding="async">
                     <div class="toast"><i class="brand-mark"><?= dl_icon( 'shield', 14 ) ?></i><span><small>Директолог · сейчас</small><b>Найден слив: 1&nbsp;840&nbsp;₽ за 7 дней без заявок</b></span></div>
-                    <div class="toast"><i class="brand-mark"><?= dl_icon( 'shield', 14 ) ?></i><span><small>Директолог · сейчас</small><b>Бюджет кампании вырос в 4 раза</b></span></div>
                     <div class="toast"><i class="brand-mark"><?= dl_icon( 'shield', 14 ) ?></i><span><small>Директолог · 09:00</small><b>Сводка за вчера готова</b></span></div>
                 </div>
             </div>

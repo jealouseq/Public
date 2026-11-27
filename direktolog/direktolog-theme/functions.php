@@ -10,7 +10,7 @@ if ( ! defined( 'ABSPATH' ) ) {
     exit;
 }
 
-define( 'DIREKTOLOG_VERSION', '2.1.0' );
+define( 'DIREKTOLOG_VERSION', '3.0.0' );
 define( 'DIREKTOLOG_DIR', get_template_directory() );
 define( 'DIREKTOLOG_URI', get_template_directory_uri() );
 
@@ -226,6 +226,11 @@ function dl_t( $key ) {
     /* A brand or Latin word with a suffix ("Директолог-nı", "Android-ի") must not break at its hyphen: use a non-breaking hyphen. */
     $text = preg_replace( '/([A-Za-z]{3,})-(?=\p{L})/u', '$1&#8209;', $text );
     return $text;
+}
+
+/** URL of a photo from assets/photos (Pexels stock, see CREDITS.txt there). */
+function dl_photo( $file ) {
+    return esc_url( DIREKTOLOG_URI . '/assets/photos/' . ltrim( $file, '/' ) );
 }
 
 /** Copy as plain text (for attributes; escape on output). */
