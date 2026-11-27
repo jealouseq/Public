@@ -315,6 +315,9 @@ function dl_icon( $name, $size = 22 ) {
         'chevr'    => 'm9 6 6 6-6 6',
         'undo'     => 'M9 14 4 9l5-5M4 9h10.5a5.5 5.5 0 0 1 0 11H11',
         'share'    => 'M12 3v12M8 7l4-4 4 4M5 12v7a2 2 0 0 0 2 2h10a2 2 0 0 0 2-2v-7',
+        'power'    => 'M12 3v8M6.3 6.6a8 8 0 1 0 11.4 0',
+        'x'        => 'M6 6l12 12M18 6 6 18',
+        'moon'     => 'M20 14.2A8.5 8.5 0 0 1 9.8 4 8.5 8.5 0 1 0 20 14.2z',
     );
     $d = isset( $paths[ $name ] ) ? $paths[ $name ] : '';
     $class = 'ic ic-' . $name;

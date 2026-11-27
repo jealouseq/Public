@@ -1,8 +1,8 @@
 <?php
 /**
  * Лендинг. Одна цель: чтобы человек скачал приложение.
- * Блоки: первый экран (текст и телефон с приложением), лента событий, «кабинет и Директолог», история «Возможности»
- * (закреплённый телефон, четыре шага), 8 дополнительных возможностей, «для кого», «попробуйте на примере», вопросы, финальный блок.
+ * Блоки: первый экран (текст и телефон с приложением), «кабинет и Директолог», история возможностей
+ * (закреплённый телефон, пять шагов), 12 дополнительных возможностей, «для кого», «попробуйте на примере», вопросы, финальный блок.
  * Компоненты по образцам 21st.dev: Hero with Dashboard Mockup, Sticky Content Wrapper, Bento Grid Features, Notification Stack,
  * Number Ticker, Marquee, Background Pattern (прожектор за курсором), Ghost Accordion.
  */
@@ -56,7 +56,7 @@ get_header();
 
 <?php if ( dl_on( 'show_sec_features' ) ) :
     $dl_sc = array();
-    foreach ( array( 1, 2, 3, 4 ) as $dl_n ) {
+    foreach ( array( 1, 2, 3, 4, 5 ) as $dl_n ) {
         if ( dl_on( 'show_f' . $dl_n ) ) {
             $dl_sc[] = $dl_n;
         }
@@ -103,14 +103,14 @@ get_header();
 <?php endif; endif; ?>
 
 <?php if ( dl_on( 'show_sec_more' ) ) : ?>
-    <!-- Ещё восемь возможностей — сетка карточек -->
+    <!-- Ещё двенадцать возможностей — сетка карточек -->
     <section class="section" id="more">
         <div class="wrap">
             <h2 class="section-title" data-reveal data-split><?= dl_t('more_title') ?></h2>
 
             <div class="tiles">
-<?php foreach ( array( 5, 6, 7, 8, 9, 10, 11, 12 ) as $dl_n ) : if ( dl_on( 'show_f' . $dl_n ) ) : ?>
-                <article class="tile" data-reveal style="--i:<?= (int) ( $dl_n - 5 ) % 4 ?>">
+<?php foreach ( range( 6, 17 ) as $dl_n ) : if ( dl_on( 'show_f' . $dl_n ) ) : ?>
+                <article class="tile" data-reveal style="--i:<?= (int) ( $dl_n - 6 ) % 4 ?>">
                     <div class="tile-vis" aria-hidden="true"><?php dl_mock_card( 'f' . $dl_n ); ?></div>
                     <div class="tile-body">
                         <h3><?= dl_t( 'f' . $dl_n ) ?></h3>
@@ -119,6 +119,7 @@ get_header();
                 </article>
 <?php endif; endforeach; ?>
             </div>
+            <div class="sec-cta" data-reveal><?= dl_cta( 'more', 'btn-primary btn-lg' ) ?></div>
         </div>
     </section>
 <?php endif; ?>
@@ -202,7 +203,7 @@ get_header();
                 <div class="final-visual" aria-hidden="true">
                     <img src="<?= dl_photo( 'final.jpg' ) ?>" alt="" width="1200" height="799" loading="lazy" decoding="async">
                     <div class="toast"><i class="brand-mark"><?= dl_icon( 'shield', 14 ) ?></i><b>Найден слив: 1&nbsp;840&nbsp;₽ за 7 дней без заявок</b></div>
-                    <div class="toast"><i class="brand-mark"><?= dl_icon( 'check', 14 ) ?></i><b>Сводка за вчера готова</b></div>
+                    <div class="toast"><i class="brand-mark"><?= dl_icon( 'check', 14 ) ?></i><b>Новая заявка: «купить окна пвх спб»</b></div>
                 </div>
             </div>
         </div>
