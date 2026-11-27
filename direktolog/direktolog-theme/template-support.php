@@ -31,7 +31,6 @@ $sp_msg  = function ( $field, $key ) use ( $sp_err ) { return isset( $sp_err[ $f
     <section class="hero sp-hero">
         <div class="hero-bg" aria-hidden="true"></div>
         <div class="wrap sp-hero-in">
-            <p class="h-badge" data-reveal style="--i:0"><span class="eb-dot" aria-hidden="true"></span><?= dl_t( 'sp_badge' ) ?></p>
             <h1 data-reveal style="--i:1"><?= dl_t( 'sp_h1' ) ?><br><span class="accent"><?= dl_t( 'sp_h1b' ) ?></span></h1>
             <p class="dl-sub sp-sub" data-reveal style="--i:2"><?= dl_t( 'sp_sub' ) ?></p>
             <div class="sp-links" data-reveal style="--i:3">

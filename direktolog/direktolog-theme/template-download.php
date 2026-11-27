@@ -25,9 +25,8 @@ $dl_email = direktolog_option( 'email' );
         <div class="hero-bg" aria-hidden="true"></div>
         <div class="wrap dl-hero-in">
             <div class="dl-intro">
-                <p class="h-badge" data-reveal style="--i:0"><span class="eb-dot" aria-hidden="true"></span><?= dl_t( 'dl_badge' ) ?></p>
-                <h1 data-reveal style="--i:1"><?= dl_t( 'dl_h1' ) ?><br><span class="accent"><?= dl_t( 'dl_h1b' ) ?></span></h1>
-                <p class="dl-sub" data-reveal style="--i:2"><?= dl_t( 'dl_sub' ) ?></p>
+                <h1 data-reveal style="--i:0"><?= dl_t( 'dl_h1' ) ?><br><span class="accent"><?= dl_t( 'dl_h1b' ) ?></span></h1>
+                <p class="dl-sub" data-reveal style="--i:1"><?= dl_t( 'dl_sub' ) ?></p>
             </div>
         </div>
     </section>

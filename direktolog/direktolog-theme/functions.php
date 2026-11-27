@@ -10,7 +10,7 @@ if ( ! defined( 'ABSPATH' ) ) {
     exit;
 }
 
-define( 'DIREKTOLOG_VERSION', '3.0.0' );
+define( 'DIREKTOLOG_VERSION', '3.1.0' );
 define( 'DIREKTOLOG_DIR', get_template_directory() );
 define( 'DIREKTOLOG_URI', get_template_directory_uri() );
 
@@ -310,6 +310,11 @@ function dl_icon( $name, $size = 22 ) {
         'back'     => 'm15 6-6 6 6 6',
         'dots'     => 'M12 5.5h.01M12 12h.01M12 18.5h.01',
         'arrow'    => 'M5 12h14M13 6l6 6-6 6',
+        'globe'    => 'M12 3a9 9 0 1 0 0 18 9 9 0 0 0 0-18zM3 12h18M12 3c2.5 2.6 3.8 5.6 3.8 9s-1.3 6.4-3.8 9c-2.5-2.6-3.8-5.6-3.8-9S9.5 5.6 12 3z',
+        'search'   => 'M11 4a7 7 0 1 0 0 14 7 7 0 0 0 0-14zM20.5 20.5 16 16',
+        'chevr'    => 'm9 6 6 6-6 6',
+        'undo'     => 'M9 14 4 9l5-5M4 9h10.5a5.5 5.5 0 0 1 0 11H11',
+        'share'    => 'M12 3v12M8 7l4-4 4 4M5 12v7a2 2 0 0 0 2 2h10a2 2 0 0 0 2-2v-7',
     );
     $d = isset( $paths[ $name ] ) ? $paths[ $name ] : '';
     $class = 'ic ic-' . $name;

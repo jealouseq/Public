@@ -32,7 +32,6 @@ $tools = array( 'ban', 'shield', 'trend', 'gauge', 'file' );
         <div class="hero-bg" aria-hidden="true"></div>
         <div class="wrap ios-hero-in">
             <div class="hero-copy ios-copy-main">
-                <p class="h-badge ios-badge-soon" data-reveal style="--i:0"><span class="ios-live" aria-hidden="true"></span><?= dl_t( 'ios_badge' ) ?></p>
                 <h1 data-reveal style="--i:1"><?= dl_t( 'ios_h1' ) ?><br><span class="accent"><?= dl_t( 'ios_h1b' ) ?></span></h1>
                 <p class="dl-sub ios-sub" data-reveal style="--i:2"><?= dl_t( 'ios_sub' ) ?></p>
 <?php if ( dl_on( 'show_ios_form' ) && 'sent' !== $status ) : ?>
@@ -43,48 +42,16 @@ $tools = array( 'ban', 'shield', 'trend', 'gauge', 'file' );
             </div>
 
             <div class="ios-stage" data-stage data-reveal style="--i:3">
-                <div class="ios-phone" data-ios-carousel role="group" aria-roledescription="carousel" aria-label="<?= dl_t( 'ios_screens' ) ?>">
-                    <span class="ios-btn ios-btn-l1" aria-hidden="true"></span><span class="ios-btn ios-btn-l2" aria-hidden="true"></span><span class="ios-btn ios-btn-r" aria-hidden="true"></span>
-                    <div class="ios-screen">
-                        <span class="ios-island" aria-hidden="true"></span>
-                        <div class="ios-status" aria-hidden="true">
-                            <span>9:41</span>
-                            <span class="ios-status-r">
-                                <svg width="17" height="11" viewBox="0 0 17 11" fill="currentColor"><rect x="0" y="7" width="3" height="4" rx=".8"/><rect x="4.6" y="5" width="3" height="6" rx=".8"/><rect x="9.2" y="2.5" width="3" height="8.5" rx=".8"/><rect x="13.8" y="0" width="3" height="11" rx=".8"/></svg>
-                                <svg width="25" height="12" viewBox="0 0 25 12" fill="none"><rect x=".5" y=".5" width="21" height="11" rx="3.2" stroke="currentColor" opacity=".5"/><rect x="2" y="2" width="16" height="8" rx="2" fill="currentColor"/><rect x="23" y="4" width="1.6" height="4" rx=".8" fill="currentColor" opacity=".5"/></svg>
-                            </span>
-                        </div>
-                        <div class="ios-appbar" aria-hidden="true">
-                            <span class="brand-mark"><svg viewBox="0 0 24 24" fill="none"><path d="M12 3 5 5.8v5.5c0 4.5 2.9 8.2 7 9.7 4.1-1.5 7-5.2 7-9.7V5.8z" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"/><path d="m8.8 12 2.3 2.3 4.2-4.6" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"/></svg></span>
-                            <b><?= dl_o( 'brand' ) ?></b>
-                        </div>
-
-                        <div class="ios-slides" aria-live="off">
-                            <!-- 1: антислив -->
-                            <div class="ios-slide is-active" data-slide role="group" aria-roledescription="slide" aria-label="1 / 3 · <?= dl_t( 'f1' ) ?>">
-                                <div class="ios-canvas ios-app"><?= dl_ap_leak_card() ?><div class="ios-done"><?= dl_icon( 'check', 16 ) ?>Площадка заблокирована</div></div>
-                                <span class="ios-tag"><?= dl_icon( 'ban', 14 ) ?><?= dl_t( 'f1' ) ?></span>
-                            </div>
-                            <!-- 2: сводка -->
-                            <div class="ios-slide" data-slide role="group" aria-roledescription="slide" aria-label="2 / 3 · <?= dl_t( 'f4' ) ?>">
-                                <div class="ios-canvas ios-app"><?php dl_mock_card( 'f4' ); ?></div>
-                                <span class="ios-tag"><?= dl_icon( 'chart', 14 ) ?><?= dl_t( 'f4' ) ?></span>
-                            </div>
-                            <!-- 3: темп расхода -->
-                            <div class="ios-slide" data-slide role="group" aria-roledescription="slide" aria-label="3 / 3 · <?= dl_t( 'f5' ) ?>">
-                                <div class="ios-canvas ios-app"><?php dl_mock_card( 'f5' ); ?></div>
-                                <span class="ios-tag"><?= dl_icon( 'gauge', 14 ) ?><?= dl_t( 'f5' ) ?></span>
-                            </div>
-                        </div>
-
-                        <div class="ios-tools" aria-hidden="true">
-<?php foreach ( $tools as $n => $icon ) : ?>
-                            <span<?= 0 === $n ? ' class="is-on"' : '' ?>><?= dl_icon( $icon, 18 ) ?></span>
-<?php endforeach; ?>
-                        </div>
-                        <span class="ios-home" aria-hidden="true"></span>
-                    </div>
-                </div>
+<?php
+    /* Телефон с тремя экранами приложения (те же, что в истории на главной). */
+    $ios_inner = dl_ap_status() . '<div class="ap-body ios-slides" aria-live="off">';
+    foreach ( array( 'f1', 'f4', 'f3' ) as $ios_i => $ios_key ) {
+        $ios_label  = ( $ios_i + 1 ) . ' / 3 · ' . dl_t_raw( $ios_key );
+        $ios_inner .= '<div class="ios-slide sc-slide' . ( 0 === $ios_i ? ' is-active is-live' : '' ) . '" data-slide role="group" aria-roledescription="slide" aria-label="' . esc_attr( $ios_label ) . '">' . dl_screen( $ios_key ) . '</div>';
+    }
+    $ios_inner .= '</div>' . dl_ap_nav( 0 );
+    echo dl_phone( $ios_inner, 'ios-phone', ' data-ios-carousel role="group" aria-roledescription="carousel" aria-label="' . esc_attr( dl_t_raw( 'ios_screens' ) ) . '"' ); // phpcs:ignore
+?>
 
                 <div class="ios-ctrl" data-ios-ctrl>
                     <button type="button" class="ios-ctrl-btn" data-ios-prev aria-label="<?= dl_t( 'ios_prev' ) ?>"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M15 6l-6 6 6 6"/></svg></button>
@@ -142,7 +109,6 @@ $tools = array( 'ban', 'shield', 'trend', 'gauge', 'file' );
                 <div class="sp-side ios-copy">
                     <h2><?= dl_t( 'ios_form_title' ) ?></h2>
                     <p><?= dl_t( 'ios_form_sub' ) ?></p>
-                    <p class="ios-note"><?= dl_icon( 'lock', 16 ) ?><span><?= dl_t( 'ios_note' ) ?></span></p>
                 </div>
                 <div class="sp-main">
 <?php if ( 'sent' === $status ) : ?>

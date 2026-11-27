@@ -82,14 +82,25 @@
     var box = document.querySelector('[data-compare]');
     if (!box) return;
     var range = box.querySelector('.compare-range');
-    var HOME = 50, STIFFNESS = 300, DAMPING = 30;
-    var target = HOME, current = HOME, velocity = 0, last = 0, raf = 0;
+    var tabs = Array.prototype.slice.call(document.querySelectorAll('[data-cmp-tabs] .cmp-tab'));
+    var HOME = 50, STIFFNESS = 300, DAMPING = 30, K0 = STIFFNESS, D0 = DAMPING;
+    var target = HOME, current = HOME, velocity = 0, last = 0, raf = 0, lived = false;
     var reduce = window.matchMedia && window.matchMedia('(prefers-reduced-motion: reduce)').matches;
     var fromRange = false; /* while the range input (keyboard, touch drag) drives the slider, its value is not written back */
 
+    function sync() {
+      var side = current > 56 ? 0 : (current < 44 ? 1 : -1);
+      tabs.forEach(function (tab, k) {
+        tab.classList.toggle('is-on', k === side);
+        tab.setAttribute('aria-pressed', k === side ? 'true' : 'false');
+      });
+      /* Уведомления справа появляются, когда ползунок впервые открывает их */
+      if (!lived && current < 92) { lived = true; box.classList.add('is-live'); }
+    }
     function paint() {
       box.style.setProperty('--pos', current.toFixed(2) + '%');
       if (!fromRange) range.value = Math.round(current);
+      sync();
     }
     function step(now) {
       var dt = Math.min((now - last) / 1000, 0.032);
@@ -134,18 +145,26 @@
       if (/^(Arrow|Home|End|Page)/.test(event.key)) { velocity = 0; }
     });
     range.addEventListener('keyup', function () { current = target = Number(range.value); velocity = 0; paint(); });
+    /* Вкладки «Кабинет» и «Директолог» двигают ползунок к краю */
+    tabs.forEach(function (tab) {
+      tab.addEventListener('click', function () { fromRange = false; moveTo(Number(tab.getAttribute('data-pos'))); });
+    });
+
+    if (reduce || !('IntersectionObserver' in window)) { box.classList.add('is-live'); lived = true; paint(); return; }
+    /* Сначала виден только кабинет; когда блок появляется на экране, ползунок плавно открывает уведомления справа. */
+    current = target = 100;
     paint();
-    /* Подсказка: когда блок появляется, ползунок один раз «проезжает» влево и возвращается на середину. */
-    if (!reduce && 'IntersectionObserver' in window) {
-      var hint = new IntersectionObserver(function (entries) {
-        if (!entries[0].isIntersecting) return;
-        hint.disconnect();
+    var hint = new IntersectionObserver(function (entries) {
+      if (!entries[entries.length - 1].isIntersecting) return;
+      hint.disconnect();
+      setTimeout(function () {
+        STIFFNESS = 46; DAMPING = 11;
         fromRange = false;
-        moveTo(14);
-        setTimeout(function () { moveTo(HOME); }, 1100);
-      }, { threshold: 0.55 });
-      hint.observe(box);
-    }
+        moveTo(HOME);
+        setTimeout(function () { STIFFNESS = K0; DAMPING = D0; }, 2600);
+      }, 650);
+    }, { threshold: 0.6 });
+    hint.observe(box);
   }
 
   /* Mobile sticky download bar: visible once the hero button leaves the screen. */
@@ -438,7 +457,7 @@
     var ctrl = document.querySelector('[data-ios-ctrl]');
     if (!phone || !ctrl) return;
     var slides = [].slice.call(phone.querySelectorAll('[data-slide]'));
-    var tools = phone.querySelectorAll('.ios-tools span');
+    var tools = phone.querySelectorAll('.ap-nav-i');
     var dots = ctrl.querySelectorAll('.ios-dots i');
     var prev = ctrl.querySelector('[data-ios-prev]');
     var next = ctrl.querySelector('[data-ios-next]');
@@ -461,9 +480,12 @@
       slides.forEach(function (s, n) {
         s.classList.toggle('is-active', n === index);
         s.setAttribute('aria-hidden', n === index ? 'false' : 'true');
+        if (n === index) { s.classList.remove('is-live'); void s.offsetWidth; s.classList.add('is-live'); }
       });
       dots.forEach(function (d, n) { d.classList.toggle('is-active', n === index); });
-      tools.forEach(function (t, n) { t.classList.toggle('is-on', n === index); });
+      var scr = slides[index] && slides[index].querySelector('[data-tab]');
+      var tab = scr ? parseInt(scr.getAttribute('data-tab'), 10) : 0;
+      tools.forEach(function (t, n) { t.classList.toggle('is-on', n === tab); });
       schedule();
     }
     function setPaused(value) {
@@ -555,8 +577,7 @@
 
   /* Экраны с графиками и числами «оживают», когда попадают в окно (стили: .is-live в style.css). */
   function initLive() {
-    var targets = Array.prototype.slice.call(document.querySelectorAll('.mock, .compare'));
-    targets = targets.filter(function (el) { return !el.closest('.sc-slide'); });
+    var targets = Array.prototype.slice.call(document.querySelectorAll('.mock'));
     function live(el) {
       el.classList.add('is-live');
       Array.prototype.forEach.call(el.querySelectorAll('[data-count]'), countUp);
@@ -572,46 +593,72 @@
     targets.forEach(function (el) { io.observe(el); });
   }
 
-  /* Закреплённый телефон: пока листаешь текст возможностей, экран в телефоне меняется (образец: Sticky Content Wrapper). */
-  function initShowcase() {
-    var root = document.querySelector('[data-showcase]');
+  /* История «Возможности»: сцена закрепляется на экране, а пока листаешь, меняются шаг слева и экран в телефоне справа
+     (образец: Sticky Content Wrapper). Без скрипта шаги просто идут подряд (CSS: .story-sec:not(.is-ready)). */
+  function initStory() {
+    var root = document.querySelector('[data-story]');
     if (!root) return;
-    var steps = Array.prototype.slice.call(root.querySelectorAll('.sc-step'));
-    var slides = Array.prototype.slice.call(root.querySelectorAll('.sc-slide'));
-    var dots = Array.prototype.slice.call(root.querySelectorAll('.sc-dots li'));
-    var wide = window.matchMedia('(min-width: 981px)');
-    var cur = -1;
-    function restart(mock) {
-      if (!mock) return;
-      mock.classList.remove('is-live');
-      void mock.offsetWidth;
-      mock.classList.add('is-live');
-      Array.prototype.forEach.call(mock.querySelectorAll('[data-count]'), countUp);
+    var track = root.querySelector('[data-story-track]');
+    var stage = root.querySelector('.story-stage');
+    var slides = Array.prototype.slice.call(root.querySelectorAll('.st-slide'));
+    var screens = Array.prototype.slice.call(root.querySelectorAll('.sc-slide'));
+    var segs = Array.prototype.slice.call(root.querySelectorAll('.st-seg'));
+    var tabs = Array.prototype.slice.call(root.querySelectorAll('.ap-nav-i'));
+    var n = slides.length;
+    if (!track || !stage || !n || screens.length !== n) return;
+    var cur = -1, started = false, queued = false;
+    slides.concat(screens).forEach(function (el) { el.classList.remove('is-active'); });
+    root.classList.add('is-ready');
+
+    function clamp(v, lo, hi) { return Math.max(lo, Math.min(hi, v)); }
+    function metrics() {
+      var rect = track.getBoundingClientRect();
+      return { top: rect.top, total: track.offsetHeight - stage.offsetHeight };
     }
-    function set(i) {
-      if (i === cur || i < 0) return;
+    function setStep(i) {
+      if (i === cur || i < 0 || i >= n) return;
       cur = i;
-      steps.forEach(function (st, n) { st.classList.toggle('is-active', n === i); });
-      slides.forEach(function (sl, n) { sl.classList.toggle('is-active', n === i); sl.classList.toggle('is-past', n < i); });
-      dots.forEach(function (d, n) { d.classList.toggle('is-active', n === i); });
-      if (slides[i]) restart(slides[i].querySelector('.mock'));
+      root.setAttribute('data-step', String(i));
+      slides.forEach(function (el, k) { el.classList.toggle('is-active', k === i); el.classList.toggle('is-past', k < i); });
+      screens.forEach(function (el, k) { el.classList.toggle('is-active', k === i); el.classList.toggle('is-past', k < i); });
+      var scr = screens[i].querySelector('[data-tab]');
+      var tab = scr ? parseInt(scr.getAttribute('data-tab'), 10) : 0;
+      tabs.forEach(function (t, k) { t.classList.toggle('is-on', k === tab); });
+      /* Экран проигрывается заново: нажатия, числа, графики */
+      screens[i].classList.remove('is-live');
+      void screens[i].offsetWidth;
+      screens[i].classList.add('is-live');
+      Array.prototype.forEach.call(screens[i].querySelectorAll('[data-count]'), countUp);
     }
-    if (!('IntersectionObserver' in window)) { Array.prototype.forEach.call(root.querySelectorAll('.mock'), function (m) { m.classList.add('is-live'); }); return; }
-    var io = new IntersectionObserver(function (entries) {
-      entries.forEach(function (entry) {
-        if (entry.isIntersecting && wide.matches) set(steps.indexOf(entry.target));
-      });
-    }, { rootMargin: '-42% 0px -42% 0px' });
-    steps.forEach(function (st) { io.observe(st); });
-    /* Если телефон уже на экране, а ни один шаг ещё не в центре, показываем первый экран сразу (без пустого телефона). */
-    var pin = root.querySelector('.sc-pin');
-    if (pin) {
-      var first = new IntersectionObserver(function (entries) {
-        if (entries[0].isIntersecting && cur === -1 && wide.matches) { set(0); }
-        if (entries[0].isIntersecting) first.disconnect();
-      }, { threshold: 0.35 });
-      first.observe(pin);
+    function update() {
+      queued = false;
+      var m = metrics();
+      var p = m.total > 0 ? clamp(-m.top / m.total, 0, 1) : 0;
+      var f = p * n, idx = Math.min(n - 1, Math.floor(f));
+      root.style.setProperty('--p', p.toFixed(4));
+      segs.forEach(function (sg, k) { sg.style.setProperty('--k', (k < idx ? 1 : (k === idx ? f - idx : 0)).toFixed(3)); });
+      if (started) setStep(idx);
     }
+    function go(i) {
+      var m = metrics();
+      var y = window.pageYOffset + m.top + ((i + 0.5) / n) * m.total;
+      window.scrollTo({ top: y, behavior: REDUCE ? 'auto' : 'smooth' });
+    }
+    function queue() { if (!queued) { queued = true; requestAnimationFrame(update); } }
+
+    segs.forEach(function (sg, k) { sg.addEventListener('click', function () { go(k); }); });
+    /* Клавиатура: фокус на кнопке скрытого шага переключает историю на этот шаг */
+    slides.forEach(function (sl, k) { sl.addEventListener('focusin', function () { if (k !== cur) go(k); }); });
+    window.addEventListener('scroll', queue, { passive: true });
+    window.addEventListener('resize', queue);
+    if ('IntersectionObserver' in window) {
+      var io = new IntersectionObserver(function (entries) {
+        if (!entries[entries.length - 1].isIntersecting || started) return;
+        started = true; io.disconnect(); update();
+      }, { threshold: 0.3 });
+      io.observe(stage);
+    } else { started = true; }
+    update();
   }
 
   /* «Попробуйте на примере»: стопка уведомлений, кнопки работают; счётчик утечки идёт, пока слив не заблокирован. */
@@ -741,6 +788,44 @@
     });
   }
 
+  /* Заголовки: слова выезжают по одному (стили: [data-split] в style.css). Разметка не меняется, меняется только обёртка слов. */
+  function initSplit() {
+    Array.prototype.forEach.call(document.querySelectorAll('[data-split]'), function (el) {
+      var idx = 0;
+      (function walk(node) {
+        Array.prototype.slice.call(node.childNodes).forEach(function (ch) {
+          if (ch.nodeType === 3) {
+            var frag = document.createDocumentFragment();
+            ch.nodeValue.split(/(\s+)/).forEach(function (part) {
+              if (!part) return;
+              if (/^\s+$/.test(part)) { frag.appendChild(document.createTextNode(' ')); return; }
+              var w = document.createElement('span'), inner = document.createElement('span');
+              w.className = 'w';
+              inner.textContent = part;
+              inner.style.setProperty('--wi', idx++);
+              w.appendChild(inner);
+              frag.appendChild(w);
+            });
+            node.replaceChild(frag, ch);
+          } else if (ch.nodeType === 1 && ch.nodeName !== 'BR') { walk(ch); }
+        });
+      })(el);
+    });
+  }
+
+  /* Большие кнопки слегка тянутся к курсору. */
+  function initMagnet() {
+    if (REDUCE || !window.matchMedia('(hover: hover) and (pointer: fine)').matches) return;
+    Array.prototype.forEach.call(document.querySelectorAll('.btn-xl, .btn-lg.btn-primary'), function (btn) {
+      btn.addEventListener('pointermove', function (event) {
+        var r = btn.getBoundingClientRect();
+        btn.style.setProperty('--tx', (((event.clientX - r.left) / r.width - 0.5) * 12).toFixed(1) + 'px');
+        btn.style.setProperty('--ty', (((event.clientY - r.top) / r.height - 0.5) * 9).toFixed(1) + 'px');
+      });
+      btn.addEventListener('pointerleave', function () { btn.style.removeProperty('--tx'); btn.style.removeProperty('--ty'); });
+    });
+  }
+
   /* Тонкая полоса прогресса прокрутки под шапкой. */
   function initProgress() {
     var bar = document.querySelector('[data-scroll-bar]');
@@ -767,9 +852,9 @@
   }
 
   /* Each part starts on its own: if one fails on an unusual browser, the others (the cookie banner above all) still work. */
-  [initPause, initIosCarousel, initIosSteps, initIosForm, initSupportForm, initReveal, initAccordion,
+  [initSplit, initPause, initIosCarousel, initIosSteps, initIosForm, initSupportForm, initReveal, initAccordion,
     initHeader, initLanguage, initCompare, initDock, initTracking, initConsent,
-    initLive, initShowcase, initDemo, initHeroFx, initProgress, initTileSpot].forEach(function (start) {
+    initLive, initStory, initDemo, initHeroFx, initProgress, initTileSpot, initMagnet].forEach(function (start) {
     try { start(); } catch (error) { if (window.console && console.error) console.error(error); }
   });
 })();
