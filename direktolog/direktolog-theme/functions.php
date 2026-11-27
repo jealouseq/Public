@@ -1,0 +1,879 @@
+<?php
+/**
+ * Директолог theme: a single-purpose landing page that drives app downloads.
+ *
+ * Settings (download link, tracking, company data) live in the companion
+ * plugin "Директолог — ядро". The theme runs without it, using the defaults below.
+ */
+
+if ( ! defined( 'ABSPATH' ) ) {
+    exit;
+}
+
+define( 'DIREKTOLOG_VERSION', '1.0.0' );
+define( 'DIREKTOLOG_DIR', get_template_directory() );
+define( 'DIREKTOLOG_URI', get_template_directory_uri() );
+
+require_once DIREKTOLOG_DIR . '/inc/copy.php';
+require_once DIREKTOLOG_DIR . '/inc/mockups.php';
+
+/* -------------------------------------------------------------------------
+ * Settings
+ * ---------------------------------------------------------------------- */
+
+function direktolog_defaults() {
+    return array(
+        'brand'       => 'Директолог',
+        'apk_url'     => '#top',
+        'apk_mode'    => 'auto',
+        'apk_target'  => 'same',
+        'apk_utm'     => 'no',
+        'apk_filename' => '',
+        'apk_url_ru'  => '',
+        'privacy_url' => '',
+        'terms_url'   => '',
+        'cookies_url' => '',
+        'page_privacy' => '',
+        'page_terms'   => '',
+        'page_cookies' => '',
+        'company'     => '',
+        'reg_number'  => '',
+        'tax_id'      => '',
+        'address'     => '',
+        'about'       => '',
+        'email'       => '',
+        'phone'       => '',
+        'hours'       => '',
+        'instagram_url' => '',
+        'facebook_url'  => '',
+        'tiktok_url'    => '',
+        'youtube_url'   => '',
+        'telegram_url'  => '',
+        'extras'        => '',
+        'texts'         => '',
+        'seo_title'   => '',
+        'seo_desc'    => '',
+        'og_image'    => '',
+        'canonical'   => '',
+        'consent'     => '1',
+        'ios_step'    => '1',
+        'metrika_id'  => '',
+    );
+}
+
+function direktolog_option( $key ) {
+    static $saved = null;
+    if ( null === $saved ) {
+        $saved = get_option( 'direktolog_core_settings', array() );
+        $saved = is_array( $saved ) ? $saved : array();
+    }
+    if ( isset( $saved[ $key ] ) && '' !== $saved[ $key ] ) {
+        return $saved[ $key ];
+    }
+    /* The contact e-mail the owner deliberately cleared stays empty (the built-in address is only for a fresh install). */
+    if ( 'email' === $key && is_array( $saved ) && array_key_exists( $key, $saved ) ) {
+        return '';
+    }
+    $defaults = direktolog_defaults();
+    return isset( $defaults[ $key ] ) ? $defaults[ $key ] : '';
+}
+
+/** Public URL of a legal page: an external link wins, otherwise the page chosen in Директолог settings. */
+function direktolog_legal_url( $key ) {
+    $url = direktolog_option( $key . '_url' );
+    if ( $url ) {
+        return $url;
+    }
+    $id = (int) direktolog_option( 'page_' . $key );
+    if ( $id && 'publish' === get_post_status( $id ) ) {
+        /* The page shows its text in the visitor's language; ?lang= makes the link right even without the language cookie
+           (first visit, a reviewer from Meta, a search robot). The /az/ page HTML is the same for everyone, so it stays cacheable. */
+        return (string) add_query_arg( 'lang', direktolog_lang(), get_permalink( $id ) );
+    }
+    return '';
+}
+/* -------------------------------------------------------------------------
+ * Language
+ * ---------------------------------------------------------------------- */
+
+function direktolog_languages() {
+    /* Сейчас один язык. Чтобы добавить: перевести тексты в inc/copy.php, добавить код сюда и в правила адресов. */
+    return apply_filters( 'direktolog_languages', array( 'ru' => 'RU' ) );
+}
+
+/** Названия языков в меню (меню показывается, только если языков больше одного). */
+function direktolog_language_names() {
+    return array( 'ru' => 'Русский', 'hy' => 'Հայերեն', 'az' => 'Azərbaycanca', 'en' => 'English', 'kk' => 'Қазақша' );
+}
+
+/**
+ * One of the theme's own query variables as a plain lowercase key. They are public, so a visitor could send
+ * ?direktolog_lang[]=x; anything that is not a short string counts as empty.
+ */
+function direktolog_qv( $name ) {
+    $v = get_query_var( $name );
+    return ( is_string( $v ) || is_int( $v ) ) ? sanitize_key( (string) $v ) : '';
+}
+
+/** The language written in the address (/az/ ...), or '' when there is none. */
+function direktolog_path_lang() {
+    $c = direktolog_qv( 'direktolog_lang' );
+    return in_array( $c, array_keys( direktolog_languages() ), true ) ? $c : '';
+}
+
+function direktolog_lang() {
+    static $lang = null;
+    if ( null !== $lang ) {
+        return $lang;
+    }
+    $allowed   = array_keys( direktolog_languages() );
+    $candidate = '';
+    /* 1. Language in the address (/az/, /hy/, /ru/): always wins, so an ad link always opens in its own language. */
+    $query_ready = isset( $GLOBALS['wp_query'] ) && is_object( $GLOBALS['wp_query'] );
+    if ( $query_ready ) {
+        $candidate = direktolog_qv( 'direktolog_lang' );
+    }
+    /* 2. ?lang=az (older links keep working). */
+    if ( ! in_array( $candidate, $allowed, true ) && isset( $_GET['lang'] ) && is_string( $_GET['lang'] ) ) {
+        $candidate = sanitize_key( wp_unslash( $_GET['lang'] ) );
+    }
+    /* 3. The visitor's earlier choice, 4. the browser language, 5. Russian. */
+    if ( ! in_array( $candidate, $allowed, true ) && isset( $_COOKIE['direktolog_lang'] ) && is_string( $_COOKIE['direktolog_lang'] ) ) {
+        $candidate = sanitize_key( wp_unslash( $_COOKIE['direktolog_lang'] ) );
+    }
+    if ( ! in_array( $candidate, $allowed, true ) && isset( $_SERVER['HTTP_ACCEPT_LANGUAGE'] ) ) {
+        /* "en-US,hy;q=0.8,ru;q=0.5": the supported language with the highest weight wins (primary subtag only: hy-AM → hy);
+           equal weights keep the browser's order. */
+        $header = strtolower( sanitize_text_field( wp_unslash( $_SERVER['HTTP_ACCEPT_LANGUAGE'] ) ) );
+        $best_q = 0.0;
+        foreach ( explode( ',', $header ) as $part ) {
+            $bits = explode( ';', $part );
+            $tag  = strtok( trim( $bits[0] ), '-_' );
+            $q    = 1.0;
+            foreach ( array_slice( $bits, 1 ) as $param ) {
+                if ( preg_match( '/^\s*q\s*=\s*([0-9.]+)/', $param, $qm ) ) {
+                    $q = (float) $qm[1];
+                }
+            }
+            if ( $tag && $q > $best_q && in_array( $tag, $allowed, true ) ) {
+                $candidate = $tag;
+                $best_q    = $q;
+            }
+        }
+    }
+    $result = in_array( $candidate, $allowed, true ) ? $candidate : 'ru';
+    if ( $query_ready && did_action( 'wp' ) ) {
+        $lang = $result; /* Cache only once the request is fully parsed (the "wp" action), so an early call by another plugin cannot pin the wrong language. */
+    }
+    return $result;
+}
+
+/** Text typed in Директолог settings → "Тексты", or null when the field was left empty (then the built-in text is used). */
+function direktolog_text_override( $lang, $key ) {
+    $texts = direktolog_option( 'texts' );
+    if ( is_array( $texts ) && isset( $texts[ $lang ][ $key ] ) && '' !== trim( (string) $texts[ $lang ][ $key ] ) ) {
+        return (string) $texts[ $lang ][ $key ];
+    }
+    return null;
+}
+
+function direktolog_copy_value( $key ) {
+    static $copy = null;
+    if ( null === $copy ) {
+        $copy = apply_filters( 'direktolog_copy', direktolog_default_copy() );
+    }
+    foreach ( array_unique( array( direktolog_lang(), 'ru' ) ) as $l ) {
+        $o = direktolog_text_override( $l, $key );
+        if ( null !== $o ) {
+            return $o;
+        }
+        if ( isset( $copy[ $l ][ $key ] ) && '' !== $copy[ $l ][ $key ] ) {
+            return $copy[ $l ][ $key ];
+        }
+    }
+    return $key;
+}
+
+/** True when a text exists for the key (in the current language or Russian). Used to hide empty items. */
+function direktolog_has_text( $key ) {
+    return $key !== direktolog_copy_value( $key );
+}
+
+/** Switches saved as "show" checkboxes: everything is visible until the owner unticks it. */
+function dl_on( $key ) {
+    return '0' !== (string) direktolog_option( $key );
+}
+
+/** FAQ slots that should be printed (slot has question and answer, and is not hidden). */
+function dl_faq_items() {
+    $out = array();
+    for ( $i = 1; $i <= 8; $i++ ) {
+        if ( dl_on( 'show_faq' . $i ) && direktolog_has_text( 'q' . $i ) && direktolog_has_text( 'a' . $i ) ) {
+            $out[] = $i;
+        }
+    }
+    return $out;
+}
+/* Template helpers. Everything is escaped here so templates stay readable. */
+
+/** Escaped copy. The last two words are glued with a no-break space (when both are short), so a block rarely ends with one lonely word. */
+function dl_t( $key ) {
+    $text = esc_html( direktolog_copy_value( $key ) );
+    /* Only when the pair is short: long Armenian / Azerbaijani words glued together would overflow a headline. */
+    if ( preg_match( '/(?<!\S)(\S{1,10}) (\S{1,10})$/u', $text, $pair ) && preg_match_all( '/./us', $pair[1] . $pair[2] ) <= 14 && substr_count( $text, ' ' ) >= 2 ) {
+        $text = preg_replace( '/ (\S{1,10})$/u', '&nbsp;$1', $text );
+    }
+    /* A brand or Latin word with a suffix ("Директолог-nı", "Android-ի") must not break at its hyphen: use a non-breaking hyphen. */
+    $text = preg_replace( '/([A-Za-z]{3,})-(?=\p{L})/u', '$1&#8209;', $text );
+    return $text;
+}
+
+function dl_o( $key ) {
+    return esc_html( direktolog_option( $key ) );
+}
+
+function dl_u( $key ) {
+    return esc_url( direktolog_option( $key ) );
+}
+
+function dl_lang_url( $code ) {
+    $code = sanitize_key( $code );
+    $page = direktolog_hidden_page();
+    if ( ! $page && direktolog_is_ios() ) {
+        $page = 'ios'; /* the iPhone page keeps its own address in every language */
+    }
+    /* Legal and other ordinary pages: stay on the page, the language comes from ?lang= and is remembered in a cookie. */
+    if ( ! $page && ! direktolog_is_home() && is_singular() ) {
+        $link = get_permalink();
+        if ( $link ) {
+            return esc_url( add_query_arg( 'lang', $code, $link ) );
+        }
+    }
+    return esc_url( home_url( '/' . $code . '/' . ( $page ? $page . '/' : '' ) ) );
+}
+
+/** Where the logo leads: the language home when the visitor came through /az/ etc., otherwise the plain home page. */
+function dl_home_url() {
+    return esc_url( direktolog_path_lang() ? home_url( '/' . direktolog_lang() . '/' ) : home_url( '/' ) );
+}
+
+/** In-page anchor for the header menu: on the landing page itself it stays "#features", elsewhere it leads back to it. */
+function dl_anchor( $id ) {
+    if ( direktolog_is_home() ) {
+        return '#' . $id;
+    }
+    return esc_url( home_url( '/' . direktolog_lang() . '/' ) . '#' . $id );
+}
+
+/** Inline SVG icon (stroke style). Paths are 24×24. */
+function dl_icon( $name, $size = 22 ) {
+    static $paths = array(
+        'download' => 'M12 4v11m0 0-4.5-4.5M12 15l4.5-4.5M5 19.5h14',
+        'check'    => 'M5 12.5l4.5 4.5L19 7',
+        'chev'     => 'M6 9l6 6 6-6',
+        'shield'   => 'M12 3l7 3v5c0 4.5-3 8-7 10-4-2-7-5.5-7-10V6l7-3zM9 12l2 2 4-4',
+        'gear'     => 'M12 15a3 3 0 1 0 0-6 3 3 0 0 0 0 6zM19.4 15a1.7 1.7 0 0 0 .3 1.9l.1.1a2 2 0 1 1-2.8 2.8l-.1-.1a1.7 1.7 0 0 0-1.9-.3 1.7 1.7 0 0 0-1 1.5V21a2 2 0 1 1-4 0v-.1a1.7 1.7 0 0 0-1.1-1.5 1.7 1.7 0 0 0-1.9.3l-.1.1a2 2 0 1 1-2.8-2.8l.1-.1a1.7 1.7 0 0 0 .3-1.9 1.7 1.7 0 0 0-1.5-1H3a2 2 0 1 1 0-4h.1a1.7 1.7 0 0 0 1.5-1.1 1.7 1.7 0 0 0-.3-1.9l-.1-.1a2 2 0 1 1 2.8-2.8l.1.1a1.7 1.7 0 0 0 1.9.3H9a1.7 1.7 0 0 0 1-1.5V3a2 2 0 1 1 4 0v.1a1.7 1.7 0 0 0 1 1.5 1.7 1.7 0 0 0 1.9-.3l.1-.1a2 2 0 1 1 2.8 2.8l-.1.1a1.7 1.7 0 0 0-.3 1.9V9a1.7 1.7 0 0 0 1.5 1H21a2 2 0 1 1 0 4h-.1a1.7 1.7 0 0 0-1.5 1z',
+        'phone'    => 'M7 2h10a2 2 0 0 1 2 2v16a2 2 0 0 1-2 2H7a2 2 0 0 1-2-2V4a2 2 0 0 1 2-2zM11 18h2',
+        'mail'     => 'M4 6h16v12H4zM4 7l8 6 8-6',
+        'lifebuoy' => 'M12 21a9 9 0 1 0 0-18 9 9 0 0 0 0 18zM12 16a4 4 0 1 0 0-8 4 4 0 0 0 0 8zM4.9 4.9l4.3 4.3M14.8 14.8l4.3 4.3M14.8 9.2l4.3-4.3M4.9 19.1l4.3-4.3',
+        'copy'     => 'M9 9h10v10H9zM5 15V5h10',
+        'bolt'     => 'M13 2 4 14h7l-1 8 9-12h-7l1-8z',
+        'ban'      => 'M12 3a9 9 0 1 0 0 18 9 9 0 0 0 0-18zM5.6 5.6l12.8 12.8',
+        'alert'    => 'M10.3 4.2 2.6 17.7a2 2 0 0 0 1.7 3h15.4a2 2 0 0 0 1.7-3L13.7 4.2a2 2 0 0 0-3.4 0zM12 9.5v4M12 17h.01',
+        'chat'     => 'M20.5 11.5a8 8 0 0 1-11.9 7L3.5 20l1.5-4.6a8 8 0 1 1 15.5-3.9zM8.5 11.5h.01M12 11.5h.01M15.5 11.5h.01',
+        'gauge'    => 'M4 17a8.5 8.5 0 1 1 16 0M12 13l4-4M12 13h.01',
+        'wallet'   => 'M19 7H5.5a2 2 0 0 1 0-4H17v4M3.5 5v13.5a2 2 0 0 0 2 2H20a1 1 0 0 0 1-1V8a1 1 0 0 0-1-1M16.5 13.5h.01',
+        'pulse'    => 'M21.5 12h-4l-3 8-5-16-3 8h-3.5',
+        'minus'    => 'M12 3a9 9 0 1 0 0 18 9 9 0 0 0 0-18zM8 12h8',
+        'sparkle'  => 'M12 3.5 14 9l5.5 2L14 13l-2 5.5L10 13l-5.5-2L10 9z',
+        'file'     => 'M14 3H7a2 2 0 0 0-2 2v14a2 2 0 0 0 2 2h10a2 2 0 0 0 2-2V8zM14 3v5h5M9 13h6M9 17h6',
+        'bell'     => 'M18 9a6 6 0 0 0-12 0c0 6.5-2.5 8-2.5 8h17S18 15.5 18 9M10.3 20.5a2 2 0 0 0 3.4 0',
+        'feed'     => 'M6 4h12a2 2 0 0 1 2 2v2a2 2 0 0 1-2 2H6a2 2 0 0 1-2-2V6a2 2 0 0 1 2-2zM6 14h12a2 2 0 0 1 2 2v2a2 2 0 0 1-2 2H6a2 2 0 0 1-2-2v-2a2 2 0 0 1 2-2z',
+        'layers'   => 'm12 3.5 8.5 4.5-8.5 4.5L3.5 8zM3.5 12.5l8.5 4.5 8.5-4.5',
+        'target'   => 'M12 3a9 9 0 1 0 0 18 9 9 0 0 0 0-18zM12 8a4 4 0 1 0 0 8 4 4 0 0 0 0-8zM12 11.5a.5.5 0 1 0 0 1 .5.5 0 0 0 0-1z',
+        'lock'     => 'M6.5 10.5h11a2 2 0 0 1 2 2v6a2 2 0 0 1-2 2h-11a2 2 0 0 1-2-2v-6a2 2 0 0 1 2-2zM8 10.5V8a4 4 0 0 1 8 0v2.5',
+        'hand'     => 'M8 12.5V6a1.5 1.5 0 0 1 3 0v5M11 11V4.5a1.5 1.5 0 0 1 3 0V11m0-4.5a1.5 1.5 0 0 1 3 0V13m0-3.5a1.5 1.5 0 0 1 3 0V15a6.5 6.5 0 0 1-6.5 6.5h-1A6 6 0 0 1 8 18.2L4.6 13.6a1.5 1.5 0 0 1 2.4-1.8L8 13',
+        'back'     => 'm15 6-6 6 6 6',
+        'dots'     => 'M12 5.5h.01M12 12h.01M12 18.5h.01',
+        'arrow'    => 'M5 12h14M13 6l6 6-6 6',
+    );
+    $d = isset( $paths[ $name ] ) ? $paths[ $name ] : '';
+    $class = 'ic ic-' . $name;
+    return '<svg class="' . esc_attr( $class ) . '" width="' . (int) $size . '" height="' . (int) $size . '" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="' . esc_attr( $d ) . '"/></svg>';
+}
+
+/**
+ * Where the download buttons lead and what they do (settings: Direktolog → «Ссылка на скачивание»).
+ *   mode 'file': the link is the app file itself, so the browser downloads it (the "download" attribute is set);
+ *   mode 'page': the link is another page (a download page, a redirect, a cloud folder): a normal link, nothing is forced to download;
+ *   mode 'none': no link saved yet, the button only scrolls to the top.
+ * "Automatic" chooses 'file' only when the address ends with .apk. The "download" attribute on a link to a page is what makes a
+ * browser save the site's own page instead of the app, so it is never set for pages.
+ */
+function direktolog_download_target() {
+    $lang     = direktolog_lang();
+    $url      = trim( (string) direktolog_option( 'apk_url_' . $lang ) );
+    $own_lang = '' !== $url;
+    if ( ! $own_lang ) {
+        $url = trim( (string) direktolog_option( 'apk_url' ) );
+    }
+    $out = array( 'url' => $url, 'mode' => 'none', 'new_tab' => false, 'filename' => '', 'utm' => false );
+    if ( '' === $url || 0 === strpos( $url, '#' ) ) {
+        $out['url'] = '#top';
+        return $out;
+    }
+    $setting = (string) direktolog_option( 'apk_mode' );
+    /* "Download the file" was chosen for the main link; a language's own link may be a page or a tracker,
+       so for it the address decides (a .apk file downloads, anything else opens). */
+    if ( 'file' === $setting && $own_lang ) {
+        $setting = 'auto';
+    }
+    $path = strtolower( (string) parse_url( $url, PHP_URL_PATH ) );
+    if ( 'file' === $setting || ( 'page' !== $setting && '.apk' === substr( $path, -4 ) ) ) {
+        $out['mode'] = 'file';
+        $name        = sanitize_file_name( (string) direktolog_option( 'apk_filename' ) );
+        /* "Директолог" typed without the extension: Android would not offer to install a file without ".apk". */
+        if ( '' !== $name && '.apk' !== strtolower( substr( $name, -4 ) ) ) {
+            $name .= '.apk';
+        }
+        $out['filename'] = $name;
+        return $out;
+    }
+    $out['mode']    = 'page';
+    $out['new_tab'] = 'new' === (string) direktolog_option( 'apk_target' );
+    $out['utm']     = 'yes' === (string) direktolog_option( 'apk_utm' );
+    return $out;
+}
+
+/** Download button. $place feeds the conversion event; $attrs is trusted markup from templates only. */
+function dl_cta( $place, $class = 'btn-primary btn-lg', $attrs = '' ) {
+    $t    = direktolog_download_target();
+    $rel  = 'nofollow';
+    $more = '';
+    if ( 'file' === $t['mode'] ) {
+        $more = ' download' . ( '' !== $t['filename'] ? '="' . esc_attr( $t['filename'] ) . '"' : '' );
+    } elseif ( 'page' === $t['mode'] ) {
+        if ( $t['new_tab'] ) {
+            $more = ' target="_blank"';
+            $rel  = 'noopener nofollow';
+        }
+        if ( $t['utm'] ) {
+            $more .= ' data-pass-utm';
+        }
+    }
+    return '<a class="btn ' . esc_attr( $class ) . '" href="' . esc_url( $t['url'] ) . '" data-download="' . esc_attr( $place ) . '" rel="' . $rel . '"' . $more . ' ' . $attrs . '>'
+        . dl_icon( 'download', 20 ) . '<span>' . dl_t( 'cta' ) . '</span></a>';
+}
+
+/* -------------------------------------------------------------------------
+ * Setup & assets
+ * ---------------------------------------------------------------------- */
+
+function direktolog_setup() {
+    add_theme_support( 'title-tag' );
+    add_theme_support( 'post-thumbnails' );
+    add_theme_support( 'custom-logo', array( 'height' => 64, 'width' => 220, 'flex-height' => true, 'flex-width' => true ) );
+    add_theme_support( 'html5', array( 'search-form', 'comment-form', 'comment-list', 'gallery', 'caption', 'style', 'script' ) );
+}
+add_action( 'after_setup_theme', 'direktolog_setup' );
+
+/**
+ * A compressed build is used while it is not older than its source (so a hand edit of style.css or theme.js still takes effect).
+ * $min and $src are paths relative to the theme folder; returns the URL to load.
+ */
+function direktolog_build_url( $min, $src ) {
+    $min_file = DIREKTOLOG_DIR . '/' . $min;
+    $src_file = DIREKTOLOG_DIR . '/' . $src;
+    if ( is_readable( $min_file ) && ( ! is_readable( $src_file ) || filemtime( $min_file ) + 600 >= filemtime( $src_file ) ) ) {
+        return DIREKTOLOG_URI . '/' . $min;
+    }
+    return DIREKTOLOG_URI . '/' . $src;
+}
+
+/**
+ * One stylesheet per kind of page, so a visitor never downloads rules for pages they are not on:
+ * the iPhone page, the help pages (download / support / 404) and everything else (home page, legal pages).
+ * Each build is the full style.css with the rules the page cannot use removed; the source stays the same file.
+ */
+function direktolog_style_url() {
+    return direktolog_build_url( 'style.min.css', 'style.css' );
+}
+
+/**
+ * The cookie banner is only needed when there is something to ask about: the banner is switched on in settings
+ * AND a Meta Pixel or Google tag is set. Without trackers the site sets only its own technical cookies,
+ * and a banner promising "statistics and advertising" would not be true.
+ */
+function direktolog_consent_needed() {
+    if ( '0' === (string) direktolog_option( 'consent' ) ) {
+        return false;
+    }
+    return '' !== trim( (string) direktolog_option( 'meta_pixel_id' ) ) || '' !== trim( (string) direktolog_option( 'google_tag_id' ) ) || '' !== trim( (string) direktolog_option( 'metrika_id' ) );
+}
+
+function direktolog_assets() {
+    wp_enqueue_style( 'direktolog-style', direktolog_style_url(), array(), DIREKTOLOG_VERSION );
+    wp_enqueue_script( 'direktolog-theme', direktolog_build_url( 'assets/js/theme.min.js', 'assets/js/theme.js' ), array(), DIREKTOLOG_VERSION, true );
+    wp_localize_script(
+        'direktolog-theme',
+        'direktologConfig',
+        array(
+            'lang'    => direktolog_lang(),
+            'consent' => direktolog_consent_needed(),
+            'ym'      => (int) direktolog_option( 'metrika_id' ),
+        )
+    );
+}
+add_action( 'wp_enqueue_scripts', 'direktolog_assets' );
+
+
+/* -------------------------------------------------------------------------
+ * Brand: favicon and home-screen icons
+ * A site icon chosen in Appearance → Customize → Site Identity wins (WordPress prints it itself);
+ * otherwise the theme's own Директолог icons are used, so the tab icon is never the WordPress default.
+ * ---------------------------------------------------------------------- */
+function direktolog_site_icons() {
+    if ( has_site_icon() ) {
+        return;
+    }
+    $base = DIREKTOLOG_URI . '/assets/brand/';
+    echo '<link rel="icon" href="' . esc_url( $base . 'favicon.svg' ) . '" type="image/svg+xml">' . "\n";
+    echo '<link rel="icon" href="' . esc_url( $base . 'favicon-32.png' ) . '" sizes="32x32" type="image/png">' . "\n";
+    echo '<link rel="icon" href="' . esc_url( $base . 'favicon-48.png' ) . '" sizes="48x48" type="image/png">' . "\n";
+    echo '<link rel="apple-touch-icon" href="' . esc_url( $base . 'apple-touch-icon.png' ) . '">' . "\n";
+}
+add_action( 'wp_head', 'direktolog_site_icons', 3 );
+
+/* The login screen gets the same mark instead of the WordPress logo. */
+function direktolog_login_logo() {
+    echo '<style>.login h1 a{background-image:url(' . esc_url( DIREKTOLOG_URI . '/assets/brand/logo-mark.svg' ) . ');background-size:contain;width:84px;height:84px;border-radius:22px}</style>' . "\n";
+}
+add_action( 'login_enqueue_scripts', 'direktolog_login_logo' );
+add_filter( 'login_headerurl', function () { return home_url( '/' ); } );
+add_filter( 'login_headertext', function () { return esc_html( direktolog_option( 'brand' ) ); } );
+
+/* -------------------------------------------------------------------------
+ * Cleaner, faster pages: no emoji script, no generator tag, no unused block / global styles on the landing pages.
+ * ---------------------------------------------------------------------- */
+function direktolog_cleanup() {
+    remove_action( 'wp_head', 'print_emoji_detection_script', 7 );
+    remove_action( 'wp_print_styles', 'print_emoji_styles' );
+    remove_action( 'admin_print_scripts', 'print_emoji_detection_script' );
+    remove_action( 'admin_print_styles', 'print_emoji_styles' );
+    remove_action( 'wp_head', 'wp_generator' );
+    remove_action( 'wp_head', 'rsd_link' );
+    remove_action( 'wp_head', 'wlwmanifest_link' );
+    remove_action( 'wp_head', 'wp_shortlink_wp_head', 10 );
+    remove_action( 'wp_head', 'wp_oembed_add_discovery_links' );
+    remove_action( 'wp_head', 'rest_output_link_wp_head', 10 );
+    remove_action( 'template_redirect', 'rest_output_link_header', 11 );
+    remove_action( 'wp_head', 'feed_links_extra', 3 );
+    /* Global (block theme) styles are not used by this classic theme. */
+    remove_action( 'wp_enqueue_scripts', 'wp_enqueue_global_styles' );
+    remove_action( 'wp_footer', 'wp_enqueue_global_styles', 1 );
+    remove_action( 'wp_body_open', 'wp_global_styles_render_svg_filters' );
+}
+add_action( 'init', 'direktolog_cleanup' );
+
+function direktolog_trim_styles() {
+    if ( direktolog_is_home() || direktolog_hidden_page() ) {
+        foreach ( array( 'wp-block-library', 'wp-block-library-theme', 'global-styles', 'classic-theme-styles' ) as $handle ) {
+            wp_dequeue_style( $handle );
+        }
+    }
+}
+add_action( 'wp_enqueue_scripts', 'direktolog_trim_styles', 100 );
+
+/* -------------------------------------------------------------------------
+ * Caching: hosting CDNs and cache plugins often keep HTML for days. Pages that depend on the visitor's language
+ * (the plain address "/", the legal pages) must never be shared between visitors; the /ru/ /hy/ /az/ addresses are
+ * the same for everyone, so a short shared cache is fine. Hidden pages already send "no-store".
+ * ---------------------------------------------------------------------- */
+function direktolog_cache_headers() {
+    if ( is_admin() || is_user_logged_in() || headers_sent() ) {
+        return;
+    }
+    /* Cache plugins and hosting page caches (LiteSpeed, WP Rocket ...) ignore the headers below. Pages that differ per visitor
+       (language by cookie / browser, a form with a one-day nonce) tell them to keep out. */
+    if ( ! direktolog_path_lang() || direktolog_hidden_page() || direktolog_is_ios() ) {
+        if ( ! defined( 'DONOTCACHEPAGE' ) ) {
+            define( 'DONOTCACHEPAGE', true );
+        }
+        if ( ! headers_sent() ) {
+            header( 'X-LiteSpeed-Cache-Control: no-cache' );
+        }
+    }
+    if ( direktolog_hidden_page() || direktolog_is_ios() ) {
+        return; /* hidden pages and the iPhone page (it has a form with a nonce) send their own no-store headers */
+    }
+    if ( direktolog_path_lang() ) {
+        header( 'Cache-Control: public, max-age=0, s-maxage=600, must-revalidate' );
+    } else {
+        header( 'Cache-Control: private, no-cache, max-age=0, must-revalidate' );
+        header( 'Vary: Cookie, Accept-Language', false );
+    }
+}
+add_action( 'template_redirect', 'direktolog_cache_headers', 20 );
+
+/* -------------------------------------------------------------------------
+ * A landing site has no blog: author, date, category, tag and search pages are sent to the home page (visitors only),
+ * and the user list is not exposed (the login name would otherwise leak through ?author=1 and the REST API).
+ * ---------------------------------------------------------------------- */
+function direktolog_redirect_archives() {
+    if ( is_user_logged_in() ) {
+        return;
+    }
+    if ( is_author() || is_date() || is_category() || is_tag() || is_tax() || is_search() || is_attachment() ) {
+        wp_safe_redirect( home_url( '/' ), 301 );
+        exit;
+    }
+}
+add_action( 'template_redirect', 'direktolog_redirect_archives', 1 );
+
+add_filter(
+    'rest_endpoints',
+    function ( $endpoints ) {
+        if ( ! is_user_logged_in() ) {
+            unset( $endpoints['/wp/v2/users'], $endpoints['/wp/v2/users/(?P<id>[\d]+)'] );
+        }
+        return $endpoints;
+    }
+);
+
+/* The sitemap lists only the landing pages and legal pages: no blog posts, categories or user pages. */
+add_filter(
+    'wp_sitemaps_post_types',
+    function ( $types ) {
+        unset( $types['post'] );
+        return $types;
+    }
+);
+add_filter(
+    'wp_sitemaps_add_provider',
+    function ( $provider, $name ) {
+        return in_array( $name, array( 'users', 'taxonomies' ), true ) ? false : $provider;
+    },
+    10,
+    2
+);
+
+/* The plain "/" points its canonical at /ru/ (unless the owner set an own canonical), so the sitemap lists the language
+   addresses instead of it: neither the "latest posts" home entry nor a static front page is listed then. */
+add_filter(
+    'wp_sitemaps_posts_show_on_front_entry',
+    function ( $show ) {
+        return direktolog_option( 'canonical' ) ? $show : false;
+    }
+);
+add_filter(
+    'wp_sitemaps_posts_query_args',
+    function ( $args, $post_type ) {
+        $front = (int) get_option( 'page_on_front' );
+        if ( 'page' === $post_type && $front && ! direktolog_option( 'canonical' ) ) {
+            $args['post__not_in'] = array_merge( isset( $args['post__not_in'] ) ? (array) $args['post__not_in'] : array(), array( $front ) );
+        }
+        return $args;
+    },
+    10,
+    2
+);
+
+/* Basic security headers for every public page. */
+function direktolog_security_headers() {
+    if ( is_admin() || headers_sent() ) {
+        return;
+    }
+    header( 'X-Content-Type-Options: nosniff' );
+    header( 'Referrer-Policy: strict-origin-when-cross-origin' );
+    header( 'X-Frame-Options: SAMEORIGIN' );
+    header( 'Permissions-Policy: camera=(), microphone=(), geolocation=(), payment=()' );
+}
+add_action( 'send_headers', 'direktolog_security_headers' );
+
+/* The sitemap (/wp-sitemap.xml) also lists the three language addresses. The hidden pages are never listed. */
+function direktolog_sitemap_register() {
+    if ( ! class_exists( 'WP_Sitemaps_Provider' ) || ! function_exists( 'wp_register_sitemap_provider' ) ) {
+        return;
+    }
+    require_once DIREKTOLOG_DIR . '/inc/sitemap.php';
+    wp_register_sitemap_provider( 'direktolog', new Direktolog_Sitemap_Provider() );
+}
+add_action( 'init', 'direktolog_sitemap_register', 20 );
+
+/* -------------------------------------------------------------------------
+ * First-run setup (when the theme is activated)
+ * Fills only what is still at the WordPress default, so nothing the owner chose is overwritten.
+ * ---------------------------------------------------------------------- */
+function direktolog_first_run() {
+    /* Pretty addresses are required for /az/, /download/ and /support/. */
+    if ( '' === (string) get_option( 'permalink_structure' ) ) {
+        global $wp_rewrite;
+        /* Through WP_Rewrite, so the flush below already builds the pretty rules (and writes .htaccess) instead of the plain ones. */
+        if ( isset( $wp_rewrite ) && is_object( $wp_rewrite ) && method_exists( $wp_rewrite, 'set_permalink_structure' ) ) {
+            $wp_rewrite->set_permalink_structure( '/%postname%/' );
+        } else {
+            update_option( 'permalink_structure', '/%postname%/' );
+        }
+    }
+    /* The default tagline ("Just another WordPress site") would leak into search snippets. */
+    if ( in_array( (string) get_option( 'blogdescription' ), array( 'Just another WordPress site', 'Просто ещё один сайт на WordPress' ), true ) ) {
+        update_option( 'blogdescription', '' );
+    }
+    if ( '' === trim( (string) get_option( 'blogname' ) ) || 'WordPress' === get_option( 'blogname' ) ) {
+        update_option( 'blogname', direktolog_option( 'brand' ) );
+    }
+    /* A landing page has no comments. */
+    update_option( 'default_comment_status', 'closed' );
+    update_option( 'default_ping_status', 'closed' );
+    delete_option( 'direktolog_rewrite_v' );
+    flush_rewrite_rules( true );
+    update_option( 'direktolog_rewrite_v', DIREKTOLOG_VERSION );
+}
+add_action( 'after_switch_theme', 'direktolog_first_run' );
+
+/* -------------------------------------------------------------------------
+ * SEO: title, description, Open Graph, hreflang, structured data
+ * ---------------------------------------------------------------------- */
+
+function direktolog_document_title( $title ) {
+    if ( direktolog_is_ios() ) {
+        return direktolog_copy_value( 'ios_title' );
+    }
+    if ( direktolog_is_home() && ! direktolog_hidden_page() ) {
+        /* A title typed for this language (Тексты) wins over the one global title, which wins over the built-in one. */
+        $own    = direktolog_text_override( direktolog_lang(), 'seo_title' );
+        $custom = direktolog_option( 'seo_title' );
+        return null !== $own ? $own : ( $custom ? $custom : direktolog_copy_value( 'seo_title' ) );
+    }
+    return $title;
+}
+/* WordPress prints a title returned from this filter as it is, so it is escaped here (the meta tags escape the plain value themselves). */
+add_filter( 'pre_get_document_title', function ( $title ) { return esc_html( direktolog_document_title( $title ) ); } );
+
+function direktolog_head_meta() {
+    $ios = direktolog_is_ios();
+    if ( ! $ios && ( ! direktolog_is_home() || direktolog_hidden_page() ) ) {
+        return;
+    }
+    $title     = direktolog_document_title( '' );
+    $desc      = $ios ? direktolog_copy_value( 'ios_desc' ) : ( null !== direktolog_text_override( direktolog_lang(), 'seo_desc' ) ? direktolog_text_override( direktolog_lang(), 'seo_desc' ) : ( direktolog_option( 'seo_desc' ) ? direktolog_option( 'seo_desc' ) : direktolog_copy_value( 'seo_desc' ) ) );
+    /* A custom canonical (Директолог → SEO) only applies to the plain home page; every language address keeps its own, as the hreflang tags promise. */
+    $canonical = $ios ? home_url( '/' . direktolog_lang() . '/ios/' ) : ( ( direktolog_option( 'canonical' ) && ! direktolog_path_lang() ) ? direktolog_option( 'canonical' ) : home_url( '/' . direktolog_lang() . '/' ) );
+    $own_image = (bool) direktolog_option( 'og_image' );
+    $image     = $own_image ? direktolog_option( 'og_image' ) : DIREKTOLOG_URI . '/assets/brand/og-image.jpg';
+    $locales   = array( 'ru' => 'ru_RU', 'hy' => 'hy_AM', 'az' => 'az_AZ' );
+    /* x-default points at the address the plain "/" is canonical to (the Russian page, or the owner's own canonical), never at a URL that canonicalises elsewhere. */
+    $x_default = $ios ? home_url( '/ru/ios/' ) : ( direktolog_option( 'canonical' ) ? direktolog_option( 'canonical' ) : home_url( '/ru/' ) );
+
+    remove_action( 'wp_head', 'rel_canonical' ); /* WordPress would print a second canonical when a static front page is set */
+    echo '<meta name="description" content="' . esc_attr( $desc ) . '">' . "\n";
+    echo '<meta property="og:site_name" content="' . esc_attr( direktolog_option( 'brand' ) ) . '">' . "\n";
+    echo '<meta property="og:locale" content="' . esc_attr( $locales[ direktolog_lang() ] ) . '">' . "\n";
+    echo '<link rel="canonical" href="' . esc_url( $canonical ) . '">' . "\n";
+    foreach ( array_keys( direktolog_languages() ) as $code ) {
+        echo '<link rel="alternate" hreflang="' . esc_attr( $code ) . '" href="' . dl_lang_url( $code ) . '">' . "\n";
+    }
+    echo '<link rel="alternate" hreflang="x-default" href="' . esc_url( $x_default ) . '">' . "\n";
+    echo '<meta property="og:type" content="website">' . "\n";
+    echo '<meta property="og:title" content="' . esc_attr( $title ) . '">' . "\n";
+    echo '<meta property="og:description" content="' . esc_attr( $desc ) . '">' . "\n";
+    echo '<meta property="og:url" content="' . esc_url( $canonical ) . '">' . "\n";
+    echo '<meta property="og:image" content="' . esc_url( $image ) . '">' . "\n";
+    if ( ! $own_image ) {
+        echo '<meta property="og:image:width" content="1200">' . "\n" . '<meta property="og:image:height" content="630">' . "\n";
+    }
+    echo '<meta name="twitter:card" content="summary_large_image">' . "\n";
+    echo '<meta name="twitter:title" content="' . esc_attr( $title ) . '">' . "\n";
+    echo '<meta name="twitter:description" content="' . esc_attr( $desc ) . '">' . "\n";
+    echo '<meta name="twitter:image" content="' . esc_url( $image ) . '">' . "\n";
+
+    if ( $ios ) {
+        return; /* no app structured data: the iPhone app is not released yet */
+    }
+
+    $schema = array(
+        '@context'            => 'https://schema.org',
+        '@type'               => 'MobileApplication',
+        'name'                => direktolog_option( 'brand' ),
+        'operatingSystem'     => 'ANDROID',
+        'applicationCategory' => 'BusinessApplication',
+        'description'         => $desc,
+    );
+    $target = direktolog_download_target();
+    if ( 'file' === $target['mode'] ) {
+        $schema['downloadUrl'] = esc_url_raw( $target['url'] ); /* Only a direct link to the file; a link to another page or the "#top" placeholder is skipped. */
+    }
+    echo '<script type="application/ld+json">' . wp_json_encode( $schema, JSON_UNESCAPED_SLASHES | JSON_UNESCAPED_UNICODE | JSON_HEX_TAG ) . '</script>' . "\n";
+}
+add_action( 'wp_head', 'direktolog_head_meta', 2 );
+
+function direktolog_body_classes( $classes ) {
+    $classes[] = 'lang-' . sanitize_html_class( direktolog_lang() );
+    if ( direktolog_path_lang() ) {
+        $classes[] = 'lang-from-path';
+    }
+    if ( direktolog_is_ios() ) {
+        $classes[] = 'is-ios';
+    }
+    if ( direktolog_is_home() && ! direktolog_hidden_page() && ! direktolog_is_ios() ) {
+        $classes[] = 'is-landing';
+    }
+    if ( direktolog_hidden_page() ) {
+        $classes[] = 'is-hidden-page';
+        $classes[] = 'is-' . direktolog_hidden_page();
+    }
+    return $classes;
+}
+add_filter( 'body_class', 'direktolog_body_classes' );
+
+/* -------------------------------------------------------------------------
+ * Hidden pages: /download (install guide) and /support (fixes + contact form).
+ * They have no WordPress page behind them, so they cannot show up in menus, search or sitemaps,
+ * and they are sent with noindex. Open them by typing the address or through a redirect / ad link.
+ * ---------------------------------------------------------------------- */
+
+/** 'download', 'support' or '' for every other request. */
+function direktolog_hidden_page() {
+    if ( direktolog_qv( 'direktolog_download' ) ) {
+        return 'download';
+    }
+    if ( direktolog_qv( 'direktolog_support' ) ) {
+        return 'support';
+    }
+    return '';
+}
+
+function direktolog_is_download() {
+    return 'download' === direktolog_hidden_page();
+}
+
+function direktolog_is_support() {
+    return 'support' === direktolog_hidden_page();
+}
+
+/** The public "coming soon on iPhone" page: /ios/, /ru/ios/, /hy/ios/, /az/ios/. Unlike the hidden pages it is indexable. */
+function direktolog_is_ios() {
+    return isset( $GLOBALS['wp_query'] ) && (bool) direktolog_qv( 'direktolog_ios' );
+}
+
+/** True for /ru/, /hy/, /az/ (the home page in a fixed language, used as the ad landing address). */
+function direktolog_is_langhome() {
+    return isset( $GLOBALS['wp_query'] ) && (bool) direktolog_path_lang() && ! direktolog_hidden_page() && ! direktolog_is_ios();
+}
+
+/** The landing page: the normal front page or a language address. */
+function direktolog_is_home() {
+    return is_front_page() || direktolog_is_langhome();
+}
+
+function direktolog_hidden_rewrite() {
+    /* Language addresses: example.com/az/  example.com/az/download/  example.com/az/support/ */
+    add_rewrite_rule( '^(ru)/?$', 'index.php?direktolog_lang=$matches[1]', 'top' );
+    add_rewrite_rule( '^(ru)/(download|support)/?$', 'index.php?direktolog_lang=$matches[1]&direktolog_$matches[2]=1', 'top' );
+    add_rewrite_rule( '^download/?$', 'index.php?direktolog_download=1', 'top' );
+    add_rewrite_rule( '^support/?$', 'index.php?direktolog_support=1', 'top' );
+    add_rewrite_rule( '^(ru)/ios/?$', 'index.php?direktolog_lang=$matches[1]&direktolog_ios=1', 'top' );
+    add_rewrite_rule( '^ios/?$', 'index.php?direktolog_ios=1', 'top' );
+}
+add_action( 'init', 'direktolog_hidden_rewrite' );
+
+/* Rewrite rules are flushed once per theme version, so the addresses work right after an update.
+   Late priority: every other plugin has registered its own rules by then, so none of them is lost in the flush. */
+function direktolog_rewrite_flush_once() {
+    if ( get_option( 'direktolog_rewrite_v' ) !== DIREKTOLOG_VERSION ) {
+        flush_rewrite_rules( false );
+        update_option( 'direktolog_rewrite_v', DIREKTOLOG_VERSION );
+    }
+}
+add_action( 'init', 'direktolog_rewrite_flush_once', 99 );
+
+function direktolog_hidden_query_vars( $vars ) {
+    $vars[] = 'direktolog_lang';
+    $vars[] = 'direktolog_download';
+    $vars[] = 'direktolog_support';
+    $vars[] = 'direktolog_ios';
+    return $vars;
+}
+add_filter( 'query_vars', 'direktolog_hidden_query_vars' );
+
+function direktolog_hidden_template( $template ) {
+    if ( direktolog_is_ios() ) {
+        return DIREKTOLOG_DIR . '/template-ios.php';
+    }
+    $page = direktolog_hidden_page();
+    if ( $page ) {
+        return DIREKTOLOG_DIR . '/template-' . $page . '.php';
+    }
+    return direktolog_is_langhome() ? DIREKTOLOG_DIR . '/front-page.php' : $template;
+}
+add_filter( 'template_include', 'direktolog_hidden_template' );
+
+/* The request is rewritten to index.php, which WordPress treats as the blog home. Undo that so the home-page SEO tags are not printed. */
+function direktolog_hidden_prepare() {
+    if ( direktolog_is_ios() ) {
+        /* iPhone page: indexable, but it holds a form with a nonce, so it is never cached. */
+        global $wp_query;
+        $wp_query->is_home = false;
+        $wp_query->is_404  = false;
+        status_header( 200 );
+        nocache_headers();
+        return;
+    }
+    if ( direktolog_is_langhome() ) {
+        /* Language landing page: a normal, indexable page. */
+        global $wp_query;
+        $wp_query->is_404 = false;
+        status_header( 200 );
+        return;
+    }
+    if ( ! direktolog_hidden_page() ) {
+        return;
+    }
+    global $wp_query;
+    $wp_query->is_home = false;
+    $wp_query->is_404  = false;
+    status_header( 200 );
+    header( 'X-Robots-Tag: noindex, nofollow, noarchive', true );
+    nocache_headers();
+}
+add_action( 'wp', 'direktolog_hidden_prepare' );
+
+function direktolog_hidden_robots( $robots ) {
+    if ( is_404() ) {
+        $robots['noindex'] = true;
+    }
+    if ( direktolog_hidden_page() ) {
+        $robots['noindex']   = true;
+        $robots['nofollow']  = true;
+        $robots['noarchive'] = true;
+        unset( $robots['max-image-preview'] );
+    }
+    return $robots;
+}
+add_filter( 'wp_robots', 'direktolog_hidden_robots' );
+
+function direktolog_hidden_title( $title ) {
+    $page = direktolog_hidden_page();
+    if ( 'download' === $page ) {
+        return esc_html( direktolog_copy_value( 'dl_title' ) ); /* WordPress prints this title as it is */
+    }
+    if ( 'support' === $page ) {
+        return esc_html( direktolog_copy_value( 'sp_title' ) );
+    }
+    if ( is_404() ) {
+        return esc_html( direktolog_copy_value( 'e404_t' ) . ' — ' . direktolog_option( 'brand' ) );
+    }
+    return $title;
+}
+add_filter( 'pre_get_document_title', 'direktolog_hidden_title', 20 );
+
+/* Last line of defence for sites without the wp_robots filter (WordPress < 5.7). */
+function direktolog_hidden_meta() {
+    if ( direktolog_hidden_page() ) {
+        echo '<meta name="robots" content="noindex, nofollow, noarchive">' . "\n";
+    }
+}
+add_action( 'wp_head', 'direktolog_hidden_meta', 1 );
+
+require_once DIREKTOLOG_DIR . '/inc/support.php';
+require_once DIREKTOLOG_DIR . '/inc/ios.php';

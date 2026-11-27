@@ -1,0 +1,559 @@
+(function () {
+  'use strict';
+
+  /* The header marks the page "js" at once; if this file is late (slow in-app browser, a cache plugin that delays scripts)
+     a watchdog there removes the mark so nothing stays hidden. When the script does run, the mark is set (again). */
+  document.documentElement.classList.add('js', 'dl-ready');
+
+  var config = window.direktologConfig || {};
+  var ALLOWED_LANGS = ['ru']; /* добавьте коды языков, когда они появятся в теме */
+
+  function setCookie(name, value, days) {
+    var expires = new Date(Date.now() + days * 864e5).toUTCString();
+    document.cookie = name + '=' + encodeURIComponent(value) + '; expires=' + expires + '; path=/; SameSite=Lax';
+  }
+  function getCookie(name) {
+    var match = document.cookie.match(new RegExp('(?:^|; )' + name + '=([^;]*)'));
+    return match ? decodeURIComponent(match[1]) : '';
+  }
+
+  /* Header: gets a glass background once the page scrolls. On phones it also tucks away while you scroll down
+     (more room for the content) and comes back as soon as you scroll up, at the top of the page, or while the language menu is open. */
+  function initHeader() {
+    var header = document.querySelector('[data-header]');
+    if (!header) return;
+    var phone = window.matchMedia ? window.matchMedia('(max-width: 640px)') : { matches: false };
+    var lang = header.querySelector('[data-lang]');
+    var lastY = Math.max(0, window.scrollY);
+    function show() { header.classList.remove('is-hidden'); }
+    function update() {
+      var y = window.scrollY;
+      header.classList.toggle('is-scrolled', y > 8);
+      if (!phone.matches || y <= 80 || (lang && lang.hasAttribute('open'))) { show(); lastY = Math.max(0, y); return; }
+      /* Rubber-band overscroll at the bottom of the page must not flip the header. */
+      if (y + window.innerHeight >= document.documentElement.scrollHeight - 2) return;
+      var dy = y - lastY;
+      if (Math.abs(dy) < 7) return;
+      header.classList.toggle('is-hidden', dy > 0);
+      lastY = y;
+    }
+    update();
+    window.addEventListener('scroll', update, { passive: true });
+    window.addEventListener('resize', function () { if (!phone.matches) show(); });
+    if (lang) lang.addEventListener('toggle', function () { if (lang.hasAttribute('open')) show(); });
+  }
+
+  /* Language menu: remember the choice, close on outside click. */
+  function initLanguage() {
+    /* Opened through /az/, /hy/ or /ru/: remember it, so the legal pages and later visits stay in the same language. */
+    if (document.body.classList.contains('lang-from-path') && ALLOWED_LANGS.indexOf(document.documentElement.lang) !== -1) setCookie('direktolog_lang', document.documentElement.lang, 365);
+    var lang = document.querySelector('[data-lang]');
+    if (!lang) return;
+    lang.querySelectorAll('[data-lang-choice]').forEach(function (link) {
+      link.addEventListener('click', function () {
+        var code = link.getAttribute('data-lang-choice');
+        if (ALLOWED_LANGS.indexOf(code) !== -1) setCookie('direktolog_lang', code, 365);
+      });
+    });
+    function close() { lang.removeAttribute('open'); }
+    /* pointerdown as well as click: iOS Safari does not send click for a tap on a non-clickable area. */
+    ['click', 'pointerdown'].forEach(function (type) {
+      document.addEventListener(type, function (event) { if (!lang.contains(event.target)) close(); }, { passive: true });
+    });
+    lang.addEventListener('keydown', function (event) {
+      if (event.key === 'Escape' && lang.hasAttribute('open')) {
+        close();
+        var summary = lang.querySelector('summary');
+        if (summary) summary.focus();
+      }
+    });
+    /* Tabbing out of the menu closes it. */
+    lang.addEventListener('focusout', function (event) {
+      if (event.relatedTarget && !lang.contains(event.relatedTarget)) close();
+    });
+  }
+
+  /*
+   * Before/after slider. Behaviour follows 21st.dev "Side By Side Slide":
+   * the divider springs toward the cursor on hover and returns to the middle on leave.
+   * Touch: drag. Keyboard / screen readers: the hidden range input.
+   */
+  function initCompare() {
+    var box = document.querySelector('[data-compare]');
+    if (!box) return;
+    var range = box.querySelector('.compare-range');
+    var HOME = 50, STIFFNESS = 300, DAMPING = 30;
+    var target = HOME, current = HOME, velocity = 0, last = 0, raf = 0;
+    var reduce = window.matchMedia && window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+    var fromRange = false; /* while the range input (keyboard, touch drag) drives the slider, its value is not written back */
+
+    function paint() {
+      box.style.setProperty('--pos', current.toFixed(2) + '%');
+      if (!fromRange) range.value = Math.round(current);
+    }
+    function step(now) {
+      var dt = Math.min((now - last) / 1000, 0.032);
+      last = now;
+      var force = -STIFFNESS * (current - target) - DAMPING * velocity;
+      velocity += force * dt;
+      current += velocity * dt;
+      paint();
+      if (Math.abs(velocity) < 0.02 && Math.abs(current - target) < 0.05) {
+        current = target; velocity = 0; paint(); raf = 0;
+        return;
+      }
+      raf = requestAnimationFrame(step);
+    }
+    function moveTo(value) {
+      target = Math.max(0, Math.min(100, value));
+      if (reduce) { current = target; paint(); return; }
+      if (!raf) { last = performance.now(); raf = requestAnimationFrame(step); }
+    }
+    function pct(event) {
+      var rect = box.getBoundingClientRect();
+      return ((event.clientX - rect.left) / rect.width) * 100;
+    }
+
+    /* Mouse: the divider follows the cursor. Touch is handled by the range input itself (drag or tap),
+       so a finger that starts a vertical scroll over the photo does not jump the divider. */
+    box.addEventListener('pointermove', function (event) {
+      if (event.pointerType === 'mouse') { fromRange = false; moveTo(pct(event)); }
+    });
+    box.addEventListener('pointerdown', function (event) {
+      if (event.pointerType === 'mouse') { fromRange = false; moveTo(pct(event)); }
+    });
+    box.addEventListener('pointerleave', function (event) {
+      if (event.pointerType === 'mouse') { fromRange = false; moveTo(HOME); }
+    });
+    range.addEventListener('input', function () {
+      fromRange = true;
+      moveTo(Number(range.value));
+    });
+    range.addEventListener('keydown', function (event) {
+      /* Keyboard steps land at once, without the spring lag. */
+      if (/^(Arrow|Home|End|Page)/.test(event.key)) { velocity = 0; }
+    });
+    range.addEventListener('keyup', function () { current = target = Number(range.value); velocity = 0; paint(); });
+    paint();
+  }
+
+  /* Mobile sticky download bar: visible once the hero button leaves the screen. */
+  function initDock() {
+    var dock = document.querySelector('[data-dock]');
+    var hero = document.querySelector('[data-hero-cta]');
+    var final = document.querySelector('[data-final]');
+    var footer = document.querySelector('.site-footer');
+    if (!dock || !hero || !('IntersectionObserver' in window)) return;
+    var heroOut = false;
+    var finalIn = false;
+    var footerIn = false;
+    function render() {
+      var show = heroOut && !finalIn && !footerIn;
+      dock.classList.toggle('is-visible', show);
+      dock.setAttribute('aria-hidden', show ? 'false' : 'true');
+      dock.querySelector('a').tabIndex = show ? 0 : -1;
+      document.body.classList.toggle('has-dock', show);
+    }
+    /* When several changes are delivered at once, the last one is the current state. */
+    function latest(entries) { return entries[entries.length - 1]; }
+    new IntersectionObserver(function (entries) {
+      var e = latest(entries);
+      heroOut = !e.isIntersecting && e.boundingClientRect.top < 0;
+      render();
+    }).observe(hero);
+    if (final) {
+      new IntersectionObserver(function (entries) {
+        finalIn = latest(entries).isIntersecting;
+        render();
+      }, { threshold: 0.35 }).observe(final);
+    }
+    /* The footer has nothing to download: the bar steps aside so it never sits on the iPhone button. */
+    if (footer) {
+      new IntersectionObserver(function (entries) {
+        footerIn = latest(entries).isIntersecting;
+        render();
+      }).observe(footer);
+    }
+  }
+
+  /* Conversion events for Meta Pixel / Google tag (only present after consent). */
+  /* A button that leads to another page can carry the ad tags the visitor arrived with (utm_*, fbclid ...), when the owner switched it on. */
+  var AD_TAGS = /^(utm_[a-z0-9_]+|fbclid|gclid|gbraid|wbraid|ttclid|yclid|msclkid|ad_id|adset_id|campaign_id|placement|site_source_name)$/i;
+  function passAdTags(link) {
+    if (!link.hasAttribute('data-pass-utm') || !window.URLSearchParams || !window.URL) return;
+    try {
+      var url = new URL(link.href, window.location.href), changed = false;
+      new URLSearchParams(window.location.search).forEach(function (value, key) {
+        if (AD_TAGS.test(key) && !url.searchParams.has(key)) { url.searchParams.set(key, value); changed = true; }
+      });
+      if (changed) link.href = url.href;
+    } catch (e) {}
+  }
+
+  function initTracking() {
+    document.querySelectorAll('[data-download]').forEach(function (link) {
+      passAdTags(link); /* now, so that "open in new tab" and a long press carry the tags too */
+      link.addEventListener('click', function (event) {
+        passAdTags(link);
+        /* No download link set yet (the button only scrolls up): not a lead, nothing is counted. */
+        if ((link.getAttribute('href') || '').charAt(0) === '#') return;
+        var place = link.getAttribute('data-download');
+        var hasFb = typeof window.fbq === 'function', hasG = typeof window.gtag === 'function';
+        var hasYm = !!config.ym && typeof window.ym === 'function'; /* Яндекс.Метрика (запускается после согласия на cookies) */
+        /* A button that leaves for another page in this same tab waits a moment, so the event is sent before the page unloads. */
+        var leaves = (hasFb || hasG || hasYm) && !link.hasAttribute('download') && link.target !== '_blank' &&
+          !event.defaultPrevented && event.button === 0 && !event.ctrlKey && !event.metaKey && !event.shiftKey && !event.altKey;
+        var gone = false;
+        function go() { if (!gone) { gone = true; window.location.href = link.href; } }
+        if (leaves) { event.preventDefault(); setTimeout(go, 350); }
+        if (hasFb) {
+          window.fbq('track', 'Lead', { content_name: 'app_download', content_category: place });
+        }
+        if (hasYm) {
+          /* Цель «app_download» в Метрике; callback — ссылка откроется, как только событие отправлено (не позже 350 мс). */
+          try { window.ym(config.ym, 'reachGoal', 'app_download', { place: place }, leaves ? go : undefined); } catch (e) {}
+        }
+        if (hasG) {
+          var params = { place: place };
+          if (leaves) { params.event_callback = go; params.event_timeout = 350; }
+          window.gtag('event', 'app_download', params);
+        }
+      });
+    });
+  }
+
+  /* Tracker cookies set by Meta Pixel and Google tag: removed when the visitor withdraws consent. */
+  function dropTrackerCookies() {
+    var host = window.location.hostname, parts = host.split('.'), domains = [''];
+    for (var i = 0; i < parts.length - 1; i++) domains.push('; domain=.' + parts.slice(i).join('.'));
+    document.cookie.split(';').forEach(function (pair) {
+      var name = pair.split('=')[0].trim();
+      if (!/^(_fbp|_fbc|_ga|_ga_.+|_gid|_gat.*|_gcl_.+|_ym_.+|_ymab_param|yandexuid|yuidss|ymex|yabs-sid|_yasc|i|ys|gdpr|is_gdpr|is_gdpr_b|cmp\d+)$/.test(name)) return;
+      domains.forEach(function (d) { document.cookie = name + '=; expires=Thu, 01 Jan 1970 00:00:00 GMT; path=/' + d; });
+    });
+  }
+
+  /* Cookie consent: the trackers are started in the browser after "yes" (no reload, so a form page is never re-sent).
+     The footer link lets people change their mind. */
+  function initConsent() {
+    var banner = document.querySelector('[data-consent]');
+    if (!banner) return;
+    var accept = banner.querySelector('[data-consent-accept]');
+    var reject = banner.querySelector('[data-consent-reject]');
+    var wasYes = getCookie('direktolog_consent') === 'yes';
+    if (!getCookie('direktolog_consent')) banner.hidden = false;
+    if (accept) accept.addEventListener('click', function () {
+      setCookie('direktolog_consent', 'yes', 180);
+      banner.hidden = true;
+      if (typeof window.direktologStartTracking === 'function') window.direktologStartTracking();
+      wasYes = true;
+    });
+    if (reject) reject.addEventListener('click', function () {
+      setCookie('direktolog_consent', 'no', 180);
+      banner.hidden = true;
+      dropTrackerCookies();
+      /* unload trackers that were already running; a GET of the same address, never a re-sent form */
+      if (wasYes) window.location.replace(window.location.pathname + window.location.search);
+    });
+    document.querySelectorAll('[data-consent-open]').forEach(function (btn) {
+      btn.addEventListener('click', function () { banner.hidden = false; });
+    });
+  }
+  /* Spring integrator (same feel as motion's spring: stiffness, damping, mass). */
+  function spring(from, to, cfg, onUpdate, onDone) {
+    var x = from, v = 0, last = performance.now(), id = 0, cancelled = false;
+    function frame(now) {
+      if (cancelled) return;
+      var dt = Math.min((now - last) / 1000, 0.032);
+      last = now;
+      v += (-cfg.stiffness * (x - to) - cfg.damping * v) / cfg.mass * dt;
+      x += v * dt;
+      if (Math.abs(v) < 0.5 && Math.abs(x - to) < 0.5) { onUpdate(to); onDone && onDone(); return; }
+      onUpdate(x);
+      id = requestAnimationFrame(frame);
+    }
+    id = requestAnimationFrame(frame);
+    return function cancel() { cancelled = true; cancelAnimationFrame(id); };
+  }
+
+  /* FAQ accordion: single open item, spring height, keyboard navigation (21st.dev "Accordion"). */
+  function initAccordion() {
+    var root = document.querySelector('[data-accordion]');
+    if (!root) return;
+    var reduce = window.matchMedia && window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+    var cfg = { stiffness: 480, damping: 40, mass: 0.6 };
+    var items = Array.prototype.map.call(root.querySelectorAll('.acc-item'), function (item) {
+      return { btn: item.querySelector('.acc-btn'), panel: item.querySelector('.acc-panel'), stop: null };
+    });
+
+    function setOpen(entry, open, animate) {
+      var panel = entry.panel;
+      entry.btn.setAttribute('aria-expanded', String(open));
+      panel.classList.toggle('is-open', open);
+      if (open) { panel.removeAttribute('inert'); panel.removeAttribute('aria-hidden'); }
+      else { panel.setAttribute('inert', ''); panel.setAttribute('aria-hidden', 'true'); }
+      if (entry.stop) entry.stop();
+      var start = panel.getBoundingClientRect().height;
+      var end = open ? panel.scrollHeight : 0;
+      if (!animate || reduce) { panel.style.height = open ? 'auto' : '0px'; return; }
+      panel.style.height = start + 'px';
+      entry.stop = spring(start, end, cfg, function (h) { panel.style.height = Math.max(0, h) + 'px'; }, function () {
+        panel.style.height = open ? 'auto' : '0px';
+        entry.stop = null;
+      });
+    }
+
+    items.forEach(function (entry, index) {
+      entry.btn.addEventListener('click', function () {
+        var willOpen = entry.btn.getAttribute('aria-expanded') !== 'true';
+        items.forEach(function (other) {
+          if (other !== entry && other.btn.getAttribute('aria-expanded') === 'true') setOpen(other, false, true);
+        });
+        setOpen(entry, willOpen, true);
+      });
+      entry.btn.addEventListener('keydown', function (event) {
+        var next = -1;
+        if (event.key === 'ArrowDown') next = (index + 1) % items.length;
+        else if (event.key === 'ArrowUp') next = (index - 1 + items.length) % items.length;
+        else if (event.key === 'Home') next = 0;
+        else if (event.key === 'End') next = items.length - 1;
+        if (next >= 0) { event.preventDefault(); items[next].btn.focus(); }
+      });
+      setOpen(entry, index === 0, false);
+    });
+  }
+
+  /* Staggered entrance for the hero copy and the image fan. */
+  function initReveal() {
+    var items = document.querySelectorAll('[data-reveal]');
+    if (!items.length) return;
+    /* After the entrance finishes, drop the hook so hover transforms are never delayed. */
+    function settle(el) { setTimeout(function () { el.removeAttribute('data-reveal'); el.classList.remove('is-in'); el.style.removeProperty('--i'); }, 1800); }
+    if (!('IntersectionObserver' in window)) {
+      items.forEach(function (el) { el.classList.add('is-in'); settle(el); });
+      return;
+    }
+    /* On a phone the feature cards are a row you swipe sideways. A card that is still off to the side would stay invisible until it is
+       swiped in and then fade in under the finger, so the whole row is revealed at once, when the row itself comes into view. */
+    var swipeRows = window.matchMedia && window.matchMedia('(max-width: 640px)').matches;
+    function hostOf(el) {
+      var row = el.parentNode;
+      return swipeRows && row && row.matches && row.matches('.big-grid, .mini-grid') ? row : el;
+    }
+    function reveal(el) { el.classList.add('is-in'); settle(el); }
+    var io = new IntersectionObserver(function (entries) {
+      entries.forEach(function (entry) {
+        if (!entry.isIntersecting) return;
+        var host = entry.target;
+        if (host.hasAttribute('data-reveal')) reveal(host);
+        else [].forEach.call(host.children, function (child) { if (child.hasAttribute('data-reveal')) reveal(child); });
+        io.unobserve(host);
+      });
+    }, { rootMargin: '0px 0px -40px 0px' });
+    var seen = [];
+    items.forEach(function (el) {
+      var host = hostOf(el);
+      if (seen.indexOf(host) === -1) { seen.push(host); io.observe(host); }
+    });
+  }
+
+  /* Mouse parallax for the hero stage (fine pointers only). */
+  function initParallax() {
+    var stage = document.querySelector('[data-stage]');
+    var hero = document.querySelector('.hero');
+    if (!stage || !hero || !window.matchMedia('(hover: hover) and (pointer: fine)').matches) return;
+    if (window.matchMedia('(prefers-reduced-motion: reduce)').matches) return;
+    var raf = 0, tx = 0, ty = 0;
+    hero.addEventListener('pointermove', function (event) {
+      var rect = hero.getBoundingClientRect();
+      tx = ((event.clientX - rect.left) / rect.width - 0.5) * 2;
+      ty = ((event.clientY - rect.top) / rect.height - 0.5) * 2;
+      if (!raf) raf = requestAnimationFrame(function () {
+        stage.style.setProperty('--px', tx.toFixed(3));
+        stage.style.setProperty('--py', ty.toFixed(3));
+        raf = 0;
+      });
+    });
+    hero.addEventListener('pointerleave', function () {
+      stage.style.setProperty('--px', 0);
+      stage.style.setProperty('--py', 0);
+    });
+  }
+
+  /* Cursor-following glow on feature cards. */
+  function initSpotlight() {
+    document.querySelectorAll('[data-spot]').forEach(function (card) {
+      card.addEventListener('pointermove', function (event) {
+        var rect = card.getBoundingClientRect();
+        card.style.setProperty('--mx', (event.clientX - rect.left) + 'px');
+        card.style.setProperty('--my', (event.clientY - rect.top) + 'px');
+      });
+    });
+  }
+
+  /* /support form: prefill phone model and Android version when the browser tells us (Android only), block double submits. */
+  function initSupportForm() {
+    var form = document.querySelector('[data-support-form]');
+    if (!form) return;
+    /* The page came back with an error: move focus to the message so screen readers read it
+       (a message that is already on the page at load is not announced by itself). The keyboard does not pop up. */
+    var alertBox = form.querySelector('.sp-alert');
+    if (alertBox) { try { alertBox.focus({ preventScroll: true }); } catch (e) { alertBox.focus(); } }
+    var device = form.querySelector('[data-fill="device"]');
+    var android = form.querySelector('[data-fill="android"]');
+    /* A red "fill this in" message disappears as soon as the field has a value (typed or filled in automatically). */
+    function clearError(field) {
+      var wrap = field.closest ? field.closest('.has-error') : null;
+      var filled = field.type === 'checkbox' ? field.checked : String(field.value).trim() !== '';
+      if (filled && field.checkValidity && !field.checkValidity()) filled = false; /* e.g. an e-mail without "@" is still wrong */
+      if (filled && field.id === 'sp_desc' && String(field.value).trim().length < 10) filled = false;
+      if (!wrap || !filled) return;
+      wrap.classList.remove('has-error');
+      field.removeAttribute('aria-invalid');
+      var msg = wrap.querySelector('.sp-msg');
+      if (msg) msg.parentNode.removeChild(msg);
+    }
+    function fill(field, value) {
+      if (field && value && !field.value) { field.value = String(value).slice(0, 60); clearError(field); }
+    }
+    form.addEventListener('input', function (event) { clearError(event.target); });
+    form.addEventListener('change', function (event) { clearError(event.target); });
+    var ua = navigator.userAgent || '';
+    if (/Android/i.test(ua)) {
+      var m = ua.match(/Android\s([\d.]+);\s*([^)]+?)\)/);
+      if (m) {
+        fill(android, m[1].split('.')[0]);
+        if (m[2] && !/^K$/.test(m[2].trim())) fill(device, m[2].replace(/\sBuild\/.*$/, '').trim());
+      }
+      if (navigator.userAgentData && navigator.userAgentData.getHighEntropyValues) {
+        navigator.userAgentData.getHighEntropyValues(['model', 'platformVersion']).then(function (v) {
+          if (v.model) fill(device, v.model);
+          if (v.platformVersion) fill(android, String(v.platformVersion).split('.')[0]);
+        }).catch(function () {});
+      }
+    }
+    var submit = form.querySelector('button[type="submit"]');
+    form.addEventListener('submit', function () {
+      if (!submit || !form.checkValidity()) return;
+      setTimeout(function () { submit.disabled = true; submit.classList.add('is-busy'); }, 0);
+    });
+    /* Back button (the page comes from the browser cache): the button must not stay locked. */
+    window.addEventListener('pageshow', function () {
+      if (submit) { submit.disabled = false; submit.classList.remove('is-busy'); }
+    });
+  }
+
+  /* Blocks that are off screen stop their looping animations (saves battery and keeps scrolling smooth on phones). */
+  function initPause() {
+    if (!('IntersectionObserver' in window)) return;
+    var io = new IntersectionObserver(function (entries) {
+      entries.forEach(function (entry) { entry.target.classList.toggle('is-paused', !entry.isIntersecting); });
+    }, { rootMargin: '120px 0px' });
+    document.querySelectorAll('.hero, .ticker, .section, .site-footer').forEach(function (el) { io.observe(el); });
+  }
+
+  /* /ios page: phone carousel (auto-rotating screens, previous / next / pause, swipe), after the 21st.dev "Phone Mockups" component. */
+  function initIosCarousel() {
+    var phone = document.querySelector('[data-ios-carousel]');
+    var ctrl = document.querySelector('[data-ios-ctrl]');
+    if (!phone || !ctrl) return;
+    var slides = [].slice.call(phone.querySelectorAll('[data-slide]'));
+    var tools = phone.querySelectorAll('.ios-tools span');
+    var dots = ctrl.querySelectorAll('.ios-dots i');
+    var prev = ctrl.querySelector('[data-ios-prev]');
+    var next = ctrl.querySelector('[data-ios-next]');
+    var pauseBtn = ctrl.querySelector('[data-ios-pause]');
+    var DUR = 5000, index = 0, timer = 0, inView = true;
+    var reduce = window.matchMedia && window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+    var paused = reduce;
+    ctrl.style.setProperty('--dur', DUR + 'ms');
+
+    function schedule() {
+      clearTimeout(timer);
+      if (paused || !inView || document.hidden) return;
+      timer = setTimeout(function () { show(index + 1); }, DUR);
+      /* The progress dot restarts with the timer, so after a pause or scrolling away it never runs ahead. */
+      var dot = dots[index];
+      if (dot) { dot.classList.remove('is-active'); void dot.offsetWidth; dot.classList.add('is-active'); }
+    }
+    function show(i) {
+      index = (i + slides.length) % slides.length;
+      slides.forEach(function (s, n) {
+        s.classList.toggle('is-active', n === index);
+        s.setAttribute('aria-hidden', n === index ? 'false' : 'true');
+      });
+      dots.forEach(function (d, n) { d.classList.toggle('is-active', n === index); });
+      tools.forEach(function (t, n) { t.classList.toggle('is-on', n === index); });
+      schedule();
+    }
+    function setPaused(value) {
+      paused = value;
+      ctrl.classList.toggle('is-paused', paused);
+      /* One fixed name ("Stop the show") with a pressed state: a toggle that also renamed itself would be read as "Play, pressed". */
+      pauseBtn.setAttribute('aria-label', pauseBtn.getAttribute('data-label-pause'));
+      pauseBtn.setAttribute('aria-pressed', paused ? 'true' : 'false');
+      pauseBtn.setAttribute('title', pauseBtn.getAttribute(paused ? 'data-label-play' : 'data-label-pause'));
+      schedule();
+    }
+    if (prev) prev.addEventListener('click', function () { show(index - 1); });
+    if (next) next.addEventListener('click', function () { show(index + 1); });
+    if (pauseBtn) pauseBtn.addEventListener('click', function () { setPaused(!paused); });
+
+    /* Swipe on the phone. */
+    var startX = null;
+    phone.addEventListener('pointerdown', function (e) { startX = e.clientX; });
+    phone.addEventListener('pointerup', function (e) {
+      if (startX === null) return;
+      var dx = e.clientX - startX;
+      startX = null;
+      if (Math.abs(dx) > 40) show(index + (dx < 0 ? 1 : -1));
+    });
+    phone.addEventListener('pointercancel', function () { startX = null; });
+
+    /* Rotate only while the phone is on screen and the tab is visible. */
+    if ('IntersectionObserver' in window) {
+      new IntersectionObserver(function (entries) { inView = entries[entries.length - 1].isIntersecting; schedule(); }, { threshold: 0.25 }).observe(phone);
+    }
+    document.addEventListener('visibilitychange', schedule);
+    setPaused(paused);
+    show(0);
+  }
+
+  /* /ios page: launch progress. The line and the dot travel to the current step once the block scrolls into view. */
+  function initIosSteps() {
+    var el = document.querySelector('[data-ios-steps]');
+    if (!el) return;
+    if (!('IntersectionObserver' in window)) { el.classList.add('is-in'); return; }
+    var io = new IntersectionObserver(function (entries) {
+      if (entries[entries.length - 1].isIntersecting) { el.classList.add('is-in'); io.disconnect(); }
+    }, { threshold: 0.35 });
+    io.observe(el);
+  }
+
+  /* /ios page: count the e-mail sign-up once, on the "thank you" screen. */
+  function initIosForm() {
+    if (!document.querySelector('[data-ios-done]')) return;
+    /* Only right after a real sign-up: the server sets this short cookie with the redirect, so a bookmarked or shared
+       "?sent=1" address counts nothing. */
+    if (getCookie('direktolog_ios_done') !== '1') return;
+    try {
+      if (window.sessionStorage.getItem('direktolog_ios_lead')) return;
+    } catch (e) {}
+    var counted = false;
+    /* A custom event, not "Lead": the Android download ads optimise on "Lead", and iPhone sign-ups must not mix into it. */
+    if (typeof window.fbq === 'function') { window.fbq('trackCustom', 'IosWaitlist', { content_name: 'ios_waitlist', content_category: 'ios' }); counted = true; }
+    if (typeof window.gtag === 'function') { window.gtag('event', 'ios_waitlist', { place: 'ios' }); counted = true; }
+    if (config.ym && typeof window.ym === 'function') { try { window.ym(config.ym, 'reachGoal', 'ios_waitlist', { place: 'ios' }); counted = true; } catch (e) {} }
+    /* Remembered only when something was really counted: without cookie consent nothing is sent, and a later "yes" must still count the visit. */
+    if (counted) {
+      try { window.sessionStorage.setItem('direktolog_ios_lead', '1'); } catch (e) {}
+      document.cookie = 'direktolog_ios_done=; expires=Thu, 01 Jan 1970 00:00:00 GMT; path=/';
+    }
+  }
+
+  /* Each part starts on its own: if one fails on an unusual browser, the others (the cookie banner above all) still work. */
+  [initPause, initIosCarousel, initIosSteps, initIosForm, initSupportForm, initReveal, initParallax, initSpotlight, initAccordion,
+    initHeader, initLanguage, initCompare, initDock, initTracking, initConsent].forEach(function (start) {
+    try { start(); } catch (error) { if (window.console && console.error) console.error(error); }
+  });
+})();

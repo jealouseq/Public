@@ -1,0 +1,45 @@
+<!doctype html>
+<html lang="ru"><head><meta charset="utf-8">
+<title>Картинка для превью ссылки (1200×630)</title>
+<!-- Исходник картинки assets/brand/og-image.jpg. Поменяли название или тексты — запустите: node tools/make-brand.mjs -->
+<link rel="stylesheet" href="../../direktolog-theme/style.css">
+<style>
+html,body{margin:0;background:#06080d}
+body::after{display:none}
+.og{position:relative;width:1200px;height:630px;overflow:hidden;background:#06080d;isolation:isolate}
+.og .aurora{position:absolute;inset:0;z-index:-1}
+.og-copy{position:absolute;left:64px;top:64px;width:720px}
+.og-brand{display:flex;align-items:center;gap:14px;margin-bottom:40px;font-size:30px;font-weight:750;letter-spacing:-.03em}
+.og-brand .brand-mark{width:52px;height:52px;border-radius:16px}.og-brand .brand-mark svg{width:28px;height:28px}
+.og h1{max-width:none;margin:0;font-size:78px;line-height:1.02;text-align:left}
+.og-sub{margin:26px 0 0;color:#b9c5d6;font-size:28px;line-height:1.4;max-width:560px}
+.og-pill{display:inline-flex;margin-top:34px;padding:16px 30px;border-radius:99px;background:var(--grad-btn);font-size:26px;font-weight:700;box-shadow:0 14px 40px -10px rgba(34,201,255,.6)}
+.og .phone{--w:300px;position:absolute;left:auto;right:84px;top:50px;transform:rotate(4deg)!important;animation:none}
+.og .seq{opacity:1!important;max-height:none!important;transform:none!important;animation:none!important}
+.og .ap-push,.og .ap-scan{display:none!important}
+</style></head>
+<body><div class="og">
+<div class="aurora" aria-hidden="true"><i></i><i></i><i></i></div>
+<div class="og-copy">
+<div class="og-brand"><span class="brand-mark"><svg viewBox="0 0 24 24" fill="none"><path d="M12 3 5 5.8v5.5c0 4.5 2.9 8.2 7 9.7 4.1-1.5 7-5.2 7-9.7V5.8z" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"/><path d="m8.8 12 2.3 2.3 4.2-4.6" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"/></svg></span><span>Директолог</span></div>
+<h1>ИИ-директолог<br><span class="accent">прямо в телефоне</span></h1>
+<p class="og-sub">Следит за вашим Яндекс Директом 24/7 и не даёт сливать бюджет впустую</p>
+<span class="og-pill">Скачать приложение</span>
+</div>
+<div class="phone">
+                    <span class="phone-notch"></span>
+                    <div class="phone-screen">
+                            <div class="ap-status"><span>9:41</span><span class="ap-sys"><i></i><i></i><i></i><b></b></span></div>    <div class="ap-top"><span class="ap-logo brand-mark"><svg class="ic ic-shield" width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 3l7 3v5c0 4.5-3 8-7 10-4-2-7-5.5-7-10V6l7-3zM9 12l2 2 4-4"></path></svg></span><b>Директолог</b><span class="ap-bell"><svg class="ic ic-bell" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M18 9a6 6 0 0 0-12 0c0 6.5-2.5 8-2.5 8h17S18 15.5 18 9M10.3 20.5a2 2 0 0 0 3.4 0"></path></svg><i></i></span></div>    <div class="ap-feed">
+        <i class="ap-scan"></i>
+        <div class="ap-day">Сегодня</div>
+        <div class="seq seq-2"><div class="ap-card tone-bad"><div class="ap-card-h"><span class="ap-ic"><svg class="ic ic-ban" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 3a9 9 0 1 0 0 18 9 9 0 0 0 0-18zM5.6 5.6l12.8 12.8"></path></svg></span><b>Найден слив бюджета</b><small>12:41</small></div><p class="ap-kv"><span>Площадка</span><b>puzzle-games.app</b></p><p class="ap-kv"><span>За 7 дней</span><b>1&nbsp;840&nbsp;₽</b></p><p class="ap-kv"><span>Заявок</span><b class="bad">0</b></p><div class="ap-acts"><span class="ap-btn is-danger">Заблокировать</span><span class="ap-btn">Оставить</span></div></div></div>
+        <div class="seq seq-3"><div class="ap-card tone-ok"><div class="ap-card-h"><span class="ap-ic"><svg class="ic ic-check" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 12.5l4.5 4.5L19 7"></path></svg></span><b>Площадка заблокирована</b><small>12:41</small></div><p class="ap-note">Показы на ней остановлены.</p></div></div>
+        <div class="seq seq-4"><div class="ap-card tone-info"><div class="ap-card-h"><span class="ap-ic"><svg class="ic ic-sparkle" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 3.5 14 9l5.5 2L14 13l-2 5.5L10 13l-5.5-2L10 9z"></path></svg></span><b>Сводка за вчера</b><small>09:00</small></div><p class="ap-kv"><span>Потратили</span><b>4&nbsp;320&nbsp;₽</b></p><p class="ap-kv"><span>Заявок</span><b>11</b></p><p class="ap-kv"><span>Цена заявки</span><b>≈&nbsp;393&nbsp;₽</b></p></div></div>
+    </div>
+    <div class="ap-push" role="presentation">
+        <i class="brand-mark"><svg class="ic ic-shield" width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 3l7 3v5c0 4.5-3 8-7 10-4-2-7-5.5-7-10V6l7-3zM9 12l2 2 4-4"></path></svg></i>
+        <span><small>Директолог · сейчас</small><b>Найден слив: 1&nbsp;840&nbsp;₽ за 7 дней без заявок</b></span>
+    </div>
+    <div class="ap-tabs"><span class="is-on"><svg class="ic ic-feed" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M6 4h12a2 2 0 0 1 2 2v2a2 2 0 0 1-2 2H6a2 2 0 0 1-2-2V6a2 2 0 0 1 2-2zM6 14h12a2 2 0 0 1 2 2v2a2 2 0 0 1-2 2H6a2 2 0 0 1-2-2v-2a2 2 0 0 1 2-2z"></path></svg>Лента</span><span><svg class="ic ic-layers" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m12 3.5 8.5 4.5-8.5 4.5L3.5 8zM3.5 12.5l8.5 4.5 8.5-4.5"></path></svg>Кампании</span><span><svg class="ic ic-gear" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 15a3 3 0 1 0 0-6 3 3 0 0 0 0 6zM19.4 15a1.7 1.7 0 0 0 .3 1.9l.1.1a2 2 0 1 1-2.8 2.8l-.1-.1a1.7 1.7 0 0 0-1.9-.3 1.7 1.7 0 0 0-1 1.5V21a2 2 0 1 1-4 0v-.1a1.7 1.7 0 0 0-1.1-1.5 1.7 1.7 0 0 0-1.9.3l-.1.1a2 2 0 1 1-2.8-2.8l.1-.1a1.7 1.7 0 0 0 .3-1.9 1.7 1.7 0 0 0-1.5-1H3a2 2 0 1 1 0-4h.1a1.7 1.7 0 0 0 1.5-1.1 1.7 1.7 0 0 0-.3-1.9l-.1-.1a2 2 0 1 1 2.8-2.8l.1.1a1.7 1.7 0 0 0 1.9.3H9a1.7 1.7 0 0 0 1-1.5V3a2 2 0 1 1 4 0v.1a1.7 1.7 0 0 0 1 1.5 1.7 1.7 0 0 0 1.9-.3l.1-.1a2 2 0 1 1 2.8 2.8l-.1.1a1.7 1.7 0 0 0-.3 1.9V9a1.7 1.7 0 0 0 1.5 1H21a2 2 0 1 1 0 4h-.1a1.7 1.7 0 0 0-1.5 1z"></path></svg>Настройки</span></div>                        </div>
+                </div>
+</div></body></html>
