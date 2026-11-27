@@ -50,14 +50,7 @@ $dl_email = direktolog_option( 'email' );
                 </ol>
             </div>
             <div class="hero-visual" data-reveal style="--i:2">
-                <div class="stage" data-stage aria-hidden="true">
-                    <div class="phone">
-                        <span class="phone-notch"></span>
-                        <div class="phone-screen">
-                            <?php dl_mock_phone_screen(); ?>
-                        </div>
-                    </div>
-                </div>
+                <?= dl_stage( false ) // phpcs:ignore ?>
             </div>
         </div>
     </section>

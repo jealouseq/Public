@@ -11,8 +11,18 @@ if ( ! defined( 'ABSPATH' ) ) {
 }
 
 /** Кнопка внутри карточки приложения (только рисунок, не кликается). */
-function dl_ap_btn( $label, $tone = '' ) {
-    return '<span class="ap-btn' . ( $tone ? ' is-' . $tone : '' ) . '">' . $label . '</span>';
+function dl_ap_btn( $label, $tone = '', $act = '' ) {
+    $cls = 'ap-btn' . ( $tone ? ' is-' . $tone : '' );
+    if ( '' !== $act ) {
+        /* настоящая кнопка: используется только в блоке «Попробуйте на примере» */
+        return '<button type="button" class="' . $cls . '" data-demo-act="' . esc_attr( $act ) . '">' . $label . '</button>';
+    }
+    return '<span class="' . $cls . '">' . $label . '</span>';
+}
+
+/** Число, которое «набегает» от нуля, когда экран появляется на странице (без JS и в спокойном режиме видно сразу). */
+function dl_n( $value, $suffix = '' ) {
+    return '<span class="num" data-count="' . (int) $value . '">' . number_format( (int) $value, 0, '', "\u{00A0}" ) . '</span>' . $suffix;
 }
 
 /**
@@ -20,7 +30,7 @@ function dl_ap_btn( $label, $tone = '' ) {
  * Ключи: icon, tone (bad|warn|ok|info), title, time, rows [[подпись, значение, bad?]], note, actions [[текст, тон]].
  */
 function dl_ap_card( $o ) {
-    $h  = '<div class="ap-card tone-' . $o['tone'] . '"><div class="ap-card-h"><span class="ap-ic">' . dl_icon( $o['icon'], 16 ) . '</span><b>' . $o['title'] . '</b>';
+    $h  = '<div class="ap-card tone-' . $o['tone'] . '"' . ( ! empty( $o['attrs'] ) ? $o['attrs'] : '' ) . '><div class="ap-card-h"><span class="ap-ic">' . dl_icon( $o['icon'], 16 ) . '</span><b>' . $o['title'] . '</b>';
     $h .= ! empty( $o['time'] ) ? '<small>' . $o['time'] . '</small>' : '';
     $h .= '</div>';
     foreach ( isset( $o['rows'] ) ? $o['rows'] : array() as $r ) {
@@ -31,7 +41,7 @@ function dl_ap_card( $o ) {
     if ( ! empty( $o['actions'] ) ) {
         $h .= '<div class="ap-acts">';
         foreach ( $o['actions'] as $a ) {
-            $h .= dl_ap_btn( $a[0], isset( $a[1] ) ? $a[1] : '' );
+            $h .= dl_ap_btn( $a[0], isset( $a[1] ) ? $a[1] : '', isset( $a[2] ) ? $a[2] : '' );
         }
         $h .= '</div>';
     }
@@ -39,7 +49,7 @@ function dl_ap_card( $o ) {
 }
 
 /** Карточка «слив найден» — используется в нескольких местах. */
-function dl_ap_leak_card() {
+function dl_ap_leak_card( $count = true ) {
     return dl_ap_card(
         array(
             'icon'    => 'ban',
@@ -48,7 +58,7 @@ function dl_ap_leak_card() {
             'time'    => '12:41',
             'rows'    => array(
                 array( 'Площадка', 'puzzle-games.app' ),
-                array( 'За 7 дней', '1&nbsp;840&nbsp;₽' ),
+                array( 'За 7 дней', $count ? dl_n( 1840, '&nbsp;₽' ) : '1&nbsp;840&nbsp;₽' ),
                 array( 'Заявок', '0', true ),
             ),
             'actions' => array( array( 'Заблокировать', 'danger' ), array( 'Оставить', '' ) ),
@@ -87,7 +97,7 @@ function dl_mock_phone_screen() {
     <?= dl_ap_top() // phpcs:ignore ?>
     <div class="ap-feed">
         <div class="ap-day">Сегодня</div>
-        <div class="seq seq-2"><?= dl_ap_leak_card() // phpcs:ignore ?></div>
+        <div class="seq seq-2"><?= dl_ap_leak_card( false ) // phpcs:ignore ?></div>
         <div class="seq seq-3"><?php
             echo dl_ap_card( // phpcs:ignore
                 array(
@@ -155,8 +165,8 @@ function dl_mock_card( $key ) {
                     'time'    => '10:20',
                     'rows'    => array(
                         array( 'Кампания', 'Окна — РСЯ' ),
-                        array( 'Была', '312&nbsp;₽' ),
-                        array( 'Стала', '431&nbsp;₽', true ),
+                        array( 'Была', dl_n( 312, '&nbsp;₽' ) ),
+                        array( 'Стала', dl_n( 431, '&nbsp;₽' ), true ),
                     ),
                     'extra'   => '<svg class="ap-line" viewBox="0 0 220 56" role="presentation"><line class="ln-ref" x1="0" y1="34" x2="220" y2="34"/><polyline class="ln-a" points="0,38 22,36 44,40 66,35 88,37 110,33 132,30 154,24 176,18 198,12 220,8"/><circle class="ln-dot" cx="220" cy="8" r="3.5"/></svg>',
                     'actions' => array( array( 'Показать причину', 'primary' ), array( 'Оставить', '' ) ),
@@ -171,9 +181,9 @@ function dl_mock_card( $key ) {
                     'title'   => 'Сводка за вчера',
                     'time'    => '09:00',
                     'rows'    => array(
-                        array( 'Потратили', '4&nbsp;320&nbsp;₽' ),
-                        array( 'Заявок', '11' ),
-                        array( 'Цена заявки', '≈&nbsp;393&nbsp;₽' ),
+                        array( 'Потратили', dl_n( 4320, '&nbsp;₽' ) ),
+                        array( 'Заявок', dl_n( 11 ) ),
+                        array( 'Цена заявки', '≈&nbsp;' . dl_n( 393, '&nbsp;₽' ) ),
                     ),
                     'note'    => 'Просели 2 площадки: 1&nbsp;150&nbsp;₽ без заявок.',
                     'actions' => array( array( 'Заблокировать обе', 'danger' ) ),
@@ -185,7 +195,7 @@ function dl_mock_card( $key ) {
             echo '<p class="ap-note ap-note-first">К 14:00 потрачено <b>78%</b> дневного бюджета</p>';
             echo '<div class="pace" role="presentation"><i style="--h:18%"></i><i style="--h:26%"></i><i style="--h:34%"></i><i style="--h:44%"></i><i style="--h:52%"></i><i style="--h:63%"></i><i style="--h:78%" class="is-hot"></i></div>';
             echo '<div class="pace-lbl"><span>08</span><span>14:00</span><span>20</span></div>';
-            echo '<p class="ap-kv"><span>Прогноз на месяц</span><b class="bad">131&nbsp;000&nbsp;₽</b></p></div>'; // phpcs:ignore
+            echo '<p class="ap-kv"><span>Прогноз на месяц</span><b class="bad">' . dl_n( 131000, '&nbsp;₽' ) . '</b></p></div>'; // phpcs:ignore
             break;
         case 'f6':
             ?>
@@ -245,7 +255,7 @@ function dl_mock_card( $key ) {
             ?>
             <div class="doc">
                 <p class="doc-t">Отчёт за неделю</p>
-                <div class="doc-stats"><span><small>Расход</small><b>27&nbsp;400&nbsp;₽</b></span><span><small>Заявки</small><b>71</b></span><span><small>Заявка</small><b>386&nbsp;₽</b></span></div>
+                <div class="doc-stats"><span><small>Расход</small><b><?= dl_n( 27400, '&nbsp;₽' ) // phpcs:ignore ?></b></span><span><small>Заявки</small><b><?= dl_n( 71 ) // phpcs:ignore ?></b></span><span><small>Заявка</small><b><?= dl_n( 386, '&nbsp;₽' ) // phpcs:ignore ?></b></span></div>
                 <i class="doc-line"></i><i class="doc-line w2"></i><i class="doc-line w3"></i>
             </div>
             <?php
@@ -293,9 +303,9 @@ function dl_mock_digest() {
             <div class="ap-card tone-info dig-card">
                 <div class="ap-card-h"><span class="ap-ic"><?= dl_icon( 'file', 16 ) // phpcs:ignore ?></span><b>Сводка за вчера</b><small>09:00</small></div>
                 <div class="dig-stats">
-                    <span><small>Потратили</small><b>4&nbsp;320&nbsp;₽</b></span>
-                    <span><small>Заявок</small><b>11</b></span>
-                    <span><small>Цена заявки</small><b>393&nbsp;₽</b></span>
+                    <span><small>Потратили</small><b><?= dl_n( 4320, '&nbsp;₽' ) // phpcs:ignore ?></b></span>
+                    <span><small>Заявок</small><b><?= dl_n( 11 ) // phpcs:ignore ?></b></span>
+                    <span><small>Цена заявки</small><b><?= dl_n( 393, '&nbsp;₽' ) // phpcs:ignore ?></b></span>
                 </div>
                 <p class="ap-note"><b>Что просело:</b> две площадки в РСЯ потратили 1&nbsp;150&nbsp;₽ без заявок.</p>
                 <div class="ap-acts"><?= dl_ap_btn( 'Заблокировать обе', 'danger' ) . dl_ap_btn( 'Подробнее' ) // phpcs:ignore ?></div>
@@ -303,4 +313,133 @@ function dl_mock_digest() {
         </div>
     </div>
     <?php
+}
+
+/**
+ * Телефон на серой панели (первый экран и страница установки).
+ * $floats — живые карточки рядом с телефоном (только на главной): счётчик утечки и статус сайта.
+ * Они идут в такт 16-секундной ленте внутри телефона (CSS, без скрипта).
+ */
+function dl_stage( $floats = false ) {
+    ob_start();
+    ?>
+    <div class="stage<?= $floats ? ' has-floats' : '' ?>" data-stage aria-hidden="true">
+        <div class="stage-clip">
+            <div class="phone">
+                <span class="phone-notch"></span>
+                <div class="phone-screen"><?php dl_mock_phone_screen(); ?></div>
+            </div>
+        </div>
+<?php if ( $floats ) : ?>
+        <div class="float f-leak">
+            <span class="fl-ic"><?= dl_icon( 'ban', 16 ) // phpcs:ignore ?></span>
+            <span class="fl-t"><small><i class="s-a">Уходит без заявок</i><i class="s-b">Остановлено</i></small><b class="fl-n"></b></span>
+        </div>
+        <div class="float f-site">
+            <span class="fs-dot"></span>
+            <span class="fs-t">
+                <span class="fs-ok"><b>Сайт открывается</b><small>проверено только что</small></span>
+                <span class="fs-bad"><b>Сайт не открывается</b><small>реклама остановлена</small></span>
+            </span>
+        </div>
+<?php endif; ?>
+    </div>
+    <?php
+    return ob_get_clean();
+}
+
+/**
+ * Закреплённый телефон блока «Возможности»: экраны главных возможностей сменяют друг друга, пока человек листает текст.
+ * $keys — ключи экранов (f1…f4). Смену экранов делает theme.js; без скрипта виден первый.
+ */
+function dl_showcase_phone( $keys ) {
+    ob_start();
+    ?>
+    <div class="stage sc-stage" data-stage aria-hidden="true">
+        <div class="stage-clip">
+            <div class="phone">
+                <span class="phone-notch"></span>
+                <div class="phone-screen">
+                    <?= dl_ap_status() // phpcs:ignore ?>
+                    <?= dl_ap_top() // phpcs:ignore ?>
+                    <div class="sc-feed">
+<?php foreach ( $keys as $i => $key ) : ?>
+                        <div class="sc-slide<?= 0 === $i ? ' is-active' : '' ?>" data-n="<?= (int) ( $i + 1 ) ?>"><?php dl_mock_card( $key ); ?></div>
+<?php endforeach; ?>
+                    </div>
+                    <?= dl_ap_tabs( 0 ) // phpcs:ignore ?>
+                </div>
+            </div>
+        </div>
+        <ol class="sc-dots">
+<?php foreach ( $keys as $i => $key ) : ?>
+            <li<?= 0 === $i ? ' class="is-active"' : '' ?>></li>
+<?php endforeach; ?>
+        </ol>
+    </div>
+    <?php
+    return ob_get_clean();
+}
+
+/**
+ * Блок «Попробуйте на примере»: телефон с тремя уведомлениями, у которых работают кнопки.
+ * Нажатие убирает верхнюю карточку, следующая выходит вперёд (образец 21st.dev: Notification Stack). Логика — в theme.js (initDemo).
+ */
+function dl_demo_phone() {
+    $cards = array(
+        array(
+            'icon'    => 'ban',
+            'tone'    => 'bad',
+            'title'   => 'Найден слив бюджета',
+            'time'    => '12:41',
+            'rows'    => array( array( 'Площадка', 'puzzle-games.app' ), array( 'За 7 дней', '1&nbsp;840&nbsp;₽' ), array( 'Заявок', '0', true ) ),
+            'actions' => array( array( 'Заблокировать', 'danger', 'ok' ), array( 'Оставить', '', 'skip' ) ),
+            'attrs'   => ' data-demo-card data-leak data-ok="Площадка заблокирована" data-skip="Оставлено без изменений" role="group" aria-label="Найден слив бюджета"',
+        ),
+        array(
+            'icon'    => 'alert',
+            'tone'    => 'warn',
+            'title'   => 'Резкая смена бюджета',
+            'time'    => '15:08',
+            'rows'    => array( array( 'Кампания', 'Окна — Москва' ), array( 'Бюджет', '1&nbsp;500 → 6&nbsp;000&nbsp;₽' ) ),
+            'note'    => 'Автостратегия может заново пройти обучение.',
+            'actions' => array( array( 'Вернуть 1&nbsp;500&nbsp;₽', 'primary', 'ok' ), array( 'Оставить', '', 'skip' ) ),
+            'attrs'   => ' data-demo-card data-ok="Бюджет возвращён" data-skip="Оставлено без изменений" role="group" aria-label="Резкая смена бюджета"',
+        ),
+        array(
+            'icon'    => 'trend',
+            'tone'    => 'warn',
+            'title'   => 'Цена заявки выросла на 38%',
+            'time'    => '10:20',
+            'rows'    => array( array( 'Была', '312&nbsp;₽' ), array( 'Стала', '431&nbsp;₽', true ) ),
+            'extra'   => '<svg class="ap-line" viewBox="0 0 220 56" role="presentation"><line class="ln-ref" x1="0" y1="34" x2="220" y2="34"/><polyline class="ln-a" points="0,38 22,36 44,40 66,35 88,37 110,33 132,30 154,24 176,18 198,12 220,8"/><circle class="ln-dot" cx="220" cy="8" r="3.5"/></svg>',
+            'actions' => array( array( 'Показать причину', 'primary', 'ok' ), array( 'Оставить', '', 'skip' ) ),
+            'attrs'   => ' data-demo-card data-ok="Причина: кампания «Окна — РСЯ»" data-skip="Оставлено без изменений" role="group" aria-label="Цена заявки выросла на 38%"',
+        ),
+    );
+    ob_start();
+    ?>
+    <div class="phone dm-phone" data-dm-phone>
+        <span class="phone-notch"></span>
+        <div class="phone-screen">
+            <?= dl_ap_status() // phpcs:ignore ?>
+            <?= dl_ap_top() // phpcs:ignore ?>
+            <div class="dm-area">
+                <div class="dm-stack" data-dm-stack>
+<?php foreach ( $cards as $i => $card ) : ?>
+                    <?= dl_ap_card( $card ) // phpcs:ignore ?>
+<?php endforeach; ?>
+                </div>
+                <div class="dm-done" data-dm-done hidden>
+                    <span class="dm-done-ic"><?= dl_icon( 'check', 22 ) // phpcs:ignore ?></span>
+                    <b><?= dl_t( 'demo_done_t' ) ?></b>
+                    <p><?= dl_t( 'demo_done' ) ?></p>
+                </div>
+                <div class="dm-toast" data-dm-toast role="status" aria-live="polite"></div>
+            </div>
+            <?= dl_ap_tabs( 0 ) // phpcs:ignore ?>
+        </div>
+    </div>
+    <?php
+    return ob_get_clean();
 }

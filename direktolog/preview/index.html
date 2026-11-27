@@ -56,15 +56,17 @@ img:is([sizes=auto i],[sizes^="auto," i]){contain-intrinsic-size:3000px 1500px}
         <div class="header-end">
             <a class="hdr-ios" href="ios.html"><span class="ios-live" aria-hidden="true"></span>Скоро на&nbsp;iPhone</a>                        <a class="btn btn-primary btn-sm" href="download.html" data-download="header" rel="nofollow" ><svg class="ic ic-download" width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 4v11m0 0-4.5-4.5M12 15l4.5-4.5M5 19.5h14"/></svg><span>Скачать приложение</span></a>        </div>
     </div>
+    <i class="scroll-bar" data-scroll-bar aria-hidden="true"></i>
 </header>
 <main id="main">
 
     <!-- Первый экран -->
-    <section class="hero" id="top">
+    <section class="hero" id="top" data-hero>
+        <div class="hero-bg" aria-hidden="true"></div>
         <div class="wrap hero-in">
             <div class="hero-copy">
                 <p class="h-badge" data-reveal style="--i:0"><span class="eb-dot" aria-hidden="true"></span>Приложение для&nbsp;Android</p>
-                <h1 data-reveal style="--i:0">Контроль рекламы<br><span class="accent">в Яндекс&nbsp;Директе</span></h1>
+                <h1 data-reveal style="--i:0"><span class="hl"><span>Контроль рекламы</span></span><br><span class="hl accent"><span>в Яндекс&nbsp;Директе</span></span></h1>
                 <p class="h-sub" data-reveal style="--i:1">Находит слив бюджета и ошибки в настройках, раз в день присылает короткую сводку.</p>
 
                 <div class="cta-block" data-reveal style="--i:2">
@@ -76,11 +78,11 @@ img:is([sizes=auto i],[sizes^="auto," i]){contain-intrinsic-size:3000px 1500px}
             </div>
 
             <div class="hero-visual" data-reveal style="--i:2">
-                <div class="stage" data-stage aria-hidden="true">
-                    <div class="phone">
-                        <span class="phone-notch"></span>
-                        <div class="phone-screen">
-                                <div class="ap-status"><span>9:41</span><span class="ap-sys"><i></i><i></i><i></i><b></b></span></div>    <div class="ap-top"><span class="ap-logo brand-mark"><svg class="ic ic-shield" width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 3l7 3v5c0 4.5-3 8-7 10-4-2-7-5.5-7-10V6l7-3zM9 12l2 2 4-4"/></svg></span><b>Директолог</b><span class="ap-bell"><svg class="ic ic-bell" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M18 9a6 6 0 0 0-12 0c0 6.5-2.5 8-2.5 8h17S18 15.5 18 9M10.3 20.5a2 2 0 0 0 3.4 0"/></svg><i></i></span></div>    <div class="ap-feed">
+                    <div class="stage has-floats" data-stage aria-hidden="true">
+        <div class="stage-clip">
+            <div class="phone">
+                <span class="phone-notch"></span>
+                <div class="phone-screen">    <div class="ap-status"><span>9:41</span><span class="ap-sys"><i></i><i></i><i></i><b></b></span></div>    <div class="ap-top"><span class="ap-logo brand-mark"><svg class="ic ic-shield" width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 3l7 3v5c0 4.5-3 8-7 10-4-2-7-5.5-7-10V6l7-3zM9 12l2 2 4-4"/></svg></span><b>Директолог</b><span class="ap-bell"><svg class="ic ic-bell" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M18 9a6 6 0 0 0-12 0c0 6.5-2.5 8-2.5 8h17S18 15.5 18 9M10.3 20.5a2 2 0 0 0 3.4 0"/></svg><i></i></span></div>    <div class="ap-feed">
         <div class="ap-day">Сегодня</div>
         <div class="seq seq-2"><div class="ap-card tone-bad"><div class="ap-card-h"><span class="ap-ic"><svg class="ic ic-ban" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 3a9 9 0 1 0 0 18 9 9 0 0 0 0-18zM5.6 5.6l12.8 12.8"/></svg></span><b>Найден слив бюджета</b><small>12:41</small></div><p class="ap-kv"><span>Площадка</span><b>puzzle-games.app</b></p><p class="ap-kv"><span>За 7 дней</span><b>1&nbsp;840&nbsp;₽</b></p><p class="ap-kv"><span>Заявок</span><b class="bad">0</b></p><div class="ap-acts"><span class="ap-btn is-danger">Заблокировать</span><span class="ap-btn">Оставить</span></div></div></div>
         <div class="seq seq-3"><div class="ap-card tone-ok"><div class="ap-card-h"><span class="ap-ic"><svg class="ic ic-check" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 12.5l4.5 4.5L19 7"/></svg></span><b>Площадка заблокирована</b><small>12:41</small></div><p class="ap-note">Показы на ней остановлены.</p></div></div>
@@ -90,13 +92,51 @@ img:is([sizes=auto i],[sizes^="auto," i]){contain-intrinsic-size:3000px 1500px}
         <i class="brand-mark"><svg class="ic ic-shield" width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 3l7 3v5c0 4.5-3 8-7 10-4-2-7-5.5-7-10V6l7-3zM9 12l2 2 4-4"/></svg></i>
         <span><small>Директолог · сейчас</small><b>Найден слив: 1&nbsp;840&nbsp;₽ за 7 дней без заявок</b></span>
     </div>
-    <div class="ap-tabs"><span class="is-on"><svg class="ic ic-feed" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M6 4h12a2 2 0 0 1 2 2v2a2 2 0 0 1-2 2H6a2 2 0 0 1-2-2V6a2 2 0 0 1 2-2zM6 14h12a2 2 0 0 1 2 2v2a2 2 0 0 1-2 2H6a2 2 0 0 1-2-2v-2a2 2 0 0 1 2-2z"/></svg>Лента</span><span><svg class="ic ic-layers" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m12 3.5 8.5 4.5-8.5 4.5L3.5 8zM3.5 12.5l8.5 4.5 8.5-4.5"/></svg>Кампании</span><span><svg class="ic ic-gear" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 15a3 3 0 1 0 0-6 3 3 0 0 0 0 6zM19.4 15a1.7 1.7 0 0 0 .3 1.9l.1.1a2 2 0 1 1-2.8 2.8l-.1-.1a1.7 1.7 0 0 0-1.9-.3 1.7 1.7 0 0 0-1 1.5V21a2 2 0 1 1-4 0v-.1a1.7 1.7 0 0 0-1.1-1.5 1.7 1.7 0 0 0-1.9.3l-.1.1a2 2 0 1 1-2.8-2.8l.1-.1a1.7 1.7 0 0 0 .3-1.9 1.7 1.7 0 0 0-1.5-1H3a2 2 0 1 1 0-4h.1a1.7 1.7 0 0 0 1.5-1.1 1.7 1.7 0 0 0-.3-1.9l-.1-.1a2 2 0 1 1 2.8-2.8l.1.1a1.7 1.7 0 0 0 1.9.3H9a1.7 1.7 0 0 0 1-1.5V3a2 2 0 1 1 4 0v.1a1.7 1.7 0 0 0 1 1.5 1.7 1.7 0 0 0 1.9-.3l.1-.1a2 2 0 1 1 2.8 2.8l-.1.1a1.7 1.7 0 0 0-.3 1.9V9a1.7 1.7 0 0 0 1.5 1H21a2 2 0 1 1 0 4h-.1a1.7 1.7 0 0 0-1.5 1z"/></svg>Настройки</span></div>                            </div>
-                    </div>
-                </div>
-                <p class="demo-note">Экраны — пример интерфейса</p>
+    <div class="ap-tabs"><span class="is-on"><svg class="ic ic-feed" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M6 4h12a2 2 0 0 1 2 2v2a2 2 0 0 1-2 2H6a2 2 0 0 1-2-2V6a2 2 0 0 1 2-2zM6 14h12a2 2 0 0 1 2 2v2a2 2 0 0 1-2 2H6a2 2 0 0 1-2-2v-2a2 2 0 0 1 2-2z"/></svg>Лента</span><span><svg class="ic ic-layers" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m12 3.5 8.5 4.5-8.5 4.5L3.5 8zM3.5 12.5l8.5 4.5 8.5-4.5"/></svg>Кампании</span><span><svg class="ic ic-gear" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 15a3 3 0 1 0 0-6 3 3 0 0 0 0 6zM19.4 15a1.7 1.7 0 0 0 .3 1.9l.1.1a2 2 0 1 1-2.8 2.8l-.1-.1a1.7 1.7 0 0 0-1.9-.3 1.7 1.7 0 0 0-1 1.5V21a2 2 0 1 1-4 0v-.1a1.7 1.7 0 0 0-1.1-1.5 1.7 1.7 0 0 0-1.9.3l-.1.1a2 2 0 1 1-2.8-2.8l.1-.1a1.7 1.7 0 0 0 .3-1.9 1.7 1.7 0 0 0-1.5-1H3a2 2 0 1 1 0-4h.1a1.7 1.7 0 0 0 1.5-1.1 1.7 1.7 0 0 0-.3-1.9l-.1-.1a2 2 0 1 1 2.8-2.8l.1.1a1.7 1.7 0 0 0 1.9.3H9a1.7 1.7 0 0 0 1-1.5V3a2 2 0 1 1 4 0v.1a1.7 1.7 0 0 0 1 1.5 1.7 1.7 0 0 0 1.9-.3l.1-.1a2 2 0 1 1 2.8 2.8l-.1.1a1.7 1.7 0 0 0-.3 1.9V9a1.7 1.7 0 0 0 1.5 1H21a2 2 0 1 1 0 4h-.1a1.7 1.7 0 0 0-1.5 1z"/></svg>Настройки</span></div>    </div>
+            </div>
+        </div>
+        <div class="float f-leak">
+            <span class="fl-ic"><svg class="ic ic-ban" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 3a9 9 0 1 0 0 18 9 9 0 0 0 0-18zM5.6 5.6l12.8 12.8"/></svg></span>
+            <span class="fl-t"><small><i class="s-a">Уходит без заявок</i><i class="s-b">Остановлено</i></small><b class="fl-n"></b></span>
+        </div>
+        <div class="float f-site">
+            <span class="fs-dot"></span>
+            <span class="fs-t">
+                <span class="fs-ok"><b>Сайт открывается</b><small>проверено только что</small></span>
+                <span class="fs-bad"><b>Сайт не открывается</b><small>реклама остановлена</small></span>
+            </span>
+        </div>
+    </div>
+                    <p class="demo-note">Экраны — пример интерфейса</p>
             </div>
         </div>
     </section>
+
+    <!-- Лента событий: что ловит приложение (образец 21st.dev: Marquee) -->
+    <div class="events" role="region" aria-label="Возможности">
+        <div class="events-track">
+            <ul class="events-group">
+                <li class="tone-bad"><span class="ev-ic"><svg class="ic ic-ban" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 3a9 9 0 1 0 0 18 9 9 0 0 0 0-18zM5.6 5.6l12.8 12.8"/></svg></span>Слив площадки</li>
+                <li class="tone-warn"><span class="ev-ic"><svg class="ic ic-alert" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M10.3 4.2 2.6 17.7a2 2 0 0 0 1.7 3h15.4a2 2 0 0 0 1.7-3L13.7 4.2a2 2 0 0 0-3.4 0zM12 9.5v4M12 17h.01"/></svg></span>Резкая смена&nbsp;бюджета</li>
+                <li class="tone-bad"><span class="ev-ic"><svg class="ic ic-pulse" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M21.5 12h-4l-3 8-5-16-3 8h-3.5"/></svg></span>Заявки пропали</li>
+                <li class="tone-warn"><span class="ev-ic"><svg class="ic ic-wallet" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M19 7H5.5a2 2 0 0 1 0-4H17v4M3.5 5v13.5a2 2 0 0 0 2 2H20a1 1 0 0 0 1-1V8a1 1 0 0 0-1-1M16.5 13.5h.01"/></svg></span>Деньги заканчиваются</li>
+                <li class="tone-warn"><span class="ev-ic"><svg class="ic ic-gauge" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 17a8.5 8.5 0 1 1 16 0M12 13l4-4M12 13h.01"/></svg></span>Реклама не откручивается</li>
+                <li class="tone-bad"><span class="ev-ic"><svg class="ic ic-shield" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 3l7 3v5c0 4.5-3 8-7 10-4-2-7-5.5-7-10V6l7-3zM9 12l2 2 4-4"/></svg></span>Сайт не открывается</li>
+                <li class="tone-warn"><span class="ev-ic"><svg class="ic ic-file" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M14 3H7a2 2 0 0 0-2 2v14a2 2 0 0 0 2 2h10a2 2 0 0 0 2-2V8zM14 3v5h5M9 13h6M9 17h6"/></svg></span>Объявление отклонено</li>
+                <li class="tone-warn"><span class="ev-ic"><svg class="ic ic-trend" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M22 7l-8.5 8.5-5-5L2 17M16 7h6v6"/></svg></span>Цена заявки&nbsp;выросла</li>
+            </ul>
+            <ul class="events-group" aria-hidden="true">
+                <li class="tone-bad"><span class="ev-ic"><svg class="ic ic-ban" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 3a9 9 0 1 0 0 18 9 9 0 0 0 0-18zM5.6 5.6l12.8 12.8"/></svg></span>Слив площадки</li>
+                <li class="tone-warn"><span class="ev-ic"><svg class="ic ic-alert" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M10.3 4.2 2.6 17.7a2 2 0 0 0 1.7 3h15.4a2 2 0 0 0 1.7-3L13.7 4.2a2 2 0 0 0-3.4 0zM12 9.5v4M12 17h.01"/></svg></span>Резкая смена&nbsp;бюджета</li>
+                <li class="tone-bad"><span class="ev-ic"><svg class="ic ic-pulse" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M21.5 12h-4l-3 8-5-16-3 8h-3.5"/></svg></span>Заявки пропали</li>
+                <li class="tone-warn"><span class="ev-ic"><svg class="ic ic-wallet" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M19 7H5.5a2 2 0 0 1 0-4H17v4M3.5 5v13.5a2 2 0 0 0 2 2H20a1 1 0 0 0 1-1V8a1 1 0 0 0-1-1M16.5 13.5h.01"/></svg></span>Деньги заканчиваются</li>
+                <li class="tone-warn"><span class="ev-ic"><svg class="ic ic-gauge" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 17a8.5 8.5 0 1 1 16 0M12 13l4-4M12 13h.01"/></svg></span>Реклама не откручивается</li>
+                <li class="tone-bad"><span class="ev-ic"><svg class="ic ic-shield" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 3l7 3v5c0 4.5-3 8-7 10-4-2-7-5.5-7-10V6l7-3zM9 12l2 2 4-4"/></svg></span>Сайт не открывается</li>
+                <li class="tone-warn"><span class="ev-ic"><svg class="ic ic-file" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M14 3H7a2 2 0 0 0-2 2v14a2 2 0 0 0 2 2h10a2 2 0 0 0 2-2V8zM14 3v5h5M9 13h6M9 17h6"/></svg></span>Объявление отклонено</li>
+                <li class="tone-warn"><span class="ev-ic"><svg class="ic ic-trend" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M22 7l-8.5 8.5-5-5L2 17M16 7h6v6"/></svg></span>Цена заявки&nbsp;выросла</li>
+            </ul>
+        </div>
+    </div>
 
     <!-- Кабинет и Директолог -->
     <section class="section" id="compare">
@@ -140,9 +180,9 @@ img:is([sizes=auto i],[sizes^="auto," i]){contain-intrinsic-size:3000px 1500px}
             <div class="ap-card tone-info dig-card">
                 <div class="ap-card-h"><span class="ap-ic"><svg class="ic ic-file" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M14 3H7a2 2 0 0 0-2 2v14a2 2 0 0 0 2 2h10a2 2 0 0 0 2-2V8zM14 3v5h5M9 13h6M9 17h6"/></svg></span><b>Сводка за вчера</b><small>09:00</small></div>
                 <div class="dig-stats">
-                    <span><small>Потратили</small><b>4&nbsp;320&nbsp;₽</b></span>
-                    <span><small>Заявок</small><b>11</b></span>
-                    <span><small>Цена заявки</small><b>393&nbsp;₽</b></span>
+                    <span><small>Потратили</small><b><span class="num" data-count="4320">4 320</span>&nbsp;₽</b></span>
+                    <span><small>Заявок</small><b><span class="num" data-count="11">11</span></b></span>
+                    <span><small>Цена заявки</small><b><span class="num" data-count="393">393</span>&nbsp;₽</b></span>
                 </div>
                 <p class="ap-note"><b>Что просело:</b> две площадки в РСЯ потратили 1&nbsp;150&nbsp;₽ без заявок.</p>
                 <div class="ap-acts"><span class="ap-btn is-danger">Заблокировать обе</span><span class="ap-btn">Подробнее</span></div>
@@ -160,44 +200,69 @@ img:is([sizes=auto i],[sizes^="auto," i]){contain-intrinsic-size:3000px 1500px}
         </div>
     </section>
 
-    <!-- Возможности, блок 1: четыре главные — строки «текст и экран» -->
+    <!-- Возможности, блок 1: четыре главные. Слева текст, справа закреплённый телефон, экран меняется при прокрутке (образец: Sticky Content Wrapper) -->
     <section class="section" id="features">
         <div class="wrap">
             <h2 class="section-title" data-reveal>Возможности</h2>
 
-            <div class="rows">
-                <article class="row" data-reveal>
-                    <div class="row-copy">
-                        <p class="row-label"><span class="row-ic"><svg class="ic ic-ban" width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 3a9 9 0 1 0 0 18 9 9 0 0 0 0-18zM5.6 5.6l12.8 12.8"/></svg></span><span>Бюджет</span></p>
-                        <h3>Антислив</h3>
-                        <p>Находит площадки в РСЯ, клики и запросы, которые тратят деньги без заявок. Блокировка одним&nbsp;нажатием.</p>
+            <div class="showcase" data-showcase>
+                <div class="sc-steps">
+                    <article class="sc-step is-active" data-n="1">
+                        <div class="sc-copy">
+                            <p class="row-label"><span class="row-ic"><svg class="ic ic-ban" width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 3a9 9 0 1 0 0 18 9 9 0 0 0 0-18zM5.6 5.6l12.8 12.8"/></svg></span><span>Бюджет</span></p>
+                            <h3>Антислив</h3>
+                            <p>Находит площадки в РСЯ, клики и запросы, которые тратят деньги без заявок. Блокировка одним&nbsp;нажатием.</p>
+                        </div>
+                        <div class="row-vis" aria-hidden="true"><div class="panel"><div class="mock"><div class="ap-card tone-bad"><div class="ap-card-h"><span class="ap-ic"><svg class="ic ic-ban" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 3a9 9 0 1 0 0 18 9 9 0 0 0 0-18zM5.6 5.6l12.8 12.8"/></svg></span><b>Найден слив бюджета</b><small>12:41</small></div><p class="ap-kv"><span>Площадка</span><b>puzzle-games.app</b></p><p class="ap-kv"><span>За 7 дней</span><b><span class="num" data-count="1840">1 840</span>&nbsp;₽</b></p><p class="ap-kv"><span>Заявок</span><b class="bad">0</b></p><div class="ap-acts"><span class="ap-btn is-danger">Заблокировать</span><span class="ap-btn">Оставить</span></div></div></div></div></div>
+                    </article>
+                    <article class="sc-step" data-n="2">
+                        <div class="sc-copy">
+                            <p class="row-label"><span class="row-ic"><svg class="ic ic-shield" width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 3l7 3v5c0 4.5-3 8-7 10-4-2-7-5.5-7-10V6l7-3zM9 12l2 2 4-4"/></svg></span><span>Настройки</span></p>
+                            <h3>Защита от&nbsp;ошибок</h3>
+                            <p>Предупреждает о резкой смене бюджета или ставок, из-за которой сбивается обучение автостратегии. Останавливает рекламу, если сайт недоступен.</p>
+                        </div>
+                        <div class="row-vis" aria-hidden="true"><div class="panel"><div class="mock"><div class="ap-card tone-warn"><div class="ap-card-h"><span class="ap-ic"><svg class="ic ic-alert" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M10.3 4.2 2.6 17.7a2 2 0 0 0 1.7 3h15.4a2 2 0 0 0 1.7-3L13.7 4.2a2 2 0 0 0-3.4 0zM12 9.5v4M12 17h.01"/></svg></span><b>Резкая смена бюджета</b><small>15:08</small></div><p class="ap-kv"><span>Кампания</span><b>Окна — Москва</b></p><p class="ap-kv"><span>Бюджет</span><b>1&nbsp;500 → 6&nbsp;000&nbsp;₽</b></p><p class="ap-note">Автостратегия может заново пройти обучение.</p><div class="ap-acts"><span class="ap-btn is-ok">Вернуть 1&nbsp;500&nbsp;₽</span><span class="ap-btn">Оставить</span></div></div></div></div></div>
+                    </article>
+                    <article class="sc-step" data-n="3">
+                        <div class="sc-copy">
+                            <p class="row-label"><span class="row-ic"><svg class="ic ic-trend" width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M22 7l-8.5 8.5-5-5L2 17M16 7h6v6"/></svg></span><span>Результат</span></p>
+                            <h3>Контроль цены&nbsp;заявки</h3>
+                            <p>Сообщает, когда заявка дорожает, и показывает кампанию, из-за которой это&nbsp;произошло.</p>
+                        </div>
+                        <div class="row-vis" aria-hidden="true"><div class="panel"><div class="mock"><div class="ap-card tone-warn"><div class="ap-card-h"><span class="ap-ic"><svg class="ic ic-trend" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M22 7l-8.5 8.5-5-5L2 17M16 7h6v6"/></svg></span><b>Цена заявки выросла на 38%</b><small>10:20</small></div><p class="ap-kv"><span>Кампания</span><b>Окна — РСЯ</b></p><p class="ap-kv"><span>Была</span><b><span class="num" data-count="312">312</span>&nbsp;₽</b></p><p class="ap-kv"><span>Стала</span><b class="bad"><span class="num" data-count="431">431</span>&nbsp;₽</b></p><svg class="ap-line" viewBox="0 0 220 56" role="presentation"><line class="ln-ref" x1="0" y1="34" x2="220" y2="34"/><polyline class="ln-a" points="0,38 22,36 44,40 66,35 88,37 110,33 132,30 154,24 176,18 198,12 220,8"/><circle class="ln-dot" cx="220" cy="8" r="3.5"/></svg><div class="ap-acts"><span class="ap-btn is-primary">Показать причину</span><span class="ap-btn">Оставить</span></div></div></div></div></div>
+                    </article>
+                    <article class="sc-step" data-n="4">
+                        <div class="sc-copy">
+                            <p class="row-label"><span class="row-ic"><svg class="ic ic-chart" width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3 3v18h18M7 14v4M12 8v10M17 11v7"/></svg></span><span>Отчёты</span></p>
+                            <h3>Сводка за&nbsp;день</h3>
+                            <p>Каждое утро: сколько потратили, сколько заявок, что просело и что стоит&nbsp;сделать.</p>
+                        </div>
+                        <div class="row-vis" aria-hidden="true"><div class="panel"><div class="mock"><div class="ap-card tone-info"><div class="ap-card-h"><span class="ap-ic"><svg class="ic ic-file" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M14 3H7a2 2 0 0 0-2 2v14a2 2 0 0 0 2 2h10a2 2 0 0 0 2-2V8zM14 3v5h5M9 13h6M9 17h6"/></svg></span><b>Сводка за вчера</b><small>09:00</small></div><p class="ap-kv"><span>Потратили</span><b><span class="num" data-count="4320">4 320</span>&nbsp;₽</b></p><p class="ap-kv"><span>Заявок</span><b><span class="num" data-count="11">11</span></b></p><p class="ap-kv"><span>Цена заявки</span><b>≈&nbsp;<span class="num" data-count="393">393</span>&nbsp;₽</b></p><p class="ap-note">Просели 2 площадки: 1&nbsp;150&nbsp;₽ без заявок.</p><div class="ap-acts"><span class="ap-btn is-danger">Заблокировать обе</span></div></div></div></div></div>
+                    </article>
+                </div>
+                <div class="sc-pin">
+    <div class="stage sc-stage" data-stage aria-hidden="true">
+        <div class="stage-clip">
+            <div class="phone">
+                <span class="phone-notch"></span>
+                <div class="phone-screen">
+                    <div class="ap-status"><span>9:41</span><span class="ap-sys"><i></i><i></i><i></i><b></b></span></div>                    <div class="ap-top"><span class="ap-logo brand-mark"><svg class="ic ic-shield" width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 3l7 3v5c0 4.5-3 8-7 10-4-2-7-5.5-7-10V6l7-3zM9 12l2 2 4-4"/></svg></span><b>Директолог</b><span class="ap-bell"><svg class="ic ic-bell" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M18 9a6 6 0 0 0-12 0c0 6.5-2.5 8-2.5 8h17S18 15.5 18 9M10.3 20.5a2 2 0 0 0 3.4 0"/></svg><i></i></span></div>                    <div class="sc-feed">
+                        <div class="sc-slide is-active" data-n="1"><div class="mock"><div class="ap-card tone-bad"><div class="ap-card-h"><span class="ap-ic"><svg class="ic ic-ban" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 3a9 9 0 1 0 0 18 9 9 0 0 0 0-18zM5.6 5.6l12.8 12.8"/></svg></span><b>Найден слив бюджета</b><small>12:41</small></div><p class="ap-kv"><span>Площадка</span><b>puzzle-games.app</b></p><p class="ap-kv"><span>За 7 дней</span><b><span class="num" data-count="1840">1 840</span>&nbsp;₽</b></p><p class="ap-kv"><span>Заявок</span><b class="bad">0</b></p><div class="ap-acts"><span class="ap-btn is-danger">Заблокировать</span><span class="ap-btn">Оставить</span></div></div></div></div>
+                        <div class="sc-slide" data-n="2"><div class="mock"><div class="ap-card tone-warn"><div class="ap-card-h"><span class="ap-ic"><svg class="ic ic-alert" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M10.3 4.2 2.6 17.7a2 2 0 0 0 1.7 3h15.4a2 2 0 0 0 1.7-3L13.7 4.2a2 2 0 0 0-3.4 0zM12 9.5v4M12 17h.01"/></svg></span><b>Резкая смена бюджета</b><small>15:08</small></div><p class="ap-kv"><span>Кампания</span><b>Окна — Москва</b></p><p class="ap-kv"><span>Бюджет</span><b>1&nbsp;500 → 6&nbsp;000&nbsp;₽</b></p><p class="ap-note">Автостратегия может заново пройти обучение.</p><div class="ap-acts"><span class="ap-btn is-ok">Вернуть 1&nbsp;500&nbsp;₽</span><span class="ap-btn">Оставить</span></div></div></div></div>
+                        <div class="sc-slide" data-n="3"><div class="mock"><div class="ap-card tone-warn"><div class="ap-card-h"><span class="ap-ic"><svg class="ic ic-trend" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M22 7l-8.5 8.5-5-5L2 17M16 7h6v6"/></svg></span><b>Цена заявки выросла на 38%</b><small>10:20</small></div><p class="ap-kv"><span>Кампания</span><b>Окна — РСЯ</b></p><p class="ap-kv"><span>Была</span><b><span class="num" data-count="312">312</span>&nbsp;₽</b></p><p class="ap-kv"><span>Стала</span><b class="bad"><span class="num" data-count="431">431</span>&nbsp;₽</b></p><svg class="ap-line" viewBox="0 0 220 56" role="presentation"><line class="ln-ref" x1="0" y1="34" x2="220" y2="34"/><polyline class="ln-a" points="0,38 22,36 44,40 66,35 88,37 110,33 132,30 154,24 176,18 198,12 220,8"/><circle class="ln-dot" cx="220" cy="8" r="3.5"/></svg><div class="ap-acts"><span class="ap-btn is-primary">Показать причину</span><span class="ap-btn">Оставить</span></div></div></div></div>
+                        <div class="sc-slide" data-n="4"><div class="mock"><div class="ap-card tone-info"><div class="ap-card-h"><span class="ap-ic"><svg class="ic ic-file" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M14 3H7a2 2 0 0 0-2 2v14a2 2 0 0 0 2 2h10a2 2 0 0 0 2-2V8zM14 3v5h5M9 13h6M9 17h6"/></svg></span><b>Сводка за вчера</b><small>09:00</small></div><p class="ap-kv"><span>Потратили</span><b><span class="num" data-count="4320">4 320</span>&nbsp;₽</b></p><p class="ap-kv"><span>Заявок</span><b><span class="num" data-count="11">11</span></b></p><p class="ap-kv"><span>Цена заявки</span><b>≈&nbsp;<span class="num" data-count="393">393</span>&nbsp;₽</b></p><p class="ap-note">Просели 2 площадки: 1&nbsp;150&nbsp;₽ без заявок.</p><div class="ap-acts"><span class="ap-btn is-danger">Заблокировать обе</span></div></div></div></div>
                     </div>
-                    <div class="row-vis" aria-hidden="true"><div class="panel"><div class="mock"><div class="ap-card tone-bad"><div class="ap-card-h"><span class="ap-ic"><svg class="ic ic-ban" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 3a9 9 0 1 0 0 18 9 9 0 0 0 0-18zM5.6 5.6l12.8 12.8"/></svg></span><b>Найден слив бюджета</b><small>12:41</small></div><p class="ap-kv"><span>Площадка</span><b>puzzle-games.app</b></p><p class="ap-kv"><span>За 7 дней</span><b>1&nbsp;840&nbsp;₽</b></p><p class="ap-kv"><span>Заявок</span><b class="bad">0</b></p><div class="ap-acts"><span class="ap-btn is-danger">Заблокировать</span><span class="ap-btn">Оставить</span></div></div></div></div></div>
-                </article>
-                <article class="row" data-reveal>
-                    <div class="row-copy">
-                        <p class="row-label"><span class="row-ic"><svg class="ic ic-shield" width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 3l7 3v5c0 4.5-3 8-7 10-4-2-7-5.5-7-10V6l7-3zM9 12l2 2 4-4"/></svg></span><span>Настройки</span></p>
-                        <h3>Защита от&nbsp;ошибок</h3>
-                        <p>Предупреждает о резкой смене бюджета или ставок, из-за которой сбивается обучение автостратегии. Останавливает рекламу, если сайт недоступен.</p>
+                    <div class="ap-tabs"><span class="is-on"><svg class="ic ic-feed" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M6 4h12a2 2 0 0 1 2 2v2a2 2 0 0 1-2 2H6a2 2 0 0 1-2-2V6a2 2 0 0 1 2-2zM6 14h12a2 2 0 0 1 2 2v2a2 2 0 0 1-2 2H6a2 2 0 0 1-2-2v-2a2 2 0 0 1 2-2z"/></svg>Лента</span><span><svg class="ic ic-layers" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m12 3.5 8.5 4.5-8.5 4.5L3.5 8zM3.5 12.5l8.5 4.5 8.5-4.5"/></svg>Кампании</span><span><svg class="ic ic-gear" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 15a3 3 0 1 0 0-6 3 3 0 0 0 0 6zM19.4 15a1.7 1.7 0 0 0 .3 1.9l.1.1a2 2 0 1 1-2.8 2.8l-.1-.1a1.7 1.7 0 0 0-1.9-.3 1.7 1.7 0 0 0-1 1.5V21a2 2 0 1 1-4 0v-.1a1.7 1.7 0 0 0-1.1-1.5 1.7 1.7 0 0 0-1.9.3l-.1.1a2 2 0 1 1-2.8-2.8l.1-.1a1.7 1.7 0 0 0 .3-1.9 1.7 1.7 0 0 0-1.5-1H3a2 2 0 1 1 0-4h.1a1.7 1.7 0 0 0 1.5-1.1 1.7 1.7 0 0 0-.3-1.9l-.1-.1a2 2 0 1 1 2.8-2.8l.1.1a1.7 1.7 0 0 0 1.9.3H9a1.7 1.7 0 0 0 1-1.5V3a2 2 0 1 1 4 0v.1a1.7 1.7 0 0 0 1 1.5 1.7 1.7 0 0 0 1.9-.3l.1-.1a2 2 0 1 1 2.8 2.8l-.1.1a1.7 1.7 0 0 0-.3 1.9V9a1.7 1.7 0 0 0 1.5 1H21a2 2 0 1 1 0 4h-.1a1.7 1.7 0 0 0-1.5 1z"/></svg>Настройки</span></div>                </div>
+            </div>
+        </div>
+        <ol class="sc-dots">
+            <li class="is-active"></li>
+            <li></li>
+            <li></li>
+            <li></li>
+        </ol>
+    </div>
                     </div>
-                    <div class="row-vis" aria-hidden="true"><div class="panel"><div class="mock"><div class="ap-card tone-warn"><div class="ap-card-h"><span class="ap-ic"><svg class="ic ic-alert" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M10.3 4.2 2.6 17.7a2 2 0 0 0 1.7 3h15.4a2 2 0 0 0 1.7-3L13.7 4.2a2 2 0 0 0-3.4 0zM12 9.5v4M12 17h.01"/></svg></span><b>Резкая смена бюджета</b><small>15:08</small></div><p class="ap-kv"><span>Кампания</span><b>Окна — Москва</b></p><p class="ap-kv"><span>Бюджет</span><b>1&nbsp;500 → 6&nbsp;000&nbsp;₽</b></p><p class="ap-note">Автостратегия может заново пройти обучение.</p><div class="ap-acts"><span class="ap-btn is-ok">Вернуть 1&nbsp;500&nbsp;₽</span><span class="ap-btn">Оставить</span></div></div></div></div></div>
-                </article>
-                <article class="row" data-reveal>
-                    <div class="row-copy">
-                        <p class="row-label"><span class="row-ic"><svg class="ic ic-trend" width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M22 7l-8.5 8.5-5-5L2 17M16 7h6v6"/></svg></span><span>Результат</span></p>
-                        <h3>Контроль цены&nbsp;заявки</h3>
-                        <p>Сообщает, когда заявка дорожает, и показывает кампанию, из-за которой это&nbsp;произошло.</p>
-                    </div>
-                    <div class="row-vis" aria-hidden="true"><div class="panel"><div class="mock"><div class="ap-card tone-warn"><div class="ap-card-h"><span class="ap-ic"><svg class="ic ic-trend" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M22 7l-8.5 8.5-5-5L2 17M16 7h6v6"/></svg></span><b>Цена заявки выросла на 38%</b><small>10:20</small></div><p class="ap-kv"><span>Кампания</span><b>Окна — РСЯ</b></p><p class="ap-kv"><span>Была</span><b>312&nbsp;₽</b></p><p class="ap-kv"><span>Стала</span><b class="bad">431&nbsp;₽</b></p><svg class="ap-line" viewBox="0 0 220 56" role="presentation"><line class="ln-ref" x1="0" y1="34" x2="220" y2="34"/><polyline class="ln-a" points="0,38 22,36 44,40 66,35 88,37 110,33 132,30 154,24 176,18 198,12 220,8"/><circle class="ln-dot" cx="220" cy="8" r="3.5"/></svg><div class="ap-acts"><span class="ap-btn is-primary">Показать причину</span><span class="ap-btn">Оставить</span></div></div></div></div></div>
-                </article>
-                <article class="row" data-reveal>
-                    <div class="row-copy">
-                        <p class="row-label"><span class="row-ic"><svg class="ic ic-chart" width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3 3v18h18M7 14v4M12 8v10M17 11v7"/></svg></span><span>Отчёты</span></p>
-                        <h3>Сводка за&nbsp;день</h3>
-                        <p>Каждое утро: сколько потратили, сколько заявок, что просело и что стоит&nbsp;сделать.</p>
-                    </div>
-                    <div class="row-vis" aria-hidden="true"><div class="panel"><div class="mock"><div class="ap-card tone-info"><div class="ap-card-h"><span class="ap-ic"><svg class="ic ic-file" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M14 3H7a2 2 0 0 0-2 2v14a2 2 0 0 0 2 2h10a2 2 0 0 0 2-2V8zM14 3v5h5M9 13h6M9 17h6"/></svg></span><b>Сводка за вчера</b><small>09:00</small></div><p class="ap-kv"><span>Потратили</span><b>4&nbsp;320&nbsp;₽</b></p><p class="ap-kv"><span>Заявок</span><b>11</b></p><p class="ap-kv"><span>Цена заявки</span><b>≈&nbsp;393&nbsp;₽</b></p><p class="ap-note">Просели 2 площадки: 1&nbsp;150&nbsp;₽ без заявок.</p><div class="ap-acts"><span class="ap-btn is-danger">Заблокировать обе</span></div></div></div></div></div>
-                </article>
             </div>
         </div>
     </section>
@@ -209,7 +274,7 @@ img:is([sizes=auto i],[sizes^="auto," i]){contain-intrinsic-size:3000px 1500px}
 
             <div class="tiles">
                 <article class="tile" data-reveal style="--i:0">
-                    <div class="tile-vis" aria-hidden="true"><div class="mock"><div class="ap-card tone-info"><div class="ap-card-h"><span class="ap-ic"><svg class="ic ic-gauge" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 17a8.5 8.5 0 1 1 16 0M12 13l4-4M12 13h.01"/></svg></span><b>Темп расхода</b><small>14:02</small></div><p class="ap-note ap-note-first">К 14:00 потрачено <b>78%</b> дневного бюджета</p><div class="pace" role="presentation"><i style="--h:18%"></i><i style="--h:26%"></i><i style="--h:34%"></i><i style="--h:44%"></i><i style="--h:52%"></i><i style="--h:63%"></i><i style="--h:78%" class="is-hot"></i></div><div class="pace-lbl"><span>08</span><span>14:00</span><span>20</span></div><p class="ap-kv"><span>Прогноз на месяц</span><b class="bad">131&nbsp;000&nbsp;₽</b></p></div></div></div>
+                    <div class="tile-vis" aria-hidden="true"><div class="mock"><div class="ap-card tone-info"><div class="ap-card-h"><span class="ap-ic"><svg class="ic ic-gauge" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 17a8.5 8.5 0 1 1 16 0M12 13l4-4M12 13h.01"/></svg></span><b>Темп расхода</b><small>14:02</small></div><p class="ap-note ap-note-first">К 14:00 потрачено <b>78%</b> дневного бюджета</p><div class="pace" role="presentation"><i style="--h:18%"></i><i style="--h:26%"></i><i style="--h:34%"></i><i style="--h:44%"></i><i style="--h:52%"></i><i style="--h:63%"></i><i style="--h:78%" class="is-hot"></i></div><div class="pace-lbl"><span>08</span><span>14:00</span><span>20</span></div><p class="ap-kv"><span>Прогноз на месяц</span><b class="bad"><span class="num" data-count="131000">131 000</span>&nbsp;₽</b></p></div></div></div>
                     <div class="tile-body">
                         <h3>Темп и прогноз&nbsp;расхода</h3>
                         <p>Предупредит, если бюджет уходит слишком быстро или не откручивается, и покажет прогноз на&nbsp;месяц.</p>
@@ -290,7 +355,7 @@ img:is([sizes=auto i],[sizes^="auto," i]){contain-intrinsic-size:3000px 1500px}
                 <article class="tile" data-reveal style="--i:3">
                     <div class="tile-vis" aria-hidden="true"><div class="mock">            <div class="doc">
                 <p class="doc-t">Отчёт за неделю</p>
-                <div class="doc-stats"><span><small>Расход</small><b>27&nbsp;400&nbsp;₽</b></span><span><small>Заявки</small><b>71</b></span><span><small>Заявка</small><b>386&nbsp;₽</b></span></div>
+                <div class="doc-stats"><span><small>Расход</small><b><span class="num" data-count="27400">27 400</span>&nbsp;₽</b></span><span><small>Заявки</small><b><span class="num" data-count="71">71</span></b></span><span><small>Заявка</small><b><span class="num" data-count="386">386</span>&nbsp;₽</b></span></div>
                 <i class="doc-line"></i><i class="doc-line w2"></i><i class="doc-line w3"></i>
             </div>
             </div></div>
@@ -302,6 +367,40 @@ img:is([sizes=auto i],[sizes^="auto," i]){contain-intrinsic-size:3000px 1500px}
             </div>
         </div>
     </section>
+    <!-- Попробуйте на примере: рабочие кнопки в телефоне (образец: Notification Stack) -->
+    <section class="section demo" id="demo" data-demo>
+        <div class="wrap demo-in">
+            <div class="demo-copy">
+                <h2 class="section-title" data-reveal>Попробуйте на&nbsp;примере</h2>
+                <p class="demo-hint" data-reveal style="--i:1">Нажимайте кнопки в&nbsp;телефоне</p>
+                <div class="dm-meter" data-reveal style="--i:2" data-text-leak="Уходит без заявок" data-text-stopped="Остановлено">
+                    <p class="dm-label"><span class="dm-dot" aria-hidden="true"></span><span data-dm-state>Уходит без&nbsp;заявок</span></p>
+                    <p class="dm-num"><b data-dm-leak>1&nbsp;612</b><span>&nbsp;₽</span></p>
+                    <div class="dm-prog" aria-hidden="true"><span data-dm-seg></span><span data-dm-seg></span><span data-dm-seg></span></div>
+                    <p class="dm-prog-l">Обработано: <b data-dm-count>0</b> / 3</p>
+                </div>
+                <button type="button" class="btn btn-light btn-md dm-again" data-dm-again hidden>Начать заново</button>
+            </div>
+            <div class="demo-visual" data-reveal style="--i:1">
+                    <div class="phone dm-phone" data-dm-phone>
+        <span class="phone-notch"></span>
+        <div class="phone-screen">
+            <div class="ap-status"><span>9:41</span><span class="ap-sys"><i></i><i></i><i></i><b></b></span></div>            <div class="ap-top"><span class="ap-logo brand-mark"><svg class="ic ic-shield" width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 3l7 3v5c0 4.5-3 8-7 10-4-2-7-5.5-7-10V6l7-3zM9 12l2 2 4-4"/></svg></span><b>Директолог</b><span class="ap-bell"><svg class="ic ic-bell" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M18 9a6 6 0 0 0-12 0c0 6.5-2.5 8-2.5 8h17S18 15.5 18 9M10.3 20.5a2 2 0 0 0 3.4 0"/></svg><i></i></span></div>            <div class="dm-area">
+                <div class="dm-stack" data-dm-stack>
+                    <div class="ap-card tone-bad" data-demo-card data-leak data-ok="Площадка заблокирована" data-skip="Оставлено без изменений" role="group" aria-label="Найден слив бюджета"><div class="ap-card-h"><span class="ap-ic"><svg class="ic ic-ban" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 3a9 9 0 1 0 0 18 9 9 0 0 0 0-18zM5.6 5.6l12.8 12.8"/></svg></span><b>Найден слив бюджета</b><small>12:41</small></div><p class="ap-kv"><span>Площадка</span><b>puzzle-games.app</b></p><p class="ap-kv"><span>За 7 дней</span><b>1&nbsp;840&nbsp;₽</b></p><p class="ap-kv"><span>Заявок</span><b class="bad">0</b></p><div class="ap-acts"><button type="button" class="ap-btn is-danger" data-demo-act="ok">Заблокировать</button><button type="button" class="ap-btn" data-demo-act="skip">Оставить</button></div></div>                    <div class="ap-card tone-warn" data-demo-card data-ok="Бюджет возвращён" data-skip="Оставлено без изменений" role="group" aria-label="Резкая смена бюджета"><div class="ap-card-h"><span class="ap-ic"><svg class="ic ic-alert" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M10.3 4.2 2.6 17.7a2 2 0 0 0 1.7 3h15.4a2 2 0 0 0 1.7-3L13.7 4.2a2 2 0 0 0-3.4 0zM12 9.5v4M12 17h.01"/></svg></span><b>Резкая смена бюджета</b><small>15:08</small></div><p class="ap-kv"><span>Кампания</span><b>Окна — Москва</b></p><p class="ap-kv"><span>Бюджет</span><b>1&nbsp;500 → 6&nbsp;000&nbsp;₽</b></p><p class="ap-note">Автостратегия может заново пройти обучение.</p><div class="ap-acts"><button type="button" class="ap-btn is-primary" data-demo-act="ok">Вернуть 1&nbsp;500&nbsp;₽</button><button type="button" class="ap-btn" data-demo-act="skip">Оставить</button></div></div>                    <div class="ap-card tone-warn" data-demo-card data-ok="Причина: кампания «Окна — РСЯ»" data-skip="Оставлено без изменений" role="group" aria-label="Цена заявки выросла на 38%"><div class="ap-card-h"><span class="ap-ic"><svg class="ic ic-trend" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M22 7l-8.5 8.5-5-5L2 17M16 7h6v6"/></svg></span><b>Цена заявки выросла на 38%</b><small>10:20</small></div><p class="ap-kv"><span>Была</span><b>312&nbsp;₽</b></p><p class="ap-kv"><span>Стала</span><b class="bad">431&nbsp;₽</b></p><svg class="ap-line" viewBox="0 0 220 56" role="presentation"><line class="ln-ref" x1="0" y1="34" x2="220" y2="34"/><polyline class="ln-a" points="0,38 22,36 44,40 66,35 88,37 110,33 132,30 154,24 176,18 198,12 220,8"/><circle class="ln-dot" cx="220" cy="8" r="3.5"/></svg><div class="ap-acts"><button type="button" class="ap-btn is-primary" data-demo-act="ok">Показать причину</button><button type="button" class="ap-btn" data-demo-act="skip">Оставить</button></div></div>                </div>
+                <div class="dm-done" data-dm-done hidden>
+                    <span class="dm-done-ic"><svg class="ic ic-check" width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 12.5l4.5 4.5L19 7"/></svg></span>
+                    <b>Всё в&nbsp;порядке</b>
+                    <p>Так приложение работает каждый день. Решение всегда за&nbsp;вами.</p>
+                </div>
+                <div class="dm-toast" data-dm-toast role="status" aria-live="polite"></div>
+            </div>
+            <div class="ap-tabs"><span class="is-on"><svg class="ic ic-feed" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M6 4h12a2 2 0 0 1 2 2v2a2 2 0 0 1-2 2H6a2 2 0 0 1-2-2V6a2 2 0 0 1 2-2zM6 14h12a2 2 0 0 1 2 2v2a2 2 0 0 1-2 2H6a2 2 0 0 1-2-2v-2a2 2 0 0 1 2-2z"/></svg>Лента</span><span><svg class="ic ic-layers" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m12 3.5 8.5 4.5-8.5 4.5L3.5 8zM3.5 12.5l8.5 4.5 8.5-4.5"/></svg>Кампании</span><span><svg class="ic ic-gear" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 15a3 3 0 1 0 0-6 3 3 0 0 0 0 6zM19.4 15a1.7 1.7 0 0 0 .3 1.9l.1.1a2 2 0 1 1-2.8 2.8l-.1-.1a1.7 1.7 0 0 0-1.9-.3 1.7 1.7 0 0 0-1 1.5V21a2 2 0 1 1-4 0v-.1a1.7 1.7 0 0 0-1.1-1.5 1.7 1.7 0 0 0-1.9.3l-.1.1a2 2 0 1 1-2.8-2.8l.1-.1a1.7 1.7 0 0 0 .3-1.9 1.7 1.7 0 0 0-1.5-1H3a2 2 0 1 1 0-4h.1a1.7 1.7 0 0 0 1.5-1.1 1.7 1.7 0 0 0-.3-1.9l-.1-.1a2 2 0 1 1 2.8-2.8l.1.1a1.7 1.7 0 0 0 1.9.3H9a1.7 1.7 0 0 0 1-1.5V3a2 2 0 1 1 4 0v.1a1.7 1.7 0 0 0 1 1.5 1.7 1.7 0 0 0 1.9-.3l.1-.1a2 2 0 1 1 2.8 2.8l-.1.1a1.7 1.7 0 0 0-.3 1.9V9a1.7 1.7 0 0 0 1.5 1H21a2 2 0 1 1 0 4h-.1a1.7 1.7 0 0 0-1.5 1z"/></svg>Настройки</span></div>        </div>
+    </div>
+                </div>
+        </div>
+    </section>
+
     <!-- Вопросы -->
     <section class="section" id="faq">
         <div class="wrap wrap-narrow">
@@ -346,9 +445,14 @@ img:is([sizes=auto i],[sizes^="auto," i]){contain-intrinsic-size:3000px 1500px}
                 <div class="final-copy">
                     <h2>Установите приложение на&nbsp;телефон</h2>
                     <p>Подключите рекламный кабинет Яндекс&nbsp;Директа.</p>
+                    <div class="final-act">
+                        <a class="btn btn-light btn-xl" href="download.html" data-download="final" rel="nofollow" ><svg class="ic ic-download" width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 4v11m0 0-4.5-4.5M12 15l4.5-4.5M5 19.5h14"/></svg><span>Скачать приложение</span></a>                    </div>
                 </div>
-                <div class="final-act">
-                    <a class="btn btn-light btn-xl" href="download.html" data-download="final" rel="nofollow" ><svg class="ic ic-download" width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 4v11m0 0-4.5-4.5M12 15l4.5-4.5M5 19.5h14"/></svg><span>Скачать приложение</span></a>                </div>
+                <div class="final-toasts" aria-hidden="true">
+                    <div class="toast"><i class="brand-mark"><svg class="ic ic-shield" width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 3l7 3v5c0 4.5-3 8-7 10-4-2-7-5.5-7-10V6l7-3zM9 12l2 2 4-4"/></svg></i><span><small>Директолог · сейчас</small><b>Найден слив: 1&nbsp;840&nbsp;₽ за 7 дней без заявок</b></span></div>
+                    <div class="toast"><i class="brand-mark"><svg class="ic ic-shield" width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 3l7 3v5c0 4.5-3 8-7 10-4-2-7-5.5-7-10V6l7-3zM9 12l2 2 4-4"/></svg></i><span><small>Директолог · сейчас</small><b>Бюджет кампании вырос в 4 раза</b></span></div>
+                    <div class="toast"><i class="brand-mark"><svg class="ic ic-shield" width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 3l7 3v5c0 4.5-3 8-7 10-4-2-7-5.5-7-10V6l7-3zM9 12l2 2 4-4"/></svg></i><span><small>Директолог · 09:00</small><b>Сводка за вчера готова</b></span></div>
+                </div>
             </div>
         </div>
     </section>

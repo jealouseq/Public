@@ -3,7 +3,8 @@
  * Лендинг. Одна цель: чтобы человек скачал приложение.
  * Блоки: первый экран (текст и телефон с приложением), «кабинет и Директолог», 4 главные возможности (строки «текст + экран»),
  * 8 дополнительных (сетка), вопросы, финальный блок.
- * Компоненты по образцу 21st.dev: Hero with Dashboard Mockup, Alternating Rows, Bento Grid Features, Ghost Accordion.
+ * Компоненты по образцам 21st.dev: Hero with Dashboard Mockup, Sticky Content Wrapper, Bento Grid Features, Notification Stack,
+ * Number Ticker, Marquee, Background Pattern (прожектор за курсором), Ghost Accordion.
  */
 if ( ! defined( 'ABSPATH' ) ) { exit; }
 get_header();
@@ -14,13 +15,14 @@ $dl_icons = array( 1 => 'ban', 2 => 'shield', 3 => 'trend', 4 => 'chart', 5 => '
 <main id="main">
 
     <!-- Первый экран -->
-    <section class="hero" id="top">
+    <section class="hero" id="top" data-hero>
+        <div class="hero-bg" aria-hidden="true"></div>
         <div class="wrap hero-in">
             <div class="hero-copy">
 <?php if ( direktolog_has_text( 'h_badge' ) ) : ?>
                 <p class="h-badge" data-reveal style="--i:0"><span class="eb-dot" aria-hidden="true"></span><?= dl_t('h_badge') ?></p>
 <?php endif; ?>
-                <h1 data-reveal style="--i:0"><?= dl_t('h1') ?><br><span class="accent"><?= dl_t('h1b') ?></span></h1>
+                <h1 data-reveal style="--i:0"><span class="hl"><span><?= dl_t('h1') ?></span></span><br><span class="hl accent"><span><?= dl_t('h1b') ?></span></span></h1>
 <?php if ( direktolog_has_text( 'h_sub' ) ) : ?>
                 <p class="h-sub" data-reveal style="--i:1"><?= dl_t('h_sub') ?></p>
 <?php endif; ?>
@@ -35,20 +37,37 @@ $dl_icons = array( 1 => 'ban', 2 => 'shield', 3 => 'trend', 4 => 'chart', 5 => '
             </div>
 
             <div class="hero-visual" data-reveal style="--i:2">
-                <div class="stage" data-stage aria-hidden="true">
-                    <div class="phone">
-                        <span class="phone-notch"></span>
-                        <div class="phone-screen">
-                            <?php dl_mock_phone_screen(); ?>
-                        </div>
-                    </div>
-                </div>
+                <?= dl_stage( true ) // phpcs:ignore ?>
 <?php if ( direktolog_has_text( 'demo_note' ) ) : ?>
                 <p class="demo-note"><?= dl_t('demo_note') ?></p>
 <?php endif; ?>
             </div>
         </div>
     </section>
+
+<?php if ( dl_on( 'show_sec_events' ) ) :
+    $dl_ev_icons = array( 1 => 'ban', 2 => 'alert', 3 => 'pulse', 4 => 'wallet', 5 => 'gauge', 6 => 'shield', 7 => 'file', 8 => 'trend' );
+    $dl_ev_tone  = array( 1 => 'bad', 2 => 'warn', 3 => 'bad', 4 => 'warn', 5 => 'warn', 6 => 'bad', 7 => 'warn', 8 => 'warn' );
+    $dl_ev       = array();
+    foreach ( $dl_ev_icons as $dl_n => $dl_ic ) {
+        if ( direktolog_has_text( 'ev' . $dl_n ) ) {
+            $dl_ev[ $dl_n ] = $dl_ic;
+        }
+    }
+    if ( $dl_ev ) : ?>
+    <!-- Лента событий: что ловит приложение (образец 21st.dev: Marquee) -->
+    <div class="events" role="region" aria-label="<?= dl_t('nav_features') ?>">
+        <div class="events-track">
+<?php foreach ( array( 0, 1 ) as $dl_dup ) : ?>
+            <ul class="events-group"<?= $dl_dup ? ' aria-hidden="true"' : '' ?>>
+<?php foreach ( $dl_ev as $dl_n => $dl_ic ) : ?>
+                <li class="tone-<?= esc_attr( $dl_ev_tone[ $dl_n ] ) ?>"><span class="ev-ic"><?= dl_icon( $dl_ic, 16 ) ?></span><?= dl_t( 'ev' . $dl_n ) ?></li>
+<?php endforeach; ?>
+            </ul>
+<?php endforeach; ?>
+        </div>
+    </div>
+<?php endif; endif; ?>
 
 <?php if ( dl_on( 'show_sec_compare' ) ) : ?>
     <!-- Кабинет и Директолог -->
@@ -72,23 +91,41 @@ $dl_icons = array( 1 => 'ban', 2 => 'shield', 3 => 'trend', 4 => 'chart', 5 => '
     </section>
 <?php endif; ?>
 
-<?php if ( dl_on( 'show_sec_features' ) ) : ?>
-    <!-- Возможности, блок 1: четыре главные — строки «текст и экран» -->
+<?php if ( dl_on( 'show_sec_features' ) ) :
+    $dl_sc = array();
+    foreach ( array( 1, 2, 3, 4 ) as $dl_n ) {
+        if ( dl_on( 'show_f' . $dl_n ) ) {
+            $dl_sc[] = $dl_n;
+        }
+    }
+?>
+    <!-- Возможности, блок 1: четыре главные. Слева текст, справа закреплённый телефон, экран меняется при прокрутке (образец: Sticky Content Wrapper) -->
     <section class="section" id="features">
         <div class="wrap">
             <h2 class="section-title" data-reveal><?= dl_t('f_title') ?></h2>
 
-            <div class="rows">
-<?php foreach ( array( 1, 2, 3, 4 ) as $dl_n ) : if ( dl_on( 'show_f' . $dl_n ) ) : ?>
-                <article class="row" data-reveal>
-                    <div class="row-copy">
-                        <p class="row-label"><span class="row-ic"><?= dl_icon( $dl_icons[ $dl_n ], 14 ) ?></span><span><?= dl_t( 'f' . $dl_n . '_c' ) ?></span></p>
-                        <h3><?= dl_t( 'f' . $dl_n ) ?></h3>
-                        <p><?= dl_t( 'f' . $dl_n . '_t' ) ?></p>
-                    </div>
-                    <div class="row-vis" aria-hidden="true"><div class="panel"><?php dl_mock_card( 'f' . $dl_n ); ?></div></div>
-                </article>
-<?php endif; endforeach; ?>
+            <div class="showcase" data-showcase>
+                <div class="sc-steps">
+<?php foreach ( $dl_sc as $dl_i => $dl_n ) : ?>
+                    <article class="sc-step<?= 0 === $dl_i ? ' is-active' : '' ?>" data-n="<?= (int) ( $dl_i + 1 ) ?>">
+                        <div class="sc-copy">
+                            <p class="row-label"><span class="row-ic"><?= dl_icon( $dl_icons[ $dl_n ], 14 ) ?></span><span><?= dl_t( 'f' . $dl_n . '_c' ) ?></span></p>
+                            <h3><?= dl_t( 'f' . $dl_n ) ?></h3>
+                            <p><?= dl_t( 'f' . $dl_n . '_t' ) ?></p>
+                        </div>
+                        <div class="row-vis" aria-hidden="true"><div class="panel"><?php dl_mock_card( 'f' . $dl_n ); ?></div></div>
+                    </article>
+<?php endforeach; ?>
+                </div>
+                <div class="sc-pin">
+<?php
+    $dl_keys = array();
+    foreach ( $dl_sc as $dl_n ) {
+        $dl_keys[] = 'f' . $dl_n;
+    }
+    echo dl_showcase_phone( $dl_keys ); // phpcs:ignore
+?>
+                </div>
             </div>
         </div>
     </section>
@@ -114,6 +151,30 @@ $dl_icons = array( 1 => 'ban', 2 => 'shield', 3 => 'trend', 4 => 'chart', 5 => '
         </div>
     </section>
 <?php endif; ?>
+<?php if ( dl_on( 'show_sec_demo' ) ) : ?>
+    <!-- Попробуйте на примере: рабочие кнопки в телефоне (образец: Notification Stack) -->
+    <section class="section demo" id="demo" data-demo>
+        <div class="wrap demo-in">
+            <div class="demo-copy">
+                <h2 class="section-title" data-reveal><?= dl_t('demo_title') ?></h2>
+<?php if ( direktolog_has_text( 'demo_hint' ) ) : ?>
+                <p class="demo-hint" data-reveal style="--i:1"><?= dl_t('demo_hint') ?></p>
+<?php endif; ?>
+                <div class="dm-meter" data-reveal style="--i:2" data-text-leak="<?= esc_attr( dl_t_raw( 'demo_leak' ) ) ?>" data-text-stopped="<?= esc_attr( dl_t_raw( 'demo_stopped' ) ) ?>">
+                    <p class="dm-label"><span class="dm-dot" aria-hidden="true"></span><span data-dm-state><?= dl_t('demo_leak') ?></span></p>
+                    <p class="dm-num"><b data-dm-leak>1&nbsp;612</b><span>&nbsp;₽</span></p>
+                    <div class="dm-prog" aria-hidden="true"><span data-dm-seg></span><span data-dm-seg></span><span data-dm-seg></span></div>
+                    <p class="dm-prog-l"><?= dl_t('demo_progress') ?>: <b data-dm-count>0</b> / 3</p>
+                </div>
+                <button type="button" class="btn btn-light btn-md dm-again" data-dm-again hidden><?= dl_t('demo_again') ?></button>
+            </div>
+            <div class="demo-visual" data-reveal style="--i:1">
+                <?= dl_demo_phone() // phpcs:ignore ?>
+            </div>
+        </div>
+    </section>
+<?php endif; ?>
+
 <?php if ( dl_on( 'show_sec_faq' ) && dl_faq_items() ) : ?>
     <!-- Вопросы -->
     <section class="section" id="faq">
@@ -138,9 +199,14 @@ $dl_icons = array( 1 => 'ban', 2 => 'shield', 3 => 'trend', 4 => 'chart', 5 => '
                 <div class="final-copy">
                     <h2><?= dl_t('final_title') ?></h2>
                     <p><?= dl_t('final_text') ?></p>
+                    <div class="final-act">
+                        <?= dl_cta( 'final', 'btn-light btn-xl' ) ?>
+                    </div>
                 </div>
-                <div class="final-act">
-                    <?= dl_cta( 'final', 'btn-light btn-xl' ) ?>
+                <div class="final-toasts" aria-hidden="true">
+                    <div class="toast"><i class="brand-mark"><?= dl_icon( 'shield', 14 ) ?></i><span><small>Директолог · сейчас</small><b>Найден слив: 1&nbsp;840&nbsp;₽ за 7 дней без заявок</b></span></div>
+                    <div class="toast"><i class="brand-mark"><?= dl_icon( 'shield', 14 ) ?></i><span><small>Директолог · сейчас</small><b>Бюджет кампании вырос в 4 раза</b></span></div>
+                    <div class="toast"><i class="brand-mark"><?= dl_icon( 'shield', 14 ) ?></i><span><small>Директолог · 09:00</small><b>Сводка за вчера готова</b></span></div>
                 </div>
             </div>
         </div>

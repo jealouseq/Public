@@ -57,4 +57,5 @@ if ( ! defined( 'ABSPATH' ) ) { exit; }
             <?php elseif ( ! direktolog_hidden_page() ) : ?><?= dl_cta( 'header', 'btn-primary btn-sm' ) ?><?php endif; ?>
         </div>
     </div>
+    <i class="scroll-bar" data-scroll-bar aria-hidden="true"></i>
 </header>

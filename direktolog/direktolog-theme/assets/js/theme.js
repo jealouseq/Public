@@ -135,6 +135,17 @@
     });
     range.addEventListener('keyup', function () { current = target = Number(range.value); velocity = 0; paint(); });
     paint();
+    /* Подсказка: когда блок появляется, ползунок один раз «проезжает» влево и возвращается на середину. */
+    if (!reduce && 'IntersectionObserver' in window) {
+      var hint = new IntersectionObserver(function (entries) {
+        if (!entries[0].isIntersecting) return;
+        hint.disconnect();
+        fromRange = false;
+        moveTo(14);
+        setTimeout(function () { moveTo(HOME); }, 1100);
+      }, { threshold: 0.55 });
+      hint.observe(box);
+    }
   }
 
   /* Mobile sticky download bar: visible once the hero button leaves the screen. */
@@ -142,13 +153,15 @@
     var dock = document.querySelector('[data-dock]');
     var hero = document.querySelector('[data-hero-cta]');
     var final = document.querySelector('[data-final]');
+    var demo = document.querySelector('[data-demo]');
     var footer = document.querySelector('.site-footer');
     if (!dock || !hero || !('IntersectionObserver' in window)) return;
     var heroOut = false;
     var finalIn = false;
+    var demoIn = false;
     var footerIn = false;
     function render() {
-      var show = heroOut && !finalIn && !footerIn;
+      var show = heroOut && !finalIn && !demoIn && !footerIn;
       dock.classList.toggle('is-visible', show);
       dock.setAttribute('aria-hidden', show ? 'false' : 'true');
       dock.querySelector('a').tabIndex = show ? 0 : -1;
@@ -166,6 +179,13 @@
         finalIn = latest(entries).isIntersecting;
         render();
       }, { threshold: 0.35 }).observe(final);
+    }
+    /* В блоке «Попробуйте на примере» нижняя кнопка закрыла бы телефон: она уступает место. */
+    if (demo) {
+      new IntersectionObserver(function (entries) {
+        demoIn = latest(entries).isIntersecting;
+        render();
+      }, { threshold: 0.25 }).observe(demo);
     }
     /* The footer has nothing to download: the bar steps aside so it never sits on the iPhone button. */
     if (footer) {
@@ -409,7 +429,7 @@
     var io = new IntersectionObserver(function (entries) {
       entries.forEach(function (entry) { entry.target.classList.toggle('is-paused', !entry.isIntersecting); });
     }, { rootMargin: '120px 0px' });
-    document.querySelectorAll('.hero, .section, .site-footer').forEach(function (el) { io.observe(el); });
+    document.querySelectorAll('.hero, .events, .section, .site-footer').forEach(function (el) { io.observe(el); });
   }
 
   /* /ios page: phone carousel (auto-rotating screens, previous / next / pause, swipe), after the 21st.dev "Phone Mockups" component. */
@@ -511,9 +531,236 @@
     }
   }
 
+
+  /* ---------- Движение: оживающие экраны, закреплённый телефон, интерактивный пример ---------- */
+  var REDUCE = !!(window.matchMedia && window.matchMedia('(prefers-reduced-motion: reduce)').matches);
+
+  /* 1 840 000 -> «1 840 000» с неразрывными пробелами */
+  function fmtNum(n) { return String(Math.round(n)).replace(/\B(?=(\d{3})+(?!\d))/g, ' '); }
+
+  /* Число набегает от нуля (образец 21st.dev: Number Ticker). Конечное значение уже стоит в разметке. */
+  function countUp(el) {
+    var end = parseInt(el.getAttribute('data-count'), 10);
+    if (isNaN(end) || REDUCE) return;
+    var t0 = null, dur = 1100;
+    el.textContent = fmtNum(0);
+    function frame(t) {
+      if (t0 === null) t0 = t;
+      var k = Math.min(1, (t - t0) / dur);
+      el.textContent = fmtNum(end * (1 - Math.pow(1 - k, 3)));
+      if (k < 1) requestAnimationFrame(frame); else el.textContent = fmtNum(end);
+    }
+    requestAnimationFrame(frame);
+  }
+
+  /* Экраны с графиками и числами «оживают», когда попадают в окно (стили: .is-live в style.css). */
+  function initLive() {
+    var targets = Array.prototype.slice.call(document.querySelectorAll('.mock, .compare'));
+    targets = targets.filter(function (el) { return !el.closest('.sc-slide'); });
+    function live(el) {
+      el.classList.add('is-live');
+      Array.prototype.forEach.call(el.querySelectorAll('[data-count]'), countUp);
+    }
+    if (!('IntersectionObserver' in window)) { targets.forEach(function (el) { el.classList.add('is-live'); }); return; }
+    var io = new IntersectionObserver(function (entries) {
+      entries.forEach(function (entry) {
+        if (!entry.isIntersecting) return;
+        live(entry.target);
+        io.unobserve(entry.target);
+      });
+    }, { rootMargin: '0px 0px -12% 0px', threshold: 0.15 });
+    targets.forEach(function (el) { io.observe(el); });
+  }
+
+  /* Закреплённый телефон: пока листаешь текст возможностей, экран в телефоне меняется (образец: Sticky Content Wrapper). */
+  function initShowcase() {
+    var root = document.querySelector('[data-showcase]');
+    if (!root) return;
+    var steps = Array.prototype.slice.call(root.querySelectorAll('.sc-step'));
+    var slides = Array.prototype.slice.call(root.querySelectorAll('.sc-slide'));
+    var dots = Array.prototype.slice.call(root.querySelectorAll('.sc-dots li'));
+    var wide = window.matchMedia('(min-width: 981px)');
+    var cur = -1;
+    function restart(mock) {
+      if (!mock) return;
+      mock.classList.remove('is-live');
+      void mock.offsetWidth;
+      mock.classList.add('is-live');
+      Array.prototype.forEach.call(mock.querySelectorAll('[data-count]'), countUp);
+    }
+    function set(i) {
+      if (i === cur || i < 0) return;
+      cur = i;
+      steps.forEach(function (st, n) { st.classList.toggle('is-active', n === i); });
+      slides.forEach(function (sl, n) { sl.classList.toggle('is-active', n === i); sl.classList.toggle('is-past', n < i); });
+      dots.forEach(function (d, n) { d.classList.toggle('is-active', n === i); });
+      if (slides[i]) restart(slides[i].querySelector('.mock'));
+    }
+    if (!('IntersectionObserver' in window)) { Array.prototype.forEach.call(root.querySelectorAll('.mock'), function (m) { m.classList.add('is-live'); }); return; }
+    var io = new IntersectionObserver(function (entries) {
+      entries.forEach(function (entry) {
+        if (entry.isIntersecting && wide.matches) set(steps.indexOf(entry.target));
+      });
+    }, { rootMargin: '-42% 0px -42% 0px' });
+    steps.forEach(function (st) { io.observe(st); });
+  }
+
+  /* «Попробуйте на примере»: стопка уведомлений, кнопки работают; счётчик утечки идёт, пока слив не заблокирован. */
+  function initDemo() {
+    var root = document.querySelector('[data-demo]');
+    if (!root) return;
+    var stack = root.querySelector('[data-dm-stack]');
+    var cards = Array.prototype.slice.call(stack.querySelectorAll('[data-demo-card]'));
+    var toast = root.querySelector('[data-dm-toast]');
+    var done = root.querySelector('[data-dm-done]');
+    var numEl = root.querySelector('[data-dm-leak]');
+    var stateEl = root.querySelector('[data-dm-state]');
+    var cntEl = root.querySelector('[data-dm-count]');
+    var segs = Array.prototype.slice.call(root.querySelectorAll('[data-dm-seg]'));
+    var again = root.querySelector('[data-dm-again]');
+    var meter = root.querySelector('.dm-meter');
+    var textLeak = meter.getAttribute('data-text-leak') || '';
+    var textStop = meter.getAttribute('data-text-stopped') || '';
+    var START = 1612, RATE = 7.3;
+    var queue = [], leak = START, stopped = false, handled = 0, visible = false, last = 0, raf = 0, toastTimer = 0;
+
+    function paint() { numEl.textContent = fmtNum(leak); }
+    function layout() {
+      queue.forEach(function (c, i) {
+        c.style.setProperty('--i', i);
+        c.classList.toggle('is-front', i === 0);
+        if (i === 0) c.removeAttribute('inert'); else c.setAttribute('inert', '');
+      });
+    }
+    function say(msg) {
+      toast.textContent = msg;
+      toast.classList.add('is-show');
+      clearTimeout(toastTimer);
+      toastTimer = setTimeout(function () { toast.classList.remove('is-show'); }, 1900);
+    }
+    function reset() {
+      cards.forEach(function (c) { c.classList.remove('is-out-ok', 'is-out-skip'); c.hidden = false; });
+      queue = cards.slice();
+      leak = START; stopped = false; handled = 0;
+      done.hidden = true; again.hidden = true;
+      root.classList.remove('is-stopped');
+      stateEl.textContent = textLeak;
+      segs.forEach(function (sg) { sg.classList.remove('is-on'); });
+      cntEl.textContent = '0';
+      toast.classList.remove('is-show');
+      paint(); layout();
+    }
+    function finish() {
+      done.hidden = false;
+      again.hidden = false;
+      toast.classList.remove('is-show');
+    }
+    stack.addEventListener('click', function (event) {
+      var btn = event.target.closest ? event.target.closest('[data-demo-act]') : null;
+      if (!btn) return;
+      var card = btn.closest('[data-demo-card]');
+      if (!card || card !== queue[0]) return;
+      var ok = btn.getAttribute('data-demo-act') === 'ok';
+      card.classList.add(ok ? 'is-out-ok' : 'is-out-skip');
+      card.classList.remove('is-front');
+      card.setAttribute('inert', '');
+      queue.shift();
+      handled += 1;
+      cntEl.textContent = String(handled);
+      if (segs[handled - 1]) segs[handled - 1].classList.add('is-on');
+      if (ok && card.hasAttribute('data-leak')) {
+        stopped = true;
+        root.classList.add('is-stopped');
+        stateEl.textContent = textStop;
+      }
+      layout();
+      say(card.getAttribute(ok ? 'data-ok' : 'data-skip') || '');
+      setTimeout(function () {
+        card.hidden = true;
+        if (!queue.length) finish();
+      }, REDUCE ? 0 : 520);
+      /* Фокус переходит на следующую карточку, чтобы клавиатуру не «теряло». */
+      var nextBtn = queue[0] ? queue[0].querySelector('[data-demo-act]') : null;
+      if (nextBtn) { try { nextBtn.focus({ preventScroll: true }); } catch (e) { nextBtn.focus(); } }
+    });
+    again.addEventListener('click', function () {
+      reset();
+      var first = queue[0] ? queue[0].querySelector('[data-demo-act]') : null;
+      if (first) { try { first.focus({ preventScroll: true }); } catch (e) { first.focus(); } }
+    });
+
+    function tick(now) {
+      if (!last) last = now;
+      var dt = Math.min((now - last) / 1000, 0.1);
+      last = now;
+      if (!stopped) { leak += dt * RATE; paint(); }
+      raf = visible ? requestAnimationFrame(tick) : 0;
+    }
+    if ('IntersectionObserver' in window && !REDUCE) {
+      new IntersectionObserver(function (entries) {
+        visible = entries[entries.length - 1].isIntersecting;
+        if (visible && !raf) { last = 0; raf = requestAnimationFrame(tick); }
+      }, { threshold: 0.2 }).observe(root);
+    }
+    reset();
+  }
+
+  /* Первый экран: точки-«прожектор» идут за курсором, телефон слегка наклоняется (только мышь, без «спокойного режима»). */
+  function initHeroFx() {
+    var hero = document.querySelector('[data-hero]');
+    if (!hero || REDUCE || !window.matchMedia('(hover: hover) and (pointer: fine)').matches) return;
+    var bg = hero.querySelector('.hero-bg');
+    var stage = hero.querySelector('.stage');
+    var raf = 0, ev = null;
+    function clamp(v) { return Math.max(-1, Math.min(1, v)); }
+    hero.addEventListener('pointermove', function (event) {
+      ev = event;
+      if (raf) return;
+      raf = requestAnimationFrame(function () {
+        raf = 0;
+        var r = hero.getBoundingClientRect();
+        if (bg) { bg.style.setProperty('--mx', (ev.clientX - r.left) + 'px'); bg.style.setProperty('--my', (ev.clientY - r.top) + 'px'); }
+        if (stage) {
+          var s = stage.getBoundingClientRect();
+          stage.style.setProperty('--px', clamp((ev.clientX - (s.left + s.width / 2)) / (r.width / 2)).toFixed(3));
+          stage.style.setProperty('--py', clamp((ev.clientY - (s.top + s.height / 2)) / (r.height / 2)).toFixed(3));
+        }
+      });
+    });
+    hero.addEventListener('pointerleave', function () {
+      if (stage) { stage.style.setProperty('--px', 0); stage.style.setProperty('--py', 0); }
+    });
+  }
+
+  /* Тонкая полоса прогресса прокрутки под шапкой. */
+  function initProgress() {
+    var bar = document.querySelector('[data-scroll-bar]');
+    if (!bar) return;
+    var queued = false;
+    function update() {
+      queued = false;
+      var max = document.documentElement.scrollHeight - window.innerHeight;
+      bar.style.setProperty('--p', max > 0 ? Math.min(1, Math.max(0, window.scrollY / max)).toFixed(4) : 0);
+    }
+    window.addEventListener('scroll', function () { if (!queued) { queued = true; requestAnimationFrame(update); } }, { passive: true });
+    update();
+  }
+
+  /* Мягкая подсветка карточки под курсором. */
+  function initTileSpot() {
+    Array.prototype.forEach.call(document.querySelectorAll('.tile'), function (tile) {
+      tile.addEventListener('pointermove', function (event) {
+        var r = tile.getBoundingClientRect();
+        tile.style.setProperty('--mx', (event.clientX - r.left) + 'px');
+        tile.style.setProperty('--my', (event.clientY - r.top) + 'px');
+      });
+    });
+  }
+
   /* Each part starts on its own: if one fails on an unusual browser, the others (the cookie banner above all) still work. */
   [initPause, initIosCarousel, initIosSteps, initIosForm, initSupportForm, initReveal, initAccordion,
-    initHeader, initLanguage, initCompare, initDock, initTracking, initConsent].forEach(function (start) {
+    initHeader, initLanguage, initCompare, initDock, initTracking, initConsent,
+    initLive, initShowcase, initDemo, initHeroFx, initProgress, initTileSpot].forEach(function (start) {
     try { start(); } catch (error) { if (window.console && console.error) console.error(error); }
   });
 })();
