@@ -448,7 +448,7 @@
     var io = new IntersectionObserver(function (entries) {
       entries.forEach(function (entry) { entry.target.classList.toggle('is-paused', !entry.isIntersecting); });
     }, { rootMargin: '120px 0px' });
-    document.querySelectorAll('.hero, .events, .section, .site-footer').forEach(function (el) { io.observe(el); });
+    document.querySelectorAll('.hero, .section, .site-footer').forEach(function (el) { io.observe(el); });
   }
 
   /* /ios page: phone carousel (auto-rotating screens, previous / next / pause, swipe), after the 21st.dev "Phone Mockups" component. */

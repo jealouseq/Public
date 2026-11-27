@@ -31,43 +31,6 @@ get_header();
         </div>
     </section>
 
-<?php if ( dl_on( 'show_sec_events' ) ) :
-    $dl_ev_icons = array( 1 => 'ban', 2 => 'alert', 3 => 'pulse', 4 => 'wallet', 5 => 'gauge', 6 => 'globe', 7 => 'file', 8 => 'trend' );
-    $dl_ev_tone  = array( 1 => 'bad', 2 => 'warn', 3 => 'bad', 4 => 'warn', 5 => 'warn', 6 => 'bad', 7 => 'warn', 8 => 'warn' );
-    $dl_ev       = array();
-    foreach ( $dl_ev_icons as $dl_n => $dl_ic ) {
-        if ( direktolog_has_text( 'ev' . $dl_n ) ) {
-            $dl_ev[ $dl_n ] = $dl_ic;
-        }
-    }
-    if ( $dl_ev ) :
-        $dl_keys = array_keys( $dl_ev );
-        $dl_half = (int) floor( count( $dl_keys ) / 2 );
-        $dl_rows = array( $dl_keys, array_merge( array_slice( $dl_keys, $dl_half ), array_slice( $dl_keys, 0, $dl_half ) ) );
-?>
-    <!-- Лента событий: что ловит приложение. Две строки карточек идут навстречу друг другу (образец 21st.dev: Marquee) -->
-    <section class="events-sec"<?= direktolog_has_text( 'ev_title' ) ? ' aria-labelledby="ev-h"' : '' ?>>
-<?php if ( direktolog_has_text( 'ev_title' ) ) : ?>
-        <div class="wrap"><h2 class="ev-title" id="ev-h" data-reveal data-split><?= dl_t('ev_title') ?></h2></div>
-<?php endif; ?>
-        <div class="events" data-reveal>
-<?php foreach ( $dl_rows as $dl_r => $dl_row ) : ?>
-            <div class="ev-row<?= $dl_r ? ' is-rev' : '' ?>"<?= $dl_r ? ' aria-hidden="true"' : '' ?>>
-                <div class="events-track">
-<?php foreach ( array( 0, 1 ) as $dl_dup ) : ?>
-                    <ul class="events-group"<?= $dl_dup ? ' aria-hidden="true"' : '' ?>>
-<?php foreach ( $dl_row as $dl_n ) : ?>
-                        <li class="tone-<?= esc_attr( $dl_ev_tone[ $dl_n ] ) ?>"><span class="ev-ic"><?= dl_icon( $dl_ev_icons[ $dl_n ], 20 ) ?></span><span class="ev-t"><?= dl_t( 'ev' . $dl_n ) ?></span></li>
-<?php endforeach; ?>
-                    </ul>
-<?php endforeach; ?>
-                </div>
-            </div>
-<?php endforeach; ?>
-        </div>
-    </section>
-<?php endif; endif; ?>
-
 <?php if ( dl_on( 'show_sec_compare' ) ) : ?>
     <!-- Кабинет и Директолог: слева перегруженный кабинет, справа экран блокировки с уведомлениями приложения -->
     <section class="section" id="compare">

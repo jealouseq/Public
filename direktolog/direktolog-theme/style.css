@@ -489,24 +489,6 @@ button { font: inherit; color: inherit; }
 .doc-line { display: block; height: .45em; margin-top: .7em; border-radius: 4px; background: #d9e1ee; } .doc-line.w2 { width: 82%; } .doc-line.w3 { width: 56%; }
 
 /* ==========================================================================
-   Лента событий: две строки карточек идут навстречу друг другу
-   ========================================================================== */
-.events-sec { position: relative; padding: clamp(48px, 7vw, 88px) 0 0; overflow: hidden; }
-.ev-title { margin: 0 0 clamp(24px, 3.4vw, 40px); text-align: center; font-size: clamp(1.6rem, 3.4vw, 2.5rem); font-weight: 750; line-height: 1.1; letter-spacing: -.04em; text-wrap: balance; }
-.events { position: relative; display: flex; flex-direction: column; gap: 14px; padding: 8px 0 10px; -webkit-mask-image: linear-gradient(90deg, transparent, #000 11%, #000 89%, transparent); mask-image: linear-gradient(90deg, transparent, #000 11%, #000 89%, transparent); }
-.ev-row { overflow: hidden; padding: 6px 0; }
-.events-track { display: flex; width: max-content; animation: marquee 64s linear infinite; }
-.ev-row.is-rev .events-track { animation-direction: reverse; animation-duration: 76s; }
-.events:hover .events-track { animation-play-state: paused; }
-.events-group { display: flex; flex: none; gap: 14px; margin: 0; padding: 0 14px 0 0; list-style: none; }
-.events-group li { --tone: var(--bad); --tone-bg: var(--bad-bg); position: relative; display: inline-flex; align-items: center; gap: 14px; padding: 10px 28px 10px 10px; border-radius: 20px; background: linear-gradient(180deg, rgba(255, 255, 255, .075), rgba(255, 255, 255, .02)), #0b1220; border: 1px solid rgba(255, 255, 255, .1); box-shadow: inset 0 1px 0 rgba(255, 255, 255, .08), 0 20px 40px -24px rgba(0, 0, 0, .9); font-size: 18px; font-weight: 620; letter-spacing: -.012em; color: #eaf0fc; white-space: nowrap; transition: transform .4s var(--ease), border-color .3s, box-shadow .35s; }
-.events-group li.tone-warn { --tone: var(--warn); --tone-bg: var(--warn-bg); }
-.events-group li:hover { transform: translateY(-4px); border-color: rgba(255, 255, 255, .3); box-shadow: inset 0 1px 0 rgba(255, 255, 255, .12), 0 26px 50px -20px rgba(74, 92, 246, .7); }
-.ev-ic { display: grid; place-items: center; flex: none; width: 46px; height: 46px; border-radius: 14px; background: var(--tone-bg); color: var(--tone); box-shadow: inset 0 0 0 1px rgba(255, 255, 255, .07); }
-.ev-ic svg { width: 21px; height: 21px; }
-@keyframes marquee { to { transform: translateX(-50%); } }
-
-/* ==========================================================================
    Секции
    ========================================================================== */
 .section { position: relative; padding: clamp(64px, 9vw, 120px) 0 0; overflow-x: clip; }
@@ -1055,8 +1037,6 @@ button.ap-btn:focus-visible { outline: 2px solid #fff; outline-offset: 2px; }
     .js h1[data-reveal] .hl > span, .js [data-split][data-reveal] .w > span { transform: none; }
     .seq { opacity: 1; max-height: none; transform: none; }
     .ap-push { display: none; }
-    .events-track { width: auto; overflow-x: auto; }
-    .events-group[aria-hidden] { display: none; }
     .hero-bg::after { display: none; }
     .toast { opacity: 1; }
 }
@@ -1103,8 +1083,6 @@ button.ap-btn:focus-visible { outline: 2px solid #fff; outline-offset: 2px; }
 @media (max-width: 640px) {
     .site-header.is-hidden { transform: translateY(-100%); }
     .chip { display: none; }
-    .events-group li { padding-right: 22px; font-size: 16px; }
-    .ev-ic { width: 40px; height: 40px; }
     .cmp-tab { min-height: 44px; padding: 0 18px; font-size: 15px; }
     .compare { aspect-ratio: 4 / 5.1; border-radius: 22px; }
     .aft-phone { --w: 51cqw; left: 74%; top: 9%; transform: translate(-50%, 0); }
