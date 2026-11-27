@@ -29,15 +29,13 @@ $sp_msg  = function ( $field, $key ) use ( $sp_err ) { return isset( $sp_err[ $f
 
     <!-- Intro -->
     <section class="hero sp-hero">
-        <div class="aurora" aria-hidden="true"><i></i><i></i><i></i></div>
-        <div class="hero-grid" aria-hidden="true"></div>
         <div class="wrap sp-hero-in">
-            <span class="dl-badge" data-reveal style="--i:0"><?= dl_icon( 'lifebuoy', 16 ) ?><?= dl_t( 'sp_badge' ) ?></span>
+            <p class="h-badge" data-reveal style="--i:0"><span class="eb-dot" aria-hidden="true"></span><?= dl_t( 'sp_badge' ) ?></p>
             <h1 data-reveal style="--i:1"><?= dl_t( 'sp_h1' ) ?><br><span class="accent"><?= dl_t( 'sp_h1b' ) ?></span></h1>
             <p class="dl-sub sp-sub" data-reveal style="--i:2"><?= dl_t( 'sp_sub' ) ?></p>
             <div class="sp-links" data-reveal style="--i:3">
-                <?php if ( dl_on( 'show_sp_fix' ) ) : ?><a class="sp-pill" href="#fix"><?= dl_icon( 'bolt', 18 ) ?><?= dl_t( 'sp_link1' ) ?></a><?php endif; ?>
-                <a class="sp-pill sp-pill-hot" href="#form"><?= dl_icon( 'mail', 18 ) ?><?= dl_t( 'sp_link2' ) ?></a>
+                <?php if ( dl_on( 'show_sp_fix' ) ) : ?><a class="btn btn-ghost btn-md" href="#fix"><?= dl_t( 'sp_link1' ) ?></a><?php endif; ?>
+                <a class="btn btn-primary btn-md" href="#form"><?= dl_t( 'sp_link2' ) ?></a>
             </div>
         </div>
     </section>
@@ -49,9 +47,8 @@ $sp_msg  = function ( $field, $key ) use ( $sp_err ) { return isset( $sp_err[ $f
             <h2 class="section-title" data-reveal><?= dl_t( 'sp_fix_title' ) ?></h2>
             <ol class="sp-fixes">
 <?php foreach ( $sp_fixes as $n => $icon ) : ?>
-                <li class="card sp-fix" data-spot data-reveal style="--i:<?= (int) ( ( $n - 1 ) % 3 ) ?>">
-                    <span class="dl-num" aria-hidden="true"><?= (int) $n ?></span>
-                    <span class="ico"><?= dl_icon( $icon ) ?></span>
+                <li class="sp-fix" data-reveal style="--i:<?= (int) ( ( $n - 1 ) % 3 ) ?>">
+                    <span class="sp-fix-n" aria-hidden="true"><?= (int) $n ?></span>
                     <h3><?= dl_t( 'sp_f' . $n . '_t' ) ?></h3>
                     <p><?= dl_t( 'sp_f' . $n ) ?></p>
                 </li>
@@ -69,7 +66,7 @@ $sp_msg  = function ( $field, $key ) use ( $sp_err ) { return isset( $sp_err[ $f
             <div class="faq" data-accordion>
 <?php foreach ( $sp_faq as $i ) : ?>
                 <div class="acc-item">
-                    <h3 class="acc-h"><button type="button" class="acc-btn" id="sp-h<?= (int) $i ?>" aria-controls="sp-p<?= (int) $i ?>" aria-expanded="false"><span><?= dl_t( 'sp_q' . $i ) ?></span><?= dl_icon( 'chev', 16 ) ?></button></h3>
+                    <h3 class="acc-h"><button type="button" class="acc-btn" id="sp-h<?= (int) $i ?>" aria-controls="sp-p<?= (int) $i ?>" aria-expanded="false"><span><?= dl_t( 'sp_q' . $i ) ?></span><i class="acc-pm" aria-hidden="true"></i></button></h3>
                     <div class="acc-panel" id="sp-p<?= (int) $i ?>" role="region" aria-labelledby="sp-h<?= (int) $i ?>"><div class="acc-inner"><p><?= dl_t( 'sp_a' . $i ) ?></p></div></div>
                 </div>
 <?php endforeach; ?>
@@ -82,8 +79,6 @@ $sp_msg  = function ( $field, $key ) use ( $sp_err ) { return isset( $sp_err[ $f
     <section class="section sp-end" id="form">
         <div class="wrap">
             <div class="sp-card" data-reveal>
-                <div class="aurora" aria-hidden="true"><i></i><i></i><i></i></div>
-
                 <div class="sp-side">
                     <h2><?= dl_t( 'sp_form_title' ) ?></h2>
                     <p><?= dl_t( 'sp_form_sub' ) ?></p>
@@ -100,14 +95,14 @@ $sp_msg  = function ( $field, $key ) use ( $sp_err ) { return isset( $sp_err[ $f
                 <div class="sp-main">
 <?php if ( 'sent' === $sp_status ) : ?>
                     <div class="sp-done" role="status">
-                        <span class="ico"><?= dl_icon( 'check', 26 ) ?></span>
+                        <span class="ico"><?= dl_icon( 'check', 22 ) ?></span>
                         <h3><?= dl_t( 'sp_ok_t' ) ?></h3>
                         <p><?= dl_t( 'sp_ok' ) ?></p>
                     </div>
 <?php else : ?>
                     <form class="sp-form" method="post" action="<?= dl_lang_url( direktolog_lang() ) ?>#form" data-support-form>
 <?php if ( in_array( $sp_status, array( 'invalid', 'fail', 'rate', 'expired' ), true ) ) : ?>
-                        <p class="sp-alert" role="alert" tabindex="-1"><?= dl_icon( 'shield', 18 ) ?><span><?php
+                        <p class="sp-alert" role="alert" tabindex="-1"><?= dl_icon( 'alert', 18 ) ?><span><?php
                             $alert_keys = array( 'invalid' => 'sp_err', 'fail' => 'sp_err_fail', 'rate' => 'sp_err_rate', 'expired' => 'sp_err_expired' );
                             echo dl_t( $alert_keys[ $sp_status ] );
                         ?></span></p>
@@ -160,7 +155,7 @@ $sp_msg  = function ( $field, $key ) use ( $sp_err ) { return isset( $sp_err[ $f
                             <?= $sp_msg( 'consent', 'sp_err_consent' ) ?></span>
                         </label>
 
-                        <button type="submit" class="btn btn-primary btn-lg sp-submit"><?= dl_icon( 'mail', 22 ) ?><span><?= dl_t( 'sp_submit' ) ?></span></button>
+                        <button type="submit" class="btn btn-primary btn-lg sp-submit"><span><?= dl_t( 'sp_submit' ) ?></span></button>
                         <p class="sp-note"><?= dl_t( 'sp_note' ) ?></p>
                     </form>
 <?php endif; ?>

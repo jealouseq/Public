@@ -2,10 +2,9 @@
 /**
  * Экраны приложения и кабинета рекламы, нарисованные HTML и CSS.
  *
- * Вместо фотографий (как в образце-фоторедакторе) сайт показывает «живые» экраны приложения: чёткие на любом
- * телефоне, ничего не весят как картинки и правятся текстом. Цифры в макетах — пример интерфейса,
- * не статистика (на сайте это подписано). Макеты декоративны: смысл дублируют заголовки, поэтому aria-hidden.
- * Строки здесь статичные и доверенные, поэтому выводятся без экранирования.
+ * Сайт показывает «живые» экраны приложения: чёткие на любом телефоне, ничего не весят как картинки и правятся текстом.
+ * Цифры в макетах — пример интерфейса, не статистика (на сайте это подписано). Макеты декоративны: смысл дублируют
+ * заголовки, поэтому aria-hidden. Строки здесь статичные и доверенные, поэтому выводятся без экранирования.
  */
 if ( ! defined( 'ABSPATH' ) ) {
     exit;
@@ -28,6 +27,7 @@ function dl_ap_card( $o ) {
         $h .= '<p class="ap-kv"><span>' . $r[0] . '</span><b' . ( ! empty( $r[2] ) ? ' class="bad"' : '' ) . '>' . $r[1] . '</b></p>';
     }
     $h .= ! empty( $o['note'] ) ? '<p class="ap-note">' . $o['note'] . '</p>' : '';
+    $h .= ! empty( $o['extra'] ) ? $o['extra'] : '';
     if ( ! empty( $o['actions'] ) ) {
         $h .= '<div class="ap-acts">';
         foreach ( $o['actions'] as $a ) {
@@ -86,7 +86,6 @@ function dl_mock_phone_screen() {
     <?= dl_ap_status() // phpcs:ignore ?>
     <?= dl_ap_top() // phpcs:ignore ?>
     <div class="ap-feed">
-        <i class="ap-scan"></i>
         <div class="ap-day">Сегодня</div>
         <div class="seq seq-2"><?= dl_ap_leak_card() // phpcs:ignore ?></div>
         <div class="seq seq-3"><?php
@@ -103,7 +102,7 @@ function dl_mock_phone_screen() {
         <div class="seq seq-4"><?php
             echo dl_ap_card( // phpcs:ignore
                 array(
-                    'icon'  => 'sparkle',
+                    'icon'  => 'file',
                     'tone'  => 'info',
                     'title' => 'Сводка за вчера',
                     'time'  => '09:00',
@@ -124,7 +123,7 @@ function dl_mock_phone_screen() {
     <?php
 }
 
-/** Картинка карточки возможности (f1…f9). */
+/** Картинка карточки возможности (f1…f12). */
 function dl_mock_card( $key ) {
     echo '<div class="mock">';
     switch ( $key ) {
@@ -150,7 +149,24 @@ function dl_mock_card( $key ) {
         case 'f3':
             echo dl_ap_card( // phpcs:ignore
                 array(
-                    'icon'    => 'sparkle',
+                    'icon'    => 'trend',
+                    'tone'    => 'warn',
+                    'title'   => 'Цена заявки выросла на 38%',
+                    'time'    => '10:20',
+                    'rows'    => array(
+                        array( 'Кампания', 'Окна — РСЯ' ),
+                        array( 'Была', '312&nbsp;₽' ),
+                        array( 'Стала', '431&nbsp;₽', true ),
+                    ),
+                    'extra'   => '<svg class="ap-line" viewBox="0 0 220 56" role="presentation"><line class="ln-ref" x1="0" y1="34" x2="220" y2="34"/><polyline class="ln-a" points="0,38 22,36 44,40 66,35 88,37 110,33 132,30 154,24 176,18 198,12 220,8"/><circle class="ln-dot" cx="220" cy="8" r="3.5"/></svg>',
+                    'actions' => array( array( 'Показать причину', 'primary' ), array( 'Оставить', '' ) ),
+                )
+            );
+            break;
+        case 'f4':
+            echo dl_ap_card( // phpcs:ignore
+                array(
+                    'icon'    => 'file',
                     'tone'    => 'info',
                     'title'   => 'Сводка за вчера',
                     'time'    => '09:00',
@@ -164,43 +180,68 @@ function dl_mock_card( $key ) {
                 )
             );
             break;
-        case 'f4':
+        case 'f5':
             echo '<div class="ap-card tone-info"><div class="ap-card-h"><span class="ap-ic">' . dl_icon( 'gauge', 16 ) . '</span><b>Темп расхода</b><small>14:02</small></div>'; // phpcs:ignore
             echo '<p class="ap-note ap-note-first">К 14:00 потрачено <b>78%</b> дневного бюджета</p>';
             echo '<div class="pace" role="presentation"><i style="--h:18%"></i><i style="--h:26%"></i><i style="--h:34%"></i><i style="--h:44%"></i><i style="--h:52%"></i><i style="--h:63%"></i><i style="--h:78%" class="is-hot"></i></div>';
             echo '<div class="pace-lbl"><span>08</span><span>14:00</span><span>20</span></div>';
-            echo '<div class="ap-acts">' . dl_ap_btn( 'Снизить ставки' ) . dl_ap_btn( 'Всё в порядке' ) . '</div></div>'; // phpcs:ignore
-            break;
-        case 'f5':
-            ?>
-            <svg class="spark" viewBox="0 0 220 96" role="presentation">
-                <line x1="0" y1="86" x2="220" y2="86" class="sp-axis"/>
-                <polyline class="sp-a" points="0,40 24,36 48,44 72,34 96,38 120,32 144,36 168,30 192,34 220,32"/>
-                <polyline class="sp-b" points="0,62 24,58 48,64 72,56 96,60 120,52 144,70 168,84 192,85 220,85"/>
-                <circle class="sp-dot" cx="220" cy="85" r="5"/>
-            </svg>
-            <div class="spark-tags"><span class="tag tag-a">Клики</span><span class="tag tag-b">Заявки: 0</span></div>
-            <?php
+            echo '<p class="ap-kv"><span>Прогноз на месяц</span><b class="bad">131&nbsp;000&nbsp;₽</b></p></div>'; // phpcs:ignore
             break;
         case 'f6':
+            ?>
+            <div class="ap-card tone-bad">
+                <div class="ap-card-h"><span class="ap-ic"><?= dl_icon( 'pulse', 16 ) // phpcs:ignore ?></span><b>Заявки пропали</b><small>11:15</small></div>
+                <svg class="spark" viewBox="0 0 220 80" role="presentation">
+                    <line x1="0" y1="72" x2="220" y2="72" class="sp-axis"/>
+                    <polyline class="sp-a" points="0,30 24,26 48,34 72,24 96,28 120,22 144,26 168,20 192,24 220,22"/>
+                    <polyline class="sp-b" points="0,50 24,46 48,52 72,44 96,48 120,40 144,58 168,70 192,71 220,71"/>
+                    <circle class="sp-dot" cx="220" cy="71" r="4"/>
+                </svg>
+                <div class="spark-tags"><span class="tag tag-a">Клики</span><span class="tag tag-b">Заявки: 0</span></div>
+            </div>
+            <?php
+            break;
+        case 'f7':
             ?>
             <div class="row-card"><span class="rc-ic"><?= dl_icon( 'wallet', 18 ) // phpcs:ignore ?></span><span class="rc-t"><b>Баланс</b><small>хватит на 2 дня</small></span><span class="rc-bar"><i style="--w:22%"></i></span></div>
             <div class="row-card"><span class="rc-ic is-bad"><?= dl_icon( 'alert', 18 ) // phpcs:ignore ?></span><span class="rc-t"><b>Модерация</b><small>2 объявления отклонены</small></span></div>
             <?php
             break;
-        case 'f7':
-            ?>
-            <div class="neg-list"><span class="neg">бесплатно</span><span class="neg">своими руками</span><span class="neg">реферат</span><span class="neg">скачать</span><span class="neg">вакансии</span></div>
-            <div class="ap-acts ap-acts-solo"><?= dl_ap_btn( 'Добавить минус-слова', 'ok' ) // phpcs:ignore ?></div>
-            <?php
-            break;
         case 'f8':
             ?>
-            <div class="ap-msg ap-out">Почему выросла цена заявки?</div>
-            <div class="ap-msg">Вчера две площадки потратили 1&nbsp;150&nbsp;₽ без заявок. Заблокировать их?</div>
+            <div class="neg-list"><span class="neg">бесплатно</span><span class="neg">своими руками</span><span class="neg">реферат</span><span class="neg">скачать</span><span class="neg">вакансии</span></div>
+            <div class="ap-acts ap-acts-solo"><?= dl_ap_btn( 'Добавить минус-слова', 'primary' ) // phpcs:ignore ?></div>
             <?php
             break;
         case 'f9':
+            ?>
+            <div class="ap-card tone-info">
+                <div class="ap-card-h"><span class="ap-ic"><?= dl_icon( 'sliders', 16 ) // phpcs:ignore ?></span><b>Правило</b><span class="ap-switch is-on"></span></div>
+                <p class="ap-kv"><span>Если</span><b>3 дня без заявок</b></p>
+                <p class="ap-kv"><span>и расход</span><b>больше 1&nbsp;000&nbsp;₽</b></p>
+                <p class="ap-kv"><span>Тогда</span><b>предложить остановить</b></p>
+            </div>
+            <?php
+            break;
+        case 'f10':
+            ?>
+            <div class="log">
+                <p class="log-row"><time>15:08</time><span><b>Бюджет кампании</b><small>1&nbsp;500 → 6&nbsp;000&nbsp;₽</small></span><em>Отменить</em></p>
+                <p class="log-row"><time>12:41</time><span><b>Блокировка площадки</b><small>puzzle-games.app</small></span><em>Отменить</em></p>
+                <p class="log-row"><time>09:30</time><span><b>Ставка</b><small>38 → 41&nbsp;₽</small></span><em>Отменить</em></p>
+            </div>
+            <?php
+            break;
+        case 'f11':
+            ?>
+            <div class="acc-list">
+                <p class="acc-row"><i>ОК</i><span><b>Окна</b><small>24&nbsp;300&nbsp;₽ за 7 дней</small></span><u class="st-ok"></u></p>
+                <p class="acc-row"><i>КФ</i><span><b>Кофейня</b><small>11&nbsp;900&nbsp;₽ за 7 дней</small></span><u class="st-bad"></u></p>
+                <p class="acc-row"><i>РМ</i><span><b>Ремонт квартир</b><small>9&nbsp;100&nbsp;₽ за 7 дней</small></span><u class="st-ok"></u></p>
+            </div>
+            <?php
+            break;
+        case 'f12':
             ?>
             <div class="doc">
                 <p class="doc-t">Отчёт за неделю</p>
@@ -250,7 +291,7 @@ function dl_mock_digest() {
         <?= dl_ap_top() // phpcs:ignore ?>
         <div class="dig-body">
             <div class="ap-card tone-info dig-card">
-                <div class="ap-card-h"><span class="ap-ic"><?= dl_icon( 'sparkle', 16 ) // phpcs:ignore ?></span><b>Сводка за вчера</b><small>09:00</small></div>
+                <div class="ap-card-h"><span class="ap-ic"><?= dl_icon( 'file', 16 ) // phpcs:ignore ?></span><b>Сводка за вчера</b><small>09:00</small></div>
                 <div class="dig-stats">
                     <span><small>Потратили</small><b>4&nbsp;320&nbsp;₽</b></span>
                     <span><small>Заявок</small><b>11</b></span>
@@ -262,24 +303,4 @@ function dl_mock_digest() {
         </div>
     </div>
     <?php
-}
-
-/** Колонка «стены уведомлений» за финальной кнопкой: набор заметок, начиная со смещения $off. */
-function dl_wall_group( $off ) {
-    $notes = array(
-        array( 'ban', 'Найдена площадка-слив' ),
-        array( 'alert', 'Бюджет вырос в 4 раза' ),
-        array( 'pulse', 'Заявки пропали' ),
-        array( 'wallet', 'Деньги заканчиваются' ),
-        array( 'minus', 'Новые минус-слова' ),
-        array( 'gauge', 'Реклама не откручивается' ),
-        array( 'sparkle', 'Сводка за вчера' ),
-        array( 'file', 'Недельный отчёт готов' ),
-    );
-    $out = '<div class="wall-group">';
-    for ( $i = 0; $i < 6; $i++ ) {
-        $n    = $notes[ ( $i + $off ) % 8 ];
-        $out .= '<div class="wall-note"><i>' . dl_icon( $n[0], 18 ) . '</i><span><small>Директолог · сейчас</small><b>' . $n[1] . '</b></span></div>';
-    }
-    return $out . '</div>';
 }

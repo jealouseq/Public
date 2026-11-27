@@ -17,7 +17,7 @@
     return match ? decodeURIComponent(match[1]) : '';
   }
 
-  /* Header: gets a glass background once the page scrolls. On phones it also tucks away while you scroll down
+  /* Header: gets a hairline border once the page scrolls. On phones it also tucks away while you scroll down
      (more room for the content) and comes back as soon as you scroll up, at the top of the page, or while the language menu is open. */
   function initHeader() {
     var header = document.querySelector('[data-header]');
@@ -323,7 +323,7 @@
     });
   }
 
-  /* Staggered entrance for the hero copy and the image fan. */
+  /* Quiet entrance for blocks: a short fade and a few pixels of lift, once, when the block scrolls into view. */
   function initReveal() {
     var items = document.querySelectorAll('[data-reveal]');
     if (!items.length) return;
@@ -333,13 +333,7 @@
       items.forEach(function (el) { el.classList.add('is-in'); settle(el); });
       return;
     }
-    /* On a phone the feature cards are a row you swipe sideways. A card that is still off to the side would stay invisible until it is
-       swiped in and then fade in under the finger, so the whole row is revealed at once, when the row itself comes into view. */
-    var swipeRows = window.matchMedia && window.matchMedia('(max-width: 640px)').matches;
-    function hostOf(el) {
-      var row = el.parentNode;
-      return swipeRows && row && row.matches && row.matches('.big-grid, .mini-grid') ? row : el;
-    }
+    function hostOf(el) { return el; }
     function reveal(el) { el.classList.add('is-in'); settle(el); }
     var io = new IntersectionObserver(function (entries) {
       entries.forEach(function (entry) {
@@ -354,40 +348,6 @@
     items.forEach(function (el) {
       var host = hostOf(el);
       if (seen.indexOf(host) === -1) { seen.push(host); io.observe(host); }
-    });
-  }
-
-  /* Mouse parallax for the hero stage (fine pointers only). */
-  function initParallax() {
-    var stage = document.querySelector('[data-stage]');
-    var hero = document.querySelector('.hero');
-    if (!stage || !hero || !window.matchMedia('(hover: hover) and (pointer: fine)').matches) return;
-    if (window.matchMedia('(prefers-reduced-motion: reduce)').matches) return;
-    var raf = 0, tx = 0, ty = 0;
-    hero.addEventListener('pointermove', function (event) {
-      var rect = hero.getBoundingClientRect();
-      tx = ((event.clientX - rect.left) / rect.width - 0.5) * 2;
-      ty = ((event.clientY - rect.top) / rect.height - 0.5) * 2;
-      if (!raf) raf = requestAnimationFrame(function () {
-        stage.style.setProperty('--px', tx.toFixed(3));
-        stage.style.setProperty('--py', ty.toFixed(3));
-        raf = 0;
-      });
-    });
-    hero.addEventListener('pointerleave', function () {
-      stage.style.setProperty('--px', 0);
-      stage.style.setProperty('--py', 0);
-    });
-  }
-
-  /* Cursor-following glow on feature cards. */
-  function initSpotlight() {
-    document.querySelectorAll('[data-spot]').forEach(function (card) {
-      card.addEventListener('pointermove', function (event) {
-        var rect = card.getBoundingClientRect();
-        card.style.setProperty('--mx', (event.clientX - rect.left) + 'px');
-        card.style.setProperty('--my', (event.clientY - rect.top) + 'px');
-      });
     });
   }
 
@@ -449,7 +409,7 @@
     var io = new IntersectionObserver(function (entries) {
       entries.forEach(function (entry) { entry.target.classList.toggle('is-paused', !entry.isIntersecting); });
     }, { rootMargin: '120px 0px' });
-    document.querySelectorAll('.hero, .ticker, .section, .site-footer').forEach(function (el) { io.observe(el); });
+    document.querySelectorAll('.hero, .section, .site-footer').forEach(function (el) { io.observe(el); });
   }
 
   /* /ios page: phone carousel (auto-rotating screens, previous / next / pause, swipe), after the 21st.dev "Phone Mockups" component. */
@@ -552,7 +512,7 @@
   }
 
   /* Each part starts on its own: if one fails on an unusual browser, the others (the cookie banner above all) still work. */
-  [initPause, initIosCarousel, initIosSteps, initIosForm, initSupportForm, initReveal, initParallax, initSpotlight, initAccordion,
+  [initPause, initIosCarousel, initIosSteps, initIosForm, initSupportForm, initReveal, initAccordion,
     initHeader, initLanguage, initCompare, initDock, initTracking, initConsent].forEach(function (start) {
     try { start(); } catch (error) { if (window.console && console.error) console.error(error); }
   });

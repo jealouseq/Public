@@ -23,33 +23,25 @@ for ( $i = 1; $i <= 4; $i++ ) {
         $faq[] = $i;
     }
 }
-$tools = array( 'ban', 'shield', 'chat', 'gauge', 'file' );
+$tools = array( 'ban', 'shield', 'trend', 'gauge', 'file' );
 ?>
 <main id="main" class="ios">
 
     <!-- Hero: coming soon + the phone with the app inside -->
     <section class="hero ios-hero">
-        <div class="aurora" aria-hidden="true"><i></i><i></i><i></i></div>
-        <div class="hero-grid" aria-hidden="true"></div>
         <div class="wrap ios-hero-in">
-            <span class="dl-badge ios-badge-soon" data-reveal style="--i:0"><span class="ios-live" aria-hidden="true"></span><?= dl_t( 'ios_badge' ) ?></span>
-            <h1 data-reveal style="--i:1"><?= dl_t( 'ios_h1' ) ?><br><span class="accent"><?= dl_t( 'ios_h1b' ) ?></span></h1>
-            <p class="dl-sub ios-sub" data-reveal style="--i:2"><?= dl_t( 'ios_sub' ) ?></p>
+            <div class="hero-copy ios-copy-main">
+                <p class="h-badge ios-badge-soon" data-reveal style="--i:0"><span class="ios-live" aria-hidden="true"></span><?= dl_t( 'ios_badge' ) ?></p>
+                <h1 data-reveal style="--i:1"><?= dl_t( 'ios_h1' ) ?><br><span class="accent"><?= dl_t( 'ios_h1b' ) ?></span></h1>
+                <p class="dl-sub ios-sub" data-reveal style="--i:2"><?= dl_t( 'ios_sub' ) ?></p>
 <?php if ( dl_on( 'show_ios_form' ) && 'sent' !== $status ) : ?>
-            <div class="ios-cta" data-reveal style="--i:3">
-                <a class="btn btn-primary btn-lg" href="#notify" data-ios-cta="hero"><?= dl_icon( 'mail', 22 ) ?><span><?= dl_t( 'ios_notify' ) ?></span></a>
-            </div>
-<?php endif; ?>
-
-            <div class="ios-stage" data-stage data-reveal style="--i:4">
-                <div class="ios-orbit" aria-hidden="true">
-<?php foreach ( array( 'ban', 'shield', 'chat', 'gauge' ) as $n => $icon ) : ?>
-                    <span class="ios-orb ios-orb-<?= (int) $n + 1 ?>"><i><?= dl_icon( $icon, 20 ) ?></i></span>
-<?php endforeach; ?>
+                <div class="ios-cta" data-reveal style="--i:3">
+                    <a class="btn btn-primary btn-xl" href="#notify" data-ios-cta="hero"><span><?= dl_t( 'ios_notify' ) ?></span></a>
                 </div>
-                <span class="chip ios-chip ios-chip-a" aria-hidden="true"><span class="ios-live"></span><?= dl_t( 'ios_chip1' ) ?></span>
-                <span class="chip ios-chip ios-chip-b" aria-hidden="true"><?= dl_icon( 'phone', 16 ) ?><?= dl_t( 'ios_chip2' ) ?></span>
+<?php endif; ?>
+            </div>
 
+            <div class="ios-stage" data-stage data-reveal style="--i:3">
                 <div class="ios-phone" data-ios-carousel role="group" aria-roledescription="carousel" aria-label="<?= dl_t( 'ios_screens' ) ?>">
                     <span class="ios-btn ios-btn-l1" aria-hidden="true"></span><span class="ios-btn ios-btn-l2" aria-hidden="true"></span><span class="ios-btn ios-btn-r" aria-hidden="true"></span>
                     <div class="ios-screen">
@@ -73,14 +65,14 @@ $tools = array( 'ban', 'shield', 'chat', 'gauge', 'file' );
                                 <span class="ios-tag"><?= dl_icon( 'ban', 14 ) ?><?= dl_t( 'f1' ) ?></span>
                             </div>
                             <!-- 2: сводка -->
-                            <div class="ios-slide" data-slide role="group" aria-roledescription="slide" aria-label="2 / 3 · <?= dl_t( 'f3' ) ?>">
-                                <div class="ios-canvas ios-app"><?php dl_mock_card( 'f3' ); ?></div>
-                                <span class="ios-tag"><?= dl_icon( 'chat', 14 ) ?><?= dl_t( 'f3' ) ?></span>
+                            <div class="ios-slide" data-slide role="group" aria-roledescription="slide" aria-label="2 / 3 · <?= dl_t( 'f4' ) ?>">
+                                <div class="ios-canvas ios-app"><?php dl_mock_card( 'f4' ); ?></div>
+                                <span class="ios-tag"><?= dl_icon( 'chart', 14 ) ?><?= dl_t( 'f4' ) ?></span>
                             </div>
                             <!-- 3: темп расхода -->
-                            <div class="ios-slide" data-slide role="group" aria-roledescription="slide" aria-label="3 / 3 · <?= dl_t( 'f4' ) ?>">
-                                <div class="ios-canvas ios-app"><?php dl_mock_card( 'f4' ); ?></div>
-                                <span class="ios-tag"><?= dl_icon( 'gauge', 14 ) ?><?= dl_t( 'f4' ) ?></span>
+                            <div class="ios-slide" data-slide role="group" aria-roledescription="slide" aria-label="3 / 3 · <?= dl_t( 'f5' ) ?>">
+                                <div class="ios-canvas ios-app"><?php dl_mock_card( 'f5' ); ?></div>
+                                <span class="ios-tag"><?= dl_icon( 'gauge', 14 ) ?><?= dl_t( 'f5' ) ?></span>
                             </div>
                         </div>
 
@@ -108,9 +100,9 @@ $tools = array( 'ban', 'shield', 'chat', 'gauge', 'file' );
         <div class="wrap wrap-mid">
             <h2 class="section-title" data-reveal><?= dl_t( 'ios_what_title' ) ?></h2>
             <div class="dl-why ios-what">
-<?php foreach ( array( 1 => 'sparkle', 2 => 'bell', 3 => 'phone' ) as $n => $icon ) : ?>
-                <article class="card dl-reason" data-spot data-reveal style="--i:<?= (int) $n - 1 ?>">
-                    <span class="ico"><?= dl_icon( $icon ) ?></span>
+<?php foreach ( array( 1 => 'layers', 2 => 'bell', 3 => 'phone' ) as $n => $icon ) : ?>
+                <article class="dl-reason" data-reveal style="--i:<?= (int) $n - 1 ?>">
+                    <span class="ico"><?= dl_icon( $icon, 20 ) ?></span>
                     <h3><?= dl_t( 'ios_w' . $n . '_t' ) ?></h3>
                     <p><?= dl_t( 'ios_w' . $n ) ?></p>
                 </article>
@@ -146,16 +138,15 @@ $tools = array( 'ban', 'shield', 'chat', 'gauge', 'file' );
     <section class="section ios-end" id="notify">
         <div class="wrap">
             <div class="sp-card ios-card" data-reveal>
-                <div class="aurora" aria-hidden="true"><i></i><i></i><i></i></div>
                 <div class="sp-side ios-copy">
                     <h2><?= dl_t( 'ios_form_title' ) ?></h2>
                     <p><?= dl_t( 'ios_form_sub' ) ?></p>
-                    <p class="ios-note"><?= dl_icon( 'shield', 16 ) ?><span><?= dl_t( 'ios_note' ) ?></span></p>
+                    <p class="ios-note"><?= dl_icon( 'lock', 16 ) ?><span><?= dl_t( 'ios_note' ) ?></span></p>
                 </div>
                 <div class="sp-main">
 <?php if ( 'sent' === $status ) : ?>
                     <div class="sp-done" role="status" data-ios-done>
-                        <span class="ico"><?= dl_icon( 'check', 26 ) ?></span>
+                        <span class="ico"><?= dl_icon( 'check', 22 ) ?></span>
                         <h3><?= dl_t( 'ios_ok_t' ) ?></h3>
                         <p><?= dl_t( 'ios_ok' ) ?></p>
                     </div>
@@ -163,7 +154,7 @@ $tools = array( 'ban', 'shield', 'chat', 'gauge', 'file' );
                     <form class="sp-form ios-form" method="post" action="<?= dl_lang_url( direktolog_lang() ) ?>#notify" data-ios-form data-support-form>
 <?php if ( in_array( $status, array( 'invalid', 'fail', 'rate', 'expired' ), true ) ) :
     $alerts = array( 'invalid' => 'ios_err', 'fail' => 'ios_err_fail', 'rate' => 'sp_err_rate', 'expired' => 'ios_err_expired' ); ?>
-                        <p class="sp-alert" role="alert" tabindex="-1"><?= dl_icon( 'shield', 18 ) ?><span><?= dl_t( $alerts[ $status ] ) ?></span></p>
+                        <p class="sp-alert" role="alert" tabindex="-1"><?= dl_icon( 'alert', 18 ) ?><span><?= dl_t( $alerts[ $status ] ) ?></span></p>
 <?php endif; ?>
                         <?= wp_nonce_field( 'direktolog_ios', 'direktolog_ios_nonce', true, false ) ?>
                         <div class="sp-hp" aria-hidden="true"><label>Leave this field empty<input type="text" name="dlhp_ios" value="" tabindex="-1" autocomplete="off"></label></div>
@@ -179,7 +170,7 @@ $tools = array( 'ban', 'shield', 'chat', 'gauge', 'file' );
                             <?php if ( isset( $err['consent'] ) ) : ?><span class="sp-msg" role="alert"><?= dl_t( 'sp_err_consent' ) ?></span><?php endif; ?></span>
                         </label>
 
-                        <button type="submit" class="btn btn-primary btn-lg sp-submit"><?= dl_icon( 'mail', 22 ) ?><span><?= dl_t( 'ios_submit' ) ?></span></button>
+                        <button type="submit" class="btn btn-primary btn-lg sp-submit"><span><?= dl_t( 'ios_submit' ) ?></span></button>
                     </form>
 <?php endif; ?>
                 </div>
@@ -196,7 +187,7 @@ $tools = array( 'ban', 'shield', 'chat', 'gauge', 'file' );
             <div class="faq" data-accordion>
 <?php foreach ( $faq as $i ) : ?>
                 <div class="acc-item">
-                    <h3 class="acc-h"><button type="button" class="acc-btn" id="ios-h<?= (int) $i ?>" aria-controls="ios-p<?= (int) $i ?>" aria-expanded="false"><span><?= dl_t( 'ios_q' . $i ) ?></span><?= dl_icon( 'chev', 16 ) ?></button></h3>
+                    <h3 class="acc-h"><button type="button" class="acc-btn" id="ios-h<?= (int) $i ?>" aria-controls="ios-p<?= (int) $i ?>" aria-expanded="false"><span><?= dl_t( 'ios_q' . $i ) ?></span><i class="acc-pm" aria-hidden="true"></i></button></h3>
                     <div class="acc-panel" id="ios-p<?= (int) $i ?>" role="region" aria-labelledby="ios-h<?= (int) $i ?>"><div class="acc-inner"><p><?= dl_t( 'ios_a' . $i ) ?></p></div></div>
                 </div>
 <?php endforeach; ?>
@@ -209,10 +200,10 @@ $tools = array( 'ban', 'shield', 'chat', 'gauge', 'file' );
     <section class="section dl-end">
         <div class="wrap wrap-narrow">
             <div class="dl-support ios-android" data-reveal>
-                <span class="ico"><?= dl_icon( 'phone' ) ?></span>
+                <span class="ico"><?= dl_icon( 'phone', 20 ) ?></span>
                 <h2><?= dl_t( 'ios_android_t' ) ?></h2>
                 <p><?= dl_t( 'ios_android' ) ?></p>
-                <a class="btn btn-ghost btn-lg" href="<?= $lang_home ?>"><span><?= dl_t( 'ios_android_btn' ) ?></span></a>
+                <a class="btn btn-ghost btn-md" href="<?= $lang_home ?>"><span><?= dl_t( 'ios_android_btn' ) ?></span></a>
             </div>
         </div>
     </section>

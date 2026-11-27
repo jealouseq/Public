@@ -10,7 +10,7 @@ if ( ! defined( 'ABSPATH' ) ) {
     exit;
 }
 
-define( 'DIREKTOLOG_VERSION', '1.0.0' );
+define( 'DIREKTOLOG_VERSION', '2.0.0' );
 define( 'DIREKTOLOG_DIR', get_template_directory() );
 define( 'DIREKTOLOG_URI', get_template_directory_uri() );
 
@@ -285,7 +285,11 @@ function dl_icon( $name, $size = 22 ) {
         'wallet'   => 'M19 7H5.5a2 2 0 0 1 0-4H17v4M3.5 5v13.5a2 2 0 0 0 2 2H20a1 1 0 0 0 1-1V8a1 1 0 0 0-1-1M16.5 13.5h.01',
         'pulse'    => 'M21.5 12h-4l-3 8-5-16-3 8h-3.5',
         'minus'    => 'M12 3a9 9 0 1 0 0 18 9 9 0 0 0 0-18zM8 12h8',
-        'sparkle'  => 'M12 3.5 14 9l5.5 2L14 13l-2 5.5L10 13l-5.5-2L10 9z',
+        'sliders'  => 'M21 4h-7M10 4H3M21 12h-9M8 12H3M21 20h-5M12 20H3M14 2v4M8 10v4M16 18v4',
+        'history'  => 'M3 12a9 9 0 1 0 9-9 9.75 9.75 0 0 0-6.74 2.74L3 8M3 3v5h5M12 7v5l4 2',
+        'users'    => 'M16 21v-2a4 4 0 0 0-4-4H6a4 4 0 0 0-4 4v2M9 11a4 4 0 1 0 0-8 4 4 0 0 0 0 8zM22 21v-2a4 4 0 0 0-3-3.87M16 3.13a4 4 0 0 1 0 7.75',
+        'trend'    => 'M22 7l-8.5 8.5-5-5L2 17M16 7h6v6',
+        'chart'    => 'M3 3v18h18M7 14v4M12 8v10M17 11v7',
         'file'     => 'M14 3H7a2 2 0 0 0-2 2v14a2 2 0 0 0 2 2h10a2 2 0 0 0 2-2V8zM14 3v5h5M9 13h6M9 17h6',
         'bell'     => 'M18 9a6 6 0 0 0-12 0c0 6.5-2.5 8-2.5 8h17S18 15.5 18 9M10.3 20.5a2 2 0 0 0 3.4 0',
         'feed'     => 'M6 4h12a2 2 0 0 1 2 2v2a2 2 0 0 1-2 2H6a2 2 0 0 1-2-2V6a2 2 0 0 1 2-2zM6 14h12a2 2 0 0 1 2 2v2a2 2 0 0 1-2 2H6a2 2 0 0 1-2-2v-2a2 2 0 0 1 2-2z',
