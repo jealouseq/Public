@@ -149,9 +149,9 @@ function dl_ap_hist() {
     ob_start();
     ?>
         <div class="ap-list ap-hist">
-            <div class="ap-row"><span class="ap-lead is-ok"><?= dl_icon( 'wallet', 16 ) // phpcs:ignore ?></span><span class="ap-txt"><b>Баланс пополнен</b><small>Хватит на 9 дней</small></span><time>Вчера</time></div>
+            <div class="ap-row"><span class="ap-lead is-ok"><?= dl_icon( 'undo', 16 ) // phpcs:ignore ?></span><span class="ap-txt"><b>Бюджет возвращён</b><small>6&nbsp;000 → 1&nbsp;500&nbsp;₽</small></span><time>Вчера</time></div>
             <div class="ap-row"><span class="ap-lead is-bad"><?= dl_icon( 'globe', 16 ) // phpcs:ignore ?></span><span class="ap-txt"><b>Сайт не открывался</b><small>Реклама остановлена</small></span><time>Пн</time></div>
-            <div class="ap-row"><span class="ap-lead is-warn"><?= dl_icon( 'alert', 16 ) // phpcs:ignore ?></span><span class="ap-txt"><b>Объявление отклонено</b><small>Окна — РСЯ</small></span><time>Пн</time></div>
+            <div class="ap-row"><span class="ap-lead is-ok"><?= dl_icon( 'file', 16 ) // phpcs:ignore ?></span><span class="ap-txt"><b>Объявление исправлено</b><small>Окна — Поиск</small></span><time>Пн</time></div>
         </div>
     <?php
     return ob_get_clean();
@@ -160,7 +160,7 @@ function dl_ap_hist() {
 
 
 /**
- * Лента: сводка за сегодня, ниже события. Цикл: пауза → push → карточка «слив» → нажатие «Заблокировать» → «готово» →
+ * Лента: сводка за сегодня, ниже события. Цикл: пауза → баннер «Новая заявка» → карточка «слив» → нажатие «Заблокировать» → «готово» →
  * сводка за вчера. Те же 16 секунд двигают плашки вокруг телефона (CSS, без скрипта). Без анимации видна готовая лента.
  */
 function dl_scr_home() {
@@ -172,6 +172,12 @@ function dl_scr_home() {
         <?= dl_ap_today() // phpcs:ignore ?>
         <div class="ap-sec"><span>События</span></div>
         <div class="hf-stack">
+            <div class="seq seq-1">
+                <div class="ap-card tone-ok hf-lead">
+                    <div class="ap-card-h"><span class="ap-ic"><?= dl_icon( 'check', 16 ) // phpcs:ignore ?></span><b>Новая заявка</b><small>10:42</small></div>
+                    <p class="ap-kv"><span>Запрос</span><b>купить окна пвх спб</b></p>
+                </div>
+            </div>
             <div class="seq seq-2">
                 <div class="ap-card hf-card">
                     <div class="hf-a">
@@ -198,10 +204,6 @@ function dl_scr_home() {
         <?= dl_ap_hist() // phpcs:ignore ?>
     </div>
     <?= dl_ap_nav( 0 ) // phpcs:ignore ?>
-    <div class="ap-push" role="presentation">
-        <i class="brand-mark"><?= dl_icon( 'shield', 14 ) // phpcs:ignore ?></i>
-        <span><small>Директолог · сейчас</small><b>Найден слив: 1&nbsp;840&nbsp;₽ за 7 дней без заявок</b></span>
-    </div>
     <?php
     return ob_get_clean();
 }
@@ -675,35 +677,59 @@ function dl_mock_lockphone() {
 /* ---------- Сцены ---------- */
 
 /**
- * Телефон на сцене. $hero = true: первый экран главной (веер фотографий, плашки возможностей, две «живые» карточки,
- * которые идут в такт 16-секундной ленте в телефоне: CSS, без скрипта). $hero = false: просто телефон (страница установки).
+ * Телефон на сцене. $hero = true: первый экран главной. Сетка из трёх колонок: слева и справа по три карточки
+ * (две фотографии с подписью и четыре «живые» карточки, которые идут в такт 16-секундной ленте в телефоне: CSS, без скрипта),
+ * в центре телефон. Всё лежит в сетке, а не по абсолютным координатам, поэтому карточки ни на что не заходят.
+ * $hero = false: просто телефон (страница установки).
  */
 function dl_stage( $hero = false ) {
     ob_start();
-    ?>
-    <div class="stage<?= $hero ? ' stage-hero' : ' stage-plain' ?>" data-stage aria-hidden="true">
-<?php if ( $hero ) : ?>
-        <figure class="fan fan-l"><img src="<?= dl_photo( 'hero-1.jpg' ) ?>" alt="" width="620" height="826" decoding="async" fetchpriority="high"></figure>
-        <figure class="fan fan-r"><img src="<?= dl_photo( 'hero-2.jpg' ) ?>" alt="" width="620" height="826" decoding="async" fetchpriority="high"></figure>
-<?php endif; ?>
+    if ( ! $hero ) :
+        ?>
+    <div class="stage stage-plain" data-stage aria-hidden="true">
         <?= dl_phone( dl_scr_home() ) // phpcs:ignore ?>
-<?php if ( $hero ) : ?>
-        <?php if ( direktolog_has_text( 'chip1' ) ) : ?><span class="chip chip-a"><?= dl_icon( 'check', 16 ) // phpcs:ignore ?><?= dl_t( 'chip1' ) ?></span><?php endif; ?>
-        <?php if ( direktolog_has_text( 'chip2' ) ) : ?><span class="chip chip-b"><?= dl_icon( 'check', 16 ) // phpcs:ignore ?><?= dl_t( 'chip2' ) ?></span><?php endif; ?>
-        <?php if ( direktolog_has_text( 'chip3' ) ) : ?><span class="chip chip-c"><?= dl_icon( 'check', 16 ) // phpcs:ignore ?><?= dl_t( 'chip3' ) ?></span><?php endif; ?>
-        <?php if ( direktolog_has_text( 'chip4' ) ) : ?><span class="chip chip-d"><?= dl_icon( 'check', 16 ) // phpcs:ignore ?><?= dl_t( 'chip4' ) ?></span><?php endif; ?>
-        <div class="float f-leak">
-            <span class="fl-ic"><?= dl_icon( 'ban', 16 ) // phpcs:ignore ?></span>
-            <span class="fl-t"><small><i class="s-a">Уходит без заявок</i><i class="s-b">Остановлено</i></small><b class="fl-n"></b></span>
-        </div>
-        <div class="float f-site">
-            <span class="fs-dot"></span>
-            <span class="fs-t">
-                <b class="fs-ok">Сайт открывается</b>
-                <b class="fs-bad">Сайт не открывается</b>
-            </span>
-        </div>
+    </div>
+        <?php
+        return ob_get_clean();
+    endif;
+    ?>
+    <div class="stage stage-hero" data-stage aria-hidden="true">
+        <div class="st-side st-left">
+<?php if ( direktolog_has_text( 'chip1' ) ) : ?>
+            <figure class="polaroid pol-a"><img src="<?= dl_photo( 'hero-1.jpg' ) ?>" alt="" width="620" height="826" decoding="async" fetchpriority="high"><figcaption><?= dl_icon( 'check', 14 ) // phpcs:ignore ?><?= dl_t( 'chip1' ) ?></figcaption></figure>
 <?php endif; ?>
+            <div class="float f-leak">
+                <span class="fl-ic"><?= dl_icon( 'ban', 16 ) // phpcs:ignore ?></span>
+                <span class="fl-t"><small><i class="s-a">Уходит без заявок</i><i class="s-b">Остановлено</i></small><b class="fl-n"></b></span>
+            </div>
+<?php if ( direktolog_has_text( 'chip3' ) ) : ?>
+            <div class="float f-red">
+                <span class="fr-ic"><?= dl_icon( 'power', 18 ) // phpcs:ignore ?></span>
+                <span class="fr-t"><b><?= dl_t( 'chip3' ) ?></b><small>Работают 4 кампании</small></span>
+            </div>
+<?php endif; ?>
+        </div>
+        <div class="st-core">
+            <?= dl_phone( dl_scr_home() ) // phpcs:ignore ?>
+        </div>
+        <div class="st-side st-right">
+            <div class="float f-site">
+                <span class="fs-dot"></span>
+                <span class="fs-t">
+                    <b class="fs-ok">Сайт открывается</b>
+                    <b class="fs-bad">Сайт не открывается</b>
+                </span>
+            </div>
+<?php if ( direktolog_has_text( 'chip2' ) ) : ?>
+            <figure class="polaroid pol-b"><img src="<?= dl_photo( 'hero-2.jpg' ) ?>" alt="" width="620" height="826" decoding="async" fetchpriority="high"><figcaption><?= dl_icon( 'check', 14 ) // phpcs:ignore ?><?= dl_t( 'chip2' ) ?></figcaption></figure>
+<?php endif; ?>
+<?php if ( direktolog_has_text( 'chip4' ) ) : ?>
+            <div class="float f-lead">
+                <span class="fd-ic"><?= dl_icon( 'check', 18 ) // phpcs:ignore ?></span>
+                <span class="fd-t"><b><?= dl_t( 'chip4' ) ?></b><small>«купить окна пвх спб»</small></span>
+            </div>
+<?php endif; ?>
+        </div>
     </div>
     <?php
     return ob_get_clean();
