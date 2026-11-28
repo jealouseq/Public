@@ -2,7 +2,7 @@
 Theme Name: Директолог
 Author: Директолог
 Description: Лендинг приложения для контроля рекламы в Яндекс Директе: приложение для Android, которое скачивают с сайта. Скрытые страницы /download и /support, публичная /ios. Работает вместе с плагином «Директолог — ядро».
-Version: 4.7.0
+Version: 4.8.0
 License: GPL-2.0-or-later
 License URI: https://www.gnu.org/licenses/gpl-2.0.html
 Tags: one-column, custom-logo, light, landing-page
@@ -1294,7 +1294,7 @@ body:has(.qr-dialog[open]) { overflow: hidden; }
 .js .biz.is-tabs .biz-panel[hidden] { display: none; }
 .biz-panel:focus-visible { outline: 2px solid var(--plum); outline-offset: 8px; border-radius: 12px; }
 @media (prefers-reduced-motion: no-preference) {
-    .biz.is-tabs .biz-panel { animation: biz-in .45s var(--ease) both; }
+    .biz.is-switched .biz-panel { animation: biz-in .45s var(--ease) both; } /* только при переключении, не при загрузке */
 }
 @keyframes biz-in { from { opacity: 0; transform: translateY(10px); } }
 .biz-h { margin-bottom: 16px; font-size: clamp(1.7rem, 3.1vw, 2.6rem); font-weight: 700; letter-spacing: -.035em; line-height: 1.08; text-wrap: balance; }

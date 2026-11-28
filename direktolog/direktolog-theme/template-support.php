@@ -82,7 +82,8 @@ $sp_msg  = function ( $field, $key ) use ( $sp_err ) { return isset( $sp_err[ $f
                 <div class="sp-side">
                     <h2><?= dl_t( 'sp_form_title' ) ?></h2>
                     <p><?= dl_t( 'sp_form_sub' ) ?></p>
-                    <ol class="sp-steps" aria-label="<?= dl_t( 'sp_side_t' ) ?>">
+                    <p class="screen-reader-text" id="sp-steps-t"><?= dl_t( 'sp_side_t' ) ?></p>
+                    <ol class="sp-steps" aria-labelledby="sp-steps-t">
                         <li><span><?= dl_icon( 'mail', 18 ) ?></span><?= dl_t( 'sp_side_1' ) ?></li>
                         <li><span><?= dl_icon( 'check', 18 ) ?></span><?= dl_t( 'sp_side_2' ) ?></li>
                         <li><span><?= dl_icon( 'lifebuoy', 18 ) ?></span><?= dl_t( 'sp_side_3' ) ?></li>

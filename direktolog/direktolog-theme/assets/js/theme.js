@@ -606,7 +606,7 @@
       if (focus) tabs[i].focus();
     }
     tabs.forEach(function (t, k) {
-      t.addEventListener('click', function () { if (t.getAttribute('aria-selected') !== 'true') show(k); });
+      t.addEventListener('click', function () { if (t.getAttribute('aria-selected') !== 'true') { root.classList.add('is-switched'); show(k); } });
       t.addEventListener('keydown', function (e) {
         var n = tabs.length, j = -1;
         if (e.key === 'ArrowRight') j = (k + 1) % n;
@@ -615,6 +615,7 @@
         else if (e.key === 'End') j = n - 1;
         if (j < 0) return;
         e.preventDefault();
+        root.classList.add('is-switched');
         show(j, true);
       });
     });
@@ -1028,7 +1029,8 @@
 
   /* Кнопка «Попробовать».
      Телефон: ссылка ведёт на файл, он скачивается, а кнопка на несколько секунд пишет «Загрузка началась» (тихая загрузка иначе выглядит как «ничего не произошло»).
-     Компьютер (есть мышь): приложение ставится на телефон, поэтому вместо скачивания открывается окно с QR-кодом на ту же ссылку.
+     Компьютер (есть мышь): приложение ставится на телефон, поэтому вместо скачивания открывается окно с QR-кодом. В коде адрес /app/:
+     Android по нему скачивает приложение, iPhone попадает на страницу iPhone (functions.php, parse_request).
      Генератор кода (qr.js) грузится только на компьютере. Если код сделать не удалось (скрипт не загрузился, ссылка слишком длинная, старый браузер),
      кнопка работает как обычная ссылка. Запускается раньше initTracking: на компьютере нажатие считается как «app_qr», а не как скачивание. */
   function initDownloadFx() {
@@ -1049,6 +1051,18 @@
     function absolute(href) {
       try { return new URL(href, window.location.href).href; } catch (e) { return ''; }
     }
+    /* В коде адрес /app/: телефон, который его откроет, сам попадёт куда нужно (iPhone на страницу iPhone, Android на загрузку).
+       Метки рекламы со страницы едут дальше, если кнопка их передаёт. */
+    function qrTarget(link) {
+      if (!config.qrUrl || !window.URL) return absolute(link.getAttribute('href'));
+      try {
+        var u = new URL(config.qrUrl, window.location.href);
+        if (link.hasAttribute('data-pass-utm') && window.URLSearchParams) {
+          new URLSearchParams(window.location.search).forEach(function (value, key) { if (AD_TAGS.test(key)) u.searchParams.set(key, value); });
+        }
+        return u.href;
+      } catch (e) { return absolute(link.getAttribute('href')); }
+    }
     function trackQr(place) {
       try { if (typeof window.fbq === 'function') window.fbq('trackCustom', 'AppQr', { content_category: place }); } catch (e) {}
       try { if (config.ym && typeof window.ym === 'function') window.ym(config.ym, 'reachGoal', 'app_qr', { place: place }); } catch (e) {}
@@ -1056,7 +1070,15 @@
     }
 
     /* 1. Компьютер: окно с QR-кодом */
-    var desktop = window.matchMedia ? window.matchMedia('(hover: hover) and (pointer: fine)') : { matches: false };
+    /* Компьютер: не Android и не iPhone/iPad, и есть мышь или тачпад. Android с мышью (планшет, DeX) скачивает файл как телефон;
+       Android в режиме «Версия для ПК» прячет слово Android, но остаётся сенсорным без мыши и тоже скачивает. */
+    var ANDROID = /Android/i.test(navigator.userAgent);
+    var mq = function (q) { return !!(window.matchMedia && window.matchMedia(q).matches); };
+    function isComputer() {
+      if (ANDROID || IOS) return false;
+      if (/Windows NT|Macintosh|CrOS/.test(navigator.userAgent)) return true; /* планшет на Windows без мыши тоже компьютер */
+      return !(mq('(pointer: coarse)') && !mq('(any-pointer: fine)'));
+    }
     var canQr = !!config.qr && typeof window.HTMLDialogElement === 'function';
     var state = 0, queue = [], bypass = false, dialog = null;
 
@@ -1105,14 +1127,14 @@
 
     links.forEach(function (link) {
       link.addEventListener('click', function (event) {
-        if (bypass || !canQr || !desktop.matches || link.hasAttribute('data-ios-on')) return;
+        if (bypass || !canQr || !isComputer() || link.hasAttribute('data-ios-on')) return;
         if (event.button !== 0 || event.ctrlKey || event.metaKey || event.shiftKey || event.altKey) return; /* «открыть в новой вкладке» остаётся как есть */
         if ((link.getAttribute('href') || '').charAt(0) === '#') return; /* ссылка ещё не задана: кнопка просто прокручивает вверх */
         event.preventDefault();
         event.stopImmediatePropagation();
         passAdTags(link);
         var place = link.getAttribute('data-download') || '';
-        var url = absolute(link.getAttribute('href'));
+        var url = qrTarget(link);
         function fallback() { bypass = true; link.click(); bypass = false; }
         withQr(function () { if (openDialog(url)) trackQr(place); else fallback(); }, fallback);
       });
@@ -1121,13 +1143,12 @@
     /* Скрипт с генератором подгружаем заранее, пока человек читает: к нажатию он уже на месте */
     var warmed = false;
     function warm() {
-      if (warmed || !canQr || !desktop.matches) return;
+      if (warmed || !canQr || !isComputer()) return;
       warmed = true;
       var idle = window.requestIdleCallback || function (fn) { return setTimeout(fn, 1200); };
       idle(function () { withQr(function () {}, function () {}); });
     }
     warm();
-    if (desktop.addEventListener) desktop.addEventListener('change', warm);
 
     /* 2. Телефон: «Загрузка началась» */
     var CHECK = '<path d="M5 12.5l4.5 4.5L19 7"/>';

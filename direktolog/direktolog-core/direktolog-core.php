@@ -2,7 +2,7 @@
 /**
  * Plugin Name: Директолог — ядро
  * Description: Настройки лендинга «Директолог»: ссылка на скачивание приложения, данные компании, юридические страницы (политика, условия, cookies), Яндекс Метрика / Meta Pixel / Google tag с согласием на cookies, SEO.
- * Version: 1.3.0
+ * Version: 1.4.0
  * Author: Директолог
  * Requires at least: 6.2
  * Requires PHP: 7.4
@@ -28,7 +28,7 @@ function direktolog_core_tabs_base() {
                 array(
                     'title'  => 'Кнопка «Попробовать»',
                     'fields' => array(
-                        'apk_url'      => array( 'Куда ведёт кнопка', 'url', 'Один адрес на весь сайт: либо прямая ссылка на файл .apk, либо ссылка на другую страницу (страница загрузки, редирект, облако, трекер).', 'https://ваш-сайт.ru/files/direktolog.apk' ),
+                        'apk_url'      => array( 'Куда ведёт кнопка', 'url', 'Один адрес на весь сайт: прямая ссылка на файл .apk (проще всего загрузить его кнопкой выше) или ссылка на другую страницу (страница загрузки, редирект, облако, трекер). На компьютере кнопка показывает QR-код: Android по нему скачивает приложение, iPhone открывает страницу iPhone. Пока поле пустое, QR-кода нет, а кнопка только прокручивает страницу вверх.', 'https://ваш-сайт.ru/files/direktolog.apk' ),
                         'apk_mode'     => array(
                             'Что делает кнопка',
                             'select',
@@ -1292,6 +1292,10 @@ function direktolog_core_render_field( $key, $def ) {
     } else {
         $type = 'url' === $def[1] ? 'url' : ( 'email' === $def[1] ? 'email' : 'text' );
         echo '<input id="' . esc_attr( $id ) . '" name="' . esc_attr( $name ) . '" type="' . esc_attr( $type ) . '" value="' . esc_attr( $value ) . '" placeholder="' . esc_attr( $ph ) . '">';
+        /* Ссылка на приложение: файл можно загрузить прямо сюда, адрес подставится сам */
+        if ( 'url' === $def[1] && 0 === strpos( $key, 'apk_url' ) && current_user_can( 'upload_files' ) ) {
+            echo '<p class="direktolog-media-row"><button type="button" class="button direktolog-media" data-target="' . esc_attr( $id ) . '" data-title="Файл приложения (.apk)" data-use="Взять ссылку на этот файл">Загрузить или выбрать файл .apk</button></p>';
+        }
     }
     if ( ! empty( $def[2] ) ) {
         echo '<p class="description">' . esc_html( $def[2] ) . '</p>';
@@ -1678,6 +1682,7 @@ function direktolog_core_admin_css() {
         . '.direktolog-group-body{padding:6px 20px 4px;border-top:1px solid #f0f0f1}'
         . '.direktolog-savebar{position:sticky;bottom:0;z-index:5;display:flex;align-items:center;gap:14px;flex-wrap:wrap;margin:18px -10px 0;padding:12px 10px;background:rgba(240,240,241,.96);border-top:1px solid #dcdcde}'
         . '.direktolog-saved-note{font-size:12.5px;color:#646970}'
+        . '.direktolog-media-row{margin:8px 0 0}'
         . '@media(max-width:800px){.direktolog-check-box ul{columns:1}.direktolog-extra{grid-template-columns:1fr}}'
     );
 }
@@ -1691,6 +1696,41 @@ function direktolog_core_allow_apk( $mimes ) {
     return $mimes;
 }
 add_filter( 'upload_mimes', 'direktolog_core_allow_apk' );
+
+/* An .apk is a zip archive inside, so the server's file check sees "application/zip" and WordPress refuses the upload
+   ("this file type is not permitted"). For an administrator, a file named .apk that really starts like a zip archive is accepted as an app. */
+function direktolog_core_apk_filetype( $data, $file, $filename ) {
+    if ( ! current_user_can( 'manage_options' ) || '.apk' !== strtolower( substr( (string) $filename, -4 ) ) || ( ! empty( $data['ext'] ) && 'apk' === $data['ext'] ) ) {
+        return $data;
+    }
+    $head = is_readable( $file ) ? (string) file_get_contents( $file, false, null, 0, 4 ) : ''; // phpcs:ignore WordPress.WP.AlternativeFunctions
+    if ( "PK\x03\x04" === $head ) {
+        $data['ext']  = 'apk';
+        $data['type'] = 'application/vnd.android.package-archive';
+    }
+    return $data;
+}
+add_filter( 'wp_check_filetype_and_ext', 'direktolog_core_apk_filetype', 10, 3 );
+
+/* «Загрузить или выбрать файл»: the app file goes into the media library and its address lands in the field by itself. */
+function direktolog_core_media_picker( $hook ) {
+    $page = isset( $_GET['page'] ) ? sanitize_key( wp_unslash( $_GET['page'] ) ) : ''; // phpcs:ignore WordPress.Security.NonceVerification
+    if ( 'direktolog-link' !== $page || ! current_user_can( 'upload_files' ) ) {
+        return;
+    }
+    wp_enqueue_media();
+    wp_register_script( 'direktolog-core-media', false, array( 'media-views' ), false, true );
+    wp_enqueue_script( 'direktolog-core-media' );
+    wp_add_inline_script(
+        'direktolog-core-media',
+        '(function(){document.addEventListener("click",function(e){var b=e.target.closest&&e.target.closest(".direktolog-media");'
+        . 'if(!b||!window.wp||!wp.media)return;e.preventDefault();var input=document.getElementById(b.getAttribute("data-target"));if(!input)return;'
+        . 'var frame=wp.media({title:b.getAttribute("data-title"),button:{text:b.getAttribute("data-use")},multiple:false});'
+        . 'frame.on("select",function(){var a=frame.state().get("selection").first().toJSON();if(!a||!a.url)return;input.value=a.url;'
+        . 'input.dispatchEvent(new Event("input",{bubbles:true}));input.dispatchEvent(new Event("change",{bubbles:true}));input.focus();});frame.open();});})();'
+    );
+}
+add_action( 'admin_enqueue_scripts', 'direktolog_core_media_picker' );
 
 /* =========================================================================
  * Tracking: starts only after the visitor accepted cookies

@@ -10,7 +10,7 @@ if ( ! defined( 'ABSPATH' ) ) {
     exit;
 }
 
-define( 'DIREKTOLOG_VERSION', '4.7.0' );
+define( 'DIREKTOLOG_VERSION', '4.8.0' );
 define( 'DIREKTOLOG_DIR', get_template_directory() );
 define( 'DIREKTOLOG_URI', get_template_directory_uri() );
 
@@ -538,6 +538,8 @@ function direktolog_assets() {
             'ios'   => dl_t_raw( 'qr_ios' ),
             'iosUrl' => home_url( '/' . direktolog_lang() . '/ios/' ),
         );
+        /* The code holds /app/, not the file itself: an iPhone that scans it gets the iPhone page, an Android phone the download. */
+        $config['qrUrl'] = direktolog_qr_url();
     }
     wp_localize_script( 'direktolog-theme', 'direktologConfig', $config );
 }
@@ -639,6 +641,63 @@ add_action(
     1
 );
 
+/** Address in the QR code on a computer: /app/ (with several languages /ru/app/). */
+function direktolog_qr_url() {
+    return home_url( count( direktolog_languages() ) > 1 ? '/' . direktolog_lang() . '/app/' : '/app/' );
+}
+
+/* /app/ and /ru/app/: the phone that scans the QR code lands in the right place. An iPhone or iPad opens the iPhone page,
+   an Android phone gets the app link (the file starts downloading), anything else (a computer) the home page.
+   Nothing is stored and nothing is cached: the answer depends on the phone. */
+add_action(
+    'parse_request',
+    function ( $wp ) {
+        if ( ! preg_match( '#^(?:([a-z]{2})/)?app/?$#', (string) $wp->request, $m ) ) {
+            return;
+        }
+        $lang = '';
+        if ( ! empty( $m[1] ) ) {
+            if ( ! array_key_exists( $m[1], direktolog_languages() ) ) {
+                return; /* /xx/app/ in a language the site does not have: an ordinary 404 */
+            }
+            $lang = $m[1];
+            set_query_var( 'direktolog_lang', $lang );
+        }
+        $ua   = isset( $_SERVER['HTTP_USER_AGENT'] ) ? (string) wp_unslash( $_SERVER['HTTP_USER_AGENT'] ) : ''; // phpcs:ignore
+        $home = home_url( $lang ? '/' . $lang . '/' : '/' );
+        $to   = $home;
+        if ( preg_match( '/iPhone|iPad|iPod/i', $ua ) ) {
+            $to = home_url( '/' . ( $lang ? $lang : direktolog_lang() ) . '/ios/' );
+        } elseif ( false !== stripos( $ua, 'Android' ) ) {
+            $t = direktolog_download_target();
+            if ( 'none' !== $t['mode'] ) {
+                $to = $t['url'];
+                /* Ad tags of the page the code was shown on travel on, as the button would pass them (setting "pass UTM") */
+                if ( 'page' === $t['mode'] && $t['utm'] ) {
+                    foreach ( $_GET as $key => $value ) { // phpcs:ignore WordPress.Security.NonceVerification
+                        if ( is_string( $key ) && is_string( $value ) && preg_match( '/^(utm_[a-z0-9_]+|fbclid|gclid|gbraid|wbraid|ttclid|yclid|msclkid|ad_id|adset_id|campaign_id|placement|site_source_name)$/i', $key ) ) {
+                            $to = add_query_arg( $key, rawurlencode( sanitize_text_field( wp_unslash( $value ) ) ), $to );
+                        }
+                    }
+                }
+            }
+        }
+        if ( ! defined( 'DONOTCACHEPAGE' ) ) {
+            define( 'DONOTCACHEPAGE', true );
+        }
+        nocache_headers();
+        header( 'X-LiteSpeed-Cache-Control: no-cache' );
+        header( 'X-Robots-Tag: noindex, nofollow' );
+        header( 'Vary: User-Agent' );
+        if ( function_exists( 'header_remove' ) ) {
+            header_remove( 'X-Powered-By' );
+        }
+        wp_redirect( $to, 302, false ); // phpcs:ignore WordPress.Security.SafeRedirect -- the app link is set by the site owner and may be on another host
+        exit;
+    },
+    1
+);
+
 /* Страница входа в админку: знак «Д», фирменные цвета, ссылка на сайт вместо wordpress.org. */
 function direktolog_login_logo() {
     $mark = esc_url( DIREKTOLOG_URI . '/assets/brand/logo-mark.svg' );
@@ -713,6 +772,9 @@ function direktolog_cleanup() {
     remove_action( 'wp_head', 'wp_oembed_add_discovery_links' );
     remove_action( 'wp_head', 'rest_output_link_wp_head', 10 );
     remove_action( 'template_redirect', 'rest_output_link_header', 11 );
+    /* Короткая ссылка ?p=123 не нужна и показывает номер записи */
+    remove_action( 'wp_head', 'wp_shortlink_wp_head', 10 );
+    remove_action( 'template_redirect', 'wp_shortlink_header', 11 );
     remove_action( 'wp_head', 'feed_links_extra', 3 );
     remove_action( 'wp_head', 'feed_links', 2 );
     /* Global (block theme) styles are not used by this classic theme. */
@@ -820,6 +882,36 @@ add_filter(
     }
 );
 
+/* Подбор пароля: после 10 неудачных входов с одного адреса за час вход с этого адреса закрыт до конца часа
+   (и с верным паролем). «Забыли пароль?» работает как обычно. Адрес определяется так же, как для формы поддержки. */
+function direktolog_login_key() {
+    $ip = direktolog_support_ip();
+    return $ip ? 'direktolog_login_' . md5( direktolog_rate_bucket( $ip ) ) : '';
+}
+add_action(
+    'wp_login_failed',
+    function ( $username, $error = null ) {
+        $key = direktolog_login_key();
+        if ( $key && ! ( is_wp_error( $error ) && $error->get_error_code() === 'direktolog_too_many' ) ) {
+            direktolog_rate_hit( $key );
+        }
+    },
+    10,
+    2
+);
+add_filter(
+    'authenticate',
+    function ( $user, $username ) {
+        $key = direktolog_login_key();
+        if ( '' !== (string) $username && $key && direktolog_rate_count( $key ) >= 10 ) {
+            return new WP_Error( 'direktolog_too_many', '<strong>Ошибка:</strong> слишком много попыток входа. Попробуйте через час или восстановите пароль.' );
+        }
+        return $user;
+    },
+    30,
+    2
+);
+
 /* The sitemap lists only the landing pages and legal pages: no blog posts, categories or user pages. */
 add_filter(
     'wp_sitemaps_post_types',
@@ -915,6 +1007,8 @@ function direktolog_security_headers() {
     }
 }
 add_action( 'send_headers', 'direktolog_security_headers' );
+/* Переадресации не подписываются «X-Redirect-By: WordPress» */
+add_filter( 'x_redirect_by', '__return_false' );
 
 /* The sitemap (/wp-sitemap.xml) also lists the three language addresses. The hidden pages are never listed. */
 function direktolog_sitemap_register() {
@@ -995,8 +1089,8 @@ function direktolog_owner_warning() {
     /* Без плагина «Директолог» экрана настроек нет: тогда подсказываем включить плагин */
     $has_core = function_exists( 'direktolog_core_settings' );
     $url      = $has_core ? admin_url( 'admin.php?page=direktolog-link' ) : admin_url( 'plugins.php' );
-    $label    = $has_core ? 'Указать ссылку' : 'Включить плагин «Директолог»';
-    echo '<div class="owner-warn" role="alert">Кнопка «Попробовать» никуда не ведёт: не задана ссылка на приложение. <a href="' . esc_url( $url ) . '">' . esc_html( $label ) . '</a> (это сообщение видите только вы)</div>';
+    $label    = $has_core ? 'Загрузить файл .apk' : 'Включить плагин «Директолог»';
+    echo '<div class="owner-warn" role="alert">Кнопка «Попробовать» никуда не ведёт и QR-кода нет: не загружен файл приложения. <a href="' . esc_url( $url ) . '">' . esc_html( $label ) . '</a> (это сообщение видите только вы)</div>';
 }
 add_action( 'wp_body_open', 'direktolog_owner_warning' );
 
@@ -1095,6 +1189,16 @@ function direktolog_page_description() {
     }
     $text = wp_html_excerpt( $text, 160, '…' );
     echo '<meta name="description" content="' . esc_attr( $text ) . '">' . "\n";
+    /* Ссылка на документ в мессенджере показывается карточкой с названием и картинкой сайта */
+    $image = direktolog_option( 'og_image' ) ? direktolog_option( 'og_image' ) : DIREKTOLOG_URI . '/assets/brand/og-image.jpg';
+    $title = wp_strip_all_tags( get_the_title( $post ) );
+    echo '<meta property="og:site_name" content="' . esc_attr( direktolog_option( 'brand' ) ) . '">' . "\n";
+    echo '<meta property="og:type" content="article">' . "\n";
+    echo '<meta property="og:title" content="' . esc_attr( $title ) . '">' . "\n";
+    echo '<meta property="og:description" content="' . esc_attr( $text ) . '">' . "\n";
+    echo '<meta property="og:url" content="' . esc_url( get_permalink( $post ) ) . '">' . "\n";
+    echo '<meta property="og:image" content="' . esc_url( $image ) . '">' . "\n";
+    echo '<meta name="twitter:card" content="summary_large_image">' . "\n";
 }
 add_action( 'wp_head', 'direktolog_page_description', 2 );
 
@@ -1336,7 +1440,7 @@ add_filter( 'pre_get_document_title', 'direktolog_hidden_title', 20 );
 
 /* Last line of defence for sites without the wp_robots filter (WordPress < 5.7). */
 function direktolog_hidden_meta() {
-    if ( direktolog_hidden_page() ) {
+    if ( direktolog_hidden_page() && ! function_exists( 'wp_robots' ) ) {
         echo '<meta name="robots" content="noindex, nofollow, noarchive">' . "\n";
     }
 }

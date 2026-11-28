@@ -106,7 +106,13 @@ function dl_ap_card( $o ) {
 
 /** Строка списка: значок, название и подпись, справа значение. */
 function dl_ap_row( $icon, $tone, $title, $sub = '', $right = '', $attrs = '' ) {
-    return '<div class="ap-row"' . $attrs . '>' . dl_ap_ic( $icon, $tone ) . '<span class="ap-txt"><b>' . $title . '</b>' . ( $sub ? '<small>' . $sub . '</small>' : '' ) . '</span>' . ( $right ? '<span class="ap-val">' . $right . '</span>' : '' ) . '</div>';
+    /* Класс из $attrs (например ' class="rv"') добавляется к «ap-row», а не вторым атрибутом class: второй браузер отбрасывает. */
+    $cls = 'ap-row';
+    if ( preg_match( '/\sclass="([^"]*)"/', $attrs, $m ) ) {
+        $cls  .= ' ' . $m[1];
+        $attrs = str_replace( $m[0], '', $attrs );
+    }
+    return '<div class="' . $cls . '"' . $attrs . '>' . dl_ap_ic( $icon, $tone ) . '<span class="ap-txt"><b>' . $title . '</b>' . ( $sub ? '<small>' . $sub . '</small>' : '' ) . '</span>' . ( $right ? '<span class="ap-val">' . $right . '</span>' : '' ) . '</div>';
 }
 
 /* ---------- Лента ---------- */
@@ -552,7 +558,7 @@ function dl_hero_scene( $demo = true ) {
                 <div class="cab-chrome"><i></i><i></i><i></i><span class="cab-url"><?= dl_icon( 'lock', 10 ) // phpcs:ignore ?>рекламный кабинет</span></div>
                 <div class="cab-main">
                     <table class="cab-table">
-                        <thead><tr><th>Кампания</th><th>Заявки</th><th>Расход, ₽</th></tr></thead>
+                        <thead><tr><th scope="col">Кампания</th><th scope="col">Заявки</th><th scope="col">Расход, ₽</th></tr></thead>
                         <tbody>
                         <?php foreach ( $rows as $r ) : ?>
                             <tr<?= $r[3] ? ' class="is-bad"' : '' ?>><td><?= $r[0] // phpcs:ignore ?></td><td><?= $r[1] // phpcs:ignore ?></td><td><?= $r[2] // phpcs:ignore ?></td></tr>
