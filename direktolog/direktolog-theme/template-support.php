@@ -31,7 +31,7 @@ $sp_msg  = function ( $field, $key ) use ( $sp_err ) { return isset( $sp_err[ $f
     <section class="hero sp-hero">
         <div class="hero-bg" aria-hidden="true"></div>
         <div class="wrap sp-hero-in">
-            <h1 data-reveal style="--i:1"><?= dl_t( 'sp_h1' ) ?><br><span class="accent"><?= dl_t( 'sp_h1b' ) ?></span></h1>
+            <h1 data-reveal style="--i:1"><?= dl_t( 'sp_h1' ) ?> <span class="accent"><?= dl_t( 'sp_h1b' ) ?></span></h1>
             <p class="dl-sub sp-sub" data-reveal style="--i:2"><?= dl_t( 'sp_sub' ) ?></p>
             <div class="sp-links" data-reveal style="--i:3">
                 <?php if ( dl_on( 'show_sp_fix' ) ) : ?><a class="btn btn-ghost btn-md" href="#fix"><?= dl_t( 'sp_link1' ) ?></a><?php endif; ?>
@@ -115,7 +115,7 @@ $sp_msg  = function ( $field, $key ) use ( $sp_err ) { return isset( $sp_err[ $f
                                 <input id="sp_name" name="sp_name" type="text" maxlength="80" autocomplete="name" placeholder="<?= dl_t( 'sp_p_name' ) ?>" value="<?= esc_attr( $sp_val['name'] ) ?>">
                             </label>
                             <label class="sp-field" for="sp_phone"><span class="sp-label"><?= dl_t( 'sp_l_phone' ) ?></span>
-                                <input id="sp_phone" name="sp_phone" type="tel" maxlength="30" autocomplete="tel" inputmode="tel" placeholder="+" value="<?= esc_attr( $sp_val['phone'] ) ?>">
+                                <input id="sp_phone" name="sp_phone" type="tel" maxlength="30" autocomplete="tel" inputmode="tel" placeholder="+7 900 000-00-00" value="<?= esc_attr( $sp_val['phone'] ) ?>">
                             </label>
                         </div>
 
@@ -125,9 +125,8 @@ $sp_msg  = function ( $field, $key ) use ( $sp_err ) { return isset( $sp_err[ $f
                         </label>
 
                         <div class="sp-row">
-                            <label class="sp-field<?= $sp_cls( 'device' ) ?>" for="sp_device"><span class="sp-label"><?= dl_t( 'sp_l_device' ) ?> <b>*</b></span>
-                                <input id="sp_device" name="sp_device" type="text" maxlength="80" required<?= $sp_inv( 'device' ) ?> placeholder="<?= dl_t( 'sp_p_device' ) ?>" value="<?= esc_attr( $sp_val['device'] ) ?>" data-fill="device">
-                                <?= $sp_msg( 'device', 'sp_err_req' ) ?>
+                            <label class="sp-field" for="sp_device"><span class="sp-label"><?= dl_t( 'sp_l_device' ) ?></span>
+                                <input id="sp_device" name="sp_device" type="text" maxlength="80" placeholder="<?= dl_t( 'sp_p_device' ) ?>" value="<?= esc_attr( $sp_val['device'] ) ?>" data-fill="device">
                             </label>
                             <label class="sp-field" for="sp_android"><span class="sp-label"><?= dl_t( 'sp_l_android' ) ?></span>
                                 <input id="sp_android" name="sp_android" type="text" maxlength="30" placeholder="<?= dl_t( 'sp_p_android' ) ?>" value="<?= esc_attr( $sp_val['android'] ) ?>" data-fill="android">

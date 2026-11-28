@@ -73,133 +73,60 @@
     });
   }
 
-  /*
-   * Before/after slider. Behaviour follows 21st.dev "Side By Side Slide":
-   * the divider springs toward the cursor on hover and returns to the middle on leave.
-   * Touch: drag. Keyboard / screen readers: the hidden range input.
-   */
-  function initCompare() {
-    var box = document.querySelector('[data-compare]');
-    if (!box) return;
-    var range = box.querySelector('.compare-range');
-    var tabs = Array.prototype.slice.call(document.querySelectorAll('[data-cmp-tabs] .cmp-tab'));
-    var HOME = 50, STIFFNESS = 300, DAMPING = 30, K0 = STIFFNESS, D0 = DAMPING;
-    var target = HOME, current = HOME, velocity = 0, last = 0, raf = 0, lived = false;
-    var reduce = window.matchMedia && window.matchMedia('(prefers-reduced-motion: reduce)').matches;
-    var fromRange = false; /* while the range input (keyboard, touch drag) drives the slider, its value is not written back */
-    /* Узкий экран: два полных вида (кабинет или приложение) вместо ползунка посередине. Переключают вкладки или смахивание. */
-    var mq = window.matchMedia ? window.matchMedia('(max-width: 700px)') : { matches: false };
-    var tabsMode = mq.matches;
-    function home() { return tabsMode ? 0 : HOME; }
+  /* iPhone / iPad: the Android app cannot be installed there, so every «Попробовать» leads to the /ios page
+     (the page itself is cached for everyone, so the switch is made here, in the browser). Not counted as a download. */
+  var IOS = /iP(hone|ad|od)/.test(navigator.userAgent) || (navigator.platform === 'MacIntel' && navigator.maxTouchPoints > 1);
+  function initIosLinks() {
+    if (!IOS) return;
+    document.querySelectorAll('a[data-download][data-ios]').forEach(function (link) {
+      link.setAttribute('href', link.getAttribute('data-ios'));
+      ['download', 'data-done', 'target', 'data-pass-utm'].forEach(function (a) { link.removeAttribute(a); });
+      link.setAttribute('data-ios-on', '');
+    });
+  }
 
-    function sync() {
-      var side = current > 56 ? 0 : (current < 44 ? 1 : -1);
-      tabs.forEach(function (tab, k) {
-        tab.classList.toggle('is-on', k === side);
-        tab.setAttribute('aria-pressed', k === side ? 'true' : 'false');
-      });
-      /* Уведомления справа появляются, когда ползунок впервые открывает их */
-      if (!lived && current < 92) { lived = true; box.classList.add('is-live'); }
-    }
-    function paint() {
-      box.style.setProperty('--pos', current.toFixed(2) + '%');
-      if (!fromRange) range.value = Math.round(current);
-      sync();
-    }
-    function step(now) {
-      var dt = Math.min((now - last) / 1000, 0.032);
-      last = now;
-      var force = -STIFFNESS * (current - target) - DAMPING * velocity;
-      velocity += force * dt;
-      current += velocity * dt;
-      paint();
-      if (Math.abs(velocity) < 0.02 && Math.abs(current - target) < 0.05) {
-        current = target; velocity = 0; paint(); raf = 0;
-        return;
+  /* Phone / tablet menu (a <details>): closes after a tap on a link or outside it. */
+  function initMenu() {
+    var menu = document.querySelector('[data-menu]');
+    if (!menu) return;
+    menu.addEventListener('click', function (event) { if (event.target.closest && event.target.closest('a')) menu.removeAttribute('open'); });
+    document.addEventListener('click', function (event) { if (menu.hasAttribute('open') && !menu.contains(event.target)) menu.removeAttribute('open'); });
+    document.addEventListener('keydown', function (event) { if (event.key === 'Escape' && menu.hasAttribute('open')) { menu.removeAttribute('open'); var s = menu.querySelector('summary'); if (s) s.focus(); } });
+  }
+
+  /* На телефоне плитки, «Кому подойдёт» и шаги листаются вбок: под лентой точки (сколько карточек и где вы),
+     ленту можно прокрутить стрелками с клавиатуры. */
+  function initRails() {
+    var mq = window.matchMedia ? window.matchMedia('(max-width: 640px)') : { matches: false };
+    document.querySelectorAll('.tiles, .aud-grid, .how').forEach(function (rail) {
+      var items = Array.prototype.slice.call(rail.children);
+      if (items.length < 2) return;
+      var sec = rail.closest('section');
+      var title = sec ? sec.querySelector('.section-title') : null;
+      var dots = document.createElement('div');
+      dots.className = 'rail-dots';
+      dots.setAttribute('aria-hidden', 'true');
+      items.forEach(function () { dots.appendChild(document.createElement('i')); });
+      rail.parentNode.insertBefore(dots, rail.nextSibling);
+      function mark() {
+        var x = rail.scrollLeft, best = 0, d = Infinity;
+        items.forEach(function (it, k) { var dd = Math.abs(it.offsetLeft - rail.offsetLeft - x); if (dd < d) { d = dd; best = k; } });
+        Array.prototype.forEach.call(dots.children, function (dot, k) { dot.classList.toggle('is-on', k === best); });
       }
-      raf = requestAnimationFrame(step);
-    }
-    function moveTo(value) {
-      target = Math.max(0, Math.min(100, value));
-      if (reduce) { current = target; paint(); return; }
-      if (!raf) { last = performance.now(); raf = requestAnimationFrame(step); }
-    }
-    function pct(event) {
-      var rect = box.getBoundingClientRect();
-      return ((event.clientX - rect.left) / rect.width) * 100;
-    }
-
-    /* Mouse: the divider follows the cursor. Touch is handled by the range input itself (drag or tap),
-       so a finger that starts a vertical scroll over the photo does not jump the divider. */
-    box.addEventListener('pointermove', function (event) {
-      if (event.pointerType === 'mouse') { fromRange = false; moveTo(pct(event)); }
-    });
-    box.addEventListener('pointerdown', function (event) {
-      if (event.pointerType === 'mouse') { fromRange = false; moveTo(pct(event)); }
-    });
-    box.addEventListener('pointerleave', function (event) {
-      if (event.pointerType === 'mouse') { fromRange = false; moveTo(HOME); }
-    });
-    /* Телефон: палец ведёт границу за собой, при отпускании вид «доезжает» до кабинета или приложения. Вертикальная прокрутка страницы не мешает (touch-action: pan-y). */
-    var drag = null;
-    box.addEventListener('pointerdown', function (event) {
-      if (event.pointerType === 'mouse' || !tabsMode) return;
-      drag = { x: event.clientX, y: event.clientY, start: target, on: false };
-    });
-    box.addEventListener('pointermove', function (event) {
-      if (!drag || event.pointerType === 'mouse') return;
-      var dx = event.clientX - drag.x, dy = event.clientY - drag.y;
-      if (!drag.on) {
-        if (Math.abs(dx) > 10 && Math.abs(dx) > Math.abs(dy) * 1.2) { drag.on = true; try { box.setPointerCapture(event.pointerId); } catch (e) {} } else { return; }
+      function setup() {
+        if (mq.matches) {
+          rail.setAttribute('tabindex', '0');
+          rail.setAttribute('role', 'region');
+          if (title) rail.setAttribute('aria-label', title.textContent.trim());
+        } else {
+          ['tabindex', 'role', 'aria-label'].forEach(function (a) { rail.removeAttribute(a); });
+        }
+        mark();
       }
-      fromRange = false; velocity = 0;
-      current = target = Math.max(0, Math.min(100, drag.start + (dx / box.getBoundingClientRect().width) * 100));
-      paint();
+      rail.addEventListener('scroll', function () { window.requestAnimationFrame(mark); }, { passive: true });
+      if (mq.addEventListener) mq.addEventListener('change', setup);
+      setup();
     });
-    function endDrag(event) {
-      if (!drag) return;
-      var d = drag; drag = null;
-      if (!d.on) return;
-      var dx = event.clientX - d.x;
-      moveTo(Math.abs(dx) > 45 ? (dx < 0 ? 0 : 100) : d.start);
-    }
-    box.addEventListener('pointerup', endDrag);
-    box.addEventListener('pointercancel', endDrag);
-    var onMode = function () {
-      tabsMode = mq.matches;
-      if (tabsMode) { drag = null; fromRange = false; moveTo(target < 50 ? 0 : 100); }
-    };
-    if (mq.addEventListener) { mq.addEventListener('change', onMode); } else if (mq.addListener) { mq.addListener(onMode); }
-
-    range.addEventListener('input', function () {
-      fromRange = true;
-      moveTo(Number(range.value));
-    });
-    range.addEventListener('keydown', function (event) {
-      /* Keyboard steps land at once, without the spring lag. */
-      if (/^(Arrow|Home|End|Page)/.test(event.key)) { velocity = 0; }
-    });
-    range.addEventListener('keyup', function () { current = target = Number(range.value); velocity = 0; paint(); });
-    /* Вкладки «Кабинет» и «Директолог» двигают ползунок к краю */
-    tabs.forEach(function (tab) {
-      tab.addEventListener('click', function () { fromRange = false; moveTo(Number(tab.getAttribute('data-pos'))); });
-    });
-
-    if (reduce || !('IntersectionObserver' in window)) { current = target = home(); box.classList.add('is-live'); lived = true; paint(); return; }
-    /* Сначала виден только кабинет; когда блок появляется на экране, ползунок плавно открывает уведомления справа. */
-    current = target = 100;
-    paint();
-    var hint = new IntersectionObserver(function (entries) {
-      if (!entries[entries.length - 1].isIntersecting) return;
-      hint.disconnect();
-      setTimeout(function () {
-        STIFFNESS = 46; DAMPING = 11;
-        fromRange = false;
-        moveTo(home());
-        setTimeout(function () { STIFFNESS = K0; DAMPING = D0; }, 2600);
-      }, 650);
-    }, { threshold: 0.6 });
-    hint.observe(box);
   }
 
   /* Mobile sticky download bar: visible once the hero button leaves the screen. */
@@ -269,8 +196,8 @@
       passAdTags(link); /* now, so that "open in new tab" and a long press carry the tags too */
       link.addEventListener('click', function (event) {
         passAdTags(link);
-        /* No download link set yet (the button only scrolls up): not a lead, nothing is counted. */
-        if ((link.getAttribute('href') || '').charAt(0) === '#') return;
+        /* No download link set yet (the button only scrolls up): not a lead, nothing is counted. Same for an iPhone sent to /ios. */
+        if ((link.getAttribute('href') || '').charAt(0) === '#' || link.hasAttribute('data-ios-on')) return;
         var place = link.getAttribute('data-download');
         var hasFb = typeof window.fbq === 'function', hasG = typeof window.gtag === 'function';
         var hasYm = !!config.ym && typeof window.ym === 'function'; /* Яндекс.Метрика (запускается после согласия на cookies) */
@@ -399,6 +326,7 @@
 
   /* Quiet entrance for blocks: a short fade and a few pixels of lift, once, when the block scrolls into view. */
   function initReveal() {
+    window.addEventListener('beforeprint', function () { document.querySelectorAll('[data-reveal]').forEach(function (el) { el.classList.add('is-in'); }); });
     var items = document.querySelectorAll('[data-reveal]');
     if (!items.length) return;
     /* After the entrance finishes, drop the hook so hover transforms are never delayed. */
@@ -417,7 +345,7 @@
         else [].forEach.call(host.children, function (child) { if (child.hasAttribute('data-reveal')) reveal(child); });
         io.unobserve(host);
       });
-    }, { rootMargin: '0px 0px -40px 0px' });
+    }, { rootMargin: '0px 0px 120px 0px' }); /* блок проявляется чуть раньше, чем войдёт в окно: при быстрой прокрутке пустых мест нет */
     var seen = [];
     items.forEach(function (el) {
       var host = hostOf(el);
@@ -658,6 +586,7 @@
       cur = i;
       root.setAttribute('data-step', String(i));
       slides.forEach(function (el, k) { el.classList.toggle('is-active', k === i); el.classList.toggle('is-past', k < i); });
+      segs.forEach(function (sg, k) { if (k === i) sg.setAttribute('aria-current', 'step'); else sg.removeAttribute('aria-current'); });
       screens.forEach(function (el, k) { el.classList.toggle('is-active', k === i); el.classList.toggle('is-past', k < i); });
       var scr = screens[i].querySelector('[data-tab]');
       var tab = scr ? parseInt(scr.getAttribute('data-tab'), 10) : 0;
@@ -706,26 +635,24 @@
     update();
   }
 
-  /* «Попробуйте на примере»: стопка уведомлений, кнопки работают; счётчик утечки идёт, пока слив не заблокирован. */
+  /* Первый экран: стопка уведомлений в телефоне, кнопки работают. Карточка рядом показывает сумму из первого уведомления:
+     «Утекает без заявок 1 840 ₽ за 7 дней»; после «Заблокировать» она становится мятной: «Больше не уходит». Счётчик сам не бежит. */
   function initDemo() {
     var root = document.querySelector('[data-demo]');
     if (!root) return;
     var stack = root.querySelector('[data-dm-stack]');
+    if (!stack) return;
     var cards = Array.prototype.slice.call(stack.querySelectorAll('[data-demo-card]'));
     var toast = root.querySelector('[data-dm-toast]');
     var done = root.querySelector('[data-dm-done]');
-    var numEl = root.querySelector('[data-dm-leak]');
     var stateEl = root.querySelector('[data-dm-state]');
+    var hint = root.querySelector('[data-dm-hint]');
     var cntEl = root.querySelector('[data-dm-count]');
-    var segs = Array.prototype.slice.call(root.querySelectorAll('[data-dm-seg]'));
     var again = root.querySelector('[data-dm-again]');
-    var meter = root.querySelector('.dm-meter');
-    var textLeak = meter.getAttribute('data-text-leak') || '';
-    var textStop = meter.getAttribute('data-text-stopped') || '';
-    var START = 1612, RATE = 7.3;
-    var queue = [], leak = START, stopped = false, handled = 0, visible = false, last = 0, raf = 0, toastTimer = 0;
+    var textLeak = stateEl ? stateEl.getAttribute('data-leak-text') || '' : '';
+    var textStop = stateEl ? stateEl.getAttribute('data-stop-text') || '' : '';
+    var queue = [], handled = 0, toastTimer = 0;
 
-    function paint() { numEl.textContent = fmtNum(leak); }
     function layout() {
       queue.forEach(function (c, i) {
         c.style.setProperty('--i', i);
@@ -734,6 +661,7 @@
       });
     }
     function say(msg) {
+      if (!toast) return;
       toast.textContent = msg;
       toast.classList.add('is-show');
       clearTimeout(toastTimer);
@@ -742,19 +670,20 @@
     function reset() {
       cards.forEach(function (c) { c.classList.remove('is-out-ok', 'is-out-skip'); c.hidden = false; });
       queue = cards.slice();
-      leak = START; stopped = false; handled = 0;
-      done.hidden = true; again.hidden = true;
+      handled = 0;
+      if (done) done.hidden = true;
+      if (again) again.hidden = true;
+      if (hint) hint.hidden = false;
       root.classList.remove('is-stopped', 'is-done');
-      stateEl.textContent = textLeak;
-      segs.forEach(function (sg) { sg.classList.remove('is-on'); });
-      cntEl.textContent = '0';
-      toast.classList.remove('is-show');
-      paint(); layout();
+      if (stateEl) stateEl.textContent = textLeak;
+      if (cntEl) cntEl.textContent = '0';
+      if (toast) toast.classList.remove('is-show');
+      layout();
     }
     function finish() {
-      done.hidden = false;
-      again.hidden = false;
-      toast.classList.remove('is-show');
+      if (done) done.hidden = false;
+      if (again) again.hidden = false;
+      if (toast) toast.classList.remove('is-show');
       /* Человек всё прошёл: главная кнопка на пару секунд привлекает внимание */
       root.classList.add('is-done');
       setTimeout(function () { root.classList.remove('is-done'); }, 4200);
@@ -770,12 +699,11 @@
       card.setAttribute('inert', '');
       queue.shift();
       handled += 1;
-      cntEl.textContent = String(handled);
-      if (segs[handled - 1]) segs[handled - 1].classList.add('is-on');
+      if (cntEl) cntEl.textContent = String(handled);
+      if (hint) hint.hidden = true;
       if (ok && card.hasAttribute('data-leak')) {
-        stopped = true;
         root.classList.add('is-stopped');
-        stateEl.textContent = textStop;
+        if (stateEl) stateEl.textContent = textStop;
       }
       layout();
       say(card.getAttribute(ok ? 'data-ok' : 'data-skip') || '');
@@ -787,26 +715,85 @@
       var nextBtn = queue[0] ? queue[0].querySelector('[data-demo-act]') : null;
       if (nextBtn) { try { nextBtn.focus({ preventScroll: true }); } catch (e) { nextBtn.focus(); } }
     });
-    again.addEventListener('click', function () {
+    if (again) again.addEventListener('click', function () {
       reset();
       var first = queue[0] ? queue[0].querySelector('[data-demo-act]') : null;
       if (first) { try { first.focus({ preventScroll: true }); } catch (e) { first.focus(); } }
     });
-
-    function tick(now) {
-      if (!last) last = now;
-      var dt = Math.min((now - last) / 1000, 0.1);
-      last = now;
-      if (!stopped) { leak += dt * RATE; paint(); }
-      raf = visible ? requestAnimationFrame(tick) : 0;
-    }
-    if ('IntersectionObserver' in window && !REDUCE) {
-      new IntersectionObserver(function (entries) {
-        visible = entries[entries.length - 1].isIntersecting;
-        if (visible && !raf) { last = 0; raf = requestAnimationFrame(tick); }
-      }, { threshold: 0.2 }).observe(root);
-    }
     reset();
+  }
+
+  /* «Минус-слова свайпом» в истории возможностей: карточку запроса можно смахнуть пальцем или мышью
+     (влево — в минус-слова, вправо — оставить) или нажать кнопки под ней. Пока человек не трогает, колода играет сама. */
+  function initSwipe() {
+    var deck = document.querySelector('.q-deck');
+    if (!deck) return;
+    var screen = deck.closest('.sc-screen');
+    var cards = Array.prototype.slice.call(deck.querySelectorAll('.q-card')).reverse(); /* сверху лежит последняя в разметке */
+    var doneEl = deck.querySelector('.q-done');
+    var manual = false, queue = [], drag = null;
+
+    function place() {
+      queue.forEach(function (c, i) {
+        c.style.zIndex = String(10 - i);
+        c.style.transform = i === 0 ? '' : 'translateY(' + (i * 0.6) + 'em) scale(' + (1 - i * 0.045) + ')';
+        c.classList.toggle('is-top', i === 0);
+      });
+      if (doneEl) doneEl.classList.toggle('is-show', !queue.length);
+    }
+    function start() {
+      if (manual) return;
+      manual = true;
+      screen.classList.add('is-manual');
+      queue = cards.slice();
+      screen.querySelectorAll('.q-neg .is-new').forEach(function (n) { n.classList.remove('is-added'); });
+      place();
+    }
+    function fling(dir) {
+      var c = queue[0];
+      if (!c) return;
+      c.style.transition = 'transform .45s cubic-bezier(.22,1,.36,1), opacity .35s';
+      c.style.transform = 'translateX(' + (dir < 0 ? -130 : 130) + '%) rotate(' + (dir < 0 ? -16 : 16) + 'deg)';
+      c.style.opacity = '0';
+      var stamp = c.querySelector(dir < 0 ? '.q-stamp.is-no' : '.q-stamp.is-ok');
+      if (stamp) stamp.style.opacity = '1';
+      if (dir < 0 && c.getAttribute('data-neg')) {
+        var n = screen.querySelector('.q-neg [data-word="' + c.getAttribute('data-neg') + '"]');
+        if (n) n.classList.add('is-added');
+      }
+      queue.shift();
+      place();
+    }
+    deck.addEventListener('pointerdown', function (event) {
+      start();
+      var c = queue[0];
+      if (!c) { /* колода пуста: заново */ queue = cards.slice(); cards.forEach(function (k) { k.style.transition = 'none'; k.style.opacity = ''; k.querySelectorAll('.q-stamp').forEach(function (st) { st.style.opacity = ''; }); }); place(); return; }
+      drag = { x: event.clientX, card: c };
+      c.style.transition = 'none';
+      try { deck.setPointerCapture(event.pointerId); } catch (e) {}
+    });
+    deck.addEventListener('pointermove', function (event) {
+      if (!drag) return;
+      var dx = event.clientX - drag.x;
+      drag.card.style.transform = 'translateX(' + dx + 'px) rotate(' + (dx / 14) + 'deg)';
+      var no = drag.card.querySelector('.q-stamp.is-no'), yes = drag.card.querySelector('.q-stamp.is-ok');
+      if (no) no.style.opacity = dx < -12 ? Math.min(1, -dx / 80) : 0;
+      if (yes) yes.style.opacity = dx > 12 ? Math.min(1, dx / 80) : 0;
+    });
+    function end(event) {
+      if (!drag) return;
+      var dx = event.clientX - drag.x, c = drag.card;
+      drag = null;
+      if (Math.abs(dx) > 60) { fling(dx < 0 ? -1 : 1); return; }
+      c.style.transition = 'transform .35s cubic-bezier(.22,1,.36,1)';
+      c.style.transform = '';
+      c.querySelectorAll('.q-stamp').forEach(function (st) { st.style.opacity = ''; });
+    }
+    deck.addEventListener('pointerup', end);
+    deck.addEventListener('pointercancel', end);
+    screen.querySelectorAll('.q-btn').forEach(function (b) {
+      b.addEventListener('click', function () { start(); fling(b.classList.contains('q-x') ? -1 : 1); });
+    });
   }
 
   /* Первый экран: телефон слегка наклоняется за курсором (только мышь, без «спокойного режима»). */
@@ -831,43 +818,6 @@
     hero.addEventListener('pointerleave', function () {
       stage.style.setProperty('--px', 0); stage.style.setProperty('--py', 0);
     });
-  }
-
-  /* «Проверка» кабинета в первом экране: зелёная линия идёт по таблице, строки без заявок краснеют, внизу набегает сумма.
-     Играет, пока сцена на экране, и повторяется. Без скрипта и в «спокойном режиме» видно итоговый кадр. */
-  function initScan() {
-    var box = document.querySelector('[data-scan] .scan');
-    if (!box || REDUCE || !('IntersectionObserver' in window)) return;
-    var totalEl = box.querySelector('[data-scan-total]');
-    var timers = [], running = false, raf = 0;
-    var NB = ' ';
-    function at(ms, fn) { timers.push(setTimeout(fn, ms)); }
-    function stop() { timers.forEach(clearTimeout); timers = []; cancelAnimationFrame(raf); }
-    function fmt(n) { return String(Math.round(n)).replace(/\B(?=(\d{3})+(?!\d))/g, NB) + NB + '₽'; }
-    function count(to) {
-      var t0 = performance.now(), D = 1100;
-      (function step(now) {
-        var k = Math.min((now - t0) / D, 1), e = 1 - Math.pow(1 - k, 3);
-        totalEl.textContent = fmt(to * e);
-        if (k < 1) raf = requestAnimationFrame(step);
-      })(t0);
-    }
-    function cycle() {
-      stop();
-      box.classList.add('is-live');
-      box.classList.remove('is-scan', 'is-flag-a', 'is-flag-b', 'is-total');
-      totalEl.textContent = fmt(0);
-      at(700, function () { box.classList.add('is-scan'); });
-      at(700 + 3400 * 0.3, function () { box.classList.add('is-flag-a'); });
-      at(700 + 3400 * 0.9, function () { box.classList.add('is-flag-b'); });
-      at(4400, function () { box.classList.add('is-total'); count(6140); });
-      at(11200, cycle);
-    }
-    new IntersectionObserver(function (entries) {
-      var on = entries[entries.length - 1].isIntersecting;
-      if (on && !running) { running = true; cycle(); }
-      if (!on && running) { running = false; stop(); }
-    }, { threshold: 0.25 }).observe(box);
   }
 
   /* Живое свечение за первым экраном: мягкие цветные пятна плывут по шуму. Один фрагментный шейдер, без библиотек.
@@ -896,6 +846,8 @@
   function initGlow() {
     var canvas = document.querySelector('[data-gl]');
     if (!canvas) return;
+    /* Слабый телефон (до 4 ядер или до 4 ГБ памяти): остаётся CSS-градиент, батарея важнее движения фона. */
+    if ((navigator.hardwareConcurrency && navigator.hardwareConcurrency <= 4) || (navigator.deviceMemory && navigator.deviceMemory <= 4)) return;
     var bg = canvas.parentNode;
     var gl = null;
     try { gl = canvas.getContext('webgl', { antialias: false, alpha: false, powerPreference: 'low-power' }); } catch (e) { gl = null; }
@@ -950,7 +902,9 @@
       gl.uniform1f(uT, REDUCE ? 12 : (now - t0) / 1000 + 12);
       gl.drawArrays(gl.TRIANGLES, 0, 3);
     }
-    function loop(now) { draw(now); raf = (visible && !document.hidden) ? requestAnimationFrame(loop) : 0; }
+    /* Пятна плывут медленно: 20 кадров в секунду хватает, а процессор занят втрое меньше. */
+    var last = 0;
+    function loop(now) { if (now - last >= 50) { last = now; draw(now); } raf = (visible && !document.hidden) ? requestAnimationFrame(loop) : 0; }
     draw(t0);
     bg.classList.add('has-gl');
     if (REDUCE) return;
@@ -961,58 +915,6 @@
     document.addEventListener('visibilitychange', kick);
     window.addEventListener('resize', function () { if (!raf) draw(performance.now()); });
     kick();
-  }
-
-  /* Заголовки: слова выезжают по одному (стили: [data-split] в style.css). Разметка не меняется, меняется только обёртка слов. */
-  function initSplit() {
-    Array.prototype.forEach.call(document.querySelectorAll('[data-split]'), function (el) {
-      var idx = 0;
-      (function walk(node) {
-        Array.prototype.slice.call(node.childNodes).forEach(function (ch) {
-          if (ch.nodeType === 3) {
-            var frag = document.createDocumentFragment();
-            ch.nodeValue.split(/(\s+)/).forEach(function (part) {
-              if (!part) return;
-              if (/^\s+$/.test(part)) { frag.appendChild(document.createTextNode(' ')); return; }
-              var w = document.createElement('span'), inner = document.createElement('span');
-              w.className = 'w';
-              inner.textContent = part;
-              inner.style.setProperty('--wi', idx++);
-              w.appendChild(inner);
-              frag.appendChild(w);
-            });
-            node.replaceChild(frag, ch);
-          } else if (ch.nodeType === 1 && ch.nodeName !== 'BR') { walk(ch); }
-        });
-      })(el);
-    });
-  }
-
-  /* Большие кнопки слегка тянутся к курсору. */
-  function initMagnet() {
-    if (REDUCE || !window.matchMedia('(hover: hover) and (pointer: fine)').matches) return;
-    Array.prototype.forEach.call(document.querySelectorAll('.btn-xl, .btn-lg.btn-primary'), function (btn) {
-      btn.addEventListener('pointermove', function (event) {
-        var r = btn.getBoundingClientRect();
-        btn.style.setProperty('--tx', (((event.clientX - r.left) / r.width - 0.5) * 12).toFixed(1) + 'px');
-        btn.style.setProperty('--ty', (((event.clientY - r.top) / r.height - 0.5) * 9).toFixed(1) + 'px');
-      });
-      btn.addEventListener('pointerleave', function () { btn.style.removeProperty('--tx'); btn.style.removeProperty('--ty'); });
-    });
-  }
-
-  /* Тонкая полоса прогресса прокрутки под шапкой. */
-  function initProgress() {
-    var bar = document.querySelector('[data-scroll-bar]');
-    if (!bar) return;
-    var queued = false;
-    function update() {
-      queued = false;
-      var max = document.documentElement.scrollHeight - window.innerHeight;
-      bar.style.setProperty('--p', max > 0 ? Math.min(1, Math.max(0, window.scrollY / max)).toFixed(4) : 0);
-    }
-    window.addEventListener('scroll', function () { if (!queued) { queued = true; requestAnimationFrame(update); } }, { passive: true });
-    update();
   }
 
   /* Мягкая подсветка карточки под курсором. */
@@ -1082,9 +984,11 @@
       dialog.className = 'qr-dialog';
       dialog.setAttribute('aria-labelledby', 'qr-title');
       dialog.innerHTML = '<div class="qr-in"><button type="button" class="qr-x"><svg class="ic" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true"><path d="M6 6l12 12M18 6 6 18"/></svg></button>' +
-        '<span class="qr-img" aria-hidden="true"></span><h2 id="qr-title"></h2><p></p></div>';
+        '<span class="qr-img" aria-hidden="true"></span><h2 id="qr-title"></h2><p></p><a class="qr-ios"></a></div>';
       dialog.querySelector('h2').textContent = t.title || '';
       dialog.querySelector('p').textContent = t.text || '';
+      var ios = dialog.querySelector('.qr-ios');
+      if (t.ios && t.iosUrl) { ios.textContent = t.ios; ios.href = t.iosUrl; } else { ios.remove(); }
       var x = dialog.querySelector('.qr-x');
       x.setAttribute('aria-label', t.close || '');
       x.addEventListener('click', function () { dialog.close(); });
@@ -1103,7 +1007,7 @@
 
     links.forEach(function (link) {
       link.addEventListener('click', function (event) {
-        if (bypass || !canQr || !desktop.matches) return;
+        if (bypass || !canQr || !desktop.matches || link.hasAttribute('data-ios-on')) return;
         if (event.button !== 0 || event.ctrlKey || event.metaKey || event.shiftKey || event.altKey) return; /* «открыть в новой вкладке» остаётся как есть */
         if ((link.getAttribute('href') || '').charAt(0) === '#') return; /* ссылка ещё не задана: кнопка просто прокручивает вверх */
         event.preventDefault();
@@ -1159,9 +1063,9 @@
   }
 
   /* Each part starts on its own: if one fails on an unusual browser, the others (the cookie banner above all) still work. */
-  [initSplit, initPause, initIosCarousel, initIosSteps, initIosForm, initSupportForm, initReveal, initAccordion,
-    initHeader, initLanguage, initCompare, initDock, initDownloadFx, initTracking, initConsent,
-    initLive, initStory, initDemo, initHeroFx, initGlow, initScan, initSpy, initProgress, initTileSpot, initMagnet].forEach(function (start) {
+  [initIosLinks, initRails, initPause, initIosCarousel, initIosSteps, initIosForm, initSupportForm, initReveal, initAccordion,
+    initHeader, initLanguage, initMenu, initDock, initDownloadFx, initTracking, initConsent,
+    initLive, initStory, initSwipe, initDemo, initHeroFx, initGlow, initSpy, initTileSpot].forEach(function (start) {
     try { start(); } catch (error) { if (window.console && console.error) console.error(error); }
   });
 })();

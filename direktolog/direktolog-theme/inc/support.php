@@ -95,9 +95,7 @@ function direktolog_support_handle() {
     if ( ! is_email( $values['email'] ) ) {
         $errors['email'] = true;
     }
-    if ( '' === $values['device'] ) {
-        $errors['device'] = true;
-    }
+    /* Модель телефона необязательна: на Android браузер обычно подставляет её сам, а лишнее обязательное поле отпугивает. */
     if ( '' === $values['type'] ) {
         $errors['type'] = true;
     }
@@ -132,7 +130,7 @@ function direktolog_support_handle() {
         'Имя: ' . ( '' !== $values['name'] ? $values['name'] : '—' ),
         'Email: ' . $values['email'],
         'Телефон: ' . ( '' !== $values['phone'] ? $values['phone'] : '—' ),
-        'Модель телефона: ' . $values['device'],
+        'Модель телефона: ' . ( '' !== $values['device'] ? $values['device'] : '—' ),
         'Версия Android: ' . ( '' !== $values['android'] ? $values['android'] : '—' ),
         'Язык сайта: ' . direktolog_lang(),
         '',

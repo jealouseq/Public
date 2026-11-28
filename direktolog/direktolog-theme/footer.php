@@ -54,12 +54,10 @@ $consent_on   = direktolog_consent_needed();
     <div class="wrap footer-grid">
         <div class="footer-brand">
             <a class="brand" href="<?= dl_home_url() ?>">
-                <span class="brand-mark" aria-hidden="true">
-                    <svg viewBox="0 0 24 24" fill="none"><path d="M12 3 5 5.8v5.5c0 4.5 2.9 8.2 7 9.7 4.1-1.5 7-5.2 7-9.7V5.8z" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"/><path d="m8.8 12 2.3 2.3 4.2-4.6" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"/></svg>
-                </span>
+                <span class="brand-mark" aria-hidden="true"><?= dl_mark( 34 ) // phpcs:ignore ?></span>
                 <span class="brand-name"><?= dl_o('brand') ?></span>
             </a>
-            <?php if ( $about ) : ?><p class="footer-about"><?= esc_html( $about ) ?></p><?php endif; ?>
+            <?php if ( $about ) : ?><p class="footer-about"><?= esc_html( $about ) ?></p><?php elseif ( direktolog_has_text( 'f_about' ) ) : ?><p class="footer-about"><?= dl_t( 'f_about' ) ?></p><?php endif; ?>
             <?php if ( $socials || $extras['social'] ) : ?>
             <ul class="footer-social">
                 <?php foreach ( $socials as $label => $link ) : ?><li><a href="<?= esc_url( $link ) ?>" target="_blank" rel="noopener nofollow"><?= esc_html( $label ) ?></a></li><?php endforeach; ?>
@@ -67,6 +65,25 @@ $consent_on   = direktolog_consent_needed();
             </ul>
             <?php endif; ?>
         </div>
+
+        <?php
+        /* Колонка «Приложение»: разделы главной и страница iPhone (на скрытых страницах её нет: там не продаём). */
+        $app_links = array();
+        if ( ! direktolog_hidden_page() ) {
+            if ( dl_on( 'show_sec_features' ) ) { $app_links[] = array( dl_anchor( 'features' ), dl_t( 'nav_features' ) ); }
+            if ( dl_on( 'show_sec_how' ) && direktolog_has_text( 'nav_how' ) ) { $app_links[] = array( dl_anchor( 'how' ), dl_t( 'nav_how' ) ); }
+            if ( dl_on( 'show_sec_faq' ) && dl_faq_items() ) { $app_links[] = array( dl_anchor( 'faq' ), dl_t( 'nav_faq' ) ); }
+            if ( ! direktolog_is_ios() && dl_on( 'show_ios_link' ) && direktolog_has_text( 'f_ios' ) ) { $app_links[] = array( esc_url( home_url( '/' . direktolog_lang() . '/ios/' ) ), dl_t( 'f_ios' ) ); }
+        }
+        ?>
+        <?php if ( $app_links ) : ?>
+        <div class="footer-col">
+            <h2 class="footer-title"><?= dl_t( 'f_app' ) ?></h2>
+            <ul>
+                <?php foreach ( $app_links as $al ) : ?><li><a href="<?= $al[0] // phpcs:ignore ?>"><?= $al[1] // phpcs:ignore ?></a></li><?php endforeach; ?>
+            </ul>
+        </div>
+        <?php endif; ?>
 
         <?php if ( $has_company ) : ?>
         <div class="footer-col">
@@ -109,7 +126,6 @@ $consent_on   = direktolog_consent_needed();
     <div class="wrap footer-bottom">
         <?php if ( direktolog_has_text( 'f_trademark' ) ) : ?><p class="footer-tm"><?= dl_t( 'f_trademark' ) ?></p><?php endif; ?>
         <p class="copyright">© <?= esc_html( gmdate( 'Y' ) ) ?> <?= $company ? esc_html( $company ) : dl_o('brand') ?></p>
-        <?php if ( ! direktolog_is_ios() && dl_on( 'show_ios_link' ) && direktolog_has_text( 'f_ios' ) ) : ?><a class="footer-ios" href="<?= esc_url( home_url( '/' . direktolog_lang() . '/ios/' ) ) ?>"><span class="ios-live" aria-hidden="true"></span><?= dl_t( 'f_ios' ) ?><?= dl_icon( 'chev', 14 ) ?></a><?php endif; ?>
     </div>
 </footer>
 

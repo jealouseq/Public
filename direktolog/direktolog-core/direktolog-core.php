@@ -60,6 +60,17 @@ function direktolog_core_tabs_base() {
                         'apk_filename' => array( 'Имя файла при скачивании', 'text', 'Необязательно. Например: Direktolog.apk. Работает, если файл лежит на этом же сайте; для чужого сайта имя задаёт он сам.', 'Direktolog.apk' ),
                     ),
                 ),
+                array(
+                    'title'  => 'О приложении (показывается на странице установки и в ответах на вопросы)',
+                    'fields' => array(
+                        'app_price'   => array( 'Сколько стоит', 'text', 'Например: «Бесплатно» или «14 дней бесплатно, потом 990 ₽ в месяц». Появится ответом на вопрос «Сколько стоит?» на главной. Пусто — вопрос не показывается.', '' ),
+                        'app_version' => array( 'Версия приложения', 'text', 'Например: 1.4.2. Показывается на странице установки и передаётся поисковикам.', '' ),
+                        'app_size'    => array( 'Размер файла', 'text', 'Например: 18 МБ.', '' ),
+                        'app_android' => array( 'Нужная версия Android', 'text', 'Например: 8.0 и новее.', '' ),
+                        'app_updated' => array( 'Дата обновления', 'text', 'Например: 2026-11-20 (год-месяц-день).', '' ),
+                        'video_url'   => array( 'Видео о приложении', 'url', 'Ссылка на короткое видео с настоящим экраном приложения (YouTube, RuTube, VK Видео или файл .mp4). Под заголовком «Как это работает» появится кнопка «Посмотреть видео». Пусто — кнопки нет.', '' ),
+                    ),
+                ),
             ),
         ),
         'company'  => array(
@@ -166,14 +177,14 @@ function direktolog_core_tabs_base() {
 
 /** Everything the owner can show or hide, grouped for the "Блоки и пункты" tab. Default: visible. */
 function direktolog_core_blocks_tab() {
-    $features = array( 'Аудит кабинета', 'Минус-слова свайпом', 'Откат изменений и красная кнопка', 'Следит за сайтом и деньгами', 'Заявки с запросами', 'Почему выросла цена заявки', 'Свои правила', 'Необычный расход', 'Несколько кабинетов', 'Утренняя сводка' );
+    $features = array( 'Аудит кабинета', 'Минус-слова свайпом', 'Откат изменений и красная кнопка', 'Сайт упал, реклама на паузе', 'Заявки с запросами', 'Почему выросла цена заявки', 'Свои правила', 'Необычный расход', 'Несколько кабинетов', 'Утренняя сводка' );
     $feat     = array();
     foreach ( $features as $i => $name ) {
         $feat[ 'show_f' . ( $i + 1 ) ] = array( $name, 'checkbox', '', '' );
     }
     $faq = array();
     for ( $i = 1; $i <= 8; $i++ ) {
-        $faq[ 'show_faq' . $i ] = array( 'Вопрос ' . $i, 'checkbox', $i > 4 ? 'Пункт 8 появится, когда вы заполните его текст на вкладке «Тексты».' : '', '' );
+        $faq[ 'show_faq' . $i ] = array( 'Вопрос ' . $i, 'checkbox', 2 === $i ? 'Вопрос о цене появится, когда вы заполните «Сколько стоит» на экране «Ссылка на скачивание».' : ( $i > 6 ? 'Появится, когда вы заполните вопрос и ответ на вкладке «Тексты». В блоке лучше держать не больше шести вопросов.' : '' ), '' );
     }
     $dlfaq = array();
     for ( $i = 1; $i <= 5; $i++ ) {
@@ -196,7 +207,7 @@ function direktolog_core_blocks_tab() {
                     'show_sec_how'      => array( 'Блок «Как это работает» (3 шага)', 'checkbox', '', '' ),
                     'show_sec_features' => array( 'Блок «Что умеет приложение» (4 главные возможности)', 'checkbox', '', '' ),
                     'show_sec_more'     => array( 'Блок «Что ещё есть» (6 карточек)', 'checkbox', '', '' ),
-                    'show_sec_audience' => array( 'Блок «Для кого приложение» (3 карточки с фотографиями)', 'checkbox', '', '' ),
+                    'show_sec_audience' => array( 'Блок «Кому подойдёт» (3 карточки)', 'checkbox', '', '' ),
                     'show_sec_demo'     => array( 'Первый экран: телефон с рабочей кнопкой и счётчиком утечки', 'checkbox', 'Если выключить, в первом экране будет обычный телефон без счётчика.', '' ),
                     'show_sec_faq'      => array( 'Блок «Вопросы»', 'checkbox', 'Скрывается сам, если не осталось ни одного вопроса.', '' ),
                 ),
@@ -254,7 +265,7 @@ function direktolog_core_blocks_tab() {
 /** Editable texts: group title => [ key => label ]. Empty field = the built-in text is used. */
 function direktolog_core_text_groups() {
     $feat = array();
-    $names = array( 1 => 'Аудит кабинета', 2 => 'Минус-слова свайпом', 3 => 'Откат изменений и красная кнопка', 4 => 'Следит за сайтом и деньгами', 5 => 'Заявки с запросами', 6 => 'Почему выросла цена заявки', 7 => 'Свои правила', 8 => 'Необычный расход', 9 => 'Несколько кабинетов', 10 => 'Утренняя сводка' );
+    $names = array( 1 => 'Аудит кабинета', 2 => 'Минус-слова свайпом', 3 => 'Откат изменений и красная кнопка', 4 => 'Сайт упал, реклама на паузе', 5 => 'Заявки с запросами', 6 => 'Почему выросла цена заявки', 7 => 'Свои правила', 8 => 'Необычный расход', 9 => 'Несколько кабинетов', 10 => 'Утренняя сводка' );
     foreach ( $names as $i => $name ) {
         $feat[ 'f' . $i ]        = 'Возможность ' . $i . ': название (' . $name . ')';
         $feat[ 'f' . $i . '_t' ] = 'Возможность ' . $i . ': описание';
@@ -265,6 +276,11 @@ function direktolog_core_text_groups() {
         $faq[ 'a' . $i ] = 'Ответ ' . $i;
     }
     $dl = array(
+        'dl_facts_v'     => 'Факты о файле: подпись «Версия»',
+        'dl_facts_s'     => 'Факты о файле: подпись «Размер»',
+        'dl_facts_a'     => 'Факты о файле: подпись «Android»',
+        'dl_facts_d'     => 'Факты о файле: подпись «Обновлено»',
+        'dl_write'       => 'Ссылка «Написать в поддержку»',
         'dl_title'       => 'Название вкладки браузера',
         'dl_h1'          => 'Заголовок, строка 1',
         'dl_h1b'         => 'Заголовок, строка 2 (серая)',
@@ -397,6 +413,8 @@ function direktolog_core_text_groups() {
             'h1b'          => 'Заголовок, строка 2 (серая)',
             'h_sub'        => 'Пояснение под заголовком',
             'cta'          => 'Текст на главной кнопке («Попробовать»)',
+            'menu'         => 'Кнопка «Меню» на телефоне',
+            'nav_how'      => 'Пункт меню «Как это работает»',
             'nav_features' => 'Пункт меню «Возможности»',
             'nav_faq'      => 'Пункт меню «Вопросы»',
             'f_ios'        => 'Текст ссылки «Скоро на iPhone» (убрать саму ссылку: «Страница /ios» → «Блоки и пункты»)',
@@ -406,8 +424,9 @@ function direktolog_core_text_groups() {
             'qr_title'     => 'Окно с QR-кодом на компьютере: заголовок',
             'qr_text'      => 'Окно с QR-кодом на компьютере: текст',
             'qr_close'     => 'Окно с QR-кодом: подпись крестика для скринридеров',
+            'qr_ios'       => 'Окно с QR-кодом: ссылка для владельцев iPhone',
         ),
-        'Для кого приложение'     => array(
+        'Кому подойдёт'           => array(
             'aud_title' => 'Заголовок',
             'aud1_t' => 'Карточка 1: название', 'aud1' => 'Карточка 1: текст',
             'aud2_t' => 'Карточка 2: название', 'aud2' => 'Карточка 2: текст',
@@ -415,7 +434,9 @@ function direktolog_core_text_groups() {
         ),
         'Первый экран: счётчик и телефон' => array(
             'demo_leak'     => 'Подпись счётчика («Уходит без заявок»)',
-            'demo_stopped'  => 'Подпись счётчика после блокировки («Остановлено»)',
+            'demo_stopped'  => 'Подпись счётчика после блокировки («Больше не уходит»)',
+            'demo_per'      => 'Подпись после суммы («за 7 дней»)',
+            'demo_hint'     => 'Подсказка под суммой («Нажмите «Заблокировать»…»)',
             'demo_progress' => 'Подпись «Обработано» (прогресс)',
             'demo_done_t'   => 'Когда все уведомления обработаны: заголовок',
             'demo_done'     => 'Когда все уведомления обработаны: текст',
@@ -423,6 +444,7 @@ function direktolog_core_text_groups() {
         ),
         'Как это работает'        => array(
             'how_title' => 'Заголовок',
+            'how_video' => 'Кнопка видео («Посмотреть видео»), видна, если указана ссылка на видео',
             'how1_t' => 'Шаг 1: название', 'how1' => 'Шаг 1: текст',
             'how2_t' => 'Шаг 2: название', 'how2' => 'Шаг 2: текст',
             'how3_t' => 'Шаг 3: название', 'how3' => 'Шаг 3: текст',
@@ -432,11 +454,14 @@ function direktolog_core_text_groups() {
         'Финальный блок'          => array(
             'final_title' => 'Заголовок',
             'final_text'  => 'Подпись под заголовком',
+            'final_note'  => 'Строка под кнопкой (например, условия для первых пользователей). Пусто — строки нет',
         ),
         'Подвал и cookies'        => array(
             'f_company'       => 'Заголовок колонки «Компания»',
             'f_contacts'      => 'Заголовок колонки «Контакты»',
             'f_docs'          => 'Заголовок колонки «Документы»',
+            'f_app'           => 'Заголовок колонки «Приложение»',
+            'f_about'         => 'Текст под логотипом (если не заполнено «Коротко о компании»)',
             'f_reg'           => 'Подпись «ОГРН / ИНН»',
             'f_tax'           => 'Подпись «ИНН»',
             'f_trademark'     => 'Строка про товарные знаки Яндекса (внизу сайта)',
@@ -503,7 +528,7 @@ function direktolog_core_pages() {
             'view'   => '/',
             'panels' => array(
                 array( 'id' => 'show', 'title' => $show, 'sections' => array_slice( $bs, 0, 3 ) ),
-                array( 'id' => 'texts', 'title' => 'Тексты', 'texts' => array( 'Первый экран', 'Первый экран: счётчик и телефон', 'Возможности', 'Для кого приложение', 'Как это работает', 'Вопросы и ответы', 'Финальный блок' ) ),
+                array( 'id' => 'texts', 'title' => 'Тексты', 'texts' => array( 'Первый экран', 'Первый экран: счётчик и телефон', 'Возможности', 'Кому подойдёт', 'Как это работает', 'Вопросы и ответы', 'Финальный блок' ) ),
             ),
         ),
         'direktolog-ios'      => array(
@@ -961,6 +986,13 @@ function direktolog_core_create_pages() {
         if ( $id && 'publish' === get_post_status( $id ) ) {
             continue;
         }
+        /* A page made by an earlier install (the plugin was removed and added again) is reused, so no "-2", "-3" copies appear. */
+        global $wpdb;
+        $found = (int) $wpdb->get_var( $wpdb->prepare( "SELECT ID FROM {$wpdb->posts} WHERE post_type = 'page' AND post_status = 'publish' AND post_content LIKE %s ORDER BY ID ASC LIMIT 1", '%' . $wpdb->esc_like( '[direktolog_legal doc="' . $key . '"' ) . '%' ) ); // phpcs:ignore
+        if ( $found ) {
+            $settings[ $field ] = $found;
+            continue;
+        }
         $new = wp_insert_post(
             array(
                 'post_type'    => 'page',
@@ -1071,6 +1103,8 @@ function direktolog_core_checklist() {
     $dl_ok = $has_link( isset( $s['apk_url'] ) ? $s['apk_url'] : '' );
     return array(
         array( 'Ссылка на скачивание приложения', $dl_ok, true, 'download' ),
+        array( 'Цена приложения (ответ на вопрос «Сколько стоит?»)', $has( 'app_price' ), true, 'download' ),
+        array( 'Версия, размер файла и нужная версия Android', $has( 'app_version' ) && $has( 'app_size' ) && $has( 'app_android' ), false, 'download' ),
         array( 'Юридическое название компании', $has( 'company' ), true, 'company' ),
         array( 'Юридический адрес', $has( 'address' ), true, 'company' ),
         array( 'Email для связи', $has( 'email' ), true, 'company' ),
@@ -1085,6 +1119,53 @@ function direktolog_core_checklist() {
         array( 'Подтверждение домена в Meta', $has( 'fb_domain_verify' ), false, 'ads' ),
     );
 }
+
+/** Published pages that look like legal pages (same title or slug) but are not the ones chosen in the settings. */
+function direktolog_core_stray_pages() {
+    $s      = direktolog_core_settings();
+    $chosen = array();
+    foreach ( array( 'privacy', 'terms', 'cookies' ) as $k ) {
+        $chosen[] = isset( $s[ 'page_' . $k ] ) ? (int) $s[ 'page_' . $k ] : 0;
+    }
+    $titles = array();
+    foreach ( direktolog_core_legal_templates() as $tpl ) {
+        $titles[] = $tpl['title'];
+    }
+    $out = array();
+    foreach ( get_posts( array( 'post_type' => 'page', 'post_status' => 'publish', 'numberposts' => 50 ) ) as $p ) {
+        if ( in_array( (int) $p->ID, $chosen, true ) ) {
+            continue;
+        }
+        if ( in_array( $p->post_title, $titles, true ) || preg_match( '/^(privacy-policy|terms|cookies)(-\d+)?$/', $p->post_name ) ) {
+            $out[] = $p;
+        }
+    }
+    return $out;
+}
+
+/* Warnings at the top of every admin screen: things that break the site's only job (the download) or confuse search engines. */
+function direktolog_core_notices() {
+    if ( ! current_user_can( 'manage_options' ) ) {
+        return;
+    }
+    $s   = direktolog_core_settings();
+    $url = isset( $s['apk_url'] ) ? (string) $s['apk_url'] : '';
+    if ( '' === $url || 0 === strpos( $url, '#' ) ) {
+        echo '<div class="notice notice-error"><p><b>Директолог:</b> не задана ссылка на приложение. Все кнопки «Попробовать» на сайте сейчас никуда не ведут. <a href="' . esc_url( direktolog_core_admin_url( 'direktolog-link' ) ) . '">Указать ссылку</a></p></div>';
+    }
+    if ( empty( $s['company'] ) || empty( $s['address'] ) ) {
+        echo '<div class="notice notice-warning"><p><b>Директолог:</b> не указаны юридическое название и адрес. Политика конфиденциальности сейчас называет оператором данных только бренд, а по закону о персональных данных нужен оператор с реквизитами. <a href="' . esc_url( direktolog_core_admin_url( 'direktolog-company' ) ) . '">Заполнить</a></p></div>';
+    }
+    $stray = direktolog_core_stray_pages();
+    if ( $stray ) {
+        $links = array();
+        foreach ( $stray as $p ) {
+            $links[] = '<a href="' . esc_url( get_edit_post_link( $p->ID ) ) . '">' . esc_html( $p->post_title . ' (/' . $p->post_name . '/)' ) . '</a>';
+        }
+        echo '<div class="notice notice-warning"><p><b>Директолог:</b> на сайте есть лишние страницы с названиями документов. Поисковики видят их как дубли, а на некоторых вместо текста служебный код. Удалите их (в карту сайта они уже не попадают): ' . implode( ', ', $links ) . '</p></div>'; // phpcs:ignore
+    }
+}
+add_action( 'admin_notices', 'direktolog_core_notices' );
 
 /* =========================================================================
  * Admin page

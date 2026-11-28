@@ -8,7 +8,7 @@ if ( ! defined( 'ABSPATH' ) ) { exit; }
 get_header();
 
 /* Три шага установки: нумерованный вертикальный список с соединительной линией (образец 21st.dev: Vertical Titled Stepper). */
-$dl_why = array( 1 => 'layers', 2 => 'hand', 3 => 'shield' );
+$dl_why = array( 1 => 'layers', 2 => 'check', 3 => 'download' );
 
 $dl_faq = array();
 for ( $i = 1; $i <= 5; $i++ ) {
@@ -17,6 +17,14 @@ for ( $i = 1; $i <= 5; $i++ ) {
     }
 }
 $dl_email = direktolog_option( 'email' );
+/* Версия, размер, Android и дата файла: только то, что владелец заполнил в настройках. */
+$dl_facts = array();
+$dl_f     = direktolog_app_facts();
+foreach ( array( 'version' => 'dl_facts_v', 'size' => 'dl_facts_s', 'android' => 'dl_facts_a', 'updated' => 'dl_facts_d' ) as $dl_k => $dl_label ) {
+    if ( '' !== $dl_f[ $dl_k ] ) {
+        $dl_facts[] = array( dl_t( $dl_label ), esc_html( 'updated' === $dl_k && preg_match( '/^(\d{4})-(\d{2})-(\d{2})$/', $dl_f[ $dl_k ], $dl_m ) ? $dl_m[3] . '.' . $dl_m[2] . '.' . $dl_m[1] : $dl_f[ $dl_k ] ) );
+    }
+}
 ?>
 <main id="main" class="dl">
 
@@ -25,8 +33,15 @@ $dl_email = direktolog_option( 'email' );
         <div class="hero-bg" aria-hidden="true"></div>
         <div class="wrap dl-hero-in">
             <div class="dl-intro">
-                <h1 data-reveal style="--i:0"><?= dl_t( 'dl_h1' ) ?><br><span class="accent"><?= dl_t( 'dl_h1b' ) ?></span></h1>
+                <h1 data-reveal style="--i:0"><?= dl_t( 'dl_h1' ) ?> <span class="accent"><?= dl_t( 'dl_h1b' ) ?></span></h1>
                 <p class="dl-sub" data-reveal style="--i:1"><?= dl_t( 'dl_sub' ) ?></p>
+<?php if ( $dl_facts ) : ?>
+                <dl class="dl-facts" data-reveal style="--i:2">
+<?php foreach ( $dl_facts as $dl_fact ) : ?>
+                    <div><dt><?= $dl_fact[0] // phpcs:ignore ?></dt><dd><?= $dl_fact[1] // phpcs:ignore ?></dd></div>
+<?php endforeach; ?>
+                </dl>
+<?php endif; ?>
             </div>
         </div>
     </section>
@@ -91,15 +106,20 @@ $dl_email = direktolog_option( 'email' );
     </section>
 <?php endif; ?>
 
-<?php if ( $dl_email && dl_on( 'show_dl_support' ) ) : ?>
-    <!-- Support: a mail link only, nothing to download here -->
+<?php if ( dl_on( 'show_dl_support' ) ) : ?>
+    <!-- Support: a mail link (when set) and the support form, nothing to download here -->
     <section class="section dl-end">
         <div class="wrap wrap-narrow">
             <div class="dl-support" data-reveal>
                 <span class="ico"><?= dl_icon( 'lifebuoy', 20 ) ?></span>
                 <h2><?= dl_t( 'dl_support_t' ) ?></h2>
                 <p><?= dl_t( 'dl_support' ) ?></p>
-                <a class="dl-mail" href="mailto:<?= esc_attr( antispambot( $dl_email ) ) ?>"><?= dl_icon( 'mail', 18 ) ?><?= esc_html( antispambot( $dl_email ) ) ?></a>
+                <div class="dl-support-acts">
+                    <a class="btn btn-primary btn-md" href="<?= esc_url( home_url( '/' . ( direktolog_path_lang() ? direktolog_lang() . '/' : '' ) . 'support/' ) ) ?>"><?= dl_t( 'dl_write' ) ?></a>
+<?php if ( $dl_email ) : ?>
+                    <a class="dl-mail" href="mailto:<?= esc_attr( antispambot( $dl_email ) ) ?>"><?= dl_icon( 'mail', 18 ) ?><?= esc_html( antispambot( $dl_email ) ) ?></a>
+<?php endif; ?>
+                </div>
             </div>
         </div>
     </section>

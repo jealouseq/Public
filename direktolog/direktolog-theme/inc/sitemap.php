@@ -1,6 +1,6 @@
 <?php
 /**
- * Sitemap provider: the landing page in each of the three languages (/ru/, /hy/, /az/).
+ * Sitemap provider: the landing page in each language (now only /ru/) and the iPhone page.
  * Loaded only when WordPress core sitemaps (WordPress 5.5+) are available.
  */
 if ( ! defined( 'ABSPATH' ) ) {

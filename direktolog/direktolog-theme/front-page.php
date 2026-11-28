@@ -1,10 +1,9 @@
 <?php
 /**
  * Лендинг. Одна цель: чтобы человек скачал приложение.
- * Блоки: первый экран (заголовок, кнопка, сцена: кабинет с проверкой, телефон с рабочей кнопкой, счётчик утечки),
- * история возможностей (закреплённый телефон, четыре шага), 6 дополнительных возможностей, «для кого», «как это работает», вопросы, финальный блок.
- * Компоненты по образцам 21st.dev: Hero with Dashboard Mockup, Sticky Content Wrapper, Bento Grid Features, Notification Stack,
- * Number Ticker, Marquee, Background Pattern (прожектор за курсором), Ghost Accordion.
+ * Блоки: первый экран (на компьютере две колонки: текст и кнопка слева, справа кабинет с найденными утечками, карточка
+ * «Утекает без заявок» и телефон с рабочими кнопками), история возможностей (закреплённый телефон, четыре шага, одна кнопка),
+ * 6 дополнительных возможностей, «кому подойдёт», «как это работает», вопросы, финальный блок.
  */
 if ( ! defined( 'ABSPATH' ) ) { exit; }
 get_header();
@@ -15,17 +14,19 @@ get_header();
 <?php $dl_demo = dl_on( 'show_sec_demo' ); ?>
     <section class="hero" id="top" data-hero<?= $dl_demo ? ' data-demo' : '' ?>>
         <div class="hero-bg" aria-hidden="true"><canvas class="hero-gl" data-gl></canvas></div>
-        <div class="wrap hero-in">
-            <h1 data-reveal style="--i:0"><span class="hl"><span><?= dl_t('h1') ?></span></span><br><span class="hl accent"><span><?= dl_t('h1b') ?></span></span></h1>
+        <div class="wrap hero-grid">
+            <div class="hero-in">
+                <h1 data-reveal style="--i:0"><span class="hl"><span><?= dl_t('h1') ?></span></span> <span class="hl accent"><span><?= dl_t('h1b') ?></span></span></h1>
 <?php if ( direktolog_has_text( 'h_sub' ) ) : ?>
-            <p class="h-sub" data-reveal style="--i:1"><?= dl_t('h_sub') ?></p>
+                <p class="h-sub" data-reveal style="--i:1"><?= dl_t('h_sub') ?></p>
 <?php endif; ?>
-            <div class="cta-block" data-reveal style="--i:2">
-                <?= dl_cta( 'hero', 'btn-primary btn-xl', 'data-hero-cta' ) ?>
+                <div class="cta-block" data-reveal style="--i:2">
+                    <?= dl_cta( 'hero', 'btn-primary btn-xl', 'data-hero-cta' ) ?>
+                </div>
             </div>
-        </div>
-        <div class="wrap hero-scene-wrap" data-reveal style="--i:3">
-            <?= dl_hero_scene( $dl_demo ) // phpcs:ignore ?>
+            <div class="hero-scene-wrap" data-reveal style="--i:3">
+                <?= dl_hero_scene( $dl_demo ) // phpcs:ignore ?>
+            </div>
         </div>
     </section>
 
@@ -45,7 +46,7 @@ get_header();
     <!-- Возможности: закреплённая сцена. Пока листаешь, меняются текст слева и экран в телефоне справа (образец: Sticky Content Wrapper) -->
     <section class="section story-sec" id="features" data-story style="--n:<?= (int) count( $dl_sc ) ?>">
         <div class="wrap">
-            <h2 class="section-title" data-reveal data-split><?= dl_title( 'f_title' ) ?></h2>
+            <h2 class="section-title" data-reveal><?= dl_title( 'f_title' ) ?></h2>
         </div>
         <div class="story" data-story-track>
             <div class="story-stage">
@@ -54,19 +55,18 @@ get_header();
                     <div class="story-copy">
                         <div class="st-segs" role="group" aria-label="<?= dl_t('f_title') ?>">
 <?php foreach ( $dl_sc as $dl_i => $dl_n ) : ?>
-                            <button type="button" class="st-seg" data-i="<?= (int) $dl_i ?>" aria-label="<?= esc_attr( ( $dl_i + 1 ) . '. ' . dl_t_raw( 'f' . $dl_n ) ) ?>"><i></i></button>
+                            <button type="button" class="st-seg" data-i="<?= (int) $dl_i ?>" aria-label="<?= esc_attr( ( $dl_i + 1 ) . '. ' . dl_t_raw( 'f' . $dl_n ) ) ?>"><i aria-hidden="true"></i><span class="st-seg-t"><?= dl_t( 'f' . $dl_n ) ?></span></button>
 <?php endforeach; ?>
                         </div>
                         <div class="st-slides">
 <?php foreach ( $dl_sc as $dl_i => $dl_n ) : ?>
                             <article class="st-slide<?= 0 === $dl_i ? ' is-active' : '' ?>" data-i="<?= (int) $dl_i ?>">
-                                <span class="story-n" aria-hidden="true"><?= sprintf( '%02d', $dl_i + 1 ) ?></span>
                                 <h3><?= dl_t( 'f' . $dl_n ) ?></h3>
                                 <p><?= dl_t( 'f' . $dl_n . '_t' ) ?></p>
-                                <?= dl_cta( 'feature-' . $dl_n, 'btn-primary btn-lg st-cta' ) ?>
                             </article>
 <?php endforeach; ?>
                         </div>
+                        <?= dl_cta( 'features', 'btn-primary btn-lg st-cta' ) ?>
                     </div>
                     <div class="story-vis">
                         <?= dl_story_phone( $dl_keys ) // phpcs:ignore ?>
@@ -81,7 +81,7 @@ get_header();
     <!-- Ещё шесть возможностей — сетка карточек -->
     <section class="section" id="more">
         <div class="wrap">
-            <h2 class="section-title" data-reveal data-split><?= dl_title( 'more_title' ) ?></h2>
+            <h2 class="section-title" data-reveal><?= dl_title( 'more_title' ) ?></h2>
 
             <div class="tiles">
 <?php foreach ( range( 5, 10 ) as $dl_n ) : if ( dl_on( 'show_f' . $dl_n ) ) : ?>
@@ -106,14 +106,13 @@ get_header();
         }
     }
     if ( $dl_aud ) : ?>
-    <!-- Для кого приложение: три карточки с фотографиями -->
+    <!-- Кому подойдёт: три короткие сцены из жизни, без картинок -->
     <section class="section" id="audience">
         <div class="wrap">
-            <h2 class="section-title" data-reveal data-split><?= dl_title( 'aud_title' ) ?></h2>
+            <h2 class="section-title" data-reveal><?= dl_title( 'aud_title' ) ?></h2>
             <div class="aud-grid">
 <?php foreach ( $dl_aud as $dl_i => $dl_n ) : ?>
                 <article class="aud" data-reveal style="--i:<?= (int) $dl_i ?>">
-                    <div class="aud-art" aria-hidden="true"><?= dl_obj( array( 1 => 'coin', 2 => 'tile', 3 => 'cards' )[ $dl_n ] ) // phpcs:ignore ?></div>
                     <div class="aud-body">
                         <h3><?= dl_t( 'aud' . $dl_n . '_t' ) ?></h3>
                         <p><?= dl_t( 'aud' . $dl_n ) ?></p>
@@ -121,7 +120,6 @@ get_header();
                 </article>
 <?php endforeach; ?>
             </div>
-            <div class="sec-cta" data-reveal><?= dl_cta( 'audience', 'btn-primary btn-lg' ) ?></div>
         </div>
     </section>
 <?php endif; endif; ?>
@@ -137,7 +135,10 @@ get_header();
     <!-- Как это работает: три шага от установки до решения -->
     <section class="section" id="how">
         <div class="wrap">
-            <h2 class="section-title" data-reveal data-split><?= dl_title( 'how_title' ) ?></h2>
+            <h2 class="section-title" data-reveal><?= dl_title( 'how_title' ) ?></h2>
+<?php if ( direktolog_option( 'video_url' ) ) : ?>
+            <p class="how-video" data-reveal><a class="btn btn-ghost btn-md" href="<?= dl_u( 'video_url' ) ?>" target="_blank" rel="noopener"><?= dl_icon( 'arrow', 18 ) ?><span><?= dl_t( 'how_video' ) ?></span></a></p>
+<?php endif; ?>
             <ol class="how">
 <?php foreach ( $dl_how as $dl_i => $dl_n ) : ?>
                 <li class="how-step" data-reveal style="--i:<?= (int) $dl_i ?>">
@@ -158,7 +159,7 @@ get_header();
     <!-- Вопросы -->
     <section class="section" id="faq">
         <div class="wrap wrap-narrow">
-            <h2 class="section-title" data-reveal data-split><?= dl_title( 'faq_title' ) ?></h2>
+            <h2 class="section-title" data-reveal><?= dl_title( 'faq_title' ) ?></h2>
             <div class="faq" data-accordion>
 <?php foreach ( dl_faq_items() as $i ) : ?>
                 <div class="acc-item">
@@ -178,15 +179,18 @@ get_header();
                 <div class="final-copy">
                     <h2><?= dl_t('final_title') ?></h2>
                     <p><?= dl_t('final_text') ?></p>
+<?php if ( direktolog_has_text( 'final_note' ) ) : ?>
+                    <p class="final-note"><?= dl_t( 'final_note' ) ?></p>
+<?php endif; ?>
                     <div class="final-act">
                         <?= dl_cta( 'final', 'btn-primary btn-xl' ) ?>
                     </div>
                 </div>
-                <div class="final-visual" aria-hidden="true">
-                    <div class="final-art"><?= dl_obj( 'tile' ) // phpcs:ignore ?><?= dl_obj( 'coin' ) // phpcs:ignore ?></div>
-                    <div class="toast"><i class="brand-mark"><?= dl_icon( 'shield', 14 ) ?></i><b>Найден слив: 1&nbsp;840&nbsp;₽ за 7 дней без заявок</b></div>
-                    <div class="toast"><i class="brand-mark"><?= dl_icon( 'check', 14 ) ?></i><b>Новая заявка: «купить окна пвх спб»</b></div>
-                </div>
+                <ul class="final-visual" aria-hidden="true">
+                    <li class="toast"><span class="toast-mark"><?= dl_mark( 36 ) // phpcs:ignore ?></span><span><b>Площадка без заявок</b><small>puzzle-games.app: 1&nbsp;840&nbsp;₽ за 7 дней</small></span><time>12:41</time></li>
+                    <li class="toast"><span class="toast-mark"><?= dl_mark( 36 ) // phpcs:ignore ?></span><span><b>Бюджет вернули</b><small>«Окна — Москва»: 6&nbsp;000 → 1&nbsp;500&nbsp;₽</small></span><time>15:09</time></li>
+                    <li class="toast"><span class="toast-mark"><?= dl_mark( 36 ) // phpcs:ignore ?></span><span><b>Сайт снова открывается</b><small>Реклама включена</small></span><time>Пн</time></li>
+                </ul>
             </div>
         </div>
     </section>

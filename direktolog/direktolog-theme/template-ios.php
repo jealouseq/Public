@@ -13,7 +13,6 @@ $status  = $st['status'];
 $err     = $st['errors'];
 $email   = $st['email'];
 $privacy = direktolog_legal_url( 'privacy' );
-$lang_home = esc_url( home_url( '/' . direktolog_lang() . '/' ) );
 
 $steps_on = dl_on( 'show_ios_steps' );
 $step_now = max( 1, min( 4, (int) direktolog_option( 'ios_step' ) ) ); /* 1 = планирование, 2 = разработка, 3 = проверка в App Store, 4 = релиз (Директолог → iPhone) */
@@ -32,7 +31,7 @@ $tools = array( 'ban', 'shield', 'trend', 'gauge', 'file' );
         <div class="hero-bg" aria-hidden="true"></div>
         <div class="wrap ios-hero-in">
             <div class="hero-copy ios-copy-main">
-                <h1 data-reveal style="--i:1"><?= dl_t( 'ios_h1' ) ?><br><span class="accent"><?= dl_t( 'ios_h1b' ) ?></span></h1>
+                <h1 data-reveal style="--i:1"><?= dl_t( 'ios_h1' ) ?> <span class="accent"><?= dl_t( 'ios_h1b' ) ?></span></h1>
                 <p class="dl-sub ios-sub" data-reveal style="--i:2"><?= dl_t( 'ios_sub' ) ?></p>
 <?php if ( dl_on( 'show_ios_form' ) && 'sent' !== $status ) : ?>
                 <div class="ios-cta" data-reveal style="--i:3">
@@ -54,10 +53,10 @@ $tools = array( 'ban', 'shield', 'trend', 'gauge', 'file' );
 ?>
 
                 <div class="ios-ctrl" data-ios-ctrl>
-                    <button type="button" class="ios-ctrl-btn" data-ios-prev aria-label="<?= dl_t( 'ios_prev' ) ?>"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M15 6l-6 6 6 6"/></svg></button>
+                    <button type="button" class="ios-ctrl-btn" data-ios-prev aria-label="<?= dl_t( 'ios_prev' ) ?>"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M15 6l-6 6 6 6"/></svg></button>
                     <span class="ios-dots" aria-hidden="true"><i class="is-active"></i><i></i><i></i></span>
                     <button type="button" class="ios-ctrl-btn" data-ios-pause data-label-pause="<?= dl_t( 'ios_pause' ) ?>" data-label-play="<?= dl_t( 'ios_play' ) ?>" aria-label="<?= dl_t( 'ios_pause' ) ?>"><svg class="i-pause" width="18" height="18" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><rect x="6" y="5" width="4" height="14" rx="1.2"/><rect x="14" y="5" width="4" height="14" rx="1.2"/></svg><svg class="i-play" width="18" height="18" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="M8 5.5v13a1 1 0 0 0 1.5.86l10.5-6.5a1 1 0 0 0 0-1.72L9.5 4.64A1 1 0 0 0 8 5.5z"/></svg></button>
-                    <button type="button" class="ios-ctrl-btn" data-ios-next aria-label="<?= dl_t( 'ios_next' ) ?>"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M9 6l6 6-6 6"/></svg></button>
+                    <button type="button" class="ios-ctrl-btn" data-ios-next aria-label="<?= dl_t( 'ios_next' ) ?>"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M9 6l6 6-6 6"/></svg></button>
                 </div>
             </div>
         </div>
@@ -68,7 +67,7 @@ $tools = array( 'ban', 'shield', 'trend', 'gauge', 'file' );
         <div class="wrap wrap-mid">
             <h2 class="section-title" data-reveal><?= dl_title( 'ios_what_title' ) ?></h2>
             <div class="dl-why ios-what">
-<?php foreach ( array( 1 => 'layers', 2 => 'bell', 3 => 'phone' ) as $n => $icon ) : ?>
+<?php foreach ( array( 1 => 'check', 2 => 'bell', 3 => 'phone' ) as $n => $icon ) : ?>
                 <article class="dl-reason" data-reveal style="--i:<?= (int) $n - 1 ?>">
                     <span class="ico"><?= dl_icon( $icon, 20 ) ?></span>
                     <h3><?= dl_t( 'ios_w' . $n . '_t' ) ?></h3>
@@ -93,7 +92,7 @@ $tools = array( 'ban', 'shield', 'trend', 'gauge', 'file' );
                     <span class="ios-num" aria-hidden="true"><b><?= (int) $n ?></b><?= dl_icon( 'check', 16 ) ?></span>
                     <h3><?= dl_t( 'ios_s' . $n . '_t' ) ?></h3>
                     <p><?= dl_t( 'ios_s' . $n ) ?></p>
-                    <em><?= dl_t( $label ) ?></em>
+                    <?php if ( direktolog_has_text( $label ) ) : ?><em><?= dl_t( $label ) ?></em><?php endif; ?>
                 </li>
 <?php endfor; ?>
             </ol>
@@ -170,7 +169,7 @@ $tools = array( 'ban', 'shield', 'trend', 'gauge', 'file' );
                 <span class="ico"><?= dl_icon( 'phone', 20 ) ?></span>
                 <h2><?= dl_t( 'ios_android_t' ) ?></h2>
                 <p><?= dl_t( 'ios_android' ) ?></p>
-                <a class="btn btn-ghost btn-md" href="<?= $lang_home ?>"><span><?= dl_t( 'ios_android_btn' ) ?></span></a>
+                <?= dl_cta( 'ios-android', 'btn-primary btn-md', '', 'ios_android_btn' ) ?>
             </div>
         </div>
     </section>
