@@ -236,7 +236,20 @@ function dl_typo( $text ) {
     $text = preg_replace( '/(\d) (?=\d{3}(?!\d))/u', '$1' . $nb, $text );
     $text = preg_replace( '/(\d) (?=₽|%|руб)/u', '$1' . $nb, $text );
     $text = preg_replace( '/ (→|—)/u', $nb . '$1', $text );
-    $text = preg_replace( '/(^|[\s(«' . $nb . '])(в|во|и|а|но|с|со|к|ко|о|об|у|на|за|по|не|ни|до|от|из|для|без|при|про|или|что|как|это|он|мы|вы|их|её|его|же|ли)\s(?=\S)/iu', '$1$2' . $nb, $text );
+    $text = preg_replace( '/(^|[\s(«' . $nb . '])(в|во|и|а|но|с|со|к|ко|о|об|у|на|за|по|не|ни|до|от|из|для|без|при|про|или|что|как|это|он|мы|вы|их|её|его)\s(?=\S)/iu', '$1$2' . $nb, $text );
+    /* Число держится за следующее слово («30 дней», «9 утра», «2 площадки»), частицы — за предыдущее («есть ли»). */
+    $text = preg_replace( '/(\d) (?=[а-яёА-ЯЁ])/u', '$1' . $nb, $text );
+    $text = preg_replace( '/ (ли|же|бы)(?=[\s.,!?:;]|$)/u', $nb . '$1', $text );
+    /* Названия не разрываются: «Яндекс Директ», «Яндекс Метрика», «Google Play», «App Store». */
+    $text = preg_replace( '/(Яндекс|Google|App) (?=Директ|Метрик|ID|Play|Store)/u', '$1' . $nb, $text );
+    /* Короткое слово через дефис («минус-слова», «из-за») не рвётся на дефисе. */
+    $text = preg_replace_callback(
+        '/(?<![\p{L}\-])([\p{L}]{1,8})-([\p{L}]{1,9})(?![\p{L}\-])/u',
+        function ( $m ) {
+            return $m[1] . "\u{2011}" . $m[2];
+        },
+        $text
+    );
     return $text;
 }
 
@@ -244,7 +257,11 @@ function dl_typo( $text ) {
 function dl_t( $key ) {
     $text = dl_typo( esc_html( direktolog_copy_value( $key ) ) );
     /* Only when the pair is short: two long words glued together would overflow a headline. */
-    if ( preg_match( '/(?<!\S)(\S{1,10}) (\S{1,10})$/u', $text, $pair ) && preg_match_all( '/./us', $pair[1] . $pair[2] ) <= 14 && substr_count( $text, ' ' ) >= 2 ) {
+    /* Короткая строка (заголовок): склеиваем пару до 14 знаков; абзац или вопрос подлиннее: до 20, иначе на узком телефоне
+       последнее слово повисает одно («клиент.», «выключен.»). */
+    $plain = preg_match_all( '/./us', html_entity_decode( $text, ENT_QUOTES, 'UTF-8' ) );
+    $limit = $plain > 22 ? 20 : 14;
+    if ( preg_match( '/(?<!\S)(\S{1,12}) (\S{1,12})$/u', $text, $pair ) && preg_match_all( '/./us', $pair[1] . $pair[2] ) <= $limit && substr_count( $text, ' ' ) >= 2 ) {
         $text = preg_replace( '/ (\S{1,10})$/u', '&nbsp;$1', $text );
     }
     /* A brand or Latin word with a suffix ("Директолог-nı", "Android-ի") must not break at its hyphen: use a non-breaking hyphen. */

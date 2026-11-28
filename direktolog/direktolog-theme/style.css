@@ -16,7 +16,7 @@ Text Domain: direktolog
 @font-face { font-family: "Golos Text"; font-style: normal; font-weight: 400 900; font-display: swap; src: url(assets/fonts/golos-cyrillic.woff2?v=2) format("woff2"); unicode-range: U+301, U+400-45F, U+490-491, U+4B0-4B1, U+2116; }
 @font-face { font-family: "Golos Text"; font-style: normal; font-weight: 400 900; font-display: swap; src: url(assets/fonts/golos-latin.woff2?v=2) format("woff2"); unicode-range: U+20-7E, U+A0, U+AB, U+B0, U+B7, U+BB, U+D7, U+2010-2014, U+2018-201E, U+2022, U+2026, U+2030, U+2039-203A, U+2212; }
 @font-face { font-family: "Golos Text"; font-style: normal; font-weight: 400 900; font-display: swap; src: url(assets/fonts/golos-rub.woff2?v=2) format("woff2"); unicode-range: U+20BD; }
-@font-face { font-family: "Golos Text"; font-style: normal; font-weight: 400 900; font-display: swap; src: url(assets/fonts/golos-sym.woff2?v=2) format("woff2"); unicode-range: U+2192, U+2248; }
+@font-face { font-family: "Golos Text"; font-style: normal; font-weight: 400 900; font-display: swap; src: url(assets/fonts/golos-sym.woff2?v=3) format("woff2"); unicode-range: U+2011, U+2192, U+2248; }
 
 /* ==========================================================================
    Дизайн: светлый, в духе Яндекс Пэй и Сплит (см. DESIGN.md). Белая страница, большие скруглённые панели, серые карточки,
@@ -1376,7 +1376,7 @@ body:has(.qr-dialog[open]) { overflow: hidden; }
 /* Широкие плитки: текст крупнее, чтобы не тонул в пустой половине */
 @media (min-width: 981px) {
     .tiles > .tile:nth-child(1) .tile-body, .tiles > .tile:nth-child(4) .tile-body { padding-inline: clamp(20px, 2.6vw, 40px); }
-    .tiles > .tile:nth-child(1) h3, .tiles > .tile:nth-child(4) h3 { font-size: 28px; }
+    .tiles > .tile:nth-child(1) h3, .tiles > .tile:nth-child(4) h3 { font-size: clamp(21px, 2.1vw, 28px); }
     .tiles > .tile:nth-child(1) .tile-body p, .tiles > .tile:nth-child(4) .tile-body p { font-size: 18px; max-width: 24rem; }
 }
 /* Касание пальцем: кнопки в телефоне первого экрана и ссылки подвала не меньше 44px */
@@ -1402,3 +1402,24 @@ body:has(.qr-dialog[open]) { overflow: hidden; }
 .m-menu:not([open]) .m-menu-list { display: none; }
 @media (max-width: 1023px) { .scene .ap-hist { visibility: hidden; } }
 .dl-hero, .sp-hero, .ios-hero { text-align: center; }
+/* Переносы: подпись под суммой отдельной строкой; короткие заголовки карточек не рвутся на узких экранах */
+.dm-per { margin-top: 4px; font-size: 15px; font-weight: 500; color: var(--muted); }
+.hero.is-stopped .dm-per { color: rgba(3, 61, 35, .7); }
+@media (max-width: 1100px) { .tile h3 { font-size: 20px; } }
+@media (max-width: 640px) {
+    .aud { padding: 22px 20px; }
+    .aud h3, .tile h3, .how-body h3 { font-size: 19px; }
+    .toast time { display: none; }
+}
+/* Планшет: «Кому подойдёт» списком (в три узкие колонки заголовки рвались) */
+@media (min-width: 641px) and (max-width: 1023px) {
+    .aud-grid { grid-template-columns: 1fr; gap: 12px; }
+    .aud { flex-direction: row; align-items: baseline; gap: 24px; }
+    .aud h3 { flex: 0 0 12.5rem; }
+}
+@media (max-width: 400px) {
+    .tile-body { padding: 18px 12px 16px; }
+    .aud h3, .tile h3, .how-body h3 { font-size: 18px; }
+}
+
+@media (max-width: 360px) { .aud-grid > .aud, .tiles > .tile, .how > .how-step { flex-basis: 86%; } }

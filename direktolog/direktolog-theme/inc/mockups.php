@@ -512,7 +512,8 @@ function dl_hero_scene( $demo = true ) {
         <div class="scene-side">
             <div class="dm-meter">
                 <p class="dm-label"><span class="dm-dot" aria-hidden="true"></span><span data-dm-state data-leak-text="<?= esc_attr( dl_t_raw( 'demo_leak' ) ) ?>" data-stop-text="<?= esc_attr( dl_t_raw( 'demo_stopped' ) ) ?>"><?= dl_t( 'demo_leak' ) ?></span></p>
-                <p class="dm-num"><b>1&nbsp;840&nbsp;₽</b> <span><?= dl_t( 'demo_per' ) ?></span></p>
+                <p class="dm-num"><b>1&nbsp;840&nbsp;₽</b></p>
+                <p class="dm-per"><?= dl_t( 'demo_per' ) ?></p>
                 <p class="dm-hint" data-dm-hint><?= dl_t( 'demo_hint' ) ?></p>
                 <span class="screen-reader-text" data-dm-count>0</span>
             </div>
