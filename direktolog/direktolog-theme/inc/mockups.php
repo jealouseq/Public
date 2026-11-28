@@ -540,49 +540,63 @@ function dl_mock_card( $key ) {
  * строками без заявок, под ним карточка «Утекает без заявок», справа телефон с рабочими кнопками. На телефоне и планшете
  * окно прячется, карточка ложится под телефон. Размеры в cqh/cqw от сцены: всё помещается в высоту окна браузера.
  */
-function dl_hero_scene( $demo = true ) {
-    $rows = array(
-        array( 'Окна — Поиск', '38', '15&nbsp;240', '' ),
-        array( 'Окна — РСЯ', '0', '4&nbsp;120', 'a' ),
-        array( 'Ремонт квартир', '21', '11&nbsp;300', '' ),
-        array( 'Бренд', '18', '2&nbsp;980', '' ),
-        array( 'Конкуренты', '0', '2&nbsp;020', 'b' ),
-        array( 'Кофейня — РСЯ', '14', '6&nbsp;070', '' ),
+/**
+ * Окно кабинета Директа (список кампаний) для первого экрана: вид как в кабинете, без логотипа Яндекса.
+ * Строки без конверсий подсвечены — это то, что нашёл Директолог; на телефоне окно компактное (CSS прячет лишнее).
+ */
+function dl_direct_window() {
+    $ic = array(
+        'camp'   => '<rect x="3" y="3" width="6" height="6" rx="1.5"/><rect x="11" y="3" width="6" height="6" rx="1.5"/><rect x="3" y="11" width="6" height="6" rx="1.5"/><rect x="11" y="11" width="6" height="6" rx="1.5"/>',
+        'stat'   => '<path d="M4 16V9M10 16V4M16 16v-5" stroke-width="2.2" stroke-linecap="round" fill="none"/>',
+        'tool'   => '<path d="M12.5 3.5a4 4 0 0 0-4.8 5.3L3.5 13a1.8 1.8 0 0 0 2.5 2.5l4.2-4.2a4 4 0 0 0 5.3-4.8l-2.4 2.4-2-.5-.5-2z" fill="none" stroke-width="1.7" stroke-linejoin="round"/>',
+        'help'   => '<circle cx="10" cy="10" r="7" fill="none" stroke-width="1.8"/><path d="M8 8a2 2 0 1 1 2.8 1.8c-.6.3-.8.7-.8 1.4M10 14h.01" fill="none" stroke-width="1.8" stroke-linecap="round"/>',
+        'bell'   => '<path d="M6 13V9a4 4 0 0 1 8 0v4l1.5 2h-11z" fill="none" stroke-width="1.8" stroke-linejoin="round"/>',
+        'search' => '<circle cx="9" cy="9" r="5" fill="none" stroke-width="2"/><path d="M13 13l4 4" stroke-width="2" stroke-linecap="round"/>',
+        'filter' => '<path d="M3 5h14M6 10h8M8.5 15h3" stroke-width="2" stroke-linecap="round" fill="none"/>',
+        'lock'   => '<rect x="5" y="9" width="10" height="8" rx="2"/><path d="M7 9V7a3 3 0 0 1 6 0v2" fill="none" stroke-width="2"/>',
+        'cal'    => '<rect x="3" y="4.5" width="14" height="12" rx="2.5" fill="none" stroke-width="1.8"/><path d="M3 8.5h14M7 3v3M13 3v3" stroke-width="1.8" stroke-linecap="round" fill="none"/>',
     );
+    $svg = function ( $k ) use ( $ic ) {
+        return '<svg viewBox="0 0 20 20" aria-hidden="true">' . $ic[ $k ] . '</svg>';
+    };
+    /* название, номер, идут показы?, расход, клики, конверсии, цена цели, подсветка */
+    $rows = array(
+        array( 'Окна — Поиск', '104873211', 1, '15&nbsp;240', '1&nbsp;128', '38', '401', '' ),
+        array( 'Окна — РСЯ', '104873212', 1, '4&nbsp;120', '1&nbsp;904', '0', '—', 'is-mark is-first' ),
+        array( 'Ремонт квартир', '105220087', 1, '11&nbsp;300', '846', '21', '538', '' ),
+        array( 'Бренд', '105220090', 1, '2&nbsp;980', '612', '18', '166', '' ),
+        array( 'Конкуренты', '106004311', 1, '2&nbsp;020', '377', '0', '—', 'is-mark' ),
+    );
+    $h  = '<div class="dr"><div class="dr-chrome"><i></i><i></i><i></i><span class="dr-url">' . $svg( 'lock' ) . 'direct.yandex.ru</span></div>';
+    $h .= '<div class="dr-bar"><span class="dr-logo"><b>Д</b>Директ</span><span class="dr-acc">okna-nord <em>▾</em></span><span class="dr-bal"><small>Общий счёт</small>18&nbsp;400&nbsp;₽</span><span class="dr-ic">' . $svg( 'bell' ) . '</span><span class="dr-ava">ОН</span></div>';
+    $h .= '<div class="dr-app"><div class="dr-nav"><span class="on">' . $svg( 'camp' ) . '</span><span>' . $svg( 'stat' ) . '</span><span>' . $svg( 'tool' ) . '</span><span>' . $svg( 'help' ) . '</span></div><div class="dr-main">';
+    $h .= '<div class="dr-head"><b class="dr-h">Кампании</b><span class="dr-btn">+ Создать</span></div>';
+    $h .= '<div class="dr-tool"><span class="dr-in">' . $svg( 'search' ) . 'Поиск</span><span class="dr-chip">' . $svg( 'filter' ) . 'Фильтры</span><span class="dr-chip dr-date">' . $svg( 'cal' ) . '22–28 ноя</span></div>';
+    $h .= '<table class="dr-t"><thead><tr><th class="c-chk"><i></i></th><th class="c-name">Кампания</th><th class="c-st">Статус</th><th class="c-sp">Расход,&nbsp;₽</th><th class="c-clk">Клики</th><th class="c-conv">Конверсии</th><th class="c-cpa">Цена цели,&nbsp;₽</th></tr></thead><tbody>';
+    foreach ( $rows as $r ) {
+        $h .= '<tr' . ( $r[7] ? ' class="' . $r[7] . '"' : '' ) . '><td class="c-chk"><i></i></td><td class="c-name"><b>' . $r[0] . '</b><small>№&nbsp;' . $r[1] . '</small></td>'
+            . '<td class="c-st"><span class="dst">Идут показы</span></td><td class="c-sp">' . $r[3] . '</td><td class="c-clk">' . $r[4] . '</td><td class="c-conv">' . $r[5] . '</td><td class="c-cpa">' . $r[6] . '</td></tr>';
+    }
+    $h .= '</tbody><tfoot><tr><td class="c-chk"></td><td class="c-name">Итого</td><td class="c-st"></td><td class="c-sp">35&nbsp;660</td><td class="c-clk">4&nbsp;867</td><td class="c-conv">77</td><td class="c-cpa">463</td></tr></tfoot></table>';
+    return $h . '</div></div></div>';
+}
+
+/**
+ * Первый экран: слева окно кабинета Директа (в перспективе), справа телефон с приложением.
+ * На телефоне окно компактное сверху слева, телефон ниже справа заходит под его угол.
+ */
+function dl_hero_scene( $demo = true ) {
     ob_start();
     ?>
-    <div class="scene" data-stage>
+    <div class="scene scene-dx" data-stage>
         <div class="scene-glow" aria-hidden="true"></div>
-        <div class="scene-win" aria-hidden="true">
-            <div class="cab">
-                <div class="cab-chrome"><i></i><i></i><i></i><span class="cab-url"><?= dl_icon( 'lock', 10 ) // phpcs:ignore ?>рекламный кабинет</span></div>
-                <div class="cab-main">
-                    <table class="cab-table">
-                        <thead><tr><th scope="col">Кампания</th><th scope="col">Заявки</th><th scope="col">Расход, ₽</th></tr></thead>
-                        <tbody>
-                        <?php foreach ( $rows as $r ) : ?>
-                            <tr<?= $r[3] ? ' class="is-bad"' : '' ?>><td><?= $r[0] // phpcs:ignore ?></td><td><?= $r[1] // phpcs:ignore ?></td><td><?= $r[2] // phpcs:ignore ?></td></tr>
-                        <?php endforeach; ?>
-                        </tbody>
-                    </table>
-                    <div class="cab-total"><span>Без заявок за 30 дней</span><b>6&nbsp;140&nbsp;₽</b></div>
-                </div>
-            </div>
-        </div>
+        <div class="scene-win" aria-hidden="true"><?= dl_direct_window() // phpcs:ignore ?></div>
         <div class="scene-phone">
             <?= $demo ? dl_demo_phone() : dl_phone( dl_scr_home() ) // phpcs:ignore ?>
         </div>
 <?php if ( $demo ) : ?>
-        <div class="scene-side">
-            <div class="dm-meter">
-                <p class="dm-label"><span class="dm-dot" aria-hidden="true"></span><span data-dm-state data-leak-text="<?= esc_attr( dl_t_raw( 'demo_leak' ) ) ?>" data-stop-text="<?= esc_attr( dl_t_raw( 'demo_stopped' ) ) ?>"><?= dl_t( 'demo_leak' ) ?></span></p>
-                <p class="dm-num"><b>1&nbsp;840&nbsp;₽</b></p>
-                <p class="dm-per"><?= dl_t( 'demo_per' ) ?></p>
-                <p class="dm-hint" data-dm-hint><?= dl_t( 'demo_hint' ) ?></p>
-                <span class="screen-reader-text" data-dm-count>0</span>
-            </div>
-            <button type="button" class="btn btn-light btn-md dm-again" data-dm-again hidden><?= dl_t( 'demo_again' ) ?></button>
-        </div>
+        <span class="screen-reader-text" data-dm-count>0</span>
+        <div class="scene-again"><button type="button" class="btn btn-light btn-md dm-again" data-dm-again hidden><?= dl_t( 'demo_again' ) ?></button></div>
 <?php endif; ?>
     </div>
     <?php

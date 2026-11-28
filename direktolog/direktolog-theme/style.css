@@ -222,43 +222,15 @@ button { font: inherit; color: inherit; }
 
 /* Сцена: телефон (на узком экране обрезан снизу и тает), под ним карточка. Окно кабинета только на компьютере. */
 .hero-scene-wrap { width: 100%; margin-top: clamp(26px, 4vh, 40px); }
-.scene { --sw: min(300px, 76vw); position: relative; display: flex; flex-direction: column; align-items: center; text-align: left; }
+.scene { --sw: min(250px, 64vw); position: relative; display: flex; flex-direction: column; width: min(100%, 400px); margin-inline: auto; text-align: left; }
 .scene-glow { position: absolute; z-index: 0; left: 50%; top: 6%; width: 130%; max-width: 760px; aspect-ratio: 1; transform: translateX(-50%); border-radius: 50%; background: radial-gradient(circle, rgba(255, 255, 255, .7), rgba(255, 255, 255, .2) 52%, transparent 70%); filter: blur(24px); pointer-events: none; }
-.scene-win { display: none; }
-.scene-phone { position: relative; z-index: 3; height: calc(var(--sw) * 1.36); overflow: hidden; overflow: clip; }
+.scene-phone { position: relative; z-index: 3; align-self: flex-end; margin: -12px 2% 0 0; height: calc(var(--sw) * 1.25); overflow: hidden; overflow: clip; }
 .scene .dm-phone, .scene .stage-plain .phone { --w: var(--sw); }
-.scene-side { position: relative; z-index: 4; display: flex; flex-direction: column; align-items: stretch; gap: 12px; width: min(100%, 24rem); margin: 10px 0 clamp(20px, 4vw, 32px); }
 
 /* Карточка «Утекает без заявок»: оранжевая сумма, пока площадка не заблокирована; потом мятная «Больше не уходит» */
-.dm-meter { padding: 16px 20px 18px; border-radius: 24px; background: #fff; border: 1px solid rgba(45, 8, 58, .06); box-shadow: 0 30px 60px -30px rgba(120, 40, 140, .42); transition: background-color .5s, box-shadow .5s; }
-.dm-label { display: flex; align-items: center; gap: 10px; font-size: 15px; font-weight: 600; color: var(--plum); }
-.dm-dot { width: 9px; height: 9px; flex: none; border-radius: 50%; background: var(--orange); }
-.dm-num { display: flex; align-items: baseline; flex-wrap: wrap; gap: 0 .35em; margin: 6px 0 0; line-height: 1; }
-.dm-num b { font-size: clamp(2rem, 9vw, 2.6rem); font-weight: 800; letter-spacing: -.035em; font-variant-numeric: tabular-nums; color: var(--orange); transition: color .5s; }
-.dm-num span { font-size: 15px; font-weight: 500; color: var(--muted); }
-.dm-hint { margin-top: 10px; font-size: 14px; line-height: 1.4; color: var(--muted); }
 .dm-again { align-self: center; }
-.hero.is-stopped .dm-meter { background: var(--mint); box-shadow: 0 30px 60px -30px rgba(40, 140, 60, .5); }
-.hero.is-stopped .dm-label, .hero.is-stopped .dm-num b { color: var(--mint-ink); }
-.hero.is-stopped .dm-num span { color: rgba(3, 61, 35, .7); }
-.hero.is-stopped .dm-dot { background: var(--mint-ink); }
 
 /* Окно рекламного кабинета: три столбца, строки без заявок уже отмечены, внизу сумма */
-.cab { position: relative; display: flex; flex-direction: column; overflow: hidden; border-radius: 1.4em; background: #eef1f6; color: #1c2431; border: 1px solid rgba(255, 255, 255, .9); box-shadow: 0 2.4em 3em -1.6em rgba(70, 25, 110, .4); }
-.cab-chrome { display: flex; flex: none; align-items: center; gap: .5em; height: 2.9em; padding: 0 1.1em; background: #dde2ea; border-bottom: 1px solid #cbd3df; }
-.cab-chrome > i { width: .85em; height: .85em; border-radius: 50%; background: #ff5f57; }
-.cab-chrome > i:nth-child(2) { background: #febc2e; }
-.cab-chrome > i:nth-child(3) { background: #28c840; }
-.cab-url { display: inline-flex; align-items: center; gap: .5em; margin-left: 1em; padding: .35em 1.2em; border-radius: 99px; background: #f6f8fb; color: #5b6678; font-size: .92em; white-space: nowrap; }
-.cab-url svg { width: 1em; height: 1em; }
-.cab-main { display: flex; flex-direction: column; gap: .9em; padding: 1.1em 1.2em 1.2em; }
-.cab-table { width: 100%; border-collapse: collapse; overflow: hidden; border-radius: .6em; background: #fff; font-size: 1em; font-variant-numeric: tabular-nums; }
-.cab-table th { padding: .6em .75em; text-align: right; background: #eaeef5; color: #4b5565; font-weight: 600; white-space: nowrap; }
-.cab-table td { padding: .55em .75em; text-align: right; border-top: 1px solid #edf0f5; white-space: nowrap; }
-.cab-table th:first-child, .cab-table td:first-child { text-align: left; }
-.cab-table tr.is-bad td { background: #fff1ea; color: #c2410c; font-weight: 600; }
-.cab-total { display: flex; align-items: center; justify-content: space-between; gap: 1em; padding: .75em 1em; border-radius: .9em; background: #fff1ea; color: #9a3412; font-weight: 600; }
-.cab-total b { font-size: 1.3em; font-weight: 800; letter-spacing: -.02em; white-space: nowrap; color: #c2410c; }
 
 @media (min-width: 1024px) {
     .hero-grid { grid-template-columns: minmax(0, .9fr) minmax(0, 1.1fr); align-items: center; column-gap: clamp(28px, 4vw, 64px); justify-items: stretch; padding-top: 0; text-align: left; min-height: clamp(560px, calc(100svh - var(--hh) - var(--pane) - 8px), 900px); }
@@ -267,19 +239,15 @@ button { font: inherit; color: inherit; }
     .h-sub { max-width: 31rem; }
     .cta-block { align-items: flex-start; margin-top: 32px; }
     .hero-scene-wrap { display: flex; align-items: center; align-self: stretch; margin: 0; }
-    .scene { --pw: min(44cqh, 50cqw, 340px); container-type: size; display: grid; grid-template-columns: minmax(0, 1fr) auto; grid-template-rows: 1fr auto auto 1fr; column-gap: clamp(20px, 2.4vw, 36px); row-gap: clamp(14px, 2.4vh, 24px); align-items: center; width: 100%; height: clamp(540px, calc(100svh - var(--hh) - var(--pane) - 40px), 820px); }
+    .scene { --pw: min(44cqh, 300px, 42cqw); container-type: size; display: block; width: 100%; margin: 0; height: clamp(540px, calc(100svh - var(--hh) - var(--pane) - 40px), 820px); perspective: 1500px; }
     .scene-glow { top: 50%; left: auto; right: -10%; width: 90cqw; transform: translateY(-50%); }
-    .scene-win { display: block; grid-column: 1; grid-row: 2; position: relative; z-index: 2; font-size: clamp(8.5px, min(calc((100cqw - var(--pw) - 32px) / 27), calc((100cqh - 200px) / 30)), 12.5px); } /* и по ширине, и по высоте сцены: на низких ноутбуках окно с карточкой помещаются в панель */
-    .scene-phone { grid-column: 2; grid-row: 1 / -1; height: auto; overflow: visible; -webkit-mask-image: none; mask-image: none; }
+    .scene-phone { position: absolute; right: 0; top: 50%; margin: 0; transform: translateY(-50%); height: auto; overflow: visible; }
+    .scene .scene-win { position: absolute; z-index: 2; left: 0; top: 50%; width: calc(100% - var(--pw) - 12px); transform: translateY(-50%) rotateY(14deg); transform-origin: left center; }
+    .scene .scene-win .dr { --dfs: min(11px, calc(100cqw / 43)); box-shadow: 0 0 0 1px rgba(0, 0, 0, .08), 30px 50px 90px -40px rgba(45, 8, 58, .6); }
+    .scene .scene-win .c-clk { display: none; }
+    .scene-again { position: absolute; z-index: 4; left: 0; bottom: 4%; width: calc(100% - var(--pw) - 12px); }
     .scene .dm-phone, .scene .stage-plain .phone { --w: var(--pw); }
     .scene .phone { transform: perspective(1400px) rotateY(calc(var(--px, 0) * 5deg)) rotateX(calc(var(--py, 0) * -3deg)); transition: transform .35s ease-out; }
-    .scene-side { grid-column: 1; grid-row: 3; width: 100%; margin: 0; }
-    .scene:not(:has(.scene-side)) .scene-win { grid-row: 2 / 4; }
-    .dm-num b { font-size: clamp(2.2rem, 3.2vw, 3rem); }
-}
-@media (min-width: 1024px) and (max-width: 1179px) {
-    .scene-win { display: none; }
-    .scene-side { grid-row: 2 / 4; }
 }
 @media (min-width: 1440px) {
     .hero-grid { width: min(1320px, calc(100% - 80px)); }
@@ -1271,7 +1239,6 @@ html:has(.qr-dialog[open]), body:has(.qr-dialog[open]) { overflow: hidden; }
 /* Телефоны без «растворения» снизу (серый ореол на светлом фоне): в истории телефон чисто обрезан краем панели,
    в первом экране его низ уходит под карточку «Утекает без заявок». */
 @media (max-width: 1023px) {
-    .scene-side { margin-top: -28px; }
 }
 
 .m-menu:not([open]) .m-menu-list { display: none; }
@@ -1415,3 +1382,68 @@ html:has(.qr-dialog[open]), body:has(.qr-dialog[open]) { overflow: hidden; }
 @media (max-width: 640px) { .final-card { padding-bottom: 0; } }
 @media print { .final-phone { display: none; } .final-card { padding-bottom: 32px; } }
 @media (max-width: 380px) { .final-card h2 { font-size: 1.8rem; } }
+
+/* ==========================================================================
+   Первый экран: окно кабинета Директа (dl_direct_window) рядом с телефоном
+   ========================================================================== */
+.scene-win { position: relative; z-index: 4; align-self: flex-start; width: min(76%, 300px); container-type: inline-size; transform: rotate(-2.5deg); transform-origin: left top; }
+.dr { --y: #fed42b; overflow: hidden; border-radius: 12px; background: #fff; color: #1f1f1f; font: 400 var(--dfs, 11px)/1.3 "Helvetica Neue", Helvetica, Arial, sans-serif; text-align: left; box-shadow: 0 0 0 1px rgba(0, 0, 0, .06), 0 24px 40px -18px rgba(45, 8, 58, .55); }
+.dr svg { flex: none; width: 1.4em; height: 1.4em; fill: currentColor; stroke: currentColor; }
+.dr-chrome { display: flex; align-items: center; gap: .45em; height: 2.5em; padding: 0 .9em; background: #ececee; border-bottom: 1px solid #dcdce0; }
+.dr-chrome > i { width: .78em; height: .78em; border-radius: 50%; background: #ff5f57; }
+.dr-chrome > i:nth-child(2) { background: #febc2e; }
+.dr-chrome > i:nth-child(3) { background: #28c840; }
+.dr-url { display: inline-flex; align-items: center; gap: .4em; margin: 0 auto; padding: .28em 1.6em; border-radius: .6em; background: #fff; color: #555; font-size: .92em; }
+.dr-url svg { width: 1em; height: 1em; stroke: none; }
+.dr-bar { display: flex; align-items: center; gap: 1em; height: 3.3em; padding: 0 1.1em; border-bottom: 1px solid #ededf0; white-space: nowrap; }
+.dr-logo { display: inline-flex; align-items: center; gap: .45em; font-size: 1.15em; font-weight: 700; }
+.dr-logo b { display: grid; place-items: center; width: 1.6em; height: 1.6em; border-radius: .45em; background: var(--y); font-size: .85em; }
+.dr-acc { padding: .3em .7em; border-radius: .6em; background: #f4f4f5; color: #444; }
+.dr-acc em { font-style: normal; font-size: .8em; color: #999; }
+.dr-bal { display: flex; flex-direction: column; align-items: flex-end; margin-left: auto; line-height: 1.1; font-weight: 600; }
+.dr-bal small { font-size: .82em; font-weight: 400; color: #8f8f95; }
+.dr-ic { display: grid; color: #8f8f95; }
+.dr-ava { display: grid; place-items: center; width: 2.1em; height: 2.1em; border-radius: 50%; background: #e9e4f5; color: #5b3e8f; font-size: .85em; font-weight: 700; }
+.dr-app { display: flex; }
+.dr-nav { flex: none; display: flex; flex-direction: column; gap: .2em; width: 3.6em; padding: .8em .45em; background: #fafafa; border-right: 1px solid #efeff1; color: #6f6f75; }
+.dr-nav span { display: flex; justify-content: center; padding: .55em .2em; border-radius: .7em; }
+.dr-nav span.on { background: #fff; color: #1f1f1f; box-shadow: 0 1px 3px rgba(0, 0, 0, .08); }
+.dr-main { flex: 1; min-width: 0; padding: 0 1.2em 1em; }
+.dr-head { display: flex; align-items: center; justify-content: space-between; padding: .9em 0 .6em; }
+.dr-h { font-size: 1.7em; font-weight: 700; line-height: 1.1; letter-spacing: -.01em; }
+.dr-btn { padding: .6em 1.1em; border-radius: .7em; background: var(--y); font-weight: 600; white-space: nowrap; }
+.dr-tool { display: flex; align-items: center; gap: .5em; margin-bottom: .55em; white-space: nowrap; }
+.dr-in { display: inline-flex; flex: 1; align-items: center; gap: .4em; min-width: 0; overflow: hidden; padding: .45em .7em; border: 1px solid #e3e3e6; border-radius: .6em; color: #9a9aa0; }
+.dr-in svg, .dr-chip svg { width: 1.15em; height: 1.15em; fill: none; }
+.dr-chip { display: inline-flex; align-items: center; gap: .35em; padding: .45em .7em; border-radius: .6em; background: #f4f4f5; color: #333; }
+.dr-t { width: 100%; border-collapse: collapse; font-variant-numeric: tabular-nums; }
+.dr-t th { padding: .55em; border-bottom: 1px solid #ebebed; text-align: right; font-size: .9em; font-weight: 400; color: #8f8f95; white-space: nowrap; }
+.dr-t td { padding: .55em; border-bottom: 1px solid #f2f2f4; text-align: right; white-space: nowrap; }
+.dr-t tfoot td { border-bottom: 0; font-weight: 700; }
+.dr-t .c-name, .dr-t .c-st { text-align: left; }
+.dr-t .c-name b { display: block; font-weight: 500; color: #0d5bd8; }
+.dr-t .c-name small { display: block; font-size: .82em; color: #9a9aa0; }
+.dr-t .c-chk { width: 1.2em; padding-left: .2em; padding-right: 0; }
+.dr-t .c-chk i { display: block; width: 1em; height: 1em; border: 1.5px solid #cfcfd4; border-radius: .28em; }
+.dst { display: inline-flex; align-items: center; gap: .45em; }
+.dst::before { content: ""; flex: none; width: .55em; height: .55em; border-radius: 50%; background: #2fb344; }
+/* Что нашёл Директолог: строки без конверсий; после «Заблокировать» в телефоне первая из них становится спокойной */
+.dr-t tr.is-mark td { background: #fff3ee; transition: background-color .5s; }
+.dr-t tr.is-mark .c-chk { box-shadow: inset 3px 0 0 #e2551b; }
+.dr-t tr.is-mark .c-conv { font-weight: 700; color: #d2401d; }
+.hero.is-stopped .dr-t tr.is-first td { background: #effbe6; }
+.hero.is-stopped .dr-t tr.is-first .c-chk { box-shadow: inset 3px 0 0 #2fb344; }
+.hero.is-stopped .dr-t tr.is-first .c-conv { color: #1f1f1f; font-weight: 400; }
+.scene-again { display: flex; justify-content: center; margin-top: 14px; }
+/* Телефон и планшет: окно компактное — только кампании, расход и конверсии */
+@media (max-width: 1023px) {
+    .scene-win .dr { --dfs: min(9px, calc(100cqw / 27)); }
+    .scene-win .dr-nav, .scene-win .dr-tool, .scene-win .dr-acc, .scene-win .dr-bal, .scene-win .dr-ic, .scene-win .dr-ava, .scene-win .dr-btn,
+    .scene-win .c-st, .scene-win .c-clk, .scene-win .c-cpa, .scene-win .c-chk, .scene-win tfoot,
+    .scene-win tbody tr:nth-child(3), .scene-win tbody tr:nth-child(4) { display: none; }
+    .scene-win .dr-head { padding: .5em 0 .3em; }
+    .scene-win .dr-h { font-size: 1.35em; }
+    .scene-win .dr-main { padding-bottom: .6em; }
+    .scene-win tr.is-mark .c-name { box-shadow: inset 3px 0 0 #e2551b; }
+    .hero.is-stopped .scene-win tr.is-first .c-name { box-shadow: inset 3px 0 0 #2fb344; }
+}
