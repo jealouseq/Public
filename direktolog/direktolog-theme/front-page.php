@@ -1,8 +1,8 @@
 <?php
 /**
  * Лендинг. Одна цель: чтобы человек скачал приложение.
- * Блоки: первый экран (текст и телефон с приложением), «кабинет и Директолог», история возможностей
- * (закреплённый телефон, четыре шага), 6 дополнительных возможностей, «для кого», «попробуйте на примере», вопросы, финальный блок.
+ * Блоки: первый экран (заголовок, кнопка, сцена: кабинет с проверкой, телефон с рабочей кнопкой, счётчик утечки),
+ * история возможностей (закреплённый телефон, четыре шага), 6 дополнительных возможностей, «для кого», «как это работает», вопросы, финальный блок.
  * Компоненты по образцам 21st.dev: Hero with Dashboard Mockup, Sticky Content Wrapper, Bento Grid Features, Notification Stack,
  * Number Ticker, Marquee, Background Pattern (прожектор за курсором), Ghost Accordion.
  */
@@ -11,48 +11,23 @@ get_header();
 ?>
 <main id="main">
 
-    <!-- Первый экран -->
-    <section class="hero" id="top" data-hero>
-        <div class="hero-bg" aria-hidden="true"></div>
+    <!-- Первый экран: крупный заголовок и кнопка, под ними сцена: кабинет с «проверкой», телефон с рабочей кнопкой, счётчик утечки -->
+<?php $dl_demo = dl_on( 'show_sec_demo' ); ?>
+    <section class="hero" id="top" data-hero<?= $dl_demo ? ' data-demo' : '' ?>>
+        <div class="hero-bg" aria-hidden="true"><canvas class="hero-gl" data-gl></canvas></div>
         <div class="wrap hero-in">
-            <div class="hero-copy">
-                <h1 data-reveal style="--i:0"><span class="hl"><span><?= dl_t('h1') ?></span></span><br><span class="hl accent"><span><?= dl_t('h1b') ?></span></span></h1>
+            <h1 data-reveal style="--i:0"><span class="hl"><span><?= dl_t('h1') ?></span></span><br><span class="hl accent"><span><?= dl_t('h1b') ?></span></span></h1>
 <?php if ( direktolog_has_text( 'h_sub' ) ) : ?>
-                <p class="h-sub" data-reveal style="--i:1"><?= dl_t('h_sub') ?></p>
+            <p class="h-sub" data-reveal style="--i:1"><?= dl_t('h_sub') ?></p>
 <?php endif; ?>
-
-                <div class="cta-block" data-reveal style="--i:2">
-                    <?= dl_cta( 'hero', 'btn-primary btn-xl', 'data-hero-cta' ) ?>
-                </div>
+            <div class="cta-block" data-reveal style="--i:2">
+                <?= dl_cta( 'hero', 'btn-primary btn-xl', 'data-hero-cta' ) ?>
             </div>
         </div>
-        <div class="wrap hero-stage-wrap" data-reveal style="--i:3">
-            <?= dl_stage( true ) // phpcs:ignore ?>
+        <div class="wrap hero-scene-wrap" data-reveal style="--i:3">
+            <?= dl_hero_scene( $dl_demo ) // phpcs:ignore ?>
         </div>
     </section>
-
-<?php if ( dl_on( 'show_sec_compare' ) ) : ?>
-    <!-- Кабинет и Директолог: слева перегруженный кабинет, справа экран блокировки с уведомлениями приложения -->
-    <section class="section" id="compare">
-        <div class="wrap">
-            <h2 class="section-title" data-reveal data-split><?= dl_title( 'compare_title' ) ?></h2>
-            <div class="cmp-wrap" data-reveal style="--i:1">
-                <div class="cmp-tabs" role="group" aria-label="<?= dl_t('compare_title') ?>" data-cmp-tabs>
-                    <button type="button" class="cmp-tab" data-pos="100"><?= dl_icon( 'layers', 16 ) ?><span><?= dl_t('before') ?></span></button>
-                    <button type="button" class="cmp-tab" data-pos="0"><?= dl_icon( 'shield', 16 ) ?><span><?= dl_t('after') ?></span></button>
-                </div>
-                <div class="compare" data-compare>
-                    <div class="cmp-layer cmp-before"><?php dl_mock_cabinet(); ?></div>
-                    <div class="cmp-layer compare-after"><?php dl_mock_lockphone(); ?></div>
-                    <span class="compare-line" aria-hidden="true">
-                        <span class="compare-knob"><svg width="18" height="18" viewBox="0 0 16 16" fill="none"><path d="M2 8h12M5 4 1 8l4 4M11 4l4 4-4 4" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"/></svg></span>
-                    </span>
-                    <input class="compare-range" type="range" min="0" max="100" value="50" aria-label="<?= dl_t('compare_title') ?>">
-                </div>
-            </div>
-        </div>
-    </section>
-<?php endif; ?>
 
 <?php if ( dl_on( 'show_sec_features' ) ) :
     $dl_sc = array();
@@ -151,26 +126,33 @@ get_header();
     </section>
 <?php endif; endif; ?>
 
-<?php if ( dl_on( 'show_sec_demo' ) ) : ?>
-    <!-- Попробуйте на примере: рабочие кнопки в телефоне (образец: Notification Stack) -->
-    <section class="section demo" id="demo" data-demo>
-        <div class="wrap demo-in">
-            <div class="demo-copy">
-                <h2 class="section-title" data-reveal data-split><?= dl_title( 'demo_title' ) ?></h2>
-                <div class="dm-meter" data-reveal style="--i:1" data-text-leak="<?= esc_attr( dl_t_raw( 'demo_leak' ) ) ?>" data-text-stopped="<?= esc_attr( dl_t_raw( 'demo_stopped' ) ) ?>">
-                    <p class="dm-label"><span class="dm-dot" aria-hidden="true"></span><span data-dm-state><?= dl_t('demo_leak') ?></span></p>
-                    <p class="dm-num"><b data-dm-leak>1&nbsp;612</b><span>&nbsp;₽</span></p>
-                    <div class="dm-prog" aria-hidden="true"><span data-dm-seg></span><span data-dm-seg></span><span data-dm-seg></span></div>
-                    <span class="screen-reader-text" data-dm-count>0</span>
-                </div>
-                <button type="button" class="btn btn-light btn-md dm-again" data-dm-again hidden><?= dl_t('demo_again') ?></button>
-            </div>
-            <div class="demo-visual" data-reveal style="--i:1">
-                <?= dl_demo_phone() // phpcs:ignore ?>
-            </div>
+<?php if ( dl_on( 'show_sec_how' ) ) :
+    $dl_how = array();
+    foreach ( array( 1, 2, 3 ) as $dl_n ) {
+        if ( direktolog_has_text( 'how' . $dl_n . '_t' ) ) {
+            $dl_how[] = $dl_n;
+        }
+    }
+    if ( $dl_how ) : ?>
+    <!-- Как это работает: три шага от установки до решения -->
+    <section class="section" id="how">
+        <div class="wrap">
+            <h2 class="section-title" data-reveal data-split><?= dl_title( 'how_title' ) ?></h2>
+            <ol class="how">
+<?php foreach ( $dl_how as $dl_i => $dl_n ) : ?>
+                <li class="how-step" data-reveal style="--i:<?= (int) $dl_i ?>">
+                    <div class="how-vis tile-vis" aria-hidden="true"><?php dl_mock_step( $dl_n ); ?></div>
+                    <div class="how-body">
+                        <span class="how-n" aria-hidden="true"><?= (int) ( $dl_i + 1 ) ?></span>
+                        <h3><?= dl_t( 'how' . $dl_n . '_t' ) ?></h3>
+                        <p><?= dl_t( 'how' . $dl_n ) ?></p>
+                    </div>
+                </li>
+<?php endforeach; ?>
+            </ol>
         </div>
     </section>
-<?php endif; ?>
+<?php endif; endif; ?>
 
 <?php if ( dl_on( 'show_sec_faq' ) && dl_faq_items() ) : ?>
     <!-- Вопросы -->

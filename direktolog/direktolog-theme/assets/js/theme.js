@@ -744,7 +744,7 @@
       queue = cards.slice();
       leak = START; stopped = false; handled = 0;
       done.hidden = true; again.hidden = true;
-      root.classList.remove('is-stopped');
+      root.classList.remove('is-stopped', 'is-done');
       stateEl.textContent = textLeak;
       segs.forEach(function (sg) { sg.classList.remove('is-on'); });
       cntEl.textContent = '0';
@@ -755,6 +755,9 @@
       done.hidden = false;
       again.hidden = false;
       toast.classList.remove('is-show');
+      /* Человек всё прошёл: главная кнопка на пару секунд привлекает внимание */
+      root.classList.add('is-done');
+      setTimeout(function () { root.classList.remove('is-done'); }, 4200);
     }
     stack.addEventListener('click', function (event) {
       var btn = event.target.closest ? event.target.closest('[data-demo-act]') : null;
@@ -806,12 +809,12 @@
     reset();
   }
 
-  /* Первый экран: точки-«прожектор» идут за курсором, телефон слегка наклоняется (только мышь, без «спокойного режима»). */
+  /* Первый экран: телефон слегка наклоняется за курсором (только мышь, без «спокойного режима»). */
   function initHeroFx() {
     var hero = document.querySelector('[data-hero]');
     if (!hero || REDUCE || !window.matchMedia('(hover: hover) and (pointer: fine)').matches) return;
-    var bg = hero.querySelector('.hero-bg');
-    var stage = hero.querySelector('.stage');
+    var stage = hero.querySelector('[data-stage]');
+    if (!stage) return;
     var raf = 0, ev = null;
     function clamp(v) { return Math.max(-1, Math.min(1, v)); }
     hero.addEventListener('pointermove', function (event) {
@@ -820,17 +823,119 @@
       raf = requestAnimationFrame(function () {
         raf = 0;
         var r = hero.getBoundingClientRect();
-        if (bg) { bg.style.setProperty('--mx', (ev.clientX - r.left) + 'px'); bg.style.setProperty('--my', (ev.clientY - r.top) + 'px'); }
-        if (stage) {
-          var s = stage.getBoundingClientRect();
-          stage.style.setProperty('--px', clamp((ev.clientX - (s.left + s.width / 2)) / (r.width / 2)).toFixed(3));
-          stage.style.setProperty('--py', clamp((ev.clientY - (s.top + s.height / 2)) / (r.height / 2)).toFixed(3));
-        }
+        var s = stage.getBoundingClientRect();
+        stage.style.setProperty('--px', clamp((ev.clientX - (s.left + s.width / 2)) / (r.width / 2)).toFixed(3));
+        stage.style.setProperty('--py', clamp((ev.clientY - (s.top + s.height / 2)) / (r.height / 2)).toFixed(3));
       });
     });
     hero.addEventListener('pointerleave', function () {
-      if (stage) { stage.style.setProperty('--px', 0); stage.style.setProperty('--py', 0); }
+      stage.style.setProperty('--px', 0); stage.style.setProperty('--py', 0);
     });
+  }
+
+  /* «Проверка» кабинета в первом экране: зелёная линия идёт по таблице, строки без заявок краснеют, внизу набегает сумма.
+     Играет, пока сцена на экране, и повторяется. Без скрипта и в «спокойном режиме» видно итоговый кадр. */
+  function initScan() {
+    var box = document.querySelector('[data-scan] .scan');
+    if (!box || REDUCE || !('IntersectionObserver' in window)) return;
+    var totalEl = box.querySelector('[data-scan-total]');
+    var timers = [], running = false, raf = 0;
+    var NB = ' ';
+    function at(ms, fn) { timers.push(setTimeout(fn, ms)); }
+    function stop() { timers.forEach(clearTimeout); timers = []; cancelAnimationFrame(raf); }
+    function fmt(n) { return String(Math.round(n)).replace(/\B(?=(\d{3})+(?!\d))/g, NB) + NB + '₽'; }
+    function count(to) {
+      var t0 = performance.now(), D = 1100;
+      (function step(now) {
+        var k = Math.min((now - t0) / D, 1), e = 1 - Math.pow(1 - k, 3);
+        totalEl.textContent = fmt(to * e);
+        if (k < 1) raf = requestAnimationFrame(step);
+      })(t0);
+    }
+    function cycle() {
+      stop();
+      box.classList.add('is-live');
+      box.classList.remove('is-scan', 'is-flag-a', 'is-flag-b', 'is-total');
+      totalEl.textContent = fmt(0);
+      at(700, function () { box.classList.add('is-scan'); });
+      at(700 + 3400 * 0.3, function () { box.classList.add('is-flag-a'); });
+      at(700 + 3400 * 0.9, function () { box.classList.add('is-flag-b'); });
+      at(4400, function () { box.classList.add('is-total'); count(6140); });
+      at(11200, cycle);
+    }
+    new IntersectionObserver(function (entries) {
+      var on = entries[entries.length - 1].isIntersecting;
+      if (on && !running) { running = true; cycle(); }
+      if (!on && running) { running = false; stop(); }
+    }, { threshold: 0.25 }).observe(box);
+  }
+
+  /* Живое свечение за первым экраном: мягкие цветные пятна плывут по шуму. Один фрагментный шейдер, без библиотек.
+     Рисуем в половинном разрешении, останавливаемся за экраном и при скрытой вкладке; без WebGL остаётся CSS-свечение. */
+  function initGlow() {
+    var canvas = document.querySelector('[data-gl]');
+    if (!canvas) return;
+    var bg = canvas.parentNode;
+    var gl = null;
+    try { gl = canvas.getContext('webgl', { antialias: false, alpha: false, powerPreference: 'low-power' }); } catch (e) { gl = null; }
+    if (!gl) return;
+    var vs = 'attribute vec2 p;void main(){gl_Position=vec4(p,0.,1.);}';
+    var fs = 'precision mediump float;uniform vec2 uRes;uniform float uT;'
+      + 'float h(vec2 p){return fract(sin(dot(p,vec2(127.1,311.7)))*43758.5453);}'
+      + 'float n(vec2 p){vec2 i=floor(p),f=fract(p);f=f*f*(3.-2.*f);return mix(mix(h(i),h(i+vec2(1.,0.)),f.x),mix(h(i+vec2(0.,1.)),h(i+vec2(1.,1.)),f.x),f.y);}'
+      + 'float fbm(vec2 p){float v=0.,a=.5;for(int i=0;i<4;i++){v+=a*n(p);p*=2.03;a*=.5;}return v;}'
+      + 'void main(){'
+      + 'vec2 uv=gl_FragCoord.xy/uRes;float asp=uRes.x/uRes.y;vec2 p=vec2((uv.x-.5)*asp,uv.y-.5);float t=uT*.05;'
+      + 'vec2 q=vec2(fbm(p*1.7+t),fbm(p*1.7+vec2(5.2,1.3)-t));vec2 w=p+(q-.5)*.6;'
+      + 'float g1=smoothstep(.78,0.,length((w-vec2(.28*asp,-.12+.04*sin(t*5.)))*vec2(.8,1.)));'
+      + 'float g2=smoothstep(.85,0.,length(w-vec2(-.5*asp,.46)));'
+      + 'float g3=smoothstep(.62,0.,length(w-vec2(.52*asp,.6+.05*cos(t*4.))));'
+      + 'vec3 base=vec3(.031,.035,.043);'
+      + 'float k=mix(.5,1.,smoothstep(.6,1.4,asp));'
+      + 'vec3 col=base+(vec3(.5,.7,.05)*g1*g1*.44+vec3(.02,.4,.3)*g2*g2*.42+vec3(.6,.13,.08)*g3*g3*.34)*k;'
+      + 'col+=(h(gl_FragCoord.xy+uT)-.5)*.012;'
+      + 'gl_FragColor=vec4(col,1.);}';
+    function mk(type, src) {
+      var sh = gl.createShader(type);
+      gl.shaderSource(sh, src); gl.compileShader(sh);
+      return gl.getShaderParameter(sh, gl.COMPILE_STATUS) ? sh : null;
+    }
+    var v = mk(gl.VERTEX_SHADER, vs), f = mk(gl.FRAGMENT_SHADER, fs);
+    if (!v || !f) return;
+    var pr = gl.createProgram();
+    gl.attachShader(pr, v); gl.attachShader(pr, f); gl.linkProgram(pr);
+    if (!gl.getProgramParameter(pr, gl.LINK_STATUS)) return;
+    gl.useProgram(pr);
+    var buf = gl.createBuffer();
+    gl.bindBuffer(gl.ARRAY_BUFFER, buf);
+    gl.bufferData(gl.ARRAY_BUFFER, new Float32Array([-1, -1, 3, -1, -1, 3]), gl.STATIC_DRAW);
+    var loc = gl.getAttribLocation(pr, 'p');
+    gl.enableVertexAttribArray(loc);
+    gl.vertexAttribPointer(loc, 2, gl.FLOAT, false, 0, 0);
+    var uRes = gl.getUniformLocation(pr, 'uRes'), uT = gl.getUniformLocation(pr, 'uT');
+    var t0 = performance.now(), raf = 0, visible = true, W = 0, H = 0;
+    function size() {
+      var k = Math.min(window.devicePixelRatio || 1, 1) * 0.5;
+      var w = Math.max(2, Math.round(canvas.clientWidth * k)), hh = Math.max(2, Math.round(canvas.clientHeight * k));
+      if (w !== W || hh !== H) { W = w; H = hh; canvas.width = W; canvas.height = H; gl.viewport(0, 0, W, H); }
+    }
+    function draw(now) {
+      size();
+      gl.uniform2f(uRes, W, H);
+      gl.uniform1f(uT, REDUCE ? 12 : (now - t0) / 1000 + 12);
+      gl.drawArrays(gl.TRIANGLES, 0, 3);
+    }
+    function loop(now) { draw(now); raf = (visible && !document.hidden) ? requestAnimationFrame(loop) : 0; }
+    draw(t0);
+    bg.classList.add('has-gl');
+    if (REDUCE) return;
+    function kick() { if (!raf && visible && !document.hidden) raf = requestAnimationFrame(loop); }
+    if ('IntersectionObserver' in window) {
+      new IntersectionObserver(function (entries) { visible = entries[entries.length - 1].isIntersecting; kick(); }).observe(bg);
+    }
+    document.addEventListener('visibilitychange', kick);
+    window.addEventListener('resize', function () { if (!raf) draw(performance.now()); });
+    kick();
   }
 
   /* Заголовки: слова выезжают по одному (стили: [data-split] в style.css). Разметка не меняется, меняется только обёртка слов. */
@@ -1031,7 +1136,7 @@
   /* Each part starts on its own: if one fails on an unusual browser, the others (the cookie banner above all) still work. */
   [initSplit, initPause, initIosCarousel, initIosSteps, initIosForm, initSupportForm, initReveal, initAccordion,
     initHeader, initLanguage, initCompare, initDock, initDownloadFx, initTracking, initConsent,
-    initLive, initStory, initDemo, initHeroFx, initProgress, initTileSpot, initMagnet].forEach(function (start) {
+    initLive, initStory, initDemo, initHeroFx, initGlow, initScan, initProgress, initTileSpot, initMagnet].forEach(function (start) {
     try { start(); } catch (error) { if (window.console && console.error) console.error(error); }
   });
 })();

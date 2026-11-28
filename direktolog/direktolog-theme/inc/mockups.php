@@ -9,9 +9,9 @@
  * Состав:
  *   оболочка:  dl_phone() — рамка телефона; dl_ap_status(), dl_ap_bar(), dl_ap_nav() — системные части приложения;
  *   экраны:    dl_scr_home() (лента, играет по кругу на первом экране), dl_scr_audit/queries/undo/guard() (четыре главные
- *              возможности, f1…f4), dl_scr_lock() (экран блокировки: «после» в сравнении);
- *   карточки:  dl_mock_card('f5'…'f10') — для сетки «А ещё приложение умеет»; dl_mock_cabinet() — «до» в сравнении;
- *   сцены:     dl_stage(), dl_story_phone(), dl_demo_phone().
+ *              возможности, f1…f4);
+ *   карточки:  dl_mock_card('f5'…'f10') — для сетки «А ещё приложение умеет»; dl_mock_step() — шаги «Как это работает»;
+ *   сцены:     dl_hero_scene(), dl_stage(), dl_story_phone(), dl_demo_phone().
  */
 if ( ! defined( 'ABSPATH' ) ) {
     exit;
@@ -333,34 +333,50 @@ function dl_screen( $key ) {
 
 /* ---------- Экран блокировки: «после» в сравнении ---------- */
 
-/** Экран блокировки телефона с уведомлениями приложения. */
-function dl_scr_lock() {
-    ob_start();
-    ?>
-    <?= dl_ap_status() // phpcs:ignore ?>
-    <div class="lk">
-        <div class="lk-clock"><b>9:41</b></div>
-        <div class="lk-stack">
-            <div class="lk-n lk-n1">
-                <p class="lk-app"><i class="brand-mark"><?= dl_icon( 'shield', 10 ) // phpcs:ignore ?></i>Директолог<span>сейчас</span></p>
-                <b>Найден слив бюджета</b>
-                <p>puzzle-games.app: 1&nbsp;840&nbsp;₽ за 7 дней без заявок</p>
-                <div class="lk-acts"><span>Заблокировать</span><span>Оставить</span></div>
-            </div>
-            <div class="lk-n lk-n2">
-                <p class="lk-app"><i class="brand-mark"><?= dl_icon( 'shield', 10 ) // phpcs:ignore ?></i>Директолог<span>09:00</span></p>
-                <b>Сводка за вчера</b>
-                <p>4&nbsp;320&nbsp;₽ потрачено, 11 заявок. Просели 2 площадки.</p>
-            </div>
-            <div class="lk-n lk-n3">
-                <p class="lk-app"><i class="brand-mark"><?= dl_icon( 'shield', 10 ) // phpcs:ignore ?></i>Директолог<span>Пн</span></p>
-                <b>Новая заявка</b>
-                <p>Запрос «купить окна пвх спб», кампания «Окна — Поиск».</p>
-            </div>
+
+/* ---------- Картинки шагов «Как это работает» ---------- */
+
+/** Картинка шага (1 — вход, 2 — аудит, 3 — решение). */
+function dl_mock_step( $n ) {
+    echo '<div class="mock">';
+    if ( 1 === (int) $n ) {
+        ?>
+        <div class="ap-card tone-info">
+            <div class="ap-card-h"><span class="ap-ic"><?= dl_icon( 'shield', 16 ) // phpcs:ignore ?></span><b>Директолог</b></div>
+            <p class="ap-kv"><span>Окна — Москва</span><b class="ok"><?= dl_icon( 'check', 14 ) // phpcs:ignore ?></b></p>
+            <p class="ap-kv"><span>Кофейня</span><b>&rsaquo;</b></p>
+            <div class="ap-acts"><span class="ap-btn is-ya"><i>Я</i>Войти через Яндекс</span></div>
         </div>
-    </div>
-    <?php
-    return ob_get_clean();
+        <?php
+    } elseif ( 2 === (int) $n ) {
+        echo dl_ap_card( // phpcs:ignore
+            array(
+                'icon'  => 'ban',
+                'tone'  => 'bad',
+                'title' => 'Аудит кабинета',
+                'time'  => '30 дней',
+                'rows'  => array(
+                    array( 'Площадки без заявок', '4&nbsp;120&nbsp;₽', true ),
+                    array( 'Мусорные запросы', '1&nbsp;380&nbsp;₽' ),
+                    array( 'Уходит всего', '6&nbsp;140&nbsp;₽', true ),
+                ),
+            )
+        );
+    } else {
+        echo dl_ap_card( // phpcs:ignore
+            array(
+                'icon'    => 'minus',
+                'tone'    => 'warn',
+                'title'   => 'окна пвх бесплатно',
+                'rows'    => array(
+                    array( 'Заявок', '0', true ),
+                    array( 'Расход', '540&nbsp;₽' ),
+                ),
+                'actions' => array( array( 'В минус', 'danger' ), array( 'Оставить' ) ),
+            )
+        );
+    }
+    echo '</div>';
 }
 
 /* ---------- Карточки для сетки «А ещё приложение умеет» ---------- */
@@ -456,96 +472,75 @@ function dl_mock_card( $key ) {
 
 /* ---------- «До»: кабинет рекламы в окне браузера ---------- */
 
-/** Слой «до»: плотный кабинет рекламы с таблицей (нарочно перегруженный, не по образцу какого-то сервиса). */
-function dl_mock_cabinet() {
+/**
+ * Сцена первого экрана: слева окно рекламного кабинета, по которому проходит зелёная «проверка» и отмечает красным строки без заявок,
+ * в центре телефон с рабочей кнопкой, справа счётчик утечки и карточка с заявкой. Ход проверки рисует theme.js (initScan).
+ * Всё в cqw от ширины сцены, поэтому масштабируется целиком; на узком экране окно и карточки прячутся, остаётся телефон и счётчик.
+ */
+function dl_hero_scene( $demo = true ) {
     $rows = array(
-        array( 'Окна — Москва', '48&nbsp;213', '1&nbsp;204', '2,50%', '18&nbsp;420,00', '14', '1&nbsp;315,71', '' ),
-        array( 'Окна — РСЯ', '212&nbsp;904', '3&nbsp;880', '1,82%', '9&nbsp;870,40', '2', '4&nbsp;935,20', 'bad' ),
-        array( 'Ремонт квартир', '30&nbsp;117', '842', '2,80%', '11&nbsp;205,10', '9', '1&nbsp;245,01', '' ),
-        array( 'Бренд', '6&nbsp;944', '611', '8,80%', '2&nbsp;340,00', '12', '195,00', '' ),
-        array( 'Ретаргетинг', '88&nbsp;450', '1&nbsp;520', '1,72%', '4&nbsp;112,75', '3', '1&nbsp;370,92', '' ),
-        array( 'Сайт — Поиск', '19&nbsp;380', '460', '2,37%', '6&nbsp;480,00', '5', '1&nbsp;296,00', '' ),
-        array( 'Конкуренты', '12&nbsp;005', '198', '1,65%', '3&nbsp;660,30', '0', '—', 'bad' ),
-        array( 'Кофейня — РСЯ', '41&nbsp;770', '905', '2,17%', '5&nbsp;032,50', '4', '1&nbsp;258,13', '' ),
+        array( 'Окна — Москва', '1&nbsp;204', '38', '15&nbsp;240', '' ),
+        array( 'Окна — РСЯ', '3&nbsp;880', '0', '4&nbsp;120', 'a' ),
+        array( 'Ремонт квартир', '842', '21', '11&nbsp;300', '' ),
+        array( 'Бренд', '611', '18', '2&nbsp;980', '' ),
+        array( 'Конкуренты', '198', '0', '2&nbsp;020', 'b' ),
+        array( 'Кофейня — РСЯ', '905', '14', '6&nbsp;070', '' ),
     );
+    ob_start();
     ?>
-    <div class="cab" aria-hidden="true">
-        <div class="cab-chrome"><i></i><i></i><i></i><span class="cab-url"><?= dl_icon( 'lock', 10 ) // phpcs:ignore ?>рекламный кабинет</span></div>
-        <div class="cab-app">
-            <div class="cab-side"><i class="is-on"></i><i></i><i></i><i></i><i></i><i></i></div>
-            <div class="cab-main">
-                <div class="cab-top"><span class="is-on">Кампании</span><span>Группы</span><span>Объявления</span><span>Ключевые фразы</span><span>Площадки</span><span>Отчёты</span></div>
-                <div class="cab-filters"><span>Период: 7 дней</span><span>Статус: все</span><span>Фильтры (3)</span><span>Столбцы</span></div>
-                <table class="cab-table">
-                    <thead><tr><th>Кампания</th><th>Показы</th><th>Клики</th><th>CTR</th><th>Расход, ₽</th><th>Конв.</th><th>CPA, ₽</th></tr></thead>
-                    <tbody>
-                    <?php foreach ( $rows as $r ) : ?>
-                        <tr<?= $r[7] ? ' class="is-bad"' : '' // phpcs:ignore ?>>
-                            <td><?= $r[0] // phpcs:ignore ?></td><td><?= $r[1] // phpcs:ignore ?></td><td><?= $r[2] // phpcs:ignore ?></td><td><?= $r[3] // phpcs:ignore ?></td><td><?= $r[4] // phpcs:ignore ?></td><td><?= $r[5] // phpcs:ignore ?></td><td><?= $r[6] // phpcs:ignore ?></td>
-                        </tr>
-                    <?php endforeach; ?>
-                    </tbody>
-                </table>
-                <svg class="cab-chart" viewBox="0 0 400 60" preserveAspectRatio="none" role="presentation"><polyline points="0,40 30,34 60,38 90,22 120,30 150,18 180,34 210,26 240,44 270,20 300,28 330,12 360,24 400,16"/><polyline class="c2" points="0,50 40,44 80,48 120,40 160,46 200,36 240,50 280,38 320,44 360,34 400,42"/></svg>
+    <div class="scene" data-stage data-scan>
+        <div class="scene-glow" aria-hidden="true"></div>
+        <div class="scene-win" aria-hidden="true">
+            <div class="cab scan">
+                <div class="cab-chrome"><i></i><i></i><i></i><span class="cab-url"><?= dl_icon( 'lock', 10 ) // phpcs:ignore ?>рекламный кабинет</span></div>
+                <div class="cab-app">
+                    <div class="cab-side"><i class="is-on"></i><i></i><i></i><i></i><i></i></div>
+                    <div class="cab-main">
+                        <div class="cab-top"><span class="is-on">Кампании</span><span>Группы</span><span>Объявления</span><span>Площадки</span></div>
+                        <div class="scan-box">
+                            <table class="cab-table">
+                                <thead><tr><th>Кампания</th><th>Клики</th><th>Заявки</th><th>Расход, ₽</th></tr></thead>
+                                <tbody>
+                                <?php foreach ( $rows as $r ) : ?>
+                                    <tr<?= $r[4] ? ' class="is-bad" data-flag="' . esc_attr( $r[4] ) . '"' : '' // phpcs:ignore ?>><td><?= $r[0] // phpcs:ignore ?><?= $r[4] ? '<em class="scan-tag">без заявок</em>' : '' // phpcs:ignore ?></td><td><?= $r[1] // phpcs:ignore ?></td><td><?= $r[2] // phpcs:ignore ?></td><td><?= $r[3] // phpcs:ignore ?></td></tr>
+                                <?php endforeach; ?>
+                                </tbody>
+                            </table>
+                            <i class="scan-line"></i>
+                        </div>
+                        <div class="scan-total"><span>Уходит без заявок за 30 дней</span><b data-scan-total>6&nbsp;140&nbsp;₽</b></div>
+                    </div>
+                </div>
+            </div>
+        </div>
+        <div class="scene-phone">
+            <?= $demo ? dl_demo_phone() : dl_phone( dl_scr_home() ) // phpcs:ignore ?>
+        </div>
+        <div class="scene-side">
+<?php if ( $demo ) : ?>
+            <div class="dm-meter" data-text-leak="<?= esc_attr( dl_t_raw( 'demo_leak' ) ) ?>" data-text-stopped="<?= esc_attr( dl_t_raw( 'demo_stopped' ) ) ?>">
+                <p class="dm-label"><span class="dm-dot" aria-hidden="true"></span><span data-dm-state><?= dl_t( 'demo_leak' ) ?></span></p>
+                <p class="dm-num"><b data-dm-leak>1&nbsp;612</b><span>&nbsp;₽</span></p>
+                <div class="dm-prog" aria-hidden="true"><span data-dm-seg></span><span data-dm-seg></span><span data-dm-seg></span></div>
+                <span class="screen-reader-text" data-dm-count>0</span>
+            </div>
+            <button type="button" class="btn btn-light btn-md dm-again" data-dm-again hidden><?= dl_t( 'demo_again' ) ?></button>
+<?php endif; ?>
+            <div class="scene-note" aria-hidden="true">
+                <span class="fd-ic"><?= dl_icon( 'check', 18 ) // phpcs:ignore ?></span>
+                <span class="fd-t"><b>Новая заявка</b><small>«купить окна пвх спб»</small></span>
             </div>
         </div>
     </div>
     <?php
-}
-
-/** Слой «после»: телефон с экраном блокировки и тремя уведомлениями приложения. */
-function dl_mock_lockphone() {
-    ?>
-    <div class="aft" aria-hidden="true">
-        <?= dl_phone( dl_scr_lock(), 'phone-flat aft-phone' ) // phpcs:ignore ?>
-    </div>
-    <?php
+    return ob_get_clean();
 }
 
 /* ---------- Сцены ---------- */
 
-/**
- * Телефон на сцене. $hero = true: первый экран главной. Три колонки: в центре телефон, по бокам по одной карточке
- * (фотография и под ней «живой» статус, который идёт в такт 16-секундной ленте в телефоне: CSS, без скрипта).
- * Всё лежит в сетке, а не по абсолютным координатам, поэтому ничто ни на что не заходит. На телефоне карточки встают парой под телефоном.
- * $hero = false: просто телефон (страница установки).
- */
-function dl_stage( $hero = false ) {
-    ob_start();
-    if ( ! $hero ) :
-        ?>
-    <div class="stage stage-plain" data-stage aria-hidden="true">
-        <?= dl_phone( dl_scr_home() ) // phpcs:ignore ?>
-    </div>
-        <?php
-        return ob_get_clean();
-    endif;
-    ?>
-    <div class="stage stage-hero" data-stage aria-hidden="true">
-        <div class="st-side st-left">
-            <figure class="polaroid pol-a">
-                <img src="<?= dl_photo( 'hero-1.jpg' ) ?>" alt="" width="620" height="826" decoding="async" loading="lazy">
-                <figcaption class="pc-live pc-leak">
-                    <span class="fl-ic"><?= dl_icon( 'ban', 16 ) // phpcs:ignore ?></span>
-                    <span class="fl-t"><small><i class="s-a">Уходит без заявок</i><i class="s-b">Остановлено</i></small><b class="fl-n"></b></span>
-                </figcaption>
-            </figure>
-        </div>
-        <div class="st-core">
-            <?= dl_phone( dl_scr_home() ) // phpcs:ignore ?>
-        </div>
-        <div class="st-side st-right">
-            <figure class="polaroid pol-b">
-                <img src="<?= dl_photo( 'hero-2.jpg' ) ?>" alt="" width="620" height="826" decoding="async" loading="lazy">
-                <figcaption class="pc-live pc-lead">
-                    <span class="fd-ic"><?= dl_icon( 'check', 18 ) // phpcs:ignore ?></span>
-                    <span class="fd-t"><b>Новая заявка</b><small>«купить окна пвх спб»</small></span>
-                </figcaption>
-            </figure>
-        </div>
-    </div>
-    <?php
-    return ob_get_clean();
+/** Телефон на сцене (страница установки и запасной вариант первого экрана без интерактивного примера). */
+function dl_stage() {
+    return '<div class="stage stage-plain" data-stage aria-hidden="true">' . dl_phone( dl_scr_home() ) . '</div>';
 }
 
 /**

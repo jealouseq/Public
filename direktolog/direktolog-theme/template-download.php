@@ -50,7 +50,7 @@ $dl_email = direktolog_option( 'email' );
                 </ol>
             </div>
             <div class="hero-visual" data-reveal style="--i:2">
-                <?= dl_stage( false ) // phpcs:ignore ?>
+                <?= dl_stage() // phpcs:ignore ?>
             </div>
         </div>
     </section>
