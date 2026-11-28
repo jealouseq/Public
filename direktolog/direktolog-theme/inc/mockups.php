@@ -582,6 +582,37 @@ function dl_direct_window() {
 }
 
 /**
+ * Первый экран на телефоне: в телефоне открыт Директ (светлый список кампаний), сверху приходит уведомление Директолога.
+ * Кнопки работают (theme.js: initPush): «Отключить» — уведомление уезжает, строка «Окна — РСЯ» становится зелёной.
+ */
+function dl_direct_phone() {
+    $rows = array(
+        array( 'Окна — Поиск', '104873211', '38', '' ),
+        array( 'Окна — РСЯ', '104873212', '0', 'is-mark is-first' ),
+        array( 'Ремонт квартир', '105220087', '21', '' ),
+        array( 'Конкуренты', '106004311', '0', 'is-mark' ),
+        array( 'Бренд', '105220090', '18', '' ),
+    );
+    $h  = dl_ap_status();
+    $h .= '<div class="pd-url">' . dl_icon( 'lock', 10 ) . 'direct.yandex.ru</div>';
+    $h .= '<div class="pd-top"><span class="pd-logo"><b>Д</b>Директ</span><span class="pd-acc">okna-nord ▾</span></div>';
+    $h .= '<div class="pd-h"><b>Кампании</b><span>22–28 ноя</span></div>';
+    $h .= '<div class="pd-list"><div class="pd-th"><span>Кампания</span><span>Статус</span><span>Конв.</span></div>';
+    foreach ( $rows as $r ) {
+        $h .= '<div class="pd-row ' . $r[3] . '"><span class="pd-n"><b>' . $r[0] . '</b><small>№&nbsp;' . $r[1] . '</small></span>'
+            . '<span class="pd-st">Идут показы</span><span class="pd-c">' . $r[2] . '</span></div>';
+    }
+    $h .= '</div>';
+    $h .= '<div class="pd-push" data-push-card role="group" aria-label="' . esc_attr( 'Уведомление Директолога' ) . '"><span class="pd-ic">' . dl_mark( 36 ) . '</span><div class="pd-txt">'
+        . '<p class="pd-who"><b>Директолог</b><span>сейчас</span></p>'
+        . '<p>«Окна — РСЯ»: <em>4&nbsp;120&nbsp;₽</em> и&nbsp;0&nbsp;конверсий за&nbsp;7&nbsp;дней. Почти всё съела площадка pazly&#8209;dlya&#8209;vseh.app</p>'
+        . '<div class="pd-acts"><button type="button" class="pd-btn is-ok" data-push-act="ok">Отключить</button><button type="button" class="pd-btn" data-push-act="later">Позже</button></div></div></div>';
+    $h .= '<div class="pd-toast" data-push-toast role="status" aria-live="polite"></div>';
+    return '<div class="scene-m" data-push><div class="pd-crop">' . dl_phone( '<div class="pd-scr">' . $h . '</div>', 'pd-phone' ) . '</div>'
+        . '<button type="button" class="btn btn-light btn-md pd-again" data-push-again hidden>' . dl_t( 'demo_again' ) . '</button></div>';
+}
+
+/**
  * Первый экран: слева окно кабинета Директа (в перспективе), справа телефон с приложением.
  * На телефоне окно компактное сверху слева, телефон ниже справа заходит под его угол.
  */
@@ -594,6 +625,7 @@ function dl_hero_scene( $demo = true ) {
         <div class="scene-phone">
             <?= $demo ? dl_demo_phone() : dl_phone( dl_scr_home() ) // phpcs:ignore ?>
         </div>
+        <?= dl_direct_phone() // phpcs:ignore ?>
 <?php if ( $demo ) : ?>
         <span class="screen-reader-text" data-dm-count>0</span>
         <div class="scene-again"><button type="button" class="btn btn-light btn-md dm-again" data-dm-again hidden><?= dl_t( 'demo_again' ) ?></button></div>

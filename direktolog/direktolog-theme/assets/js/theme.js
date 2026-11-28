@@ -1213,8 +1213,46 @@
     });
   }
 
+
+  /* Первый экран на телефоне: уведомление Директолога поверх Директа. Выезжает, когда сцена появилась на экране;
+     «Отключить» — строка «Окна — РСЯ» в Директе становится зелёной, «Позже» — уведомление просто уходит. Повтор — кнопкой под телефоном. */
+  function initPush() {
+    var root = document.querySelector('[data-push]');
+    if (!root) return;
+    var again = root.querySelector('[data-push-again]');
+    var toast = root.querySelector('[data-push-toast]');
+    var row = root.querySelector('.pd-row.is-first .pd-st');
+    var rowText = row ? row.textContent : '';
+    var timer = 0;
+    function show() { root.classList.add('is-in'); }
+    if ('IntersectionObserver' in window) {
+      var io = new IntersectionObserver(function (es) { if (es[es.length - 1].isIntersecting) { setTimeout(show, 500); io.disconnect(); } }, { threshold: 0.35 });
+      io.observe(root);
+    } else { show(); }
+    root.addEventListener('click', function (e) {
+      var b = e.target.closest && e.target.closest('[data-push-act]');
+      if (!b) return;
+      var ok = b.getAttribute('data-push-act') === 'ok';
+      root.classList.add('is-gone');
+      if (ok) {
+        root.classList.add('is-off');
+        if (row) row.textContent = 'Площадка отключена';
+        if (toast) { toast.textContent = '✓ Площадка исключена из показов'; toast.classList.add('is-show'); clearTimeout(timer); timer = setTimeout(function () { toast.classList.remove('is-show'); }, 2600); }
+      }
+      if (again) { again.hidden = false; try { again.focus({ preventScroll: true }); } catch (err) {} }
+    });
+    if (again) again.addEventListener('click', function () {
+      root.classList.remove('is-gone', 'is-off');
+      if (row) row.textContent = rowText;
+      if (toast) toast.classList.remove('is-show');
+      again.hidden = true;
+      var first = root.querySelector('[data-push-act]');
+      if (first) { try { first.focus({ preventScroll: true }); } catch (err) {} }
+    });
+  }
+
   /* Each part starts on its own: if one fails on an unusual browser, the others (the cookie banner above all) still work. */
-  [initIosLinks, initRails, initPause, initIosCarousel, initIosSteps, initIosForm, initSupportForm, initReveal, initAccordion,
+  [initIosLinks, initPush, initRails, initPause, initIosCarousel, initIosSteps, initIosForm, initSupportForm, initReveal, initAccordion,
     initHeader, initLanguage, initMenu, initDock, initDownloadFx, initTracking, initConsent,
     initCtaFx, initBizTabs, initLive, initStory, initSwipe, initDemo, initHeroFx, initGlowLater, initSpy, initTileSpot].forEach(function (start) {
     try { start(); } catch (error) { if (window.console && console.error) console.error(error); }
