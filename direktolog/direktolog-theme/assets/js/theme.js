@@ -540,7 +540,7 @@
 
   /* Экраны с графиками и числами «оживают», когда попадают в окно (стили: .is-live в style.css). */
   function initLive() {
-    var targets = Array.prototype.slice.call(document.querySelectorAll('.mock'));
+    var targets = Array.prototype.slice.call(document.querySelectorAll('.mock, [data-live]'));
     function live(el) {
       el.classList.add('is-live');
       Array.prototype.forEach.call(el.querySelectorAll('[data-count]'), countUp);

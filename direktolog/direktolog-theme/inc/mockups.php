@@ -18,6 +18,7 @@
  * Состав:
  *   оболочка:  dl_phone(), dl_ap_status(), dl_ap_bar(), dl_ap_nav();
  *   лента:     dl_scr_home() (страница установки), dl_demo_phone() (первый экран, кнопки работают);
+ *   запуск:    dl_launch_phone() (блок «Запуск с нуля» сразу после первого экрана);
  *   история:   dl_scr_audit(), dl_scr_queries(), dl_scr_bots(), dl_scr_undo(), dl_scr_guard();
  *   плитки:    dl_mock_card( 'f5' | 'f12' | 'f13' | 'f15' | 'f14' | 'f9' );
  *   сцены:     dl_hero_scene(), dl_stage(), dl_story_phone().
@@ -339,6 +340,49 @@ function dl_scr_guard() {
     </div>
     <?php
     return ob_get_clean();
+}
+
+/**
+ * Запуск с нуля: человек рассказал о бизнесе, приложение по очереди собирает кампанию (запросы, минус-слова, объявления,
+ * регион и время), показывает прогноз на месяц, затем «Запустить рекламу» — кампания уходит на модерацию.
+ */
+function dl_scr_launch() {
+    $wait = '<span class="lw-wait"><i class="lw-spin"></i>подбираем</span>';
+    $rows = array(
+        array( 'search', 'Запросы', 'по словам «окна пвх»', '86 запросов', '1.4s', '.6s' ),
+        array( 'minus', 'Минус-слова', 'бесплатно, вакансии', '42 слова', '1.9s', '.75s' ),
+        array( 'file', 'Объявления', 'заголовки и тексты', '6 объявлений', '2.4s', '.9s' ),
+        array( 'clock', 'Регион и время', 'когда приходят заявки', 'СПб, 9–21', '2.9s', '1.05s' ),
+    );
+    ob_start();
+    ?>
+    <div class="sc-screen lw">
+        <?= dl_ap_bar( 'Новая реклама', '<span class="ap-badge is-soft">Шаг 2 из 3</span>' ) // phpcs:ignore ?>
+        <div class="ap-card lw-biz rv" style="--d:.1s">
+            <div class="ap-card-h"><span class="ap-acct-ic lw-biz-ic">ОП</span><b>Окна ПВХ в Петербурге</b></div>
+            <p class="ap-cap">okna-spb.ru · 30&nbsp;000&nbsp;₽ в месяц</p>
+        </div>
+        <div class="ap-sec rv" style="--d:.45s">Собираем кампанию</div>
+        <div class="ap-list lw-list">
+        <?php foreach ( $rows as $r ) : ?>
+            <?= dl_ap_row( $r[0], 'info', $r[1], $r[2], '<span class="swap" style="--t:' . $r[4] . '"><span class="s-a">' . $wait . '</span><b class="s-b is-ok">' . dl_icon( 'check', 14 ) . $r[3] . '</b></span>', ' class="rv" style="--d:' . $r[5] . '"' ) // phpcs:ignore ?>
+        <?php endforeach; ?>
+        </div>
+        <div class="ap-card lw-fc rv" style="--d:3.3s">
+            <span class="lw-fc-l">Прогноз на месяц</span>
+            <p class="ap-big">≈&nbsp;1&nbsp;900 <span class="ap-big-u">кликов</span></p>
+            <p class="ap-cap">клик около 16&nbsp;₽, бюджет 30&nbsp;000&nbsp;₽</p>
+        </div>
+        <div class="ap-cta rv" style="--d:3.7s"><span class="swap" style="--t:4.9s"><span class="s-a"><?= dl_ap_btn( 'Запустить рекламу', 'primary', '', 'press" style="--t:4.5s' ) // phpcs:ignore ?></span><span class="s-b ap-done"><?= dl_icon( 'check', 16 ) // phpcs:ignore ?>Отправили на модерацию</span></span></div>
+    </div>
+    <?php
+    return ob_get_clean();
+}
+
+/** Телефон блока «Запуск с нуля»: экран играет один раз, когда блок появляется на экране (initLive по data-live). */
+function dl_launch_phone() {
+    $inner = dl_ap_status() . '<div class="ap-body">' . dl_scr_launch() . '</div>' . dl_ap_nav( 1 );
+    return '<div class="lw-phone" data-live aria-hidden="true">' . dl_phone( $inner ) . '</div>';
 }
 
 /** Экран по ключу возможности. */

@@ -2,7 +2,7 @@
 Theme Name: Директолог
 Author: Директолог
 Description: Лендинг приложения для контроля рекламы в Яндекс Директе: приложение для Android, которое скачивают с сайта. Скрытые страницы /download и /support, публичная /ios. Работает вместе с плагином «Директолог — ядро».
-Version: 4.3.0
+Version: 4.4.0
 License: GPL-2.0-or-later
 License URI: https://www.gnu.org/licenses/gpl-2.0.html
 Tags: one-column, custom-logo, light, landing-page
@@ -1252,5 +1252,51 @@ body:has(.qr-dialog[open]) { overflow: hidden; }
 
 @media (max-width: 360px) { .aud-grid > .aud, .tiles > .tile { flex-basis: 86%; } }
 @media (max-width: 980px) { .story-vis .ap-nav, .story-vis .ap-gesture { visibility: hidden; } }
+/* ==========================================================================
+   Запуск с нуля: главная возможность для того, кто ещё не запускал рекламу на свой бизнес.
+   Голубая панель сразу после первого экрана: слева заголовок, три шага и кнопка, справа телефон собирает кампанию.
+   ========================================================================== */
+.section.launch { margin-inline: var(--pane); margin-top: var(--gap); padding: clamp(44px, 5.5vw, 80px) 0; border-radius: var(--r-xl); background: var(--sky-soft); }
+.launch-in { display: grid; grid-template-columns: minmax(0, 1.05fr) minmax(0, .95fr); gap: clamp(32px, 5vw, 80px); align-items: center; }
+.launch .section-title { margin-bottom: 18px; text-align: left; }
+.launch-lead { max-width: 34rem; font-size: clamp(1.0625rem, 1.5vw, 1.25rem); line-height: 1.55; color: var(--muted); }
+.launch-steps { display: grid; gap: 20px; margin: 34px 0 0; padding: 0; list-style: none; }
+.launch-steps li { display: flex; align-items: flex-start; gap: 16px; }
+.launch-n { display: grid; place-items: center; flex: none; width: 36px; height: 36px; border-radius: 50%; background: var(--plum); color: #fff; font-size: 15px; font-weight: 700; font-variant-numeric: tabular-nums; }
+.launch-steps h3 { margin: 5px 0 4px; font-size: 19px; font-weight: 700; letter-spacing: -.02em; line-height: 1.25; }
+.launch-steps p { max-width: 30rem; font-size: 16px; line-height: 1.5; color: var(--body); }
+.launch-cta { margin-top: 34px; }
+.launch-vis { display: flex; justify-content: center; }
+.lw-phone .phone { --w: clamp(270px, 24vw, 320px); }
+@media (max-width: 980px) {
+    .launch-in { grid-template-columns: 1fr; }
+    .launch .section-title, .launch-lead { margin-inline: auto; text-align: center; }
+    .launch-steps { max-width: 34rem; margin-inline: auto; }
+    .launch-cta { display: flex; justify-content: center; }
+    .lw-phone .phone { --w: min(300px, 76vw); }
+}
+@media (max-width: 640px) {
+    .section.launch { padding: 40px 0 44px; }
+    .launch-steps { gap: 16px; margin-top: 26px; }
+    .launch-steps h3 { font-size: 18px; }
+}
+/* Экран «Новая реклама» */
+.lw-biz .ap-cap { margin-top: .45em; }
+.lw-wait { display: inline-flex; align-items: center; gap: .4em; font-size: .82em; color: var(--muted); }
+.lw-spin { width: .95em; height: .95em; border-radius: 50%; border: .15em solid rgba(255, 255, 255, .16); border-top-color: var(--a-mint); }
+.lw-list .ap-val .swap { justify-items: end; }
+.lw-fc { margin-top: .8em; }
+.lw-fc-l { font-size: .82em; color: var(--muted); }
+.lw-fc .ap-big { margin-top: .2em; }
+@keyframes lw-spin { to { transform: rotate(360deg); } }
+@media (prefers-reduced-motion: no-preference) {
+    .js [data-live]:not(.is-live) .rv { opacity: 0; }
+    .is-live .lw-spin { animation: lw-spin .8s linear infinite; }
+}
+/* Без движения видно готовую кампанию, а не вечное «подбираем» */
+@media (prefers-reduced-motion: reduce) {
+    .lw-list .swap > .s-a { visibility: hidden; }
+    .lw-list .swap > .s-b { opacity: 1; visibility: visible; }
+}
 /* Подписи под полосками шагов: пять подписей помещаются только на широком экране */
 @media (max-width: 1199px) { .st-seg-t { display: none; } .st-seg { min-height: 36px; padding-top: 0; } .st-seg i { top: 16px; } }

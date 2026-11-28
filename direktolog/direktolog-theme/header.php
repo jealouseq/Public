@@ -32,6 +32,9 @@ if ( ! defined( 'ABSPATH' ) ) { exit; }
         /* Пункты меню: разделы главной и в конце страница iPhone. На компьютере строкой, на телефоне и планшете в «Меню». */
         $dl_menu = array();
         if ( ! direktolog_hidden_page() && ! direktolog_is_ios() ) {
+            if ( dl_on( 'show_sec_launch' ) && direktolog_has_text( 'nav_launch' ) ) {
+                $dl_menu[] = array( dl_anchor( 'launch' ), dl_t( 'nav_launch' ), '' );
+            }
             if ( dl_on( 'show_sec_features' ) ) {
                 $dl_menu[] = array( dl_anchor( 'features' ), dl_t( 'nav_features' ), '' );
             } elseif ( dl_on( 'show_sec_more' ) ) {

@@ -2,7 +2,8 @@
 /**
  * Лендинг. Одна цель: чтобы человек скачал приложение.
  * Блоки: первый экран (на компьютере две колонки: текст и кнопка слева, справа кабинет с найденными утечками, карточка
- * «Утекает без заявок» и телефон с рабочими кнопками), история возможностей (закреплённый телефон, четыре шага, одна кнопка),
+ * «Утекает без заявок» и телефон с рабочими кнопками), «Запуск с нуля» (главная возможность для своего бизнеса: три шага и телефон,
+ * который собирает кампанию), история возможностей (закреплённый телефон, пять шагов, одна кнопка),
  * 6 дополнительных возможностей, «кому подойдёт», вопросы, финальный блок.
  */
 if ( ! defined( 'ABSPATH' ) ) { exit; }
@@ -29,6 +30,29 @@ get_header();
             </div>
         </div>
     </section>
+
+<?php if ( dl_on( 'show_sec_launch' ) && direktolog_has_text( 'launch_title' ) ) : ?>
+    <!-- Запуск с нуля: главная возможность для того, кто ещё не запускал рекламу. Слева три шага и кнопка, справа телефон собирает кампанию -->
+    <section class="section launch" id="launch">
+        <div class="wrap launch-in">
+            <div class="launch-copy">
+                <h2 class="section-title" data-reveal><?= dl_title( 'launch_title' ) ?></h2>
+<?php if ( direktolog_has_text( 'launch_text' ) ) : ?>
+                <p class="launch-lead" data-reveal style="--i:1"><?= dl_t( 'launch_text' ) ?></p>
+<?php endif; ?>
+                <ol class="launch-steps">
+<?php $dl_li = 0; foreach ( array( 1, 2, 3 ) as $dl_n ) : if ( direktolog_has_text( 'launch_s' . $dl_n . '_t' ) ) : ?>
+                    <li data-reveal style="--i:<?= (int) ( 2 + $dl_li ) ?>"><span class="launch-n" aria-hidden="true"><?= (int) ( ++$dl_li ) ?></span><div><h3><?= dl_t( 'launch_s' . $dl_n . '_t' ) ?></h3><p><?= dl_t( 'launch_s' . $dl_n ) ?></p></div></li>
+<?php endif; endforeach; ?>
+                </ol>
+                <div class="launch-cta" data-reveal style="--i:5"><?= dl_cta( 'launch', 'btn-primary btn-lg' ) ?></div>
+            </div>
+            <div class="launch-vis">
+                <?= dl_launch_phone() // phpcs:ignore ?>
+            </div>
+        </div>
+    </section>
+<?php endif; ?>
 
 <?php if ( dl_on( 'show_sec_features' ) ) :
     $dl_sc = array();
