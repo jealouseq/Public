@@ -77,7 +77,7 @@ $consent_on   = direktolog_consent_needed();
         }
         ?>
         <?php if ( $app_links ) : ?>
-        <div class="footer-col">
+        <div class="footer-col footer-app">
             <h2 class="footer-title"><?= dl_t( 'f_app' ) ?></h2>
             <ul>
                 <?php foreach ( $app_links as $al ) : ?><li><a href="<?= $al[0] // phpcs:ignore ?>"><?= $al[1] // phpcs:ignore ?></a></li><?php endforeach; ?>
@@ -86,12 +86,13 @@ $consent_on   = direktolog_consent_needed();
         <?php endif; ?>
 
         <?php if ( $has_company ) : ?>
-        <div class="footer-col">
+        <div class="footer-col footer-company">
             <h2 class="footer-title"><?= dl_t('f_company') ?></h2>
             <ul>
                 <?php if ( $company ) : ?><li class="strong"><?= esc_html( $company ) ?></li><?php endif; ?>
-                <?php if ( $reg ) : ?><li><span><?= dl_t('f_reg') ?></span> <?= esc_html( $reg ) ?></li><?php endif; ?>
-                <?php if ( $tax ) : ?><li><span><?= dl_t('f_tax') ?></span> <?= esc_html( $tax ) ?></li><?php endif; ?>
+                <?php /* Если владелец уже написал «ОГРН …» или «ИНН …» в самом поле, подпись не повторяем */ ?>
+                <?php if ( $reg ) : ?><li><?php if ( ! preg_match( '/^\s*ОГРН/u', $reg ) ) : ?><span><?= dl_t('f_reg') ?></span> <?php endif; ?><?= esc_html( $reg ) ?></li><?php endif; ?>
+                <?php if ( $tax ) : ?><li><?php if ( ! preg_match( '/^\s*ИНН/u', $tax ) ) : ?><span><?= dl_t('f_tax') ?></span> <?php endif; ?><?= esc_html( $tax ) ?></li><?php endif; ?>
                 <?php if ( $address ) : ?><li><?= nl2br( esc_html( $address ) ) ?></li><?php endif; ?>
                 <?php foreach ( $extras['company'] as $item ) : ?><li><?php if ( $is_url( $item['value'] ) ) : ?><a href="<?= esc_url( $item['value'] ) ?>"><?= esc_html( '' !== $item['label'] ? $item['label'] : $item['value'] ) ?></a><?php else : ?><?php if ( '' !== $item['label'] ) : ?><span><?= esc_html( $item['label'] ) ?></span> <?php endif; ?><?= esc_html( $item['value'] ) ?><?php endif; ?></li><?php endforeach; ?>
             </ul>
@@ -99,7 +100,7 @@ $consent_on   = direktolog_consent_needed();
         <?php endif; ?>
 
         <?php if ( $has_contacts ) : ?>
-        <div class="footer-col">
+        <div class="footer-col footer-contacts">
             <h2 class="footer-title"><?= dl_t('f_contacts') ?></h2>
             <ul>
                 <?php if ( $email ) : ?><li><a href="mailto:<?= esc_attr( antispambot( $email ) ) ?>"><?= esc_html( antispambot( $email ) ) ?></a></li><?php endif; ?>

@@ -386,7 +386,7 @@ function dl_scr_launch() {
 }
 
 /**
- * Окупаемость: сколько принесла реклама за месяц и какая кампания в минусе. Действие: «Урезать бюджет вдвое» у убыточной кампании.
+ * Окупаемость: сколько принесла реклама за месяц и какая кампания в минусе. Действие: «Урезать вдвое» у убыточной кампании.
  */
 function dl_scr_roi() {
     ob_start();
@@ -413,7 +413,7 @@ function dl_scr_roi() {
                 <div class="s-a">
                     <div class="ap-card-h"><?= dl_ap_ic( 'trend', 'bad' ) // phpcs:ignore ?><b>«Окна — РСЯ» в минусе</b></div>
                     <p class="ap-cap">Ни одной продажи при расходе 9&nbsp;800&nbsp;₽</p>
-                    <div class="ap-acts"><?= dl_ap_btn( 'Урезать бюджет вдвое', 'primary', '', 'press" style="--t:3.1s' ) . dl_ap_btn( 'Позже' ) // phpcs:ignore ?></div>
+                    <div class="ap-acts"><?= dl_ap_btn( 'Урезать вдвое', 'primary', '', 'press" style="--t:3.1s' ) . dl_ap_btn( 'Позже' ) // phpcs:ignore ?></div>
                 </div>
                 <div class="s-b">
                     <div class="ap-card-h"><?= dl_ap_ic( 'check', 'ok' ) // phpcs:ignore ?><b>Бюджет урезан</b></div>

@@ -2,7 +2,7 @@
 Theme Name: Директолог
 Author: Директолог
 Description: Лендинг приложения для контроля рекламы в Яндекс Директе: приложение для Android, которое скачивают с сайта. Скрытые страницы /download и /support, публичная /ios. Работает вместе с плагином «Директолог — ядро».
-Version: 4.12.0
+Version: 4.12.1
 License: GPL-2.0-or-later
 License URI: https://www.gnu.org/licenses/gpl-2.0.html
 Tags: one-column, custom-logo, light, landing-page
@@ -38,7 +38,7 @@ Text Domain: direktolog
        красный --bad / --orange — только потерянные деньги в данных; зелёный — «всё в порядке». */
     --mint: #ffb340; /* оранжевый на тёмном фоне: ссылки в плашках, значки */
     --acc: #ffb340; --acc-soft: #fff2e3; --acc-mark: linear-gradient(90deg, #ffdf5e, #ffb45c);
-    --sky-soft: #eef2f8;
+    --sky-soft: #f7f3ec; /* тёплый светлый: панель «Для своего бизнеса» в тон жёлто-оранжевой палитре */
     --mint-soft: #fff4e8;
     --p-pink: #ffe8d6; --p-sky: #e2eaf7; --p-lilac: #eceef2; --p-mint: #f1f2f4; --p-cream: #fff4cc; --p-violet: #e6ebf3;
         --mint-ink: #1f1f1f;
@@ -109,10 +109,10 @@ button { font: inherit; color: inherit; }
 .btn:active { transform: translateY(0) scale(.99); }
 .btn-primary { color: var(--text); background: var(--y); box-shadow: 0 10px 26px -14px rgba(150, 110, 0, .55); }
 .btn-primary:hover { background: var(--y-2); box-shadow: 0 16px 34px -14px rgba(150, 110, 0, .6); }
-.btn-ghost { color: var(--text); background: var(--surface); border-color: transparent; }
-.btn-ghost:hover { background: #e9ecf0; }
+.btn-ghost { color: var(--text); background: #fff; border-color: transparent; box-shadow: inset 0 0 0 1px var(--line-2); } /* на светлых панелях серая кнопка терялась */
+.btn-ghost:hover { background: #f7f7f8; }
 .btn-light { color: var(--text); background: #fff; box-shadow: 0 8px 24px -12px rgba(0, 0, 0, .35); }
-.btn-light:hover { background: #fbfaff; }
+.btn-light:hover { background: #fafafa; }
 .btn-sm { min-height: 40px; padding: 0 18px; font-size: 14px; border-radius: 12px; }
 .btn-md { min-height: 48px; padding: 0 22px; font-size: 15px; }
 .btn-lg { min-height: 56px; padding: 0 30px; font-size: 17px; }
@@ -498,13 +498,13 @@ button.ap-btn:focus-visible { outline: 2px solid #fff; outline-offset: 2px; }
 .st { display: block; width: .65em; height: .65em; border-radius: 50%; background: var(--ok); text-decoration: none; }
 .st.is-warn { background: var(--warn); }
 /* Виджет: кусок главного экрана Android */
-.wg-home { position: relative; display: grid; grid-template-columns: 1fr auto; gap: .8em; width: 100%; max-width: 22em; padding: 1.1em; border-radius: 1.6em; background: radial-gradient(120% 90% at 0% 0%, #4a4026, transparent 60%), radial-gradient(100% 90% at 100% 100%, #2a3442, transparent 60%), #161616; text-align: left; color: var(--text); }
+.wg-home { position: relative; display: grid; grid-template-columns: minmax(0, 1fr) auto; gap: .8em; width: 100%; max-width: 22em; padding: 1.1em; border-radius: 1.6em; background: radial-gradient(120% 90% at 0% 0%, #4a4026, transparent 60%), radial-gradient(100% 90% at 100% 100%, #2a3442, transparent 60%), #161616; text-align: left; color: var(--text); }
 .wg { display: flex; flex-direction: column; padding: .9em 1em; border-radius: 1.3em; background: rgba(255, 255, 255, .1); -webkit-backdrop-filter: blur(10px); backdrop-filter: blur(10px); }
 .wg-h { display: flex; align-items: center; gap: .45em; font-size: .82em; font-weight: 600; color: var(--body); }
 .wg-mark svg { display: block; width: 1.6em; height: 1.6em; border-radius: .45em; }
 .wg-live { width: .45em; height: .45em; margin-left: auto; border-radius: 50%; background: var(--ok); }
 .wg-n { margin-top: .35em; font-size: 1.9em; font-weight: 700; letter-spacing: -.03em; white-space: nowrap; font-variant-numeric: tabular-nums; }
-.wg-c { font-size: .82em; color: var(--body); white-space: nowrap; }
+.wg-c { font-size: .82em; color: var(--body); } /* переносится, если плитка узкая: иконки рядом не вылезают за виджет */
 .wg-c b { font-weight: 700; }
 .wg-apps { display: grid; grid-template-columns: repeat(2, 2.6em); gap: .7em; align-content: center; }
 .wg-apps i { width: 2.6em; height: 2.6em; border-radius: .8em; background: var(--c); opacity: .9; }
@@ -715,9 +715,11 @@ html.is-qr-open, html.is-qr-open body { overflow: hidden; } /* класс ста
    ========================================================================== */
 .site-footer { position: relative; }
 .site-footer::before { content: ""; position: absolute; top: 0; left: 0; right: 0; height: 1px; background: linear-gradient(90deg, transparent, rgba(255, 219, 77, .32), transparent); }
-.footer-grid { display: flex; flex-wrap: wrap; justify-content: space-between; align-items: flex-start; gap: 36px 64px; }
-.footer-brand { flex: 1 1 260px; min-width: 220px; }
+.footer-grid { display: flex; flex-wrap: wrap; justify-content: space-between; align-items: flex-start; gap: 36px clamp(28px, 3.4vw, 56px); }
+.footer-brand { flex: 1 1 220px; min-width: 200px; max-width: 300px; }
 .footer-col { flex: 0 1 auto; min-width: 150px; max-width: 300px; }
+/* Ноутбуки и планшеты: описание бренда сверху во всю ширину, четыре колонки ссылок одной строкой под ним */
+@media (min-width: 641px) and (max-width: 1180px) { .footer-brand { flex: 0 0 100%; max-width: none; } .footer-brand .footer-about { max-width: 34rem; } .footer-grid { justify-content: flex-start; column-gap: clamp(28px, 5vw, 64px); } }
 .footer-brand .brand { margin-bottom: 14px; }
 .footer-about { max-width: 30ch; margin: 0 0 16px; font-size: 14px; color: var(--muted); }
 .footer-social { display: flex; flex-wrap: wrap; gap: 0 18px; margin: 0; padding: 0; list-style: none; font-size: 14px; color: var(--muted); }
@@ -914,7 +916,7 @@ html.is-qr-open, html.is-qr-open body { overflow: hidden; } /* класс ста
     .js .mock:not(.is-live) .rv, .js .mock:not(.is-live).rv { opacity: 0; }
     .is-live .rv { animation: a-rv .55s var(--ease) var(--d, 0s) both; }
     .is-live .swap > .s-a { animation: a-out .25s ease var(--t, 2s) both; }
-    .is-live .swap > .s-b { animation: a-in .45s var(--ease) calc(var(--t, 2s) + .1s) both; }
+    .is-live .swap > .s-b { animation: a-in .45s var(--ease) calc(var(--t, 2s) + .22s) both; } /* новое появляется после того, как старое погасло: без двойного текста */
     .is-live .press { animation: a-press .45s ease var(--t, 2s) both; }
     .is-live [data-count] { display: inline-block; }
     /* Аудит: полоса из трёх частей растёт, после нажатия самая дорогая часть закрывается */
@@ -1039,7 +1041,10 @@ html.is-qr-open, html.is-qr-open body { overflow: hidden; } /* класс ста
     body.has-dock .consent { bottom: calc(92px + env(safe-area-inset-bottom, 0px)); }
     .consent-actions .btn { flex: 1; }
     .site-footer { padding: 44px 0 calc(110px + env(safe-area-inset-bottom)); }
-    .footer-grid { flex-direction: column; flex-wrap: nowrap; align-items: stretch; gap: 26px; }
+    .footer-grid { display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 1fr); align-items: start; gap: 26px 20px; }
+    .footer-brand, .footer-grid > .footer-col:not(.footer-app):not(.footer-contacts) { grid-column: 1 / -1; } /* «Приложение» и «Контакты» рядом, остальное во всю ширину */
+    .footer-app { order: 1; } .footer-contacts { order: 2; } .footer-company { order: 3; } .footer-docs { order: 4; }
+    .footer-grid:not(:has(.footer-app)) .footer-contacts { grid-column: 1 / -1; } /* на внутренних страницах колонки «Приложение» нет */
     .footer-brand, .footer-col { flex: none; max-width: none; }
     .footer-docs ul { flex-direction: row; flex-wrap: wrap; gap: 0 22px; }
     .ios-steps { grid-template-columns: minmax(0, 1fr); gap: 0; }
@@ -1170,7 +1175,7 @@ html.is-qr-open, html.is-qr-open body { overflow: hidden; } /* класс ста
 .tiles > .tile:nth-child(1) .tile-vis { --stage: var(--p-lilac); }
 .tiles > .tile:nth-child(2) .tile-vis { --stage: var(--p-pink); }
 .tiles > .tile:nth-child(3) .tile-vis { --stage: var(--p-sky); }
-.tiles > .tile:nth-child(4) .tile-vis { --stage: var(--p-mint); }
+.tiles > .tile:nth-child(4) .tile-vis { --stage: #ffe9d4; } /* подложка виджета в тон персиковой плитки */
 .tiles > .tile:nth-child(5) .tile-vis { --stage: var(--p-cream); }
 .tiles > .tile:nth-child(6) .tile-vis { --stage: var(--p-violet); }
 .tiles > .tile:nth-child(1) .tile-vis, .tiles > .tile:nth-child(4) .tile-vis { flex-basis: 52%; }
@@ -1287,7 +1292,7 @@ html.is-qr-open, html.is-qr-open body { overflow: hidden; } /* класс ста
    «Реклама уже идёт» / «Ещё не запускали»; под ним слева заголовок, три шага и кнопка, справа телефон.
    Без скрипта обе вкладки идут друг под другом.
    ========================================================================== */
-.section.biz { margin-inline: var(--pane); margin-top: var(--gap); padding: clamp(40px, 5vw, 64px) 0 clamp(44px, 5.5vw, 80px); border-radius: var(--r-xl); background: var(--sky-soft); }
+.section.biz { margin-inline: var(--pane); margin-top: var(--gap); padding: clamp(40px, 5vw, 64px) 0 clamp(44px, 5.5vw, 80px); border-radius: var(--r-xl); background: var(--sky-soft); overflow: hidden; overflow: clip; } /* тень телефона не вылезает серым пятном под панель */
 .biz .section-title { margin-bottom: 22px; }
 .biz-tabs { display: none; width: max-content; max-width: 100%; margin: 0 auto clamp(32px, 4vw, 52px); padding: 5px; border-radius: 99px; background: #fff; box-shadow: 0 14px 30px -22px rgba(0, 0, 0, .45); }
 .js .biz-tabs { display: flex; }

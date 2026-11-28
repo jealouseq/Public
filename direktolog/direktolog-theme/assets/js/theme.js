@@ -743,7 +743,7 @@
       var io = new IntersectionObserver(function (entries) {
         if (!entries[entries.length - 1].isIntersecting || started) return;
         started = true; io.disconnect(); update();
-      }, { threshold: 0.3 });
+      }, { threshold: 0, rootMargin: '0px 0px -12% 0px' }); /* экран в телефоне начинает играть, как только сцена показалась, а не когда телефон уже виден пустым */
       io.observe(stage);
     } else { started = true; }
     var onLow = function () {
