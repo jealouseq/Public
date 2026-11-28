@@ -544,6 +544,16 @@
   function fmtNum(n) { return String(Math.round(n)).replace(/\B(?=(\d{3})+(?!\d))/g, ' '); }
 
   /* Число набегает от нуля (образец 21st.dev: Number Ticker). Конечное значение уже стоит в разметке. */
+  /* Фокус на главную кнопку первого экрана (когда кнопка, на которой он был, исчезла) */
+  /* Только для клавиатуры: у тех, кто нажимает мышью или пальцем, фокус не прыгает и рамка не появляется */
+  var byKeys = false;
+  document.addEventListener('keydown', function (e) { if (e.key === 'Tab' || e.key === 'Enter' || e.key === ' ') byKeys = true; }, true);
+  document.addEventListener('pointerdown', function () { byKeys = false; }, { capture: true, passive: true });
+  function heroCta() {
+    if (!byKeys) { if (document.activeElement && document.activeElement.blur) document.activeElement.blur(); return; }
+    var b = document.querySelector('[data-hero-cta]');
+    if (b && b.offsetParent) { try { b.focus({ preventScroll: true }); } catch (e) { b.focus(); } }
+  }
   function countUp(el) {
     var end = parseInt(el.getAttribute('data-count'), 10);
     if (isNaN(end) || REDUCE) return;
@@ -758,7 +768,6 @@
     var stateEl = root.querySelector('[data-dm-state]');
     var hint = root.querySelector('[data-dm-hint]');
     var cntEl = root.querySelector('[data-dm-count]');
-    var again = root.querySelector('[data-dm-again]');
     var textLeak = stateEl ? stateEl.getAttribute('data-leak-text') || '' : '';
     var textStop = stateEl ? stateEl.getAttribute('data-stop-text') || '' : '';
     var queue = [], handled = 0, toastTimer = 0;
@@ -782,7 +791,6 @@
       queue = cards.slice();
       handled = 0;
       if (done) done.hidden = true;
-      if (again) again.hidden = true;
       if (hint) hint.hidden = false;
       root.classList.remove('is-stopped', 'is-done');
       if (stateEl) stateEl.textContent = textLeak;
@@ -792,12 +800,9 @@
     }
     function finish() {
       if (done) done.hidden = false;
-      if (again) again.hidden = false;
       if (toast) toast.classList.remove('is-show');
-      /* Фокус не теряется: кнопка, на которой он был, исчезла, поэтому он переходит на «Начать заново» */
-      if (again && document.activeElement && (document.activeElement === document.body || document.activeElement.closest('[data-demo-card]'))) {
-        try { again.focus({ preventScroll: true }); } catch (e) { again.focus(); }
-      }
+      /* Фокус не теряется: кнопка, на которой он был, исчезла, поэтому он переходит на главную кнопку первого экрана */
+      if (document.activeElement && (document.activeElement === document.body || document.activeElement.closest('[data-demo-card]'))) heroCta();
       /* Человек всё прошёл: главная кнопка на пару секунд привлекает внимание */
       root.classList.add('is-done');
       setTimeout(function () { root.classList.remove('is-done'); }, 4200);
@@ -828,11 +833,6 @@
       /* Фокус переходит на следующую карточку, чтобы клавиатуру не «теряло». */
       var nextBtn = queue[0] ? queue[0].querySelector('[data-demo-act]') : null;
       if (nextBtn) { try { nextBtn.focus({ preventScroll: true }); } catch (e) { nextBtn.focus(); } }
-    });
-    if (again) again.addEventListener('click', function () {
-      reset();
-      var first = queue[0] ? queue[0].querySelector('[data-demo-act]') : null;
-      if (first) { try { first.focus({ preventScroll: true }); } catch (e) { first.focus(); } }
     });
     reset();
   }
@@ -1210,14 +1210,12 @@
 
 
   /* Первый экран на телефоне: уведомление Директолога поверх Директа. Выезжает, когда сцена появилась на экране;
-     «Отключить» — строка «Окна — РСЯ» в Директе становится зелёной, «Позже» — уведомление просто уходит. Повтор — кнопкой под телефоном. */
+     «Отключить» — строка «Окна — РСЯ» в Директе становится зелёной, «Позже» — уведомление просто уходит. */
   function initPush() {
     var root = document.querySelector('[data-push]');
     if (!root) return;
-    var again = root.querySelector('[data-push-again]');
     var toast = root.querySelector('[data-push-toast]');
     var row = root.querySelector('.pd-row.is-first .pd-st');
-    var rowText = row ? row.textContent : '';
     var timer = 0;
     function show() { root.classList.add('is-in'); }
     if ('IntersectionObserver' in window) {
@@ -1234,15 +1232,7 @@
         if (row) row.textContent = 'Площадка отключена';
         if (toast) { toast.textContent = '✓ Площадка исключена из показов'; toast.classList.add('is-show'); clearTimeout(timer); timer = setTimeout(function () { toast.classList.remove('is-show'); }, 2600); }
       }
-      if (again) { again.hidden = false; try { again.focus({ preventScroll: true }); } catch (err) {} }
-    });
-    if (again) again.addEventListener('click', function () {
-      root.classList.remove('is-gone', 'is-off');
-      if (row) row.textContent = rowText;
-      if (toast) toast.classList.remove('is-show');
-      again.hidden = true;
-      var first = root.querySelector('[data-push-act]');
-      if (first) { try { first.focus({ preventScroll: true }); } catch (err) {} }
+      heroCta(); /* кнопки уведомления исчезли: фокус на главную кнопку первого экрана */
     });
   }
 

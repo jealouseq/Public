@@ -2,7 +2,7 @@
 Theme Name: Директолог
 Author: Директолог
 Description: Лендинг приложения для контроля рекламы в Яндекс Директе: приложение для Android, которое скачивают с сайта. Скрытые страницы /download и /support, публичная /ios. Работает вместе с плагином «Директолог — ядро».
-Version: 4.9.1
+Version: 4.9.2
 License: GPL-2.0-or-later
 License URI: https://www.gnu.org/licenses/gpl-2.0.html
 Tags: one-column, custom-logo, light, landing-page
@@ -228,7 +228,6 @@ button { font: inherit; color: inherit; }
 .scene .dm-phone, .scene .stage-plain .phone { --w: var(--sw); }
 
 /* Карточка «Утекает без заявок»: оранжевая сумма, пока площадка не заблокирована; потом мятная «Больше не уходит» */
-.dm-again { align-self: center; }
 
 /* Окно рекламного кабинета: три столбца, строки без заявок уже отмечены, внизу сумма */
 
@@ -244,7 +243,6 @@ button { font: inherit; color: inherit; }
     .scene-phone { position: absolute; right: -10px; bottom: 3%; top: auto; margin: 0; height: auto; overflow: visible; }
     .scene .scene-win { position: absolute; z-index: 2; left: 0; top: 50%; width: calc(100% - 16px); transform: translateY(-60%); }
     .scene .scene-win .dr { --dfs: min(12px, calc((100cqw - var(--pw)) / 44)); box-shadow: 0 0 0 1px rgba(0, 0, 0, .07), 0 40px 80px -36px rgba(45, 8, 58, .5); }
-    .scene-again { position: absolute; z-index: 4; left: 0; bottom: 3%; width: calc(100% - var(--pw) - 20px); }
     .scene .dm-phone, .scene .stage-plain .phone { --w: var(--pw); }
     .scene .phone { transform: perspective(1400px) rotateY(calc(var(--px, 0) * 5deg)) rotateX(calc(var(--py, 0) * -3deg)); transition: transform .35s ease-out; }
 }
@@ -1441,7 +1439,6 @@ html.is-qr-open, html.is-qr-open body { overflow: hidden; } /* класс ста
 .hero.is-stopped .dr-t tr.is-first td { background: #effbe6; }
 .hero.is-stopped .dr-t tr.is-first .c-chk { box-shadow: inset 3px 0 0 #2fb344; }
 .hero.is-stopped .dr-t tr.is-first .c-conv { color: #1f1f1f; font-weight: 400; }
-.scene-again { display: flex; justify-content: center; margin-top: 14px; }
 /* Телефон и планшет: окно компактное — только кампании, расход и конверсии */
 @media (max-width: 1023px) {
     .scene-win .dr { --dfs: min(9px, calc(100cqw / 27)); }
@@ -1458,7 +1455,7 @@ html.is-qr-open, html.is-qr-open body { overflow: hidden; } /* класс ста
 /* Первый экран на телефоне (до 1023px): в телефоне открыт Директ, сверху уведомление Директолога (dl_direct_phone, initPush) */
 .scene-m { display: none; }
 @media (max-width: 1023px) {
-    .scene .scene-win, .scene .scene-phone, .scene .scene-again { display: none !important; }
+    .scene .scene-win, .scene .scene-phone { display: none !important; }
     .scene-m { --w: min(320px, 84vw); display: flex; flex-direction: column; align-items: center; width: 100%; }
     .scene-m .phone { --w: min(320px, 84vw); flex: none; }
     .pd-crop { height: calc(var(--w) * 1.36); padding-top: 6px; overflow: hidden; overflow: clip; } /* низ телефона уходит за край панели */
@@ -1504,7 +1501,6 @@ html.is-qr-open, html.is-qr-open body { overflow: hidden; } /* класс ста
 .scene-m.is-gone .pd-push { transform: translateY(-140%); opacity: 0; pointer-events: none; }
 .pd-toast { position: absolute; z-index: 5; left: 50%; top: 3.2em; padding: .55em .95em; border-radius: 99px; background: #fff; color: #0a5c34; font: 600 .85em/1.2 var(--font, "Golos Text"), sans-serif; white-space: nowrap; box-shadow: 0 .8em 1.6em -.6em rgba(0, 0, 0, .35); transform: translate(-50%, -.6em); opacity: 0; transition: opacity .3s, transform .4s; pointer-events: none; }
 .pd-toast.is-show { opacity: 1; transform: translate(-50%, 0); }
-.pd-again { position: relative; z-index: 7; margin-top: 14px; }
 @media (prefers-reduced-motion: no-preference) {
     .js .scene-m:not(.is-in) .pd-push { transform: translateY(-140%); opacity: 0; }
 }

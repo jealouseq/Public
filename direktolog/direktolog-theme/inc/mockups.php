@@ -613,8 +613,7 @@ function dl_direct_phone() {
         . '<p>«Окна — РСЯ»: <em>4&nbsp;120&nbsp;₽</em> и&nbsp;0&nbsp;конверсий за&nbsp;7&nbsp;дней. Почти всё съела площадка pazly&#8209;dlya&#8209;vseh.app</p>'
         . '<div class="pd-acts"><button type="button" class="pd-btn is-ok" data-push-act="ok">Отключить</button><button type="button" class="pd-btn" data-push-act="later">Позже</button></div></div></div>';
     $h .= '<div class="pd-toast" data-push-toast role="status" aria-live="polite"></div>';
-    return '<div class="scene-m" data-push><div class="pd-crop">' . dl_phone( '<div class="pd-scr">' . $h . '</div>', 'pd-phone' ) . '</div>'
-        . '<button type="button" class="btn btn-light btn-md pd-again" data-push-again hidden>' . dl_t( 'demo_again' ) . '</button></div>';
+    return '<div class="scene-m" data-push><div class="pd-crop">' . dl_phone( '<div class="pd-scr">' . $h . '</div>', 'pd-phone' ) . '</div></div>';
 }
 
 /**
@@ -633,7 +632,6 @@ function dl_hero_scene( $demo = true ) {
         <?= dl_direct_phone() // phpcs:ignore ?>
 <?php if ( $demo ) : ?>
         <span class="screen-reader-text" data-dm-count>0</span>
-        <div class="scene-again"><button type="button" class="btn btn-light btn-md dm-again" data-dm-again hidden><?= dl_t( 'demo_again' ) ?></button></div>
 <?php endif; ?>
     </div>
     <?php
