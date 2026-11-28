@@ -494,9 +494,9 @@ function dl_mock_lockphone() {
 /* ---------- Сцены ---------- */
 
 /**
- * Телефон на сцене. $hero = true: первый экран главной. Сетка из трёх колонок: слева и справа по две карточки
- * (фотография и «живая» карточка, которые идут в такт 16-секундной ленте в телефоне: CSS, без скрипта),
- * в центре телефон. Всё лежит в сетке, а не по абсолютным координатам, поэтому карточки ни на что не заходят.
+ * Телефон на сцене. $hero = true: первый экран главной. Три колонки: в центре телефон, по бокам по одной карточке
+ * (фотография и под ней «живой» статус, который идёт в такт 16-секундной ленте в телефоне: CSS, без скрипта).
+ * Всё лежит в сетке, а не по абсолютным координатам, поэтому ничто ни на что не заходит. На телефоне карточки встают парой под телефоном.
  * $hero = false: просто телефон (страница установки).
  */
 function dl_stage( $hero = false ) {
@@ -512,21 +512,25 @@ function dl_stage( $hero = false ) {
     ?>
     <div class="stage stage-hero" data-stage aria-hidden="true">
         <div class="st-side st-left">
-            <figure class="polaroid pol-a"><img src="<?= dl_photo( 'hero-1.jpg' ) ?>" alt="" width="620" height="826" decoding="async" fetchpriority="high"></figure>
-            <div class="float f-leak">
-                <span class="fl-ic"><?= dl_icon( 'ban', 16 ) // phpcs:ignore ?></span>
-                <span class="fl-t"><small><i class="s-a">Уходит без заявок</i><i class="s-b">Остановлено</i></small><b class="fl-n"></b></span>
-            </div>
+            <figure class="polaroid pol-a">
+                <img src="<?= dl_photo( 'hero-1.jpg' ) ?>" alt="" width="620" height="826" decoding="async" fetchpriority="high">
+                <figcaption class="pc-live pc-leak">
+                    <span class="fl-ic"><?= dl_icon( 'ban', 16 ) // phpcs:ignore ?></span>
+                    <span class="fl-t"><small><i class="s-a">Уходит без заявок</i><i class="s-b">Остановлено</i></small><b class="fl-n"></b></span>
+                </figcaption>
+            </figure>
         </div>
         <div class="st-core">
             <?= dl_phone( dl_scr_home() ) // phpcs:ignore ?>
         </div>
         <div class="st-side st-right">
-            <div class="float f-lead">
-                <span class="fd-ic"><?= dl_icon( 'check', 18 ) // phpcs:ignore ?></span>
-                <span class="fd-t"><b>Новая заявка</b><small>«купить окна пвх спб»</small></span>
-            </div>
-            <figure class="polaroid pol-b"><img src="<?= dl_photo( 'hero-2.jpg' ) ?>" alt="" width="620" height="826" decoding="async" fetchpriority="high"></figure>
+            <figure class="polaroid pol-b">
+                <img src="<?= dl_photo( 'hero-2.jpg' ) ?>" alt="" width="620" height="826" decoding="async" fetchpriority="high">
+                <figcaption class="pc-live pc-lead">
+                    <span class="fd-ic"><?= dl_icon( 'check', 18 ) // phpcs:ignore ?></span>
+                    <span class="fd-t"><b>Новая заявка</b><small>«купить окна пвх спб»</small></span>
+                </figcaption>
+            </figure>
         </div>
     </div>
     <?php
