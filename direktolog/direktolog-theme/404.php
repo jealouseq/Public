@@ -13,7 +13,6 @@ get_header();
             <p class="notfound-text"><?= dl_t( 'e404' ) ?></p>
             <ul class="notfound-links">
                 <li><a href="<?= esc_url( home_url( '/' . direktolog_lang() . '/' ) . '#features' ) ?>"><?= dl_t( 'nav_features' ) ?></a></li>
-                <li><a href="<?= esc_url( home_url( '/' . direktolog_lang() . '/' ) . '#how' ) ?>"><?= dl_t( 'nav_how' ) ?></a></li>
                 <li><a href="<?= esc_url( home_url( '/' . direktolog_lang() . '/' ) . '#faq' ) ?>"><?= dl_t( 'nav_faq' ) ?></a></li>
                 <li><a href="<?= esc_url( home_url( '/' . direktolog_lang() . '/ios/' ) ) ?>"><?= dl_t( 'f_ios' ) ?></a></li>
             </ul>

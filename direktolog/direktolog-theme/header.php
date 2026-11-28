@@ -37,9 +37,6 @@ if ( ! defined( 'ABSPATH' ) ) { exit; }
             } elseif ( dl_on( 'show_sec_more' ) ) {
                 $dl_menu[] = array( dl_anchor( 'more' ), dl_t( 'nav_features' ), '' );
             }
-            if ( dl_on( 'show_sec_how' ) && direktolog_has_text( 'nav_how' ) ) {
-                $dl_menu[] = array( dl_anchor( 'how' ), dl_t( 'nav_how' ), '' );
-            }
             if ( dl_on( 'show_sec_faq' ) && dl_faq_items() ) {
                 $dl_menu[] = array( dl_anchor( 'faq' ), dl_t( 'nav_faq' ), '' );
             }

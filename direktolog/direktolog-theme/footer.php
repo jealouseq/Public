@@ -71,7 +71,6 @@ $consent_on   = direktolog_consent_needed();
         $app_links = array();
         if ( ! direktolog_hidden_page() ) {
             if ( dl_on( 'show_sec_features' ) ) { $app_links[] = array( dl_anchor( 'features' ), dl_t( 'nav_features' ) ); }
-            if ( dl_on( 'show_sec_how' ) && direktolog_has_text( 'nav_how' ) ) { $app_links[] = array( dl_anchor( 'how' ), dl_t( 'nav_how' ) ); }
             if ( dl_on( 'show_sec_faq' ) && dl_faq_items() ) { $app_links[] = array( dl_anchor( 'faq' ), dl_t( 'nav_faq' ) ); }
             if ( ! direktolog_is_ios() && dl_on( 'show_ios_link' ) && direktolog_has_text( 'f_ios' ) ) { $app_links[] = array( esc_url( home_url( '/' . direktolog_lang() . '/ios/' ) ), dl_t( 'f_ios' ) ); }
         }

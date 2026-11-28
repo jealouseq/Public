@@ -10,7 +10,7 @@ if ( ! defined( 'ABSPATH' ) ) {
     exit;
 }
 
-define( 'DIREKTOLOG_VERSION', '4.1.0' );
+define( 'DIREKTOLOG_VERSION', '4.2.0' );
 define( 'DIREKTOLOG_DIR', get_template_directory() );
 define( 'DIREKTOLOG_URI', get_template_directory_uri() );
 
@@ -63,7 +63,6 @@ function direktolog_defaults() {
         'app_android' => '',
         'app_updated' => '',
         'app_price'   => '',
-        'video_url'   => '',
     );
 }
 
@@ -274,6 +273,11 @@ function dl_title( $key ) {
     return dl_t( $key );
 }
 
+
+/** URL of a photo in assets/photos (the «Кому подойдёт» cards). */
+function dl_photo( $file ) {
+    return esc_url( DIREKTOLOG_URI . '/assets/photos/' . ltrim( $file, '/' ) . '?v=' . DIREKTOLOG_VERSION );
+}
 
 /** Copy as plain text (for attributes; escape on output). */
 function dl_t_raw( $key ) {

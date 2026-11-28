@@ -3,7 +3,7 @@
  * Лендинг. Одна цель: чтобы человек скачал приложение.
  * Блоки: первый экран (на компьютере две колонки: текст и кнопка слева, справа кабинет с найденными утечками, карточка
  * «Утекает без заявок» и телефон с рабочими кнопками), история возможностей (закреплённый телефон, четыре шага, одна кнопка),
- * 6 дополнительных возможностей, «кому подойдёт», «как это работает», вопросы, финальный блок.
+ * 6 дополнительных возможностей, «кому подойдёт», вопросы, финальный блок.
  */
 if ( ! defined( 'ABSPATH' ) ) { exit; }
 get_header();
@@ -106,13 +106,14 @@ get_header();
         }
     }
     if ( $dl_aud ) : ?>
-    <!-- Кому подойдёт: три короткие сцены из жизни, без картинок -->
+    <!-- Кому подойдёт: три карточки с фотографиями (assets/photos, источники в CREDITS.txt) -->
     <section class="section" id="audience">
         <div class="wrap">
             <h2 class="section-title" data-reveal><?= dl_title( 'aud_title' ) ?></h2>
             <div class="aud-grid">
 <?php foreach ( $dl_aud as $dl_i => $dl_n ) : ?>
                 <article class="aud" data-reveal style="--i:<?= (int) $dl_i ?>">
+                    <img src="<?= dl_photo( 'aud-' . $dl_n . '.jpg' ) ?>" alt="" width="640" height="853" loading="lazy" decoding="async">
                     <div class="aud-body">
                         <h3><?= dl_t( 'aud' . $dl_n . '_t' ) ?></h3>
                         <p><?= dl_t( 'aud' . $dl_n ) ?></p>
@@ -120,37 +121,6 @@ get_header();
                 </article>
 <?php endforeach; ?>
             </div>
-        </div>
-    </section>
-<?php endif; endif; ?>
-
-<?php if ( dl_on( 'show_sec_how' ) ) :
-    $dl_how = array();
-    foreach ( array( 1, 2, 3 ) as $dl_n ) {
-        if ( direktolog_has_text( 'how' . $dl_n . '_t' ) ) {
-            $dl_how[] = $dl_n;
-        }
-    }
-    if ( $dl_how ) : ?>
-    <!-- Как это работает: три шага от установки до решения -->
-    <section class="section" id="how">
-        <div class="wrap">
-            <h2 class="section-title" data-reveal><?= dl_title( 'how_title' ) ?></h2>
-<?php if ( direktolog_option( 'video_url' ) ) : ?>
-            <p class="how-video" data-reveal><a class="btn btn-ghost btn-md" href="<?= dl_u( 'video_url' ) ?>" target="_blank" rel="noopener"><?= dl_icon( 'arrow', 18 ) ?><span><?= dl_t( 'how_video' ) ?></span></a></p>
-<?php endif; ?>
-            <ol class="how">
-<?php foreach ( $dl_how as $dl_i => $dl_n ) : ?>
-                <li class="how-step" data-reveal style="--i:<?= (int) $dl_i ?>">
-                    <div class="how-vis tile-vis" aria-hidden="true"><?php dl_mock_step( $dl_n ); ?></div>
-                    <div class="how-body">
-                        <span class="how-n" aria-hidden="true"><?= (int) ( $dl_i + 1 ) ?></span>
-                        <h3><?= dl_t( 'how' . $dl_n . '_t' ) ?></h3>
-                        <p><?= dl_t( 'how' . $dl_n ) ?></p>
-                    </div>
-                </li>
-<?php endforeach; ?>
-            </ol>
         </div>
     </section>
 <?php endif; endif; ?>
@@ -187,7 +157,7 @@ get_header();
                     </div>
                 </div>
                 <ul class="final-visual" aria-hidden="true">
-                    <li class="toast"><span class="toast-mark"><?= dl_mark( 36 ) // phpcs:ignore ?></span><span><b>Площадка без заявок</b><small>1&nbsp;840&nbsp;₽ за 7&nbsp;дней на puzzle&#8209;games.app</small></span><time>12:41</time></li>
+                    <li class="toast"><span class="toast-mark"><?= dl_mark( 36 ) // phpcs:ignore ?></span><span><b>Площадка без&nbsp;заявок</b><small>1&nbsp;840&nbsp;₽ за 7&nbsp;дней на puzzle&#8209;games.app</small></span><time>12:41</time></li>
                     <li class="toast"><span class="toast-mark"><?= dl_mark( 36 ) // phpcs:ignore ?></span><span><b>Бюджет вернули</b><small>«Окна&nbsp;— Москва»: 6&nbsp;000&nbsp;→ 1&nbsp;500&nbsp;₽</small></span><time>15:09</time></li>
                     <li class="toast"><span class="toast-mark"><?= dl_mark( 36 ) // phpcs:ignore ?></span><span><b>Сайт снова открывается</b><small>Реклама включена</small></span><time>Пн</time></li>
                 </ul>

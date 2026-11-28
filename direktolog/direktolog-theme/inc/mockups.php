@@ -10,7 +10,7 @@
  *   оболочка:  dl_phone() — рамка телефона; dl_ap_status(), dl_ap_bar(), dl_ap_nav() — системные части приложения;
  *   экраны:    dl_scr_home() (лента, играет по кругу на первом экране), dl_scr_audit/queries/undo/guard() (четыре главные
  *              возможности, f1…f4);
- *   карточки:  dl_mock_card('f5'…'f10') — для сетки «А ещё приложение умеет»; dl_mock_step() — шаги «Как это работает»;
+ *   карточки:  dl_mock_card('f5'…'f10') — для сетки «А ещё приложение умеет»;
  *   сцены:     dl_hero_scene(), dl_stage(), dl_story_phone(), dl_demo_phone().
  */
 if ( ! defined( 'ABSPATH' ) ) {
@@ -329,54 +329,6 @@ function dl_screen( $key ) {
         'f4' => 'dl_scr_guard',
     );
     return isset( $map[ $key ] ) ? call_user_func( $map[ $key ] ) : '';
-}
-
-/* ---------- Экран блокировки: «после» в сравнении ---------- */
-
-
-/* ---------- Картинки шагов «Как это работает» ---------- */
-
-/** Картинка шага (1 — вход, 2 — аудит, 3 — решение). */
-function dl_mock_step( $n ) {
-    echo '<div class="mock">';
-    if ( 1 === (int) $n ) {
-        ?>
-        <div class="ap-card tone-info">
-            <div class="ap-card-h"><span class="ap-ic ap-ic-mark"><?= dl_mark( 22 ) // phpcs:ignore ?></span><b>Директолог</b></div>
-            <p class="ap-kv"><span>Окна — Москва</span><b class="ok"><?= dl_icon( 'check', 14 ) // phpcs:ignore ?></b></p>
-            <p class="ap-kv"><span>Кофейня</span><b>&rsaquo;</b></p>
-            <div class="ap-acts"><span class="ap-btn is-ya">Войти через Яндекс</span></div>
-        </div>
-        <?php
-    } elseif ( 2 === (int) $n ) {
-        echo dl_ap_card( // phpcs:ignore
-            array(
-                'icon'  => 'search',
-                'tone'  => 'info',
-                'title' => 'Проверка кабинета',
-                'rows'  => array(
-                    array( 'Кампаний проверено', '6 из 6' ),
-                    array( 'Есть что исправить', '4', true ),
-                    array( 'Начать с', 'площадок' ),
-                ),
-                'extra' => '<span class="ap-track"><i style="--v:100%"></i></span>',
-            )
-        );
-    } else {
-        echo dl_ap_card( // phpcs:ignore
-            array(
-                'icon'    => 'alert',
-                'tone'    => 'warn',
-                'title'   => 'Ставка выросла вдвое',
-                'rows'    => array(
-                    array( 'Кампания', 'Окна — Поиск' ),
-                    array( 'Ставка', '38 → 95&nbsp;₽', true ),
-                ),
-                'actions' => array( array( 'Вернуть 38&nbsp;₽', 'primary' ), array( 'Оставить' ) ),
-            )
-        );
-    }
-    echo '</div>';
 }
 
 /* ---------- Карточки для сетки «А ещё приложение умеет» ---------- */

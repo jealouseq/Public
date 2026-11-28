@@ -98,7 +98,7 @@
      ленту можно прокрутить стрелками с клавиатуры. */
   function initRails() {
     var mq = window.matchMedia ? window.matchMedia('(max-width: 640px)') : { matches: false };
-    document.querySelectorAll('.tiles, .aud-grid, .how').forEach(function (rail) {
+    document.querySelectorAll('.tiles, .aud-grid').forEach(function (rail) {
       var items = Array.prototype.slice.call(rail.children);
       if (items.length < 2) return;
       var sec = rail.closest('section');
@@ -597,19 +597,22 @@
       screens[i].classList.add('is-live');
       Array.prototype.forEach.call(screens[i].querySelectorAll('[data-count]'), countUp);
     }
+    /* Длина шага: вся прокрутка сцены делится на n шагов и «хвост» в 0,4 шага (см. --st в style.css) */
+    var TAIL = 0.4;
     function update() {
       queued = false;
       if (!on) return;
       var m = metrics();
-      var p = m.total > 0 ? clamp(-m.top / m.total, 0, 1) : 0;
-      var f = p * n, idx = Math.min(n - 1, Math.floor(f));
-      root.style.setProperty('--p', p.toFixed(4));
-      segs.forEach(function (sg, k) { sg.style.setProperty('--k', (k < idx ? 1 : (k === idx ? f - idx : 0)).toFixed(3)); });
+      var step = m.total > 0 ? m.total / (n + TAIL) : 1;
+      var pos = clamp(-m.top, 0, m.total);
+      var f = pos / step, idx = Math.min(n - 1, Math.floor(f));
+      segs.forEach(function (sg, k) { sg.style.setProperty('--k', clamp(f - k, 0, 1).toFixed(3)); });
       if (started) setStep(idx);
     }
     function go(i) {
       var m = metrics();
-      var y = window.pageYOffset + m.top + ((i + 0.5) / n) * m.total;
+      var step = m.total / (n + TAIL);
+      var y = window.pageYOffset + m.top + (i + 0.08) * step;
       window.scrollTo({ top: y, behavior: REDUCE ? 'auto' : 'smooth' });
     }
     function queue() { if (!queued) { queued = true; requestAnimationFrame(update); } }

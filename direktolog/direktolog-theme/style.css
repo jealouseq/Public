@@ -2,7 +2,7 @@
 Theme Name: Директолог
 Author: Директолог
 Description: Лендинг приложения для контроля рекламы в Яндекс Директе: приложение для Android, которое скачивают с сайта. Скрытые страницы /download и /support, публичная /ios. Работает вместе с плагином «Директолог — ядро».
-Version: 4.0.0
+Version: 4.2.0
 License: GPL-2.0-or-later
 License URI: https://www.gnu.org/licenses/gpl-2.0.html
 Tags: one-column, custom-logo, light, landing-page
@@ -54,6 +54,7 @@ Text Domain: direktolog
     --glass: #f3f5f7;
     --wrap: 1180px;
     --pane: clamp(8px, 1vw, 14px);
+    --gap: clamp(56px, 7vw, 96px); /* один шаг между всеми блоками главной: панели и обычные разделы идут в одном ритме */
     --r-xl: clamp(26px, 3vw, 40px);
     --r-lg: 28px;
     --grain: none;
@@ -268,21 +269,24 @@ button { font: inherit; color: inherit; }
 .stage::after { content: ""; position: absolute; z-index: 1; left: 50%; bottom: 4px; width: calc(var(--w) * 1.8); height: 50px; transform: translateX(-50%); background: radial-gradient(ellipse at center, rgba(120, 60, 190, .35), transparent 70%); filter: blur(14px); pointer-events: none; }
 .stage-plain { width: var(--w); }
 
-/* Телефон: матовый титан, тонкая рамка, чёрное стекло, «остров». Блик на ребре медленно движется. */
-@property --ang { syntax: "<angle>"; inherits: false; initial-value: 205deg; }
+/* Телефон: рамка из тёмного титана (тонкая, с мягкой фаской), чёрная рамка стекла, «островок» с маленькой камерой.
+   Пропорции как у настоящего телефона: рамка 1,2% ширины, стекло 2%, островок 31% ширины экрана. */
 .phone {
-    --r: calc(var(--w) * .155); --rim: calc(var(--w) * .013); --bez: calc(var(--w) * .013); --pad: calc(var(--rim) + var(--bez));
+    --r: calc(var(--w) * .16); --rim: calc(var(--w) * .012); --bez: calc(var(--w) * .02); --pad: calc(var(--rim) + var(--bez));
     position: relative; z-index: 3; width: var(--w); aspect-ratio: 9 / 19; padding: var(--pad); border-radius: var(--r);
-    background: linear-gradient(152deg, #bebdbb 0%, #61605e 7%, var(--app-1) 20%, #0d0910 46%, #2b2232 66%, #131313 82%, #7e7c7a 94%, #c5c4c1 100%);
-    box-shadow: 0 0 0 1px rgba(8, 8, 8, .95), 0 0 0 2px rgba(255, 255, 255, .06), 0 56px 100px -30px rgba(90, 30, 150, .5), 0 40px 70px -26px rgba(0, 0, 0, .92), inset 0 1px 1px rgba(255, 255, 255, .55), inset 0 -1px 3px rgba(193, 247, 155, .4);
+    background: linear-gradient(135deg, #6f6c68 0%, #3a3836 9%, #242325 28%, #1c1b1d 55%, #2a292b 80%, #57544f 100%);
+    box-shadow: 0 0 0 1px rgba(0, 0, 0, .55), 0 1px 2px rgba(0, 0, 0, .3), 0 24px 48px -18px rgba(45, 8, 58, .42), 0 60px 110px -40px rgba(45, 8, 58, .38), inset 0 0 0 1px rgba(255, 255, 255, .1);
 }
 .stage > .phone { position: absolute; left: 50%; top: 0; transform: translateX(-50%) perspective(1200px) rotateY(calc(var(--px, 0) * 7deg)) rotateX(calc(var(--py, 0) * -4deg)); transition: transform .3s ease-out; }
-.phone::after { content: ""; position: absolute; inset: 0; z-index: 8; border-radius: inherit; padding: max(1px, calc(var(--w) * .006)); pointer-events: none; background: conic-gradient(from var(--ang), rgba(255, 255, 255, .95), rgba(255, 255, 255, .08) 15%, rgba(255, 255, 255, .42) 31%, rgba(255, 255, 255, .05) 47%, rgba(255, 255, 255, .1) 62%, rgba(193, 247, 155, .6) 80%, rgba(255, 255, 255, .95)); -webkit-mask: linear-gradient(#000 0 0) content-box, linear-gradient(#000 0 0); -webkit-mask-composite: xor; mask: linear-gradient(#000 0 0) content-box exclude, linear-gradient(#000 0 0); }
-.phone::before { content: ""; position: absolute; z-index: -1; top: 0; bottom: 0; left: calc(var(--w) * -.011); right: calc(var(--w) * -.011); pointer-events: none; background: linear-gradient(to bottom, transparent 0 14%, #4c505a 14% 19%, transparent 19% 25%, #4c505a 25% 35%, transparent 35% 38.5%, #4c505a 38.5% 48.5%, transparent 48.5%) left / calc(var(--w) * .011) 100% no-repeat, linear-gradient(to bottom, transparent 0 28%, #4c505a 28% 45%, transparent 45%) right / calc(var(--w) * .011) 100% no-repeat; }
-.phone-screen { position: relative; display: flex; flex-direction: column; height: 100%; overflow: hidden; border-radius: calc(var(--r) - var(--pad)); background: #0e0b12; font-size: calc(var(--w) / 26); line-height: 1.35; text-align: left; color: #e8eef6; box-shadow: 0 0 0 var(--bez) #050504, 0 0 0 calc(var(--bez) + 1px) rgba(255, 255, 255, .05); }
-.phone-screen::after { content: ""; position: absolute; inset: 0; z-index: 9; pointer-events: none; border-radius: inherit; background: linear-gradient(calc(118deg + var(--px, 0) * 16deg), rgba(255, 255, 255, .15) 0%, rgba(255, 255, 255, .04) 20%, transparent 36%), linear-gradient(300deg, rgba(255, 255, 255, .05), transparent 26%); box-shadow: inset 0 0 0 1px rgba(255, 255, 255, .06), inset 0 0 24px rgba(0, 0, 0, .35); }
-.phone-notch { position: absolute; z-index: 10; top: calc(var(--w) * .021); left: 50%; width: 27%; height: calc(var(--w) * .074); margin-left: -13.5%; border-radius: 99px; background: #000; box-shadow: inset 0 0 0 1px rgba(255, 255, 255, .05); }
-.phone-notch::after { content: ""; position: absolute; right: 12%; top: 50%; width: 26%; aspect-ratio: 1; transform: translateY(-50%); border-radius: 50%; background: radial-gradient(circle at 34% 32%, #6d6a61 0 14%, #1b1d21 46%, #070707 74%); box-shadow: 0 0 0 1px rgba(131, 128, 119, .28); }
+/* Фаска по краю рамки: светлая сверху-слева, где на металл падает свет, почти невидимая снизу */
+.phone::after { content: ""; position: absolute; inset: 0; z-index: 8; border-radius: inherit; padding: max(1px, calc(var(--w) * .004)); pointer-events: none; background: linear-gradient(150deg, rgba(255, 255, 255, .55), rgba(255, 255, 255, .08) 22%, rgba(255, 255, 255, .02) 60%, rgba(255, 255, 255, .22)); -webkit-mask: linear-gradient(#000 0 0) content-box, linear-gradient(#000 0 0); -webkit-mask-composite: xor; mask: linear-gradient(#000 0 0) content-box exclude, linear-gradient(#000 0 0); }
+/* Кнопки на рёбрах: того же металла, что и рамка */
+.phone::before { content: ""; position: absolute; z-index: -1; top: 0; bottom: 0; left: calc(var(--w) * -.009); right: calc(var(--w) * -.009); pointer-events: none; background: linear-gradient(to bottom, transparent 0 15%, #3b3a3c 15% 18.5%, transparent 18.5% 24%, #3b3a3c 24% 32%, transparent 32% 34.5%, #3b3a3c 34.5% 42.5%, transparent 42.5%) left / calc(var(--w) * .012) 100% no-repeat, linear-gradient(to bottom, transparent 0 27%, #3b3a3c 27% 39%, transparent 39%) right / calc(var(--w) * .012) 100% no-repeat; border-radius: calc(var(--w) * .006); }
+.phone-screen { position: relative; display: flex; flex-direction: column; height: 100%; overflow: hidden; border-radius: calc(var(--r) - var(--pad)); background: #0e0b12; font-size: calc(var(--w) / 26); line-height: 1.35; text-align: left; color: #e8eef6; box-shadow: 0 0 0 var(--bez) #020202; }
+/* Стекло: едва заметный отблеск по диагонали */
+.phone-screen::after { content: ""; position: absolute; inset: 0; z-index: 9; pointer-events: none; border-radius: inherit; background: linear-gradient(calc(122deg + var(--px, 0) * 14deg), rgba(255, 255, 255, .07) 0%, rgba(255, 255, 255, .02) 24%, transparent 40%); }
+.phone-notch { position: absolute; z-index: 10; top: calc(var(--w) * .024); left: 50%; width: 31%; height: calc(var(--w) * .078); margin-left: -15.5%; border-radius: 99px; background: #000; }
+.phone-notch::after { content: ""; position: absolute; right: 9%; top: 50%; width: 12.5%; aspect-ratio: 1; transform: translateY(-50%); border-radius: 50%; background: radial-gradient(circle at 38% 36%, #3a4a6a 0 10%, #121826 34%, #050608 62%); box-shadow: 0 0 0 1px rgba(255, 255, 255, .04); }
 .ap-gesture { position: absolute; z-index: 10; left: 50%; bottom: .6em; width: 34%; height: .3em; margin-left: -17%; border-radius: 9px; background: rgba(255, 255, 255, .72); }
 
 @media (prefers-reduced-motion: no-preference) {
@@ -293,10 +297,11 @@ button { font: inherit; color: inherit; }
 /* ==========================================================================
    Интерфейс приложения (тёмный, в духе Material). Размеры в em от ширины телефона: всё масштабируется целиком.
    ========================================================================== */
-.ap-status { position: relative; z-index: 3; display: flex; flex: none; align-items: center; justify-content: space-between; height: calc(var(--w) * .125); padding: 0 1.75em; font-size: .94em; font-weight: 600; letter-spacing: -.01em; color: #fff; }
-.ap-sys { display: inline-flex; align-items: center; gap: .4em; }
-.ap-sys svg { display: block; height: .78em; width: auto; }
-.ap-sys .sy-bat { height: .86em; }
+.ap-status { position: relative; z-index: 3; display: grid; flex: none; grid-template-columns: 1fr 33% 1fr; align-items: center; height: calc(var(--w) * .126); padding: 0 .6em; font-size: 1.04em; font-weight: 600; letter-spacing: -.01em; line-height: 1; color: #fff; font-variant-numeric: tabular-nums; }
+.ap-time { grid-column: 1; justify-self: center; }
+.ap-sys { grid-column: 3; justify-self: center; display: inline-flex; align-items: center; gap: .32em; }
+.ap-sys svg { display: block; height: .72em; width: auto; }
+.ap-sys .sy-bat { height: .8em; }
 .ap-bar { display: flex; flex: none; align-items: center; gap: .75em; padding: .25em 1em .7em; }
 .ap-bar > b { font-size: 1.2em; font-weight: 700; letter-spacing: -.02em; color: #fff; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
 .ap-bar .ap-logo { width: 2.2em; height: 2.2em; border-radius: .66em; box-shadow: none; }
@@ -562,7 +567,7 @@ button { font: inherit; color: inherit; }
    Секции: белая страница, крупный заголовок по центру
    ========================================================================== */
 .story-sec::before, .story-sec::after, .final::before, .final::after { display: none; }
-.section { isolation: isolate; position: relative; padding: clamp(64px, 8vw, 112px) 0 0; overflow-x: clip; }
+.section { isolation: isolate; position: relative; padding: var(--gap) 0 0; overflow-x: clip; }
 .section-title { margin-bottom: clamp(32px, 5vw, 60px); text-align: center; font-size: clamp(1.9rem, 4.4vw, 3.4rem); font-weight: 700; line-height: 1.05; letter-spacing: -.035em; text-wrap: balance; }
 
 .sec-cta { display: flex; justify-content: center; margin-top: clamp(32px, 5vw, 52px); }
@@ -613,7 +618,15 @@ button { font: inherit; color: inherit; }
 .story-sec:not(.is-ready) .story-stage { min-height: 0; padding-block: 0; }
 
 /* Включается скриптом (класс is-ready): сцена закрепляется, шаги и экраны меняются по мере прокрутки */
-.story-sec.is-ready .story { height: calc(100vh + var(--n) * 54vh); height: calc(100svh + var(--n) * 54svh); }
+/* Скорость истории: на каждый шаг --st прокрутки (на компьютере 80% высоты окна, на телефоне 75%), плюс 0,4 шага в конце,
+   чтобы последний шаг успел проиграться до того, как сцена уедет. Экран в телефоне за это время успевает показать всё действие. */
+.story-sec { --st: 80vh; }
+.story-sec.is-ready .story { height: calc(100vh + (var(--n) + .4) * var(--st)); }
+@supports (height: 1svh) {
+    .story-sec { --st: 80svh; }
+    .story-sec.is-ready .story { height: calc(100svh + (var(--n) + .4) * var(--st)); }
+}
+@media (max-width: 980px) { .story-sec { --st: 75vh; } @supports (height: 1svh) { .story-sec { --st: 75svh; } } }
 .story-sec.is-ready .story-stage { position: sticky; top: 0; height: 100vh; height: 100svh; }
 .story-sec.is-ready .st-segs { display: flex; }
 .story-sec.is-ready .st-slide > * { opacity: 0; transition: opacity .45s ease; }
@@ -652,23 +665,10 @@ button { font: inherit; color: inherit; }
 .tile-body p { font-size: 16px; line-height: 1.5; color: var(--body); }
 
 /* Как это работает: три шага */
-.how { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 16px; margin: 0; padding: 0; list-style: none; }
-.how-step { position: relative; display: flex; flex-direction: column; min-width: 0; padding: 10px; border-radius: var(--r-lg); background: var(--surface); }
-.how-step:nth-child(2) { background: var(--lilac); }
-.how-step:nth-child(3) { background: var(--mint-soft); }
-.how-step .how-vis { --tg: 255, 90, 31; height: 220px; }
-.how-step:nth-child(2) .how-vis { --tg: 251, 191, 36; }
-.how-step:nth-child(3) .how-vis { --tg: 52, 211, 153; }
-.how-body { flex: 1; padding: 20px 18px 18px; }
-.how-n { display: grid; place-items: center; width: 34px; height: 34px; margin-bottom: 14px; border-radius: 50%; background: var(--plum); color: #fff; font-size: 15px; font-weight: 700; font-variant-numeric: tabular-nums; }
-.how-body h3 { margin-bottom: 8px; font-size: 22px; font-weight: 700; letter-spacing: -.03em; line-height: 1.2; }
-.how-body p { font-size: 16px; line-height: 1.5; color: var(--body); }
 
 /* Для кого приложение: фотографии */
 .aud-grid { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 16px; }
 
-.ap-btn.is-ya { display: flex; align-items: center; justify-content: center; gap: .55em; background: #fff; color: #111; }
-.ap-btn.is-ya i { display: grid; place-items: center; width: 1.55em; height: 1.55em; border-radius: 50%; background: #fc3f1d; color: #fff; font-style: normal; font-size: .9em; font-weight: 800; }
 .ap-kv b.ok { color: var(--ok); }
 .dm-phone { --w: clamp(256px, 24vw, 306px); }
 .dm-area { padding: 0 .9em; }
@@ -1171,10 +1171,8 @@ body:has(.qr-dialog[open]) { overflow: hidden; }
     .footer-col a { padding: 11px 0; }
     .section { padding-top: 56px; }
     .section-title { margin-bottom: 28px; }
-    .tiles, .aud-grid, .how { display: flex; gap: 12px; margin-inline: -20px; padding: 4px 20px 18px; overflow-x: auto; overscroll-behavior-x: contain; scroll-snap-type: x mandatory; scroll-padding-inline: 20px; scrollbar-width: none; }
-    .tiles::-webkit-scrollbar, .aud-grid::-webkit-scrollbar, .how::-webkit-scrollbar { display: none; }
-    .how > .how-step { flex: 0 0 78%; max-width: 320px; scroll-snap-align: start; }
-    .how-step::after { display: none !important; }
+    .tiles, .aud-grid { display: flex; gap: 12px; margin-inline: -20px; padding: 4px 20px 18px; overflow-x: auto; overscroll-behavior-x: contain; scroll-snap-type: x mandatory; scroll-padding-inline: 20px; scrollbar-width: none; }
+    .tiles::-webkit-scrollbar, .aud-grid::-webkit-scrollbar { display: none; }
     .tiles > .tile { flex: 0 0 78%; max-width: 320px; scroll-snap-align: start; }
     .aud-grid > .aud { flex: 0 0 72%; max-width: 300px; scroll-snap-align: start; }
     .js .tiles [data-reveal], .js .aud-grid [data-reveal] { opacity: 1; transform: none; transition: none; }
@@ -1233,7 +1231,7 @@ body:has(.qr-dialog[open]) { overflow: hidden; }
    Светлая тема: поправки для блоков, которые написаны под тёмный фон (подвал, окна, внутренние страницы)
    ========================================================================== */
 /* История «Возможности» живёт на лиловой панели */
-.story-sec { margin-inline: var(--pane); margin-top: clamp(56px, 7vw, 96px); border-radius: var(--r-xl); background: var(--lilac); }
+.story-sec { margin-inline: var(--pane); margin-top: var(--gap); border-radius: var(--r-xl); background: var(--lilac); }
 .story-stage { padding-top: 24px; }
 .st-slide h3 { font-weight: 700; letter-spacing: -.035em; }
 
@@ -1249,7 +1247,7 @@ body:has(.qr-dialog[open]) { overflow: hidden; }
 .qr-dialog::backdrop { background: rgba(20, 6, 28, .6); }
 
 /* Подвал: серая скруглённая панель */
-.site-footer { margin: clamp(56px, 7vw, 96px) var(--pane) var(--pane); padding: clamp(40px, 5vw, 64px) 0 32px; border-radius: var(--r-xl); background: var(--surface); }
+.site-footer { margin: var(--gap) var(--pane) var(--pane); padding: clamp(40px, 5vw, 64px) 0 32px; border-radius: var(--r-xl); background: var(--surface); }
 .site-footer::before { display: none; }
 .footer-about, .footer-social, .footer-col .footer-title { color: var(--muted); }
 .footer-col ul { color: var(--body); }
@@ -1312,12 +1310,9 @@ body:has(.qr-dialog[open]) { overflow: hidden; }
 .tiles > .tile:nth-child(4) .tile-vis { --stage: var(--p-mint); }
 .tiles > .tile:nth-child(5) .tile-vis { --stage: var(--p-cream); }
 .tiles > .tile:nth-child(6) .tile-vis { --stage: var(--p-violet); }
-.how-step:nth-child(1) .how-vis { --stage: var(--p-pink); }
-.how-step:nth-child(2) .how-vis { --stage: var(--p-sky); }
-.how-step:nth-child(3) .how-vis { --stage: var(--p-mint); }
 .tiles > .tile:nth-child(1) .tile-vis, .tiles > .tile:nth-child(4) .tile-vis { flex-basis: 52%; }
 .tile-body { padding: 22px 20px 20px; }
-.tile h3, .how-body h3, .aud h3 { font-weight: 700; }
+.tile h3, .aud h3 { font-weight: 700; }
 @media (min-width: 861px) { .tile-vis { height: 268px; padding: 22px 20px; font-size: 14.5px; } }
 
 /* ==========================================================================
@@ -1325,12 +1320,14 @@ body:has(.qr-dialog[open]) { overflow: hidden; }
    ========================================================================== */
 
 /* Кому подойдёт: три цветные карточки со сценой из жизни, без картинок */
+/* «Кому подойдёт»: фотография на всю карточку, текст белым поверх затемнения снизу */
 .aud-grid { align-items: stretch; }
-.aud { display: flex; flex-direction: column; gap: 12px; min-width: 0; padding: clamp(24px, 2.6vw, 32px); border-radius: var(--r-lg); background: var(--lilac); }
-.aud:nth-child(2) { background: var(--sky-soft); }
-.aud:nth-child(3) { background: var(--mint-soft); }
-.aud h3 { font-size: 22px; font-weight: 700; letter-spacing: -.03em; line-height: 1.2; color: var(--text); }
-.aud p { font-size: 17px; line-height: 1.55; color: var(--body); }
+.aud { position: relative; isolation: isolate; display: flex; flex-direction: column; justify-content: flex-end; min-width: 0; aspect-ratio: 3 / 4; overflow: hidden; border-radius: var(--r-lg); background: #2a1d33; }
+.aud img { position: absolute; inset: 0; z-index: -2; width: 100%; height: 100%; object-fit: cover; }
+.aud::after { content: ""; position: absolute; inset: 0; z-index: -1; background: linear-gradient(180deg, rgba(20, 6, 28, 0) 30%, rgba(20, 6, 28, .55) 55%, rgba(20, 6, 28, .9) 100%); }
+.aud-body { padding: clamp(20px, 2.4vw, 28px); }
+.aud h3 { margin-bottom: 8px; font-size: 22px; font-weight: 700; letter-spacing: -.03em; line-height: 1.2; color: #fff; }
+.aud p { font-size: 16px; line-height: 1.5; color: rgba(255, 255, 255, .88); }
 
 /* Финал: три уведомления приложения столбиком (без поворота, без предметов) */
 .final-visual { display: flex; flex-direction: column; gap: 12px; margin: 0; padding: clamp(18px, 2.6vw, 30px); list-style: none; border-radius: var(--r-lg); background: rgba(255, 255, 255, .38); }
@@ -1392,11 +1389,11 @@ body:has(.qr-dialog[open]) { overflow: hidden; }
     .rail-dots i { width: 6px; height: 6px; border-radius: 50%; background: rgba(45, 8, 58, .18); transition: width .3s var(--ease), background-color .3s; }
     .rail-dots i.is-on { width: 18px; border-radius: 3px; background: var(--plum); }
 }
-.how-video { display: flex; justify-content: center; margin: calc(clamp(32px, 5vw, 60px) * -.5) 0 clamp(24px, 3vw, 36px); }
 .final-note { margin-top: 14px !important; font-size: 15px !important; color: rgba(3, 61, 35, .75); }
-/* История на телефоне: низ телефона не прячется под нижней кнопкой */
+/* История на телефоне: телефон доходит до низа сцены и растворяется под нижней кнопкой. Так после истории
+   панель заканчивается сразу под телефоном, без пустой полосы. */
 @media (max-width: 640px) {
-    .story-sec.is-ready .story-stage { padding-bottom: calc(84px + env(safe-area-inset-bottom, 0px)); }
+    .story-vis { -webkit-mask-image: linear-gradient(180deg, #000 62%, transparent 92%); mask-image: linear-gradient(180deg, #000 62%, transparent 92%); }
 }
 
 .m-menu:not([open]) .m-menu-list { display: none; }
@@ -1407,20 +1404,23 @@ body:has(.qr-dialog[open]) { overflow: hidden; }
 .hero.is-stopped .dm-per { color: rgba(3, 61, 35, .7); }
 @media (max-width: 1100px) { .tile h3 { font-size: 20px; } }
 @media (max-width: 640px) {
-    .aud { padding: 22px 20px; }
-    .aud h3, .tile h3, .how-body h3 { font-size: 19px; }
+    .aud-body { padding: 20px 18px; }
+    .aud p { font-size: 15px; }
+    .aud h3, .tile h3 { font-size: 19px; }
     .toast time { display: none; }
 }
-/* Планшет: «Кому подойдёт» списком (в три узкие колонки заголовки рвались) */
+/* Планшет: в три узкие колонки текст закрывал фото, поэтому карточки выше и шрифт чуть меньше */
 @media (min-width: 641px) and (max-width: 1023px) {
-    .aud-grid { grid-template-columns: 1fr; gap: 12px; }
-    .aud { flex-direction: row; align-items: baseline; gap: 24px; }
-    .aud h3 { flex: 0 0 12.5rem; }
+    .aud-grid { gap: 12px; }
+    .aud { aspect-ratio: 3 / 4.6; }
+    .aud-body { padding: 18px 16px; }
+    .aud h3 { font-size: 18px; }
+    .aud p { font-size: 14.5px; }
 }
 @media (max-width: 400px) {
     .tile-body { padding: 18px 12px 16px; }
-    .aud h3, .tile h3, .how-body h3 { font-size: 18px; }
+    .aud h3, .tile h3 { font-size: 18px; }
 }
 
-@media (max-width: 360px) { .aud-grid > .aud, .tiles > .tile, .how > .how-step { flex-basis: 86%; } }
+@media (max-width: 360px) { .aud-grid > .aud, .tiles > .tile { flex-basis: 86%; } }
 @media (max-width: 980px) { .story-vis .ap-nav, .story-vis .ap-gesture { visibility: hidden; } }
