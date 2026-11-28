@@ -150,7 +150,7 @@ $sp_msg  = function ( $field, $key ) use ( $sp_err ) { return isset( $sp_err[ $f
                         </label>
 
                         <label class="sp-consent<?= $sp_cls( 'consent' ) ?>" for="sp_consent">
-                            <input id="sp_consent" name="sp_consent" type="checkbox" value="1" required<?= $sp_val['consent'] ? ' checked' : '' ?>>
+                            <input id="sp_consent" name="sp_consent" type="checkbox" value="1" required<?= $sp_val['consent'] ? ' checked' : '' ?><?= $sp_inv( 'consent' ) ?>>
                             <span><?= dl_t( 'sp_consent' ) ?><?php if ( $sp_privacy ) : ?> <a href="<?= esc_url( $sp_privacy ) ?>" target="_blank" rel="noopener"><?= dl_t( 'privacy' ) ?></a><?php endif; ?>
                             <?= $sp_msg( 'consent', 'sp_err_consent' ) ?></span>
                         </label>

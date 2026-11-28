@@ -40,13 +40,14 @@ function direktolog_ios_handle() {
         return;
     }
 
-    $email   = isset( $_POST['ios_email'] ) && is_string( $_POST['ios_email'] ) ? sanitize_email( wp_unslash( $_POST['ios_email'] ) ) : ''; // phpcs:ignore WordPress.Security.NonceVerification
+    $typed   = isset( $_POST['ios_email'] ) && is_string( $_POST['ios_email'] ) ? substr( sanitize_text_field( wp_unslash( $_POST['ios_email'] ) ), 0, 120 ) : ''; // phpcs:ignore WordPress.Security.NonceVerification
+    $email   = sanitize_email( $typed );
     $consent = ! empty( $_POST['ios_consent'] ); // phpcs:ignore WordPress.Security.NonceVerification
 
     $nonce = is_string( $_POST['direktolog_ios_nonce'] ) ? sanitize_text_field( wp_unslash( $_POST['direktolog_ios_nonce'] ) ) : ''; // phpcs:ignore WordPress.Security.NonceVerification
     if ( ! wp_verify_nonce( $nonce, 'direktolog_ios' ) ) {
         /* A tab left open overnight: what the visitor typed comes back, only the page needs a new send. */
-        direktolog_ios_state( array( 'status' => 'expired', 'errors' => array(), 'email' => $email, 'consent' => $consent ) );
+        direktolog_ios_state( array( 'status' => 'expired', 'errors' => array(), 'email' => $typed, 'consent' => $consent ) );
         return;
     }
 
@@ -70,7 +71,8 @@ function direktolog_ios_handle() {
         $errors['consent'] = true;
     }
     if ( $errors ) {
-        direktolog_ios_state( array( 'status' => 'invalid', 'errors' => $errors, 'email' => $email, 'consent' => $consent ) );
+        /* В поле возвращается то, что человек ввёл (а не пустая строка): опечатку проще поправить, чем набрать адрес заново */
+        direktolog_ios_state( array( 'status' => 'invalid', 'errors' => $errors, 'email' => $typed, 'consent' => $consent ) );
         return;
     }
 
@@ -80,7 +82,7 @@ function direktolog_ios_handle() {
     $attempts = direktolog_rate_count( $tkey );
     $total    = direktolog_rate_count( 'direktolog_ios_all' );
     if ( $attempts >= 5 || $total >= 200 ) {
-        direktolog_ios_state( array( 'status' => 'rate', 'errors' => array(), 'email' => $email, 'consent' => $consent ) );
+        direktolog_ios_state( array( 'status' => 'rate', 'errors' => array(), 'email' => $typed, 'consent' => $consent ) );
         return;
     }
 
@@ -96,7 +98,7 @@ function direktolog_ios_handle() {
     $to      = direktolog_support_recipient();
     $sent    = $to ? wp_mail( $to, $subject, implode( "\n", $lines ), $headers ) : false;
     if ( ! $sent ) {
-        direktolog_ios_state( array( 'status' => 'fail', 'errors' => array(), 'email' => $email, 'consent' => $consent ) );
+        direktolog_ios_state( array( 'status' => 'fail', 'errors' => array(), 'email' => $typed, 'consent' => $consent ) );
         return;
     }
     direktolog_rate_hit( $tkey );

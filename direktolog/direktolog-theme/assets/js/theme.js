@@ -245,6 +245,15 @@
   /* Cookie consent: the trackers are started in the browser after "yes" (no reload, so a form page is never re-sent).
      The footer link lets people change their mind. */
   function initConsent() {
+    /* Вернуться на место, где человек нажал «Отклонить» (страницу пришлось перезагрузить, чтобы выгрузить счётчики) */
+    try {
+      var y = window.sessionStorage.getItem('direktolog_y');
+      if (y !== null) {
+        window.sessionStorage.removeItem('direktolog_y');
+        var back = function () { window.scrollTo(0, parseInt(y, 10) || 0); };
+        if (document.readyState === 'complete') back(); else window.addEventListener('load', back, { once: true });
+      }
+    } catch (e) {}
     var banner = document.querySelector('[data-consent]');
     if (!banner) return;
     var accept = banner.querySelector('[data-consent-accept]');
@@ -262,7 +271,10 @@
       banner.hidden = true;
       dropTrackerCookies();
       /* unload trackers that were already running; a GET of the same address, never a re-sent form */
-      if (wasYes) window.location.replace(window.location.pathname + window.location.search);
+      if (wasYes) {
+        try { window.sessionStorage.setItem('direktolog_y', String(Math.round(window.scrollY || 0))); } catch (e) {} /* после перезагрузки вернёмся на то же место */
+        window.location.replace(window.location.pathname + window.location.search);
+      }
     });
     document.querySelectorAll('[data-consent-open]').forEach(function (btn) {
       btn.addEventListener('click', function () { banner.hidden = false; });
@@ -368,7 +380,15 @@
     /* The page came back with an error: move focus to the message so screen readers read it
        (a message that is already on the page at load is not announced by itself). The keyboard does not pop up. */
     var alertBox = form.querySelector('.sp-alert');
-    if (alertBox) { try { alertBox.focus({ preventScroll: true }); } catch (e) { alertBox.focus(); } }
+    if (alertBox) {
+      /* Фокус ставится после загрузки: переход по якорю #form / #notify при загрузке иначе сбрасывает его на страницу.
+         При ошибке в поле фокус сразу в первом таком поле (сообщение у поля читается вместе с ним), иначе на общем сообщении. */
+      var target = form.querySelector('[aria-invalid="true"]') || alertBox;
+      var focusIt = function () { try { target.focus({ preventScroll: true }); } catch (e) { target.focus(); } };
+      focusIt();
+      if (document.readyState === 'complete') setTimeout(focusIt, 60);
+      else window.addEventListener('load', function () { setTimeout(focusIt, 60); });
+    }
     var device = form.querySelector('[data-fill="device"]');
     var android = form.querySelector('[data-fill="android"]');
     /* A red "fill this in" message disappears as soon as the field has a value (typed or filled in automatically). */
@@ -916,7 +936,7 @@
   /* Активный пункт меню: подсвечиваем раздел, который сейчас на экране (лиловая «таблетка», как в меню Яндекс Пэй) */
   function initSpy() {
     if (!('IntersectionObserver' in window)) return;
-    var links = [].slice.call(document.querySelectorAll('.nav a[href*="#"]'));
+    var links = [].slice.call(document.querySelectorAll('.nav a[href*="#"], .m-menu-list a[href*="#"]')); /* и меню на телефоне */
     var map = [];
     links.forEach(function (a) {
       var id = (a.hash || '').slice(1), el = id && document.getElementById(id);
