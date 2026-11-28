@@ -18,7 +18,7 @@
  * Состав:
  *   оболочка:  dl_phone(), dl_ap_status(), dl_ap_bar(), dl_ap_nav();
  *   лента:     dl_scr_home() (страница установки), dl_demo_phone() (первый экран, кнопки работают);
- *   запуск:    dl_launch_phone() (блок «Запуск с нуля» сразу после первого экрана);
+ *   бизнес:    dl_roi_phone() и dl_launch_phone() (блок «Для своего бизнеса» сразу после первого экрана: две вкладки);
  *   история:   dl_scr_audit(), dl_scr_queries(), dl_scr_bots(), dl_scr_undo(), dl_scr_guard();
  *   плитки:    dl_mock_card( 'f5' | 'f12' | 'f13' | 'f15' | 'f14' | 'f9' );
  *   сцены:     dl_hero_scene(), dl_stage(), dl_story_phone().
@@ -377,6 +377,54 @@ function dl_scr_launch() {
     </div>
     <?php
     return ob_get_clean();
+}
+
+/**
+ * Окупаемость: сколько принесла реклама за месяц и какая кампания в минусе. Действие: «Урезать бюджет вдвое» у убыточной кампании.
+ */
+function dl_scr_roi() {
+    ob_start();
+    ?>
+    <div class="sc-screen roi">
+        <?= dl_ap_bar( 'Окупаемость', '<span class="ap-badge is-soft">Ноябрь</span>' ) // phpcs:ignore ?>
+        <div class="roi-hero rv" style="--d:.1s">
+            <span class="roi-l">Реклама принесла</span>
+            <b class="roi-n"><?= dl_n( 412000, '&nbsp;₽' ) // phpcs:ignore ?></b>
+            <span class="roi-c">потратили 48&nbsp;200&nbsp;₽ · 37 продаж из 131 заявки</span>
+        </div>
+        <div class="roi-chart rv" style="--d:.35s">
+            <div class="roi-ws"><span class="roi-w"><span class="roi-bars"><i class="is-sp" style="--h:8%;--k:0"></i><i class="is-rv" style="--h:63%;--k:1"></i></span><small>1–7</small></span><span class="roi-w"><span class="roi-bars"><i class="is-sp" style="--h:9%;--k:2"></i><i class="is-rv" style="--h:74%;--k:3"></i></span><small>8–14</small></span><span class="roi-w"><span class="roi-bars"><i class="is-sp" style="--h:10%;--k:4"></i><i class="is-rv" style="--h:80%;--k:5"></i></span><small>15–21</small></span><span class="roi-w"><span class="roi-bars"><i class="is-sp" style="--h:10%;--k:6"></i><i class="is-rv" style="--h:100%;--k:7"></i></span><small>22–30</small></span></div>
+            <span class="roi-leg"><i class="is-sp"></i>расход<i class="is-rv"></i>выручка</span>
+        </div>
+        <div class="ap-sec rv" style="--d:.5s">По кампаниям</div>
+        <div class="ap-list roi-list">
+            <?= dl_ap_row( 'search', 'ok', 'Окна — Поиск', 'потратили 26&nbsp;100&nbsp;₽', '<b class="is-ok">+298&nbsp;000&nbsp;₽</b>', ' class="rv" style="--d:.65s"' ) // phpcs:ignore ?>
+            <?= dl_ap_row( 'target', 'ok', 'Окна — Москва', 'потратили 12&nbsp;300&nbsp;₽', '<b class="is-ok">+102&nbsp;000&nbsp;₽</b>', ' class="rv" style="--d:.8s"' ) // phpcs:ignore ?>
+            <?= dl_ap_row( 'layers', 'bad', 'Окна — РСЯ', 'потратили 9&nbsp;800&nbsp;₽', '<b class="is-bad">−6&nbsp;300&nbsp;₽</b>', ' class="rv roi-minus" style="--d:.95s"' ) // phpcs:ignore ?>
+        </div>
+        <div class="ap-card roi-act rv" style="--d:1.7s">
+            <div class="swap" style="--t:3.5s">
+                <div class="s-a">
+                    <div class="ap-card-h"><?= dl_ap_ic( 'trend', 'bad' ) // phpcs:ignore ?><b>«Окна — РСЯ» в минусе</b></div>
+                    <p class="ap-cap">Продаж на 3&nbsp;500&nbsp;₽ при расходе 9&nbsp;800&nbsp;₽</p>
+                    <div class="ap-acts"><?= dl_ap_btn( 'Урезать бюджет вдвое', 'primary', '', 'press" style="--t:3.1s' ) . dl_ap_btn( 'Позже' ) // phpcs:ignore ?></div>
+                </div>
+                <div class="s-b">
+                    <div class="ap-card-h"><?= dl_ap_ic( 'check', 'ok' ) // phpcs:ignore ?><b>Бюджет урезан</b></div>
+                    <p class="ap-cap">«Окна — РСЯ»: 4&nbsp;900&nbsp;₽ в месяц вместо 9&nbsp;800&nbsp;₽</p>
+                    <div class="ap-acts"><?= dl_ap_btn( 'Вернуть как было' ) // phpcs:ignore ?></div>
+                </div>
+            </div>
+        </div>
+    </div>
+    <?php
+    return ob_get_clean();
+}
+
+/** Телефон блока «Окупаемость» (вкладка «Реклама уже идёт»). */
+function dl_roi_phone() {
+    $inner = dl_ap_status() . '<div class="ap-body">' . dl_scr_roi() . '</div>' . dl_ap_nav( 3 );
+    return '<div class="lw-phone" data-live aria-hidden="true">' . dl_phone( $inner ) . '</div>';
 }
 
 /** Телефон блока «Запуск с нуля»: экран играет один раз, когда блок появляется на экране (initLive по data-live). */

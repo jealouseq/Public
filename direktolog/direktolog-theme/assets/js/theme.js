@@ -538,6 +538,46 @@
     requestAnimationFrame(frame);
   }
 
+  /* «Для своего бизнеса»: переключатель «Реклама уже идёт» / «Ещё не запускали» (вкладки по правилам WAI-ARIA: стрелки, Home, End).
+     При смене вкладки телефон в ней проигрывает свой экран заново. Без скрипта обе вкладки идут друг под другом. */
+  function initBizTabs() {
+    var root = document.querySelector('[data-biz]');
+    if (!root) return;
+    var tabs = Array.prototype.slice.call(root.querySelectorAll('[role="tab"]'));
+    var panels = Array.prototype.slice.call(root.querySelectorAll('[role="tabpanel"]'));
+    if (tabs.length < 2 || tabs.length !== panels.length) return;
+    root.classList.add('is-tabs');
+    function show(i, focus) {
+      tabs.forEach(function (t, k) {
+        t.setAttribute('aria-selected', k === i ? 'true' : 'false');
+        t.tabIndex = k === i ? 0 : -1;
+      });
+      panels.forEach(function (p, k) { p.hidden = k !== i; });
+      var live = panels[i].querySelector('[data-live]');
+      if (live && live.classList.contains('is-live')) {
+        live.classList.remove('is-live');
+        void live.offsetWidth;
+        live.classList.add('is-live');
+        Array.prototype.forEach.call(live.querySelectorAll('[data-count]'), countUp);
+      }
+      if (focus) tabs[i].focus();
+    }
+    tabs.forEach(function (t, k) {
+      t.addEventListener('click', function () { if (t.getAttribute('aria-selected') !== 'true') show(k); });
+      t.addEventListener('keydown', function (e) {
+        var n = tabs.length, j = -1;
+        if (e.key === 'ArrowRight') j = (k + 1) % n;
+        else if (e.key === 'ArrowLeft') j = (k - 1 + n) % n;
+        else if (e.key === 'Home') j = 0;
+        else if (e.key === 'End') j = n - 1;
+        if (j < 0) return;
+        e.preventDefault();
+        show(j, true);
+      });
+    });
+    show(0);
+  }
+
   /* Экраны с графиками и числами «оживают», когда попадают в окно (стили: .is-live в style.css). */
   function initLive() {
     var targets = Array.prototype.slice.call(document.querySelectorAll('.mock, [data-live]'));
@@ -1068,7 +1108,7 @@
   /* Each part starts on its own: if one fails on an unusual browser, the others (the cookie banner above all) still work. */
   [initIosLinks, initRails, initPause, initIosCarousel, initIosSteps, initIosForm, initSupportForm, initReveal, initAccordion,
     initHeader, initLanguage, initMenu, initDock, initDownloadFx, initTracking, initConsent,
-    initLive, initStory, initSwipe, initDemo, initHeroFx, initGlow, initSpy, initTileSpot].forEach(function (start) {
+    initBizTabs, initLive, initStory, initSwipe, initDemo, initHeroFx, initGlow, initSpy, initTileSpot].forEach(function (start) {
     try { start(); } catch (error) { if (window.console && console.error) console.error(error); }
   });
 })();

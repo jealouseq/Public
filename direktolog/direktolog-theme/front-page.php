@@ -2,8 +2,8 @@
 /**
  * Лендинг. Одна цель: чтобы человек скачал приложение.
  * Блоки: первый экран (на компьютере две колонки: текст и кнопка слева, справа кабинет с найденными утечками, карточка
- * «Утекает без заявок» и телефон с рабочими кнопками), «Запуск с нуля» (главная возможность для своего бизнеса: три шага и телефон,
- * который собирает кампанию), история возможностей (закреплённый телефон, пять шагов, одна кнопка),
+ * «Утекает без заявок» и телефон с рабочими кнопками), «Для своего бизнеса» (развилка: вкладка «Реклама уже идёт» — окупаемость,
+ * вкладка «Ещё не запускали» — сборка кампании; в каждой три шага, кнопка и телефон), история возможностей (закреплённый телефон, пять шагов, одна кнопка),
  * 6 дополнительных возможностей, «кому подойдёт», вопросы, финальный блок.
  */
 if ( ! defined( 'ABSPATH' ) ) { exit; }
@@ -31,28 +31,50 @@ get_header();
         </div>
     </section>
 
-<?php if ( dl_on( 'show_sec_launch' ) && direktolog_has_text( 'launch_title' ) ) : ?>
-    <!-- Запуск с нуля: главная возможность для того, кто ещё не запускал рекламу. Слева три шага и кнопка, справа телефон собирает кампанию -->
-    <section class="section launch" id="launch">
-        <div class="wrap launch-in">
-            <div class="launch-copy">
-                <h2 class="section-title" data-reveal><?= dl_title( 'launch_title' ) ?></h2>
-<?php if ( direktolog_has_text( 'launch_text' ) ) : ?>
-                <p class="launch-lead" data-reveal style="--i:1"><?= dl_t( 'launch_text' ) ?></p>
+<?php if ( dl_on( 'show_sec_launch' ) ) :
+    /* Две вкладки: реклама уже идёт (окупаемость) и ещё не запускали (сборка кампании). Вкладка выводится, если у неё есть заголовок. */
+    $dl_biz = array();
+    foreach ( array( 'roi' => 'dl_roi_phone', 'launch' => 'dl_launch_phone' ) as $dl_k => $dl_fn ) {
+        if ( direktolog_has_text( $dl_k . '_title' ) ) {
+            $dl_biz[ $dl_k ] = $dl_fn;
+        }
+    }
+    if ( $dl_biz ) :
+        $dl_tabs = count( $dl_biz ) > 1;
+?>
+    <!-- Для своего бизнеса: развилка сразу после первого экрана. Человек выбирает, про него ли это: реклама уже идёт или ещё нет -->
+    <section class="section biz" id="business" data-biz>
+        <div class="wrap">
+            <h2 class="section-title" data-reveal><?= dl_title( 'biz_title' ) ?></h2>
+<?php if ( $dl_tabs ) : ?>
+            <div class="biz-tabs" role="tablist" aria-label="<?= esc_attr( dl_t_raw( 'biz_tabs' ) ) ?>" data-reveal style="--i:1">
+<?php $dl_i = 0; foreach ( $dl_biz as $dl_k => $dl_fn ) : ?>
+                <button type="button" class="biz-tab" role="tab" id="biz-tab-<?= esc_attr( $dl_k ) ?>" aria-controls="biz-<?= esc_attr( $dl_k ) ?>" aria-selected="<?= 0 === $dl_i ? 'true' : 'false' ?>"<?= 0 === $dl_i ? '' : ' tabindex="-1"' ?>><?= dl_t( $dl_k . '_tab' ) ?></button>
+<?php $dl_i++; endforeach; ?>
+            </div>
 <?php endif; ?>
-                <ol class="launch-steps">
-<?php $dl_li = 0; foreach ( array( 1, 2, 3 ) as $dl_n ) : if ( direktolog_has_text( 'launch_s' . $dl_n . '_t' ) ) : ?>
-                    <li data-reveal style="--i:<?= (int) ( 2 + $dl_li ) ?>"><span class="launch-n" aria-hidden="true"><?= (int) ( ++$dl_li ) ?></span><div><h3><?= dl_t( 'launch_s' . $dl_n . '_t' ) ?></h3><p><?= dl_t( 'launch_s' . $dl_n ) ?></p></div></li>
+<?php $dl_i = 0; foreach ( $dl_biz as $dl_k => $dl_fn ) : ?>
+            <div class="biz-panel" id="biz-<?= esc_attr( $dl_k ) ?>" data-i="<?= (int) $dl_i ?>"<?= $dl_tabs ? ' role="tabpanel" aria-labelledby="biz-tab-' . esc_attr( $dl_k ) . '" tabindex="0"' : '' ?>>
+                <div class="launch-copy">
+                    <h3 class="biz-h"><?= dl_t( $dl_k . '_title' ) ?></h3>
+<?php if ( direktolog_has_text( $dl_k . '_text' ) ) : ?>
+                    <p class="launch-lead"><?= dl_t( $dl_k . '_text' ) ?></p>
+<?php endif; ?>
+                    <ol class="launch-steps">
+<?php $dl_li = 0; foreach ( array( 1, 2, 3 ) as $dl_n ) : if ( direktolog_has_text( $dl_k . '_s' . $dl_n . '_t' ) ) : ?>
+                        <li><span class="launch-n" aria-hidden="true"><?= (int) ( ++$dl_li ) ?></span><div><h4><?= dl_t( $dl_k . '_s' . $dl_n . '_t' ) ?></h4><p><?= dl_t( $dl_k . '_s' . $dl_n ) ?></p></div></li>
 <?php endif; endforeach; ?>
-                </ol>
-                <div class="launch-cta" data-reveal style="--i:5"><?= dl_cta( 'launch', 'btn-primary btn-lg' ) ?></div>
+                    </ol>
+                    <div class="launch-cta"><?= dl_cta( $dl_k, 'btn-primary btn-lg' ) ?></div>
+                </div>
+                <div class="launch-vis">
+                    <?= call_user_func( $dl_fn ) // phpcs:ignore ?>
+                </div>
             </div>
-            <div class="launch-vis">
-                <?= dl_launch_phone() // phpcs:ignore ?>
-            </div>
+<?php $dl_i++; endforeach; ?>
         </div>
     </section>
-<?php endif; ?>
+<?php endif; endif; ?>
 
 <?php if ( dl_on( 'show_sec_features' ) ) :
     $dl_sc = array();
