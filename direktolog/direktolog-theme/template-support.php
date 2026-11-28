@@ -108,7 +108,7 @@ $sp_msg  = function ( $field, $key ) use ( $sp_err ) { return isset( $sp_err[ $f
                         ?></span></p>
 <?php endif; ?>
                         <?= wp_nonce_field( 'direktolog_support', 'direktolog_support_nonce', true, false ) ?>
-                        <div class="sp-hp" aria-hidden="true"><label>Leave this field empty<input type="text" name="dlhp_sp" value="" tabindex="-1" autocomplete="off"></label></div>
+                        <div class="sp-hp" aria-hidden="true"><label>Оставьте это поле пустым<input type="text" name="dlhp_sp" value="" tabindex="-1" autocomplete="off"></label></div>
 
                         <div class="sp-row">
                             <label class="sp-field" for="sp_name"><span class="sp-label"><?= dl_t( 'sp_l_name' ) ?></span>

@@ -124,7 +124,7 @@ $tools = array( 'ban', 'shield', 'trend', 'gauge', 'file' );
                         <p class="sp-alert" role="alert" tabindex="-1"><?= dl_icon( 'alert', 18 ) ?><span><?= dl_t( $alerts[ $status ] ) ?></span></p>
 <?php endif; ?>
                         <?= wp_nonce_field( 'direktolog_ios', 'direktolog_ios_nonce', true, false ) ?>
-                        <div class="sp-hp" aria-hidden="true"><label>Leave this field empty<input type="text" name="dlhp_ios" value="" tabindex="-1" autocomplete="off"></label></div>
+                        <div class="sp-hp" aria-hidden="true"><label>Оставьте это поле пустым<input type="text" name="dlhp_ios" value="" tabindex="-1" autocomplete="off"></label></div>
 
                         <label class="sp-field<?= isset( $err['email'] ) ? ' has-error' : '' ?>" for="ios_email"><span class="sp-label"><?= dl_t( 'ios_l_email' ) ?> <b>*</b></span>
                             <input id="ios_email" name="ios_email" type="email" maxlength="120" required autocomplete="email" inputmode="email"<?= isset( $err['email'] ) ? ' aria-invalid="true"' : '' ?> placeholder="name@example.com" value="<?= esc_attr( $email ) ?>">

@@ -187,12 +187,12 @@ function dl_scr_home() {
 
 /* ---------- Четыре главные возможности: полные экраны ---------- */
 
-/** Сторож: отклонённое объявление исправляется из уведомления, проверки сайта, денег, модерации и счётчика. */
+/** Проверки: отклонённое объявление исправляется из уведомления, проверки сайта, денег, модерации и счётчика. */
 function dl_scr_guard() {
     ob_start();
     ?>
     <div class="sc-screen" data-tab="3">
-        <?= dl_ap_bar( array( 'title' => 'Сторож', 'back' => true, 'right' => 'dots' ) ) // phpcs:ignore ?>
+        <?= dl_ap_bar( array( 'title' => 'Проверки', 'back' => true, 'right' => 'dots' ) ) // phpcs:ignore ?>
         <div class="ap-card g-alert">
             <div class="g-a">
                 <div class="ap-card-h tone-warn"><span class="ap-ic"><?= dl_icon( 'file', 16 ) // phpcs:ignore ?></span><b>Объявление отклонено</b><small>15:08</small></div>
@@ -275,9 +275,9 @@ function dl_scr_queries() {
         <?= dl_ap_bar( array( 'title' => 'Минус-слова', 'back' => true, 'right' => 'dots' ) ) // phpcs:ignore ?>
         <div class="q-head"><b>Запросы к проверке</b><span class="ap-pill">12</span></div>
         <div class="q-deck">
-            <?= $card( 'q-c3', 'окна своими руками', 'Слова «своими руками»', 'bad', 'Нужны материалы, а не установка. Заявок нет.', '9', '0', '270&nbsp;₽', 'no' ) // phpcs:ignore ?>
-            <?= $card( 'q-c2', 'купить окна пвх спб', 'Целевой запрос', 'ok', 'Запрос приносит заявки, оставляем.', '41', '6', '1&nbsp;240&nbsp;₽', 'ok' ) // phpcs:ignore ?>
-            <?= $card( 'q-c1', 'окна пвх бесплатно', 'Слово «бесплатно»', 'bad', 'Ищут бесплатно, а вы продаёте. Заявок нет.', '18', '0', '540&nbsp;₽', 'no' ) // phpcs:ignore ?>
+            <?= $card( 'q-c3', 'окна своими руками', 'Слова «своими руками»', 'bad', 'Ищут, как сделать самому. Заявок нет.', '9', '0', '270&nbsp;₽', 'no' ) // phpcs:ignore ?>
+            <?= $card( 'q-c2', 'купить окна пвх спб', 'Целевой запрос', 'ok', 'Приносит заявки, лучше оставить.', '41', '6', '1&nbsp;240&nbsp;₽', 'ok' ) // phpcs:ignore ?>
+            <?= $card( 'q-c1', 'окна пвх бесплатно', 'Слово «бесплатно»', 'bad', 'Ищут бесплатный вариант. Заявок нет.', '18', '0', '540&nbsp;₽', 'no' ) // phpcs:ignore ?>
             <div class="q-done"><span class="q-done-ic"><?= dl_icon( 'check', 22 ) // phpcs:ignore ?></span><b>Проверено</b><span class="ap-pill is-ok">2 минус-слова</span></div>
         </div>
         <div class="q-acts"><span class="q-btn q-x"><?= dl_icon( 'x', 18 ) // phpcs:ignore ?>В минус</span><span class="q-btn q-ok"><?= dl_icon( 'check', 18 ) // phpcs:ignore ?>Оставить</span></div>
@@ -311,7 +311,7 @@ function dl_scr_undo() {
         <div class="p-sheet u-sheet">
             <span class="p-grab"></span>
             <div class="ap-card-h tone-bad"><span class="ap-ic"><?= dl_icon( 'power', 16 ) // phpcs:ignore ?></span><b>Реклама остановлена</b></div>
-            <p class="ap-note ap-note-first">4 кампании на паузе. Включу ровно те, что работали.</p>
+            <p class="ap-note ap-note-first">На паузе 4 кампании. Кнопка ниже запустит те, что работали раньше.</p>
             <div class="ap-acts"><?= dl_ap_btn( 'Включить как было', 'primary' ) . dl_ap_btn( 'Закрыть' ) // phpcs:ignore ?></div>
         </div>
     </div>
@@ -513,7 +513,7 @@ function dl_stage( $hero = false ) {
     <div class="stage stage-hero" data-stage aria-hidden="true">
         <div class="st-side st-left">
             <figure class="polaroid pol-a">
-                <img src="<?= dl_photo( 'hero-1.jpg' ) ?>" alt="" width="620" height="826" decoding="async" fetchpriority="high">
+                <img src="<?= dl_photo( 'hero-1.jpg' ) ?>" alt="" width="620" height="826" decoding="async" loading="lazy">
                 <figcaption class="pc-live pc-leak">
                     <span class="fl-ic"><?= dl_icon( 'ban', 16 ) // phpcs:ignore ?></span>
                     <span class="fl-t"><small><i class="s-a">Уходит без заявок</i><i class="s-b">Остановлено</i></small><b class="fl-n"></b></span>
@@ -525,7 +525,7 @@ function dl_stage( $hero = false ) {
         </div>
         <div class="st-side st-right">
             <figure class="polaroid pol-b">
-                <img src="<?= dl_photo( 'hero-2.jpg' ) ?>" alt="" width="620" height="826" decoding="async" fetchpriority="high">
+                <img src="<?= dl_photo( 'hero-2.jpg' ) ?>" alt="" width="620" height="826" decoding="async" loading="lazy">
                 <figcaption class="pc-live pc-lead">
                     <span class="fd-ic"><?= dl_icon( 'check', 18 ) // phpcs:ignore ?></span>
                     <span class="fd-t"><b>Новая заявка</b><small>«купить окна пвх спб»</small></span>
