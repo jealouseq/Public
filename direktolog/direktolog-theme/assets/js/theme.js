@@ -896,13 +896,14 @@
     });
   }
 
-  /* Кнопка «Скачать приложение».
-     1) Файл скачивается тихо, поэтому после нажатия кнопка на пару секунд пишет «Загрузка началась» (только там, где ссылка ведёт на сам файл).
-     2) На компьютере файл упал на компьютер, а приложение нужно на телефоне: рядом с финальной кнопкой стоит QR-код,
-        а после нажатия справа сверху появляется окошко с тем же кодом. Генератор (qr.js) грузится только на компьютере. */
+  /* Кнопка «Попробовать».
+     Телефон: ссылка ведёт на файл, он скачивается, а кнопка на несколько секунд пишет «Загрузка началась» (тихая загрузка иначе выглядит как «ничего не произошло»).
+     Компьютер (есть мышь): приложение ставится на телефон, поэтому вместо скачивания открывается окно с QR-кодом на ту же ссылку.
+     Генератор кода (qr.js) грузится только на компьютере. Если код сделать не удалось (скрипт не загрузился, ссылка слишком длинная, старый браузер),
+     кнопка работает как обычная ссылка. Запускается раньше initTracking: на компьютере нажатие считается как «app_qr», а не как скачивание. */
   function initDownloadFx() {
-    var links = Array.prototype.slice.call(document.querySelectorAll('a[data-download][download]'));
-    var cards = Array.prototype.slice.call(document.querySelectorAll('[data-qr]'));
+    var links = Array.prototype.slice.call(document.querySelectorAll('a[data-download]'));
+    if (!links.length) return;
     var live = null;
 
     function announce(text) {
@@ -915,13 +916,93 @@
       live.textContent = '';
       setTimeout(function () { live.textContent = text; }, 40);
     }
+    function absolute(href) {
+      try { return new URL(href, window.location.href).href; } catch (e) { return ''; }
+    }
+    function trackQr(place) {
+      try { if (typeof window.fbq === 'function') window.fbq('trackCustom', 'AppQr', { content_category: place }); } catch (e) {}
+      try { if (config.ym && typeof window.ym === 'function') window.ym(config.ym, 'reachGoal', 'app_qr', { place: place }); } catch (e) {}
+      try { if (typeof window.gtag === 'function') window.gtag('event', 'app_qr', { place: place }); } catch (e) {}
+    }
 
-    /* 1. «Загрузка началась» */
+    /* 1. Компьютер: окно с QR-кодом */
+    var desktop = window.matchMedia ? window.matchMedia('(hover: hover) and (pointer: fine)') : { matches: false };
+    var canQr = !!config.qr && typeof window.HTMLDialogElement === 'function';
+    var state = 0, queue = [], bypass = false, dialog = null;
+
+    function withQr(ok, fail) {
+      if (window.dlQr) { ok(); return; }
+      if (state === 3) { fail(); return; }
+      queue.push({ ok: ok, fail: fail });
+      if (state === 1) return;
+      state = 1;
+      var s = document.createElement('script');
+      s.src = config.qr;
+      s.async = true;
+      s.onload = function () {
+        state = window.dlQr ? 2 : 3;
+        queue.splice(0).forEach(function (q) { (state === 2 ? q.ok : q.fail)(); });
+      };
+      s.onerror = function () { state = 3; queue.splice(0).forEach(function (q) { q.fail(); }); };
+      document.head.appendChild(s);
+    }
+    function buildDialog() {
+      var t = config.qrText || {};
+      dialog = document.createElement('dialog');
+      dialog.className = 'qr-dialog';
+      dialog.setAttribute('aria-labelledby', 'qr-title');
+      dialog.innerHTML = '<div class="qr-in"><button type="button" class="qr-x"><svg class="ic" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true"><path d="M6 6l12 12M18 6 6 18"/></svg></button>' +
+        '<span class="qr-img" aria-hidden="true"></span><h2 id="qr-title"></h2><p></p></div>';
+      dialog.querySelector('h2').textContent = t.title || '';
+      dialog.querySelector('p').textContent = t.text || '';
+      var x = dialog.querySelector('.qr-x');
+      x.setAttribute('aria-label', t.close || '');
+      x.addEventListener('click', function () { dialog.close(); });
+      /* Нажатие мимо карточки (на затемнённый фон) закрывает окно */
+      dialog.addEventListener('click', function (event) { if (event.target === dialog) dialog.close(); });
+      document.body.appendChild(dialog);
+    }
+    function openDialog(url) {
+      var svg = window.dlQr.svg(url);
+      if (!svg) return false; /* ссылка длиннее, чем помещается в код */
+      if (!dialog) buildDialog();
+      dialog.querySelector('.qr-img').innerHTML = svg;
+      try { dialog.showModal(); } catch (e) { return false; }
+      return true;
+    }
+
+    links.forEach(function (link) {
+      link.addEventListener('click', function (event) {
+        if (bypass || !canQr || !desktop.matches) return;
+        if (event.button !== 0 || event.ctrlKey || event.metaKey || event.shiftKey || event.altKey) return; /* «открыть в новой вкладке» остаётся как есть */
+        if ((link.getAttribute('href') || '').charAt(0) === '#') return; /* ссылка ещё не задана: кнопка просто прокручивает вверх */
+        event.preventDefault();
+        event.stopImmediatePropagation();
+        passAdTags(link);
+        var place = link.getAttribute('data-download') || '';
+        var url = absolute(link.getAttribute('href'));
+        function fallback() { bypass = true; link.click(); bypass = false; }
+        withQr(function () { if (openDialog(url)) trackQr(place); else fallback(); }, fallback);
+      });
+    });
+
+    /* Скрипт с генератором подгружаем заранее, пока человек читает: к нажатию он уже на месте */
+    var warmed = false;
+    function warm() {
+      if (warmed || !canQr || !desktop.matches) return;
+      warmed = true;
+      var idle = window.requestIdleCallback || function (fn) { return setTimeout(fn, 1200); };
+      idle(function () { withQr(function () {}, function () {}); });
+    }
+    warm();
+    if (desktop.addEventListener) desktop.addEventListener('change', warm);
+
+    /* 2. Телефон: «Загрузка началась» */
     var CHECK = '<path d="M5 12.5l4.5 4.5L19 7"/>';
     links.forEach(function (link) {
       var done = link.getAttribute('data-done');
       var label = link.querySelector('span');
-      var icon = link.querySelector('svg');
+      var icon = link.querySelector('.ic-download');
       if (!done || !label) return;
       var timer = 0, saved = null;
       function restore() {
@@ -945,93 +1026,12 @@
         timer = setTimeout(restore, 3800);
       });
     });
-
-    /* 2. QR-код (только компьютер с мышью) */
-    var desktop = window.matchMedia ? window.matchMedia('(min-width: 1000px) and (hover: hover) and (pointer: fine)') : { matches: false };
-    if (!config.qr || (!links.length && !cards.length)) return;
-
-    var state = 0, queue = [];
-    function withQr(cb) {
-      if (window.dlQr) { cb(window.dlQr); return; }
-      if (state === 3) return;
-      queue.push(cb);
-      if (state === 1) return;
-      state = 1;
-      var s = document.createElement('script');
-      s.src = config.qr;
-      s.async = true;
-      s.onload = function () { state = 2; queue.splice(0).forEach(function (fn) { if (window.dlQr) fn(window.dlQr); }); };
-      s.onerror = function () { state = 3; queue.length = 0; };
-      document.head.appendChild(s);
-    }
-    function absolute(href) {
-      try { return new URL(href, window.location.href).href; } catch (e) { return ''; }
-    }
-
-    function renderCards() {
-      cards.forEach(function (card) {
-        var box = card.querySelector('[data-qr-img]');
-        var svg = window.dlQr.svg(absolute(card.getAttribute('data-qr')));
-        if (!box || !svg) return;
-        box.innerHTML = svg;
-        card.hidden = false;
-      });
-    }
-
-    var pop = null, popTimer = 0;
-    function closePop() {
-      clearTimeout(popTimer);
-      if (!pop) return;
-      var el = pop;
-      pop = null;
-      el.classList.remove('is-in');
-      setTimeout(function () { if (el.parentNode) el.parentNode.removeChild(el); }, 300);
-    }
-    function openPop(href) {
-      var texts = config.qrPop || {};
-      var svg = window.dlQr.svg(absolute(href));
-      if (!svg || !texts.title) return;
-      closePop();
-      pop = document.createElement('div');
-      pop.className = 'qr-pop';
-      pop.setAttribute('role', 'status');
-      pop.innerHTML = '<span class="qr-img" aria-hidden="true">' + svg + '</span>' +
-        '<div class="qr-pop-copy"><b></b><p></p></div>' +
-        '<button type="button" class="qr-x"><svg class="ic" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true"><path d="M6 6l12 12M18 6 6 18"/></svg></button>';
-      pop.querySelector('b').textContent = texts.title;
-      pop.querySelector('p').textContent = texts.text || '';
-      var x = pop.querySelector('.qr-x');
-      x.setAttribute('aria-label', texts.close || '');
-      x.addEventListener('click', closePop);
-      document.body.appendChild(pop);
-      requestAnimationFrame(function () { requestAnimationFrame(function () { if (pop) pop.classList.add('is-in'); }); });
-      popTimer = setTimeout(closePop, 22000);
-    }
-    document.addEventListener('keydown', function (event) { if (event.key === 'Escape' && pop) closePop(); });
-
-    links.forEach(function (link) {
-      link.addEventListener('click', function () {
-        if (!desktop.matches) return;
-        var href = link.getAttribute('href');
-        withQr(function () { openPop(href); });
-      });
-    });
-
-    var started = false;
-    function start() {
-      if (started || !desktop.matches) return;
-      started = true;
-      var idle = window.requestIdleCallback || function (fn) { return setTimeout(fn, 1200); };
-      idle(function () { withQr(renderCards); });
-    }
-    start();
-    if (desktop.addEventListener) desktop.addEventListener('change', start);
   }
 
   /* Each part starts on its own: if one fails on an unusual browser, the others (the cookie banner above all) still work. */
   [initSplit, initPause, initIosCarousel, initIosSteps, initIosForm, initSupportForm, initReveal, initAccordion,
-    initHeader, initLanguage, initCompare, initDock, initTracking, initConsent,
-    initLive, initStory, initDemo, initHeroFx, initProgress, initTileSpot, initMagnet, initDownloadFx].forEach(function (start) {
+    initHeader, initLanguage, initCompare, initDock, initDownloadFx, initTracking, initConsent,
+    initLive, initStory, initDemo, initHeroFx, initProgress, initTileSpot, initMagnet].forEach(function (start) {
     try { start(); } catch (error) { if (window.console && console.error) console.error(error); }
   });
 })();

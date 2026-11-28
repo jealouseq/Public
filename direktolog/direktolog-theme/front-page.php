@@ -198,13 +198,6 @@ get_header();
                     <p><?= dl_t('final_text') ?></p>
                     <div class="final-act">
                         <?= dl_cta( 'final', 'btn-primary btn-xl' ) ?>
-<?php $dl_dl = direktolog_download_target(); if ( 'none' !== $dl_dl['mode'] && direktolog_has_text( 'qr_text' ) ) : ?>
-                        <?php /* QR-код для компьютера: рисует theme.js, показывается только на широких экранах с мышью */ ?>
-                        <div class="qr-card" data-qr="<?= esc_url( $dl_dl['url'] ) ?>" hidden>
-                            <span class="qr-img" data-qr-img aria-hidden="true"></span>
-                            <p><?= dl_t( 'qr_text' ) ?></p>
-                        </div>
-<?php endif; ?>
                     </div>
                 </div>
                 <div class="final-visual" aria-hidden="true">

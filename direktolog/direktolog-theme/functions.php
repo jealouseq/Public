@@ -330,6 +330,7 @@ function dl_icon( $name, $size = 22 ) {
         'power'    => 'M12 3v8M6.3 6.6a8 8 0 1 0 11.4 0',
         'x'        => 'M6 6l12 12M18 6 6 18',
         'moon'     => 'M20 14.2A8.5 8.5 0 0 1 9.8 4 8.5 8.5 0 1 0 20 14.2z',
+        'qr'       => 'M4 4h6v6H4zM14 4h6v6h-6zM4 14h6v6H4zM14 14h3v3h-3zM20 14v3M14 20h3M20 20v.01',
     );
     $d = isset( $paths[ $name ] ) ? $paths[ $name ] : '';
     $class = 'ic ic-' . $name;
@@ -400,7 +401,7 @@ function dl_cta( $place, $class = 'btn-primary btn-lg', $attrs = '' ) {
         }
     }
     return '<a class="btn ' . esc_attr( $class ) . '" href="' . esc_url( $t['url'] ) . '" data-download="' . esc_attr( $place ) . '" rel="' . $rel . '"' . $more . ' ' . $attrs . '>'
-        . dl_icon( 'download', 20 ) . '<span>' . dl_t( 'cta' ) . '</span></a>';
+        . dl_icon( 'download', 20 ) . dl_icon( 'qr', 20 ) . '<span>' . dl_t( 'cta' ) . '</span></a>';
 }
 
 /* -------------------------------------------------------------------------
@@ -457,13 +458,13 @@ function direktolog_assets() {
         'consent' => direktolog_consent_needed(),
         'ym'      => (int) direktolog_option( 'metrika_id' ),
     );
-    /* QR code for computers: the small generator is fetched only where there is a real download link to encode,
-       and only by a visitor on a computer (theme.js: initDownloadFx). */
+    /* On a computer the button opens a window with a QR code instead of downloading (an app file is no use on a PC):
+       the small generator is fetched only where there is a real link to encode, and only by a visitor with a mouse (theme.js: initDownloadFx). */
     if ( 'none' !== direktolog_download_target()['mode'] ) {
-        $config['qr']    = direktolog_build_url( 'assets/js/qr.min.js', 'assets/js/qr.js' );
-        $config['qrPop'] = array(
-            'title' => dl_t_raw( 'qr_pop_title' ),
-            'text'  => dl_t_raw( 'qr_pop_text' ),
+        $config['qr']     = direktolog_build_url( 'assets/js/qr.min.js', 'assets/js/qr.js' );
+        $config['qrText'] = array(
+            'title' => dl_t_raw( 'qr_title' ),
+            'text'  => dl_t_raw( 'qr_text' ),
             'close' => dl_t_raw( 'qr_close' ),
         );
     }
