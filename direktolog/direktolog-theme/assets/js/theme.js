@@ -87,6 +87,10 @@
     var target = HOME, current = HOME, velocity = 0, last = 0, raf = 0, lived = false;
     var reduce = window.matchMedia && window.matchMedia('(prefers-reduced-motion: reduce)').matches;
     var fromRange = false; /* while the range input (keyboard, touch drag) drives the slider, its value is not written back */
+    /* Узкий экран: два полных вида (кабинет или приложение) вместо ползунка посередине. Переключают вкладки или смахивание. */
+    var mq = window.matchMedia ? window.matchMedia('(max-width: 700px)') : { matches: false };
+    var tabsMode = mq.matches;
+    function home() { return tabsMode ? 0 : HOME; }
 
     function sync() {
       var side = current > 56 ? 0 : (current < 44 ? 1 : -1);
@@ -136,6 +140,37 @@
     box.addEventListener('pointerleave', function (event) {
       if (event.pointerType === 'mouse') { fromRange = false; moveTo(HOME); }
     });
+    /* Телефон: палец ведёт границу за собой, при отпускании вид «доезжает» до кабинета или приложения. Вертикальная прокрутка страницы не мешает (touch-action: pan-y). */
+    var drag = null;
+    box.addEventListener('pointerdown', function (event) {
+      if (event.pointerType === 'mouse' || !tabsMode) return;
+      drag = { x: event.clientX, y: event.clientY, start: target, on: false };
+    });
+    box.addEventListener('pointermove', function (event) {
+      if (!drag || event.pointerType === 'mouse') return;
+      var dx = event.clientX - drag.x, dy = event.clientY - drag.y;
+      if (!drag.on) {
+        if (Math.abs(dx) > 10 && Math.abs(dx) > Math.abs(dy) * 1.2) { drag.on = true; try { box.setPointerCapture(event.pointerId); } catch (e) {} } else { return; }
+      }
+      fromRange = false; velocity = 0;
+      current = target = Math.max(0, Math.min(100, drag.start + (dx / box.getBoundingClientRect().width) * 100));
+      paint();
+    });
+    function endDrag(event) {
+      if (!drag) return;
+      var d = drag; drag = null;
+      if (!d.on) return;
+      var dx = event.clientX - d.x;
+      moveTo(Math.abs(dx) > 45 ? (dx < 0 ? 0 : 100) : d.start);
+    }
+    box.addEventListener('pointerup', endDrag);
+    box.addEventListener('pointercancel', endDrag);
+    var onMode = function () {
+      tabsMode = mq.matches;
+      if (tabsMode) { drag = null; fromRange = false; moveTo(target < 50 ? 0 : 100); }
+    };
+    if (mq.addEventListener) { mq.addEventListener('change', onMode); } else if (mq.addListener) { mq.addListener(onMode); }
+
     range.addEventListener('input', function () {
       fromRange = true;
       moveTo(Number(range.value));
@@ -150,7 +185,7 @@
       tab.addEventListener('click', function () { fromRange = false; moveTo(Number(tab.getAttribute('data-pos'))); });
     });
 
-    if (reduce || !('IntersectionObserver' in window)) { box.classList.add('is-live'); lived = true; paint(); return; }
+    if (reduce || !('IntersectionObserver' in window)) { current = target = home(); box.classList.add('is-live'); lived = true; paint(); return; }
     /* Сначала виден только кабинет; когда блок появляется на экране, ползунок плавно открывает уведомления справа. */
     current = target = 100;
     paint();
@@ -160,7 +195,7 @@
       setTimeout(function () {
         STIFFNESS = 46; DAMPING = 11;
         fromRange = false;
-        moveTo(HOME);
+        moveTo(home());
         setTimeout(function () { STIFFNESS = K0; DAMPING = D0; }, 2600);
       }, 650);
     }, { threshold: 0.6 });
@@ -607,8 +642,11 @@
     var n = slides.length;
     if (!track || !stage || !n || screens.length !== n) return;
     var cur = -1, started = false, queued = false;
+    /* Телефон «на боку» (низкий экран): закреплённая сцена не помещается, шаги идут просто подряд, как без скрипта. */
+    var LOW = window.matchMedia ? window.matchMedia('(max-height: 520px) and (orientation: landscape)') : { matches: false };
+    var on = !LOW.matches;
     slides.concat(screens).forEach(function (el) { el.classList.remove('is-active'); });
-    root.classList.add('is-ready');
+    if (on) root.classList.add('is-ready');
 
     function clamp(v, lo, hi) { return Math.max(lo, Math.min(hi, v)); }
     function metrics() {
@@ -632,6 +670,7 @@
     }
     function update() {
       queued = false;
+      if (!on) return;
       var m = metrics();
       var p = m.total > 0 ? clamp(-m.top / m.total, 0, 1) : 0;
       var f = p * n, idx = Math.min(n - 1, Math.floor(f));
@@ -658,6 +697,12 @@
       }, { threshold: 0.3 });
       io.observe(stage);
     } else { started = true; }
+    var onLow = function () {
+      on = !LOW.matches;
+      root.classList.toggle('is-ready', on);
+      if (on) { cur = -1; update(); } else { slides.concat(screens).forEach(function (el) { el.classList.remove('is-active', 'is-past'); }); }
+    };
+    if (LOW.addEventListener) { LOW.addEventListener('change', onLow); } else if (LOW.addListener) { LOW.addListener(onLow); }
     update();
   }
 

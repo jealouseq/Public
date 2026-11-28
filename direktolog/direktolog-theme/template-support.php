@@ -44,7 +44,7 @@ $sp_msg  = function ( $field, $key ) use ( $sp_err ) { return isset( $sp_err[ $f
     <!-- Quick fixes -->
     <section class="section" id="fix">
         <div class="wrap">
-            <h2 class="section-title" data-reveal><?= dl_t( 'sp_fix_title' ) ?></h2>
+            <h2 class="section-title" data-reveal><?= dl_title( 'sp_fix_title' ) ?></h2>
             <ol class="sp-fixes">
 <?php foreach ( $sp_fixes as $n => $icon ) : ?>
                 <li class="sp-fix" data-reveal style="--i:<?= (int) ( ( $n - 1 ) % 3 ) ?>">
@@ -62,7 +62,7 @@ $sp_msg  = function ( $field, $key ) use ( $sp_err ) { return isset( $sp_err[ $f
     <!-- Common cases -->
     <section class="section" id="help">
         <div class="wrap wrap-narrow">
-            <h2 class="section-title" data-reveal><?= dl_t( 'sp_help_title' ) ?></h2>
+            <h2 class="section-title" data-reveal><?= dl_title( 'sp_help_title' ) ?></h2>
             <div class="faq" data-accordion>
 <?php foreach ( $sp_faq as $i ) : ?>
                 <div class="acc-item">

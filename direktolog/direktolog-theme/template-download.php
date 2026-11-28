@@ -36,7 +36,7 @@ $dl_email = direktolog_option( 'email' );
     <section class="section" id="steps">
         <div class="wrap dl-split">
             <div class="dl-steps-col">
-                <h2 class="section-title" data-reveal><?= dl_t( 'dl_steps_title' ) ?></h2>
+                <h2 class="section-title" data-reveal><?= dl_title( 'dl_steps_title' ) ?></h2>
                 <ol class="stepper" data-reveal style="--i:1">
 <?php for ( $n = 1; $n <= 3; $n++ ) : ?>
                     <li class="st-item">
@@ -60,7 +60,7 @@ $dl_email = direktolog_option( 'email' );
     <!-- Why install -->
     <section class="section" id="why">
         <div class="wrap wrap-mid">
-            <h2 class="section-title" data-reveal><?= dl_t( 'dl_why_title' ) ?></h2>
+            <h2 class="section-title" data-reveal><?= dl_title( 'dl_why_title' ) ?></h2>
             <div class="dl-why">
 <?php foreach ( $dl_why as $n => $icon ) : ?>
                 <article class="dl-reason" data-reveal style="--i:<?= (int) ( $n - 1 ) % 2 ?>">
@@ -78,7 +78,7 @@ $dl_email = direktolog_option( 'email' );
     <!-- Troubleshooting -->
     <section class="section" id="help">
         <div class="wrap wrap-narrow">
-            <h2 class="section-title" data-reveal><?= dl_t( 'dl_help_title' ) ?></h2>
+            <h2 class="section-title" data-reveal><?= dl_title( 'dl_help_title' ) ?></h2>
             <div class="faq" data-accordion>
 <?php foreach ( $dl_faq as $i ) : ?>
                 <div class="acc-item">

@@ -66,7 +66,7 @@ $tools = array( 'ban', 'shield', 'trend', 'gauge', 'file' );
     <!-- What to expect -->
     <section class="section" id="what">
         <div class="wrap wrap-mid">
-            <h2 class="section-title" data-reveal><?= dl_t( 'ios_what_title' ) ?></h2>
+            <h2 class="section-title" data-reveal><?= dl_title( 'ios_what_title' ) ?></h2>
             <div class="dl-why ios-what">
 <?php foreach ( array( 1 => 'layers', 2 => 'bell', 3 => 'phone' ) as $n => $icon ) : ?>
                 <article class="dl-reason" data-reveal style="--i:<?= (int) $n - 1 ?>">
@@ -83,7 +83,7 @@ $tools = array( 'ban', 'shield', 'trend', 'gauge', 'file' );
     <!-- Launch progress -->
     <section class="section" id="progress">
         <div class="wrap wrap-mid">
-            <h2 class="section-title" data-reveal><?= dl_t( 'ios_steps_title' ) ?></h2>
+            <h2 class="section-title" data-reveal><?= dl_title( 'ios_steps_title' ) ?></h2>
             <ol class="ios-steps" data-ios-steps style="--n:4;--now:<?= (int) $step_now ?>">
                 <li class="ios-track" aria-hidden="true"><span class="ios-fill"></span><span class="ios-dot"></span></li>
 <?php for ( $n = 1; $n <= 4; $n++ ) :
@@ -150,7 +150,7 @@ $tools = array( 'ban', 'shield', 'trend', 'gauge', 'file' );
     <!-- Questions -->
     <section class="section" id="faq">
         <div class="wrap wrap-narrow">
-            <h2 class="section-title" data-reveal><?= dl_t( 'faq_title' ) ?></h2>
+            <h2 class="section-title" data-reveal><?= dl_title( 'faq_title' ) ?></h2>
             <div class="faq" data-accordion>
 <?php foreach ( $faq as $i ) : ?>
                 <div class="acc-item">

@@ -35,7 +35,7 @@ get_header();
     <!-- Кабинет и Директолог: слева перегруженный кабинет, справа экран блокировки с уведомлениями приложения -->
     <section class="section" id="compare">
         <div class="wrap">
-            <h2 class="section-title" data-reveal data-split><?= dl_t('compare_title') ?></h2>
+            <h2 class="section-title" data-reveal data-split><?= dl_title( 'compare_title' ) ?></h2>
             <div class="cmp-wrap" data-reveal style="--i:1">
                 <div class="cmp-tabs" role="group" aria-label="<?= dl_t('compare_title') ?>" data-cmp-tabs>
                     <button type="button" class="cmp-tab" data-pos="100"><?= dl_icon( 'layers', 16 ) ?><span><?= dl_t('before') ?></span></button>
@@ -70,7 +70,7 @@ get_header();
     <!-- Возможности: закреплённая сцена. Пока листаешь, меняются текст слева и экран в телефоне справа (образец: Sticky Content Wrapper) -->
     <section class="section story-sec" id="features" data-story style="--n:<?= (int) count( $dl_sc ) ?>">
         <div class="wrap">
-            <h2 class="section-title" data-reveal data-split><?= dl_t('f_title') ?></h2>
+            <h2 class="section-title" data-reveal data-split><?= dl_title( 'f_title' ) ?></h2>
         </div>
         <div class="story" data-story-track>
             <div class="story-stage">
@@ -106,7 +106,7 @@ get_header();
     <!-- Ещё шесть возможностей — сетка карточек -->
     <section class="section" id="more">
         <div class="wrap">
-            <h2 class="section-title" data-reveal data-split><?= dl_t('more_title') ?></h2>
+            <h2 class="section-title" data-reveal data-split><?= dl_title( 'more_title' ) ?></h2>
 
             <div class="tiles">
 <?php foreach ( range( 5, 10 ) as $dl_n ) : if ( dl_on( 'show_f' . $dl_n ) ) : ?>
@@ -134,7 +134,7 @@ get_header();
     <!-- Для кого приложение: три карточки с фотографиями -->
     <section class="section" id="audience">
         <div class="wrap">
-            <h2 class="section-title" data-reveal data-split><?= dl_t('aud_title') ?></h2>
+            <h2 class="section-title" data-reveal data-split><?= dl_title( 'aud_title' ) ?></h2>
             <div class="aud-grid">
 <?php foreach ( $dl_aud as $dl_i => $dl_n ) : ?>
                 <article class="aud" data-reveal style="--i:<?= (int) $dl_i ?>">
@@ -156,7 +156,7 @@ get_header();
     <section class="section demo" id="demo" data-demo>
         <div class="wrap demo-in">
             <div class="demo-copy">
-                <h2 class="section-title" data-reveal data-split><?= dl_t('demo_title') ?></h2>
+                <h2 class="section-title" data-reveal data-split><?= dl_title( 'demo_title' ) ?></h2>
                 <div class="dm-meter" data-reveal style="--i:1" data-text-leak="<?= esc_attr( dl_t_raw( 'demo_leak' ) ) ?>" data-text-stopped="<?= esc_attr( dl_t_raw( 'demo_stopped' ) ) ?>">
                     <p class="dm-label"><span class="dm-dot" aria-hidden="true"></span><span data-dm-state><?= dl_t('demo_leak') ?></span></p>
                     <p class="dm-num"><b data-dm-leak>1&nbsp;612</b><span>&nbsp;₽</span></p>
@@ -176,7 +176,7 @@ get_header();
     <!-- Вопросы -->
     <section class="section" id="faq">
         <div class="wrap wrap-narrow">
-            <h2 class="section-title" data-reveal data-split><?= dl_t('faq_title') ?></h2>
+            <h2 class="section-title" data-reveal data-split><?= dl_title( 'faq_title' ) ?></h2>
             <div class="faq" data-accordion>
 <?php foreach ( dl_faq_items() as $i ) : ?>
                 <div class="acc-item">

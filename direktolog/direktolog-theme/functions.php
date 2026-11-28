@@ -228,6 +228,18 @@ function dl_t( $key ) {
     return $text;
 }
 
+/**
+ * Заголовок раздела: последнее слово с градиентом (тот же приём, что в заголовке первого экрана).
+ * Если в заголовке одно слово, с градиентом всё слово.
+ */
+function dl_title( $key ) {
+    $t = dl_t( $key );
+    if ( preg_match( '/^(.*?)(\s|&nbsp;)([^\s&]+|[^\s]*&#8209;[^\s]*)$/su', $t, $m ) && '' !== trim( $m[1] ) ) {
+        return $m[1] . $m[2] . '<span class="ttl-a">' . $m[3] . '</span>';
+    }
+    return '<span class="ttl-a">' . $t . '</span>';
+}
+
 /** URL of a photo from assets/photos (Pexels stock, see CREDITS.txt there). */
 function dl_photo( $file ) {
     return esc_url( DIREKTOLOG_URI . '/assets/photos/' . ltrim( $file, '/' ) );
