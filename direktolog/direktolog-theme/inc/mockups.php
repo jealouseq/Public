@@ -467,7 +467,7 @@ function dl_mock_card( $key ) {
             </div>
             <?php
             break;
-        case 'f12': // Ночь: 24 столбца по часам, ночные оранжевые; «Выключать ночью» — ночные гаснут
+        case 'f12': // Ночь: 24 столбца по часам, ночные красные; «Выключать ночью» — ночные гаснут
             $h = array( 30, 26, 24, 22, 20, 24, 30, 40, 58, 72, 80, 84, 78, 74, 76, 80, 82, 78, 70, 62, 54, 46, 40, 34 );
             $b = '';
             foreach ( $h as $k => $v ) {
@@ -479,7 +479,7 @@ function dl_mock_card( $key ) {
                 <div class="nt-bars"><?= $b // phpcs:ignore ?></div>
                 <span class="nt-axis"><span>00</span><span>07</span><span>12</span><span>18</span><span>23</span></span>
                 <p class="ap-cap nt-cap swap" style="--t:2.6s"><span class="s-a">С 00 до 07 ушло <b class="is-bad">1&nbsp;900&nbsp;₽</b>, заявок 0</span><span class="s-b">Ночью реклама выключена</span></p>
-                <div class="ap-acts"><?= dl_ap_btn( 'Выключать ночью', 'primary', '', 'press" style="--t:2.2s' ) // phpcs:ignore ?></div>
+                <div class="ap-acts swap" style="--t:2.6s"><span class="s-a"><?= dl_ap_btn( 'Выключать ночью', 'primary', '', 'press" style="--t:2.2s' ) // phpcs:ignore ?></span><span class="s-b ap-done"><?= dl_icon( 'check', 16 ) // phpcs:ignore ?>Ночью не показываем</span></div>
             </div>
             <?php
             break;
@@ -487,7 +487,7 @@ function dl_mock_card( $key ) {
             ?>
             <div class="ap-card rv" style="--d:.1s">
                 <div class="ap-card-h"><?= dl_ap_ic( 'wallet', 'warn' ) // phpcs:ignore ?><b>Баланс кабинета</b></div>
-                <p class="ap-big swap" style="--t:1.5s"><span class="s-a">На 2 дня</span><span class="s-b is-bad">До пятницы</span></p>
+                <p class="ap-big swap" style="--t:1.5s"><span class="s-a">На 2 дня</span><span class="s-b is-warn">До пятницы</span></p>
                 <span class="bl-track"><i></i></span>
                 <p class="ap-cap">3&nbsp;100&nbsp;₽ при расходе 1&nbsp;500&nbsp;₽ в день</p>
                 <div class="ap-acts swap" style="--t:2.6s"><span class="s-a"><?= dl_ap_btn( 'Напомнить в четверг', 'primary', '', 'press" style="--t:2.2s' ) // phpcs:ignore ?></span><span class="s-b ap-done"><?= dl_icon( 'bell', 16 ) // phpcs:ignore ?>Напомним в четверг в 10:00</span></div>
@@ -502,7 +502,7 @@ function dl_mock_card( $key ) {
                     <b class="wg-n"><?= dl_n( 2480, '&nbsp;₽' ) // phpcs:ignore ?></b>
                     <span class="wg-c">заявок <b class="swap" style="--t:2.2s"><span class="s-a">5</span><span class="s-b is-ok">6</span></b> · цена <b class="swap" style="--t:2.2s"><span class="s-a">496&nbsp;₽</span><span class="s-b">413&nbsp;₽</span></b></span>
                 </div>
-                <div class="wg-apps"><i style="--c:#2f7cf6"></i><i style="--c:#25b866"></i><i style="--c:#f2a93b"></i><i style="--c:#e9455a"></i><i style="--c:#7b61ff"></i><i style="--c:#11a8cd"></i></div>
+                <div class="wg-apps"><i style="--c:#55565b"></i><i style="--c:#3f4044"></i><i style="--c:#4a4b50"></i><i style="--c:#36373b"></i><i style="--c:#45464a"></i><i style="--c:#5c5d62"></i></div>
                 <div class="wg-push rv" style="--d:2s"><span class="wg-mark"><?= dl_mark( 18 ) // phpcs:ignore ?></span><span><b>Новая заявка</b>купить окна пвх спб</span></div>
             </div>
             <?php
