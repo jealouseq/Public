@@ -188,7 +188,7 @@ get_header();
                 </div>
                 <ul class="final-visual" aria-hidden="true">
                     <li class="toast"><span class="toast-mark"><?= dl_mark( 36 ) // phpcs:ignore ?></span><span><b>Площадка без заявок</b><small>1&nbsp;840&nbsp;₽ за 7&nbsp;дней на puzzle&#8209;games.app</small></span><time>12:41</time></li>
-                    <li class="toast"><span class="toast-mark"><?= dl_mark( 36 ) // phpcs:ignore ?></span><span><b>Бюджет вернули</b><small>«Окна — Москва»: 6&nbsp;000 → 1&nbsp;500&nbsp;₽</small></span><time>15:09</time></li>
+                    <li class="toast"><span class="toast-mark"><?= dl_mark( 36 ) // phpcs:ignore ?></span><span><b>Бюджет вернули</b><small>«Окна&nbsp;— Москва»: 6&nbsp;000&nbsp;→ 1&nbsp;500&nbsp;₽</small></span><time>15:09</time></li>
                     <li class="toast"><span class="toast-mark"><?= dl_mark( 36 ) // phpcs:ignore ?></span><span><b>Сайт снова открывается</b><small>Реклама включена</small></span><time>Пн</time></li>
                 </ul>
             </div>
