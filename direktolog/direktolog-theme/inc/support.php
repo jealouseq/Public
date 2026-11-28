@@ -237,6 +237,10 @@ function direktolog_rate_bucket( $ip ) {
     if ( false !== strpos( $ip, ':' ) ) {
         $bin = @inet_pton( $ip );
         if ( false !== $bin && 16 === strlen( $bin ) ) {
+            /* ::ffff:1.2.3.4 — это обычный IPv4-адрес, у каждого посетителя свой (иначе все попали бы в одну корзину) */
+            if ( str_repeat( "\0", 10 ) . "\xff\xff" === substr( $bin, 0, 12 ) ) {
+                return (string) inet_ntop( substr( $bin, 12 ) );
+            }
             return 'v6:' . bin2hex( substr( $bin, 0, 8 ) );
         }
     }

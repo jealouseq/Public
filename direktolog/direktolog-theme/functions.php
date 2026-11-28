@@ -90,7 +90,8 @@ function direktolog_legal_url( $key ) {
         return $url;
     }
     $id = (int) direktolog_option( 'page_' . $key );
-    if ( $id && 'publish' === get_post_status( $id ) ) {
+    /* Без плагина текст документа не собрать (на странице остался бы код [direktolog_legal]), ссылку не показываем */
+    if ( $id && 'publish' === get_post_status( $id ) && shortcode_exists( 'direktolog_legal' ) ) {
         /* The page shows its text in the visitor's language; ?lang= makes the link right even without the language cookie
            (first visit, a reviewer from Meta, a search robot). The /ru/ page HTML is the same for everyone, so it stays cacheable. */
         $link = (string) get_permalink( $id );
@@ -510,7 +511,8 @@ function direktolog_style_url() {
  * and a banner promising "statistics and advertising" would not be true.
  */
 function direktolog_consent_needed() {
-    if ( '0' === (string) direktolog_option( 'consent' ) ) {
+    /* Счётчики ставит плагин: без него спрашивать согласие не о чем */
+    if ( '0' === (string) direktolog_option( 'consent' ) || ! function_exists( 'direktolog_core_head_tracking' ) ) {
         return false;
     }
     return '' !== trim( (string) direktolog_option( 'meta_pixel_id' ) ) || '' !== trim( (string) direktolog_option( 'google_tag_id' ) ) || '' !== trim( (string) direktolog_option( 'metrika_id' ) );
@@ -800,6 +802,10 @@ add_action( 'wp_enqueue_scripts', 'direktolog_trim_styles', 100 );
  * ---------------------------------------------------------------------- */
 function direktolog_cache_headers() {
     if ( is_admin() || is_user_logged_in() || headers_sent() ) {
+        return;
+    }
+    /* Страница с паролем: WordPress уже запретил кэш, общий кэш отдал бы открытую версию чужим */
+    if ( is_singular() && get_post() && '' !== (string) get_post()->post_password ) {
         return;
     }
     /* Cache plugins and hosting page caches (LiteSpeed, WP Rocket ...) ignore the headers below. Pages that differ per visitor
@@ -1180,10 +1186,11 @@ function direktolog_page_description() {
         return;
     }
     $post = get_post();
-    if ( ! $post ) {
-        return;
+    if ( ! $post || post_password_required( $post ) || '' !== (string) $post->post_password ) {
+        return; /* текст страницы с паролем не уходит в описание и карточку для мессенджеров */
     }
-    $text = trim( preg_replace( '/\s+/u', ' ', wp_strip_all_tags( do_shortcode( (string) $post->post_content ) ) ) );
+    /* Код, который некому разобрать (плагин выключен), в описание не попадает */
+    $text = trim( preg_replace( '/\s+/u', ' ', wp_strip_all_tags( preg_replace( '/\[\/?[a-z][a-z0-9_-]*[^\]]*\]/i', '', do_shortcode( (string) $post->post_content ) ) ) ) );
     if ( '' === $text ) {
         return;
     }
@@ -1366,6 +1373,25 @@ function direktolog_hidden_query_vars( $vars ) {
     return $vars;
 }
 add_filter( 'query_vars', 'direktolog_hidden_query_vars' );
+
+/* Эти переменные приходят только из адресов /ru/, /download/, /support/, /ios/. Дописанные вручную
+   (?direktolog_lang=xx к любой странице) не действуют: иначе документ показал бы главную или 404. */
+add_filter(
+    'request',
+    function ( $vars ) {
+        global $wp;
+        $matched = array();
+        if ( isset( $wp ) && is_object( $wp ) && ! empty( $wp->matched_query ) ) {
+            parse_str( (string) $wp->matched_query, $matched );
+        }
+        foreach ( array( 'direktolog_lang', 'direktolog_download', 'direktolog_support', 'direktolog_ios' ) as $key ) {
+            if ( isset( $vars[ $key ] ) && ! isset( $matched[ $key ] ) ) {
+                unset( $vars[ $key ] );
+            }
+        }
+        return $vars;
+    }
+);
 
 function direktolog_hidden_template( $template ) {
     if ( direktolog_is_ios() ) {

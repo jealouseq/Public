@@ -134,8 +134,8 @@ function dl_ap_head() {
 /** Недавние события — низ ленты. */
 function dl_ap_recent() {
     return '<div class="ap-sec">Недавно</div><div class="ap-list ap-recent">'
-        . dl_ap_row( 'undo', 'ok', 'Бюджет вернули', '6&nbsp;000 → 1&nbsp;500&nbsp;₽', '<time>Вчера</time>' )
-        . dl_ap_row( 'globe', 'warn', 'Сайт не открывался', 'Реклама стояла 40&nbsp;минут', '<time>Пн</time>' )
+        . dl_ap_row( 'undo', 'ok', 'Бюджет вернули', '6&nbsp;000 → 1&nbsp;500&nbsp;₽', '<span class="tm">Вчера</span>' )
+        . dl_ap_row( 'globe', 'warn', 'Сайт не открывался', 'Реклама стояла 40&nbsp;минут', '<span class="tm">Пн</span>' )
         . '</div>';
 }
 

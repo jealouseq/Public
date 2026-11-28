@@ -84,7 +84,8 @@ function direktolog_setup_old_legal() {
         $chosen[] = isset( $s[ 'page_' . $k ] ) ? (int) $s[ 'page_' . $k ] : 0;
     }
     $out = array();
-    foreach ( get_posts( array( 'post_type' => 'page', 'post_status' => array( 'publish', 'draft', 'private' ), 'numberposts' => 100 ) ) as $p ) {
+    /* Только опубликованные копии: черновик или личная страница владельца (например, скрытые cookies) не трогаются */
+    foreach ( get_posts( array( 'post_type' => 'page', 'post_status' => 'publish', 'numberposts' => 100 ) ) as $p ) {
         if ( in_array( (int) $p->ID, $chosen, true ) ) {
             continue;
         }
@@ -221,12 +222,13 @@ function direktolog_setup_run( $full = true ) {
     }
     /* Комментарии */
     foreach ( array( 'default_comment_status' => 'closed', 'default_ping_status' => 'closed', 'default_pingback_flag' => 0, 'show_avatars' => 0 ) as $k => $v ) {
-        if ( (string) get_option( $k ) !== (string) $v ) {
+        if ( $full && (string) get_option( $k ) !== (string) $v ) {
             update_option( $k, $v );
             ++$done;
         }
     }
-    $open = $wpdb->get_col( "SELECT ID FROM {$wpdb->posts} WHERE comment_status = 'open' OR ping_status = 'open'" ); // phpcs:ignore
+    /* Уже открытые комментарии у записей закрываются только полной настройкой: владелец мог открыть их сам */
+    $open = $full ? $wpdb->get_col( "SELECT ID FROM {$wpdb->posts} WHERE comment_status = 'open' OR ping_status = 'open'" ) : array(); // phpcs:ignore
     if ( $open ) {
         $wpdb->query( "UPDATE {$wpdb->posts} SET comment_status = 'closed', ping_status = 'closed' WHERE comment_status = 'open' OR ping_status = 'open'" ); // phpcs:ignore
         foreach ( $open as $pid ) {
@@ -244,11 +246,16 @@ function direktolog_setup_run( $full = true ) {
         wp_delete_comment( $c->comment_ID, true );
         ++$done;
     }
-    /* Документы: свои страницы создаются, копии прежних версий удаляются, выбранным возвращаются чистые адреса */
-    $done += (int) direktolog_core_create_pages();
+    /* Документы: при полной настройке недостающие страницы создаются; копии прежних версий уходят в корзину
+       (их можно вернуть), выбранным возвращаются чистые адреса. Бережная настройка после обновления страниц не создаёт:
+       владелец мог скрыть документ сам. */
+    if ( $full ) {
+        $done += (int) direktolog_core_create_pages();
+    }
     foreach ( direktolog_setup_old_legal() as $p ) {
-        wp_delete_post( $p->ID, true );
-        ++$done;
+        if ( wp_trash_post( $p->ID ) ) {
+            ++$done;
+        }
     }
     foreach ( direktolog_setup_legal_slugs() as $id => $slug ) {
         if ( ! get_page_by_path( $slug, OBJECT, 'page' ) ) {
@@ -290,7 +297,8 @@ function direktolog_setup_run( $full = true ) {
 define( 'DIREKTOLOG_SETUP_V', '3' );
 /** Один запуск: полный, если на этом сайте настройки ещё не было, иначе бережный. Отмечает версию, чтобы не повторяться. */
 function direktolog_setup_once() {
-    $first = ! get_option( 'direktolog_setup_full' );
+    /* Полная только на сайте, где настройка не запускалась ни разу: версии плагина до 1.3 отмечали лишь direktolog_setup_v */
+    $first = ! get_option( 'direktolog_setup_full' ) && false === get_option( 'direktolog_setup_v' );
     update_option( 'direktolog_setup_v', DIREKTOLOG_SETUP_V );
     update_option( 'direktolog_setup_full', 1 );
     return direktolog_setup_run( $first );

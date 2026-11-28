@@ -125,7 +125,7 @@ $consent_on   = direktolog_consent_needed();
 
     <div class="wrap footer-bottom">
         <?php if ( direktolog_has_text( 'f_trademark' ) ) : ?><p class="footer-tm"><?= dl_t( 'f_trademark' ) ?></p><?php endif; ?>
-        <p class="copyright">© <?= esc_html( gmdate( 'Y' ) ) ?> <?= $company ? esc_html( $company ) : dl_o('brand') ?></p>
+        <p class="copyright">© <?= esc_html( wp_date( 'Y' ) ) ?> <?= $company ? esc_html( $company ) : dl_o('brand') ?></p>
     </div>
 </footer>
 

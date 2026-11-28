@@ -974,7 +974,7 @@ add_filter( 'document_title_parts', 'direktolog_core_legal_doc_title' );
  */
 function direktolog_core_tidy_defaults() {
     $hello = get_post( 1 );
-    if ( $hello && 'post' === $hello->post_type && 'hello-world' === $hello->post_name && false !== stripos( $hello->post_content, 'WordPress' ) ) {
+    if ( $hello && 'post' === $hello->post_type && 'hello-world' === $hello->post_name && $hello->post_modified === $hello->post_date && false !== stripos( $hello->post_content, 'WordPress' ) ) {
         wp_delete_post( 1, true );
     }
     $old = (int) get_option( 'wp_page_for_privacy_policy' );
@@ -1002,14 +1002,24 @@ function direktolog_core_legal_old_urls() {
     if ( ! is_404() ) {
         return;
     }
-    $path = trim( (string) wp_parse_url( isset( $_SERVER['REQUEST_URI'] ) ? wp_unslash( $_SERVER['REQUEST_URI'] ) : '', PHP_URL_PATH ), '/' ); // phpcs:ignore
+    $uri  = isset( $_SERVER['REQUEST_URI'] ) ? (string) wp_unslash( $_SERVER['REQUEST_URI'] ) : ''; // phpcs:ignore
+    $path = trim( (string) wp_parse_url( $uri, PHP_URL_PATH ), '/' );
+    $home = trim( (string) wp_parse_url( home_url( '/' ), PHP_URL_PATH ), '/' );
+    if ( '' !== $home && 0 === strpos( $path . '/', $home . '/' ) ) {
+        $path = trim( substr( $path, strlen( $home ) ), '/' ); /* сайт в подпапке */
+    }
     foreach ( direktolog_core_legal_templates() as $key => $tpl ) {
-        if ( preg_match( '#(^|/)' . preg_quote( $tpl['slug'], '#' ) . '-\d+$#', $path ) ) {
-            $url = direktolog_core_page_url( $key );
-            if ( $url ) {
-                wp_safe_redirect( $url, 301 );
-                exit;
-            }
+        /* Только адрес первого уровня (или /ru/…): /blog/cookies-12/ к документам отношения не имеет */
+        if ( ! preg_match( '#^(?:[a-z]{2}/)?' . preg_quote( $tpl['slug'], '#' ) . '-\d+$#', $path ) ) {
+            continue;
+        }
+        /* Только своя страница: внешний адрес из настроек wp_safe_redirect заменил бы на вход в админку */
+        $id  = (int) direktolog_core_value( 'page_' . $key );
+        $url = ( $id && 'publish' === get_post_status( $id ) ) ? get_permalink( $id ) : '';
+        if ( $url ) {
+            $query = (string) wp_parse_url( $uri, PHP_URL_QUERY );
+            wp_safe_redirect( $url . ( '' !== $query ? ( false === strpos( $url, '?' ) ? '?' : '&' ) . $query : '' ), 301 );
+            exit;
         }
     }
 }
@@ -1043,8 +1053,8 @@ function direktolog_core_create_pages() {
     foreach ( direktolog_core_legal_templates() as $key => $tpl ) {
         $field = 'page_' . $key;
         $id    = isset( $settings[ $field ] ) ? (int) $settings[ $field ] : 0;
-        if ( $id && 'publish' === get_post_status( $id ) ) {
-            continue;
+        if ( ( $id && 'publish' === get_post_status( $id ) ) || ! empty( $settings[ $key . '_url' ] ) ) {
+            continue; /* своя страница есть или документ лежит по внешней ссылке */
         }
         /* A page made by an earlier install (the plugin was removed and added again) is reused, so no "-2", "-3" copies appear. */
         global $wpdb;

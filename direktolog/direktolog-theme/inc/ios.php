@@ -89,7 +89,7 @@ function direktolog_ios_handle() {
         '',
         'Email: ' . $email,
         'Язык сайта: ' . direktolog_lang(),
-        'Дата: ' . gmdate( 'd.m.Y H:i' ) . ' UTC',
+        'Дата: ' . wp_date( 'd.m.Y H:i T' ),
     );
     $headers = array( 'Content-Type: text/plain; charset=UTF-8', 'Reply-To: ' . $email );
     $subject = '[' . direktolog_option( 'brand' ) . '] Подписка на выход для iPhone';

@@ -205,7 +205,7 @@ get_header();
                 <ul class="final-visual" aria-hidden="true">
                     <li class="toast"><span class="toast-mark"><?= dl_mark( 36 ) // phpcs:ignore ?></span><span><b>Площадка без&nbsp;заявок</b><small>1&nbsp;840&nbsp;₽ за 7&nbsp;дней на pazly&#8209;dlya&#8209;vseh.app</small></span><time>15:02</time></li>
                     <li class="toast"><span class="toast-mark"><?= dl_mark( 36 ) // phpcs:ignore ?></span><span><b>Бюджет вернули</b><small>«Окна&nbsp;— Поиск»: 6&nbsp;000&nbsp;→ 1&nbsp;500&nbsp;₽</small></span><time>11:24</time></li>
-                    <li class="toast"><span class="toast-mark"><?= dl_mark( 36 ) // phpcs:ignore ?></span><span><b>Сайт снова открывается</b><small>Можно включать&nbsp;рекламу</small></span><time>Пн</time></li>
+                    <li class="toast"><span class="toast-mark"><?= dl_mark( 36 ) // phpcs:ignore ?></span><span><b>Сайт снова открывается</b><small>Можно включать&nbsp;рекламу</small></span><span class="tm">Пн</span></li>
                 </ul>
             </div>
         </div>

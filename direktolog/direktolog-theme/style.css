@@ -386,7 +386,7 @@ button.ap-btn:focus-visible { outline: 2px solid #fff; outline-offset: 2px; }
 .ap-val { flex: none; margin-left: auto; text-align: right; white-space: nowrap; font-variant-numeric: tabular-nums; }
 .ap-val b { display: inline-flex; align-items: center; gap: .3em; font-weight: 600; }
 .ap-val svg { width: 1em; height: 1em; }
-.ap-val time { font-size: .8em; color: var(--muted); }
+.ap-val time, .ap-val .tm { font-size: .8em; color: var(--muted); }
 .ap-cta { flex: none; margin-top: auto; padding: .9em 0 1.1em; }
 .ap-cta .ap-btn, .ap-cta .ap-done { width: 100%; min-height: 3em; }
 
@@ -1186,7 +1186,7 @@ body:has(.qr-dialog[open]) { overflow: hidden; }
 .toast > span:nth-child(2) { display: flex; flex-direction: column; flex: 1; min-width: 0; }
 .toast b { font-size: 15px; font-weight: 700; line-height: 1.3; color: var(--text); }
 .toast small { font-size: 14px; line-height: 1.35; color: var(--muted); }
-.toast time { flex: none; align-self: flex-start; font-size: 13px; color: var(--muted); }
+.toast time, .toast .tm { flex: none; align-self: flex-start; font-size: 13px; color: var(--muted); }
 
 /* История: плотнее, ближе к заголовку; крупные плитки читаются лучше */
 .story-sec { padding-top: clamp(36px, 4.5vw, 60px); }
@@ -1256,7 +1256,7 @@ body:has(.qr-dialog[open]) { overflow: hidden; }
     .aud-body { padding: 20px 18px; }
     .aud p { font-size: 15px; }
     .aud h3, .tile h3 { font-size: 19px; }
-    .toast time { display: none; }
+    .toast time, .toast .tm { display: none; }
 }
 /* Планшет: в три узкие колонки текст закрывал фото, поэтому карточки выше и шрифт чуть меньше */
 @media (min-width: 641px) and (max-width: 1023px) {
