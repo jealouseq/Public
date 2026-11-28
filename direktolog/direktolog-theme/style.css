@@ -2,7 +2,7 @@
 Theme Name: Директолог
 Author: Директолог
 Description: Лендинг приложения для контроля рекламы в Яндекс Директе: приложение для Android, которое скачивают с сайта. Скрытые страницы /download и /support, публичная /ios. Работает вместе с плагином «Директолог — ядро».
-Version: 4.11.0
+Version: 4.12.0
 License: GPL-2.0-or-later
 License URI: https://www.gnu.org/licenses/gpl-2.0.html
 Tags: one-column, custom-logo, light, landing-page
@@ -34,13 +34,15 @@ Text Domain: direktolog
     --plum-2: #3a3a3a;
     --y: #ffdb4d; --y-2: #ffd21f; /* жёлтый Директа: главные кнопки, акценты */
     --link: #0d5bd8;
-    --mint: #c9d3ff; /* свой цвет Директолога: лавандово-голубой (знак, маркер в заголовке, акценты на тёмном) */
-    --acc: #c9d3ff; --acc-soft: #eef1ff;
+    /* Роли цветов: жёлтый --y — только действие (кнопки); тёплый оранжевый --acc — цвет Директолога (знак, маркер, свечения, финал);
+       красный --bad / --orange — только потерянные деньги в данных; зелёный — «всё в порядке». */
+    --mint: #ffb340; /* оранжевый на тёмном фоне: ссылки в плашках, значки */
+    --acc: #ffb340; --acc-soft: #fff2e3; --acc-mark: linear-gradient(90deg, #ffdf5e, #ffb45c);
     --sky-soft: #eef2f8;
-    --mint-soft: #eef1ff;
-    --p-pink: #e6ebff; --p-sky: #e2eaf7; --p-lilac: #eceef2; --p-mint: #f1f2f4; --p-cream: #fff4cc; --p-violet: #e6ebf3;
+    --mint-soft: #fff4e8;
+    --p-pink: #ffe8d6; --p-sky: #e2eaf7; --p-lilac: #eceef2; --p-mint: #f1f2f4; --p-cream: #fff4cc; --p-violet: #e6ebf3;
         --mint-ink: #1f1f1f;
-    --orange: #f2531a;
+    --orange: #e8412f; /* потерянные деньги: красный, чтобы не путался с фирменным оранжевым */
     --line: rgba(0, 0, 0, .08);
     --line-2: rgba(0, 0, 0, .14);
     --text: #1f1f1f;
@@ -48,7 +50,7 @@ Text Domain: direktolog
     --muted: rgba(0, 0, 0, .6);
     --faint: rgba(0, 0, 0, .56);
     --grad: linear-gradient(180deg, #ffe680 0%, #ffdb4d 55%, #ffd21f 100%);
-    --bad: #ff5a36; --bad-bg: rgba(255, 90, 54, .14);
+    --bad: #f0443a; --bad-bg: rgba(240, 68, 58, .14);
     --warn: #fbbf24; --warn-bg: rgba(251, 191, 36, .16);
     --ok: #34d399; --ok-bg: rgba(52, 211, 153, .16);
     --info: #ffdb4d; --info-bg: rgba(255, 219, 77, .14);
@@ -69,10 +71,10 @@ Text Domain: direktolog
     --text: #f4f2f7; --body: rgba(244, 242, 247, .74); --muted: rgba(244, 242, 247, .52); --faint: rgba(244, 242, 247, .36);
     --line: rgba(255, 255, 255, .07); --line-2: rgba(255, 255, 255, .14);
     --a-bg: #0f0f10; --a-card: #1c1c1e; --a-card-2: #2a2a2d; --a-mint: #ffdb4d; --a-mint-ink: #1f1f1f;
-    --bad: #ff8a5c; --bad-bg: rgba(255, 138, 92, .14); --ok: #7fe0a8; --ok-bg: rgba(127, 224, 168, .13);
+    --bad: #ff6a5e; --bad-bg: rgba(255, 106, 94, .14); --ok: #7fe0a8; --ok-bg: rgba(127, 224, 168, .13);
     --warn: #ffc65c; --warn-bg: rgba(255, 198, 92, .13); --info: #bcb4ff; --info-bg: rgba(188, 180, 255, .13);
     --app-0: #0f0f10; --app-1: #1c1c1e; --app-2: #2a2a2d; --app-3: #343437;
-    --ok-ink: #7fe0a8; --bad-ink: #ffab88;
+    --ok-ink: #7fe0a8; --bad-ink: #ff9b92;
     color-scheme: dark;
 }
 
@@ -200,13 +202,13 @@ button { font: inherit; color: inherit; }
    без заявок». На компьютере (от 1024px) две колонки: слева текст и кнопка, справа окно кабинета с найденными строками,
    под ним карточка, рядом телефон. Сцена считается от своей высоты (cqh), поэтому телефон целиком помещается на экран ноутбука.
    ========================================================================== */
-.hero { position: relative; isolation: isolate; overflow: hidden; margin: 0 var(--pane); border-radius: var(--r-xl); background: #f6f6f8; }
+.hero { position: relative; isolation: isolate; overflow: hidden; margin: 0 var(--pane); border-radius: var(--r-xl); background: #f8f7f5; }
 .hero-bg { position: absolute; inset: 0; z-index: -1; overflow: hidden; pointer-events: none;
     background:
-        radial-gradient(40% 50% at 4% 16%, #fff1c2, transparent 72%),
-        radial-gradient(50% 64% at 98% 6%, #dfe5ff, transparent 72%),
-        radial-gradient(46% 56% at 50% 108%, #eceef3, transparent 72%),
-        radial-gradient(40% 50% at 72% 60%, #eef1ff, transparent 72%), #f7f7f9; }
+        radial-gradient(40% 50% at 4% 16%, #fff0bd, transparent 72%),
+        radial-gradient(50% 64% at 98% 6%, #ffe2cc, transparent 72%),
+        radial-gradient(46% 56% at 50% 108%, #efeeec, transparent 72%),
+        radial-gradient(40% 50% at 72% 60%, #fff5ea, transparent 72%), #f8f7f5; }
 .hero-gl { position: absolute; inset: 0; z-index: 1; display: block; width: 100%; height: 100%; opacity: 0; transition: opacity 1.4s ease; }
 .hero-bg.has-gl .hero-gl { opacity: 1; }
 .hero-grid { display: grid; grid-template-columns: minmax(0, 1fr); justify-items: center; padding-top: clamp(30px, 5vh, 56px); text-align: center; }
@@ -214,8 +216,8 @@ button { font: inherit; color: inherit; }
 .hero h1 { margin: 0; font-size: clamp(2rem, 6.6vw, 3.5rem); font-weight: 800; line-height: 1.04; letter-spacing: -.035em; color: var(--plum); }
 .hero h1 .hl { display: block; }
 .hl { overflow: hidden; padding: .06em .08em .16em; margin: 0 -.08em -.16em; }
-/* Акцент заголовка: маркер под словами своим лавандовым цветом (жёлтый оставлен только кнопкам) */
-.hero .accent > span, .dl-hero .accent, .sp-hero .accent, .ios-hero .accent { color: inherit; background: linear-gradient(transparent 58%, var(--acc) 58%, var(--acc) 92%, transparent 92%); -webkit-box-decoration-break: clone; box-decoration-break: clone; padding-inline: .06em; }
+/* Акцент заголовка: маркер под словами — переход из жёлтого Директа в наш оранжевый */
+.hero .accent > span, .dl-hero .accent, .sp-hero .accent, .ios-hero .accent { color: inherit; background: var(--acc-mark) no-repeat 0 88% / 100% 34%; -webkit-box-decoration-break: clone; box-decoration-break: clone; padding-inline: .06em; }
 /* Пояснение под заголовком только на компьютере: на телефоне и планшете под заголовком сразу кнопка */
 @media (max-width: 1023px) { .h-sub { display: none; } }
 .h-sub { margin-top: 16px; max-width: 36rem; font-size: clamp(1.0625rem, 1.5vw, 1.2rem); line-height: 1.5; font-weight: 500; color: var(--body); text-wrap: pretty; }
@@ -527,10 +529,10 @@ button.ap-btn:focus-visible { outline: 2px solid #fff; outline-offset: 2px; }
 .story-sec { padding-bottom: 0; }
 /* Цвет свечения за телефоном меняется только у самого свечения: раньше переход шёл по всей секции и на телефоне
    каждый кадр пересчитывал сотни элементов */
-.st-glow { --tint: rgba(170, 186, 255, .5); transition: --tint .9s ease; }
-.story-sec[data-step="1"] .st-glow { --tint: rgba(255, 214, 77, .35); }
-.story-sec[data-step="2"] .st-glow { --tint: rgba(170, 186, 255, .5); }
-.story-sec[data-step="3"] .st-glow { --tint: rgba(190, 205, 235, .5); }
+.st-glow { --tint: rgba(255, 214, 77, .45); transition: --tint .9s ease; }
+.story-sec[data-step="1"] .st-glow { --tint: rgba(255, 170, 90, .4); }
+.story-sec[data-step="2"] .st-glow { --tint: rgba(255, 214, 77, .45); }
+.story-sec[data-step="3"] .st-glow { --tint: rgba(255, 170, 90, .4); }
 /* На телефонах цвет свечения меняется сразу: плавный переход перерисовывал большое пятно 60 раз в секунду прямо во время прокрутки */
 @media (hover: none) { .st-glow { transition: none; } }
 .story { position: relative; }
@@ -657,15 +659,15 @@ button.ap-btn:focus-visible { outline: 2px solid #fff; outline-offset: 2px; }
 /* Финальный блок: мятная панель, как первый экран Яндекс Сплита; кнопка тёмно-зелёная */
 .final { padding-bottom: calc(var(--pane) + 12px); }
 .final .wrap { width: auto; margin-inline: var(--pane); }
-.final-card { position: relative; overflow: hidden; isolation: isolate; display: grid; grid-template-columns: minmax(0, 1.05fr) minmax(0, .95fr); gap: clamp(28px, 5vw, 72px); align-items: center; padding: clamp(32px, 5vw, 72px) max(clamp(24px, 5vw, 72px), calc((100% - 1180px) / 2)); border-radius: var(--r-xl); border: 0; color: var(--mint-ink); background: #e3e9ff; } /* светло-лавандовая панель: свой цвет, жёлтой остаётся только кнопка */
+.final-card { position: relative; overflow: hidden; isolation: isolate; display: grid; grid-template-columns: minmax(0, 1.05fr) minmax(0, .95fr); gap: clamp(28px, 5vw, 72px); align-items: center; padding: clamp(32px, 5vw, 72px) max(clamp(24px, 5vw, 72px), calc((100% - 1180px) / 2)); border-radius: var(--r-xl); border: 0; color: var(--mint-ink); background: linear-gradient(115deg, #ffe0c7 0%, #ffecc9 55%, #fff4cf 100%); } /* тёплая панель: из нашего оранжевого в жёлтый */
 .final-card::before { content: ""; position: absolute; z-index: -1; left: -10%; bottom: -40%; width: 60%; aspect-ratio: 1; border-radius: 50%; background: radial-gradient(circle, rgba(255, 255, 255, .55), transparent 66%); filter: blur(30px); pointer-events: none; }
 .final-card::after { display: none; }
 .final-card h2 { color: var(--mint-ink); font-size: clamp(2rem, 4.2vw, 3.4rem); font-weight: 700; line-height: 1.04; letter-spacing: -.035em; }
 .final-card p { margin-top: 16px; font-size: 19px; color: rgba(0, 0, 0, .72); }
 .final-act { margin-top: 34px; }
-.final-card .btn-primary { color: var(--text); background: var(--y); box-shadow: 0 18px 40px -18px rgba(120, 100, 0, .5); }
-.final-card .btn-primary:hover { background: var(--y-2); }
-.final-card .btn-primary::after { background: radial-gradient(closest-side, rgba(255, 255, 255, .55), rgba(255, 255, 255, 0)); }
+.final-card .btn-primary { color: #fff; background: var(--plum); box-shadow: 0 18px 40px -18px rgba(0, 0, 0, .55); } /* на тёплой панели жёлтая кнопка терялась бы: тёмная, как чёрные кнопки на жёлтом у Яндекса */
+.final-card .btn-primary:hover { background: #3a3a3a; }
+.final-card .btn-primary::after { background: radial-gradient(closest-side, rgba(255, 179, 64, .45), rgba(255, 179, 64, 0)); }
 .final-card .btn-primary.is-done { background: #1f9d55; color: #fff; }
 /* Кнопка «Попробовать» на телефоне после нажатия: на пару секунд зелёная, с галочкой («Загрузка началась») */
 .btn-primary.is-done { background: linear-gradient(112deg, #1f9d55 0%, #177a44 100%); box-shadow: inset 0 1px 0 rgba(255, 255, 255, .3), inset 0 -2px 0 rgba(0, 0, 0, .18), 0 14px 34px -10px rgba(16, 185, 129, .65); }
@@ -1375,7 +1377,7 @@ html.is-qr-open, html.is-qr-open body { overflow: hidden; } /* класс ста
 .final-phone { --w: min(330px, 74vw); justify-self: center; box-sizing: content-box; width: var(--w); height: calc(var(--w) * 1.14); padding: 60px 110px 0; margin: -24px -110px 0; overflow: hidden; overflow: clip; } /* поля, чтобы тень и боковые кнопки телефона не обрезались */
 .final-phone .phone { --w: inherit; width: var(--w); }
 /* Экран блокировки: тёмный, как остальные экраны приложения, с мягким мятным светом сверху */
-.fp-scr { flex: 1; padding: 3.2em 1em 0; font-size: calc(var(--w) / 23.5); color: #fff; text-align: center; background: radial-gradient(120% 60% at 50% 0%, rgba(201, 211, 255, .16), transparent 70%), var(--a-bg, #0f0f10); }
+.fp-scr { flex: 1; padding: 3.2em 1em 0; font-size: calc(var(--w) / 23.5); color: #fff; text-align: center; background: radial-gradient(120% 60% at 50% 0%, rgba(255, 179, 64, .16), transparent 70%), var(--a-bg, #0f0f10); }
 .fp-date { font-size: 1em; font-weight: 600; opacity: .75; }
 .fp-time { font-size: calc(var(--w) * .19); font-weight: 700; letter-spacing: -.03em; line-height: 1.05; font-variant-numeric: tabular-nums; }
 .fp-n { display: flex; align-items: flex-start; gap: .7em; margin-top: .7em; padding: .8em .85em; border-radius: 1.4em; background: var(--a-card, #1c1c1e); text-align: left; }
@@ -1435,9 +1437,9 @@ html.is-qr-open, html.is-qr-open body { overflow: hidden; } /* класс ста
 .dst { display: inline-flex; align-items: center; gap: .45em; }
 .dst::before { content: ""; flex: none; width: .55em; height: .55em; border-radius: 50%; background: #2fb344; }
 /* Что нашёл Директолог: строки без конверсий; после «Заблокировать» в телефоне первая из них становится спокойной */
-.dr-t tr.is-mark td { background: #fff3ee; transition: background-color .5s; }
-.dr-t tr.is-mark .c-chk { box-shadow: inset 3px 0 0 #e2551b; }
-.dr-t tr.is-mark .c-conv { font-weight: 700; color: #d2401d; }
+.dr-t tr.is-mark td { background: #fff1ef; transition: background-color .5s; }
+.dr-t tr.is-mark .c-chk { box-shadow: inset 3px 0 0 #e0412f; }
+.dr-t tr.is-mark .c-conv { font-weight: 700; color: #c9352a; }
 .hero.is-stopped .dr-t tr.is-first td { background: #effbe6; }
 .hero.is-stopped .dr-t tr.is-first .c-chk { box-shadow: inset 3px 0 0 #2fb344; }
 .hero.is-stopped .dr-t tr.is-first .c-conv { color: #1f1f1f; font-weight: 400; }
@@ -1450,7 +1452,7 @@ html.is-qr-open, html.is-qr-open body { overflow: hidden; } /* класс ста
     .scene-win .dr-head { padding: .5em 0 .3em; }
     .scene-win .dr-h { font-size: 1.35em; }
     .scene-win .dr-main { padding-bottom: .6em; }
-    .scene-win tr.is-mark .c-name { box-shadow: inset 3px 0 0 #e2551b; }
+    .scene-win tr.is-mark .c-name { box-shadow: inset 3px 0 0 #e0412f; }
     .hero.is-stopped .scene-win tr.is-first .c-name { box-shadow: inset 3px 0 0 #2fb344; }
 }
 
@@ -1483,8 +1485,8 @@ html.is-qr-open, html.is-qr-open body { overflow: hidden; } /* класс ста
 .pd-st { display: inline-flex; align-items: center; gap: .4em; font-size: .82em; color: #3a3a40; white-space: nowrap; }
 .pd-st::before { content: ""; flex: none; width: .55em; height: .55em; border-radius: 50%; background: #2fb344; }
 .pd-c { font-weight: 600; font-variant-numeric: tabular-nums; }
-.pd-row.is-mark { background: #fff3ee; box-shadow: inset 3px 0 0 #e2551b; }
-.pd-row.is-mark .pd-c { font-weight: 800; color: #d2401d; }
+.pd-row.is-mark { background: #fff1ef; box-shadow: inset 3px 0 0 #e0412f; }
+.pd-row.is-mark .pd-c { font-weight: 800; color: #c9352a; }
 .scene-m.is-off .pd-row.is-first { background: #effbe6; box-shadow: inset 3px 0 0 #2fb344; }
 .scene-m.is-off .pd-row.is-first .pd-c { color: #141414; font-weight: 600; }
 /* Уведомление: тёмная плашка поверх шапки Директа, как баннер iOS */
@@ -1495,7 +1497,7 @@ html.is-qr-open, html.is-qr-open body { overflow: hidden; } /* класс ста
 .pd-who { display: flex; justify-content: space-between; font-size: .95em; }
 .pd-who span { font-size: .85em; color: rgba(255, 255, 255, .55); }
 .pd-txt > p:not(.pd-who) { margin-top: .2em; font-size: .9em; line-height: 1.35; color: rgba(255, 255, 255, .85); }
-.pd-txt em { font-style: normal; font-weight: 700; color: #ff8a5c; }
+.pd-txt em { font-style: normal; font-weight: 700; color: #ff6a5e; }
 .pd-acts { display: flex; gap: .5em; margin-top: .55em; }
 .pd-btn { flex: 1; min-height: 2.8em; padding: 0 .8em; border: 0; border-radius: .95em; background: rgba(255, 255, 255, .13); color: #fff; font: 600 .92em/1 var(--font, "Golos Text"), sans-serif; cursor: pointer; }
 .pd-btn.is-ok { background: #ffdb4d; color: #1f1f1f; }
