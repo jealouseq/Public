@@ -214,6 +214,8 @@ button { font: inherit; color: inherit; }
 .hero h1 .hl { display: block; }
 .hl { overflow: hidden; padding: .06em .08em .16em; margin: 0 -.08em -.16em; }
 .hero .accent > span, .dl-hero .accent, .sp-hero .accent, .ios-hero .accent { background: var(--grad-text); -webkit-background-clip: text; background-clip: text; color: transparent; -webkit-text-fill-color: transparent; }
+/* Пояснение под заголовком только на компьютере: на телефоне и планшете под заголовком сразу кнопка */
+@media (max-width: 1023px) { .h-sub { display: none; } }
 .h-sub { margin-top: 16px; max-width: 36rem; font-size: clamp(1.0625rem, 1.5vw, 1.2rem); line-height: 1.5; font-weight: 500; color: var(--body); text-wrap: pretty; }
 .cta-block { display: flex; flex-direction: column; align-items: center; margin-top: 26px; }
 .dl-intro > h1:first-child, .sp-hero-in > h1:first-child, .ios-copy-main > h1:first-child { margin-top: 0; }
@@ -223,7 +225,7 @@ button { font: inherit; color: inherit; }
 .scene { --sw: min(300px, 76vw); position: relative; display: flex; flex-direction: column; align-items: center; text-align: left; }
 .scene-glow { position: absolute; z-index: 0; left: 50%; top: 6%; width: 130%; max-width: 760px; aspect-ratio: 1; transform: translateX(-50%); border-radius: 50%; background: radial-gradient(circle, rgba(255, 255, 255, .7), rgba(255, 255, 255, .2) 52%, transparent 70%); filter: blur(24px); pointer-events: none; }
 .scene-win { display: none; }
-.scene-phone { position: relative; z-index: 3; height: calc(var(--sw) * 1.36); overflow: hidden; overflow: clip; -webkit-mask-image: linear-gradient(180deg, #000 88%, transparent); mask-image: linear-gradient(180deg, #000 88%, transparent); }
+.scene-phone { position: relative; z-index: 3; height: calc(var(--sw) * 1.36); overflow: hidden; overflow: clip; }
 .scene .dm-phone, .scene .stage-plain .phone { --w: var(--sw); }
 .scene-side { position: relative; z-index: 4; display: flex; flex-direction: column; align-items: stretch; gap: 12px; width: min(100%, 24rem); margin: 10px 0 clamp(20px, 4vw, 32px); }
 
@@ -994,7 +996,7 @@ html:has(.qr-dialog[open]), body:has(.qr-dialog[open]) { overflow: hidden; }
     .st-seg-t { display: none; }
     .st-seg { min-height: 36px; padding-top: 0; }
     .st-seg i { top: 16px; }
-    .story-vis { flex: 1; min-height: 0; align-items: flex-start; padding-top: 22px; overflow: hidden; overflow: clip; -webkit-mask-image: linear-gradient(180deg, #000 70%, transparent); mask-image: linear-gradient(180deg, #000 70%, transparent); }
+    .story-vis { flex: 1; min-height: 0; align-items: flex-start; padding-top: 22px; overflow: hidden; overflow: clip; }
     .st-phone { --w: min(330px, 46vw); }
     .story-sec:not(.is-ready) .story-in { display: grid; }
     .tiles { grid-template-columns: repeat(2, minmax(0, 1fr)); }
@@ -1271,10 +1273,10 @@ html:has(.qr-dialog[open]), body:has(.qr-dialog[open]) { overflow: hidden; }
     .rail-dots i.is-on { width: 18px; border-radius: 3px; background: var(--plum); }
 }
 .final-note { margin-top: 14px !important; font-size: 15px !important; color: rgba(3, 61, 35, .75); }
-/* История на телефоне: телефон доходит до низа сцены и растворяется под нижней кнопкой. Так после истории
-   панель заканчивается сразу под телефоном, без пустой полосы. */
-@media (max-width: 640px) {
-    .story-vis { -webkit-mask-image: linear-gradient(180deg, #000 62%, transparent 92%); mask-image: linear-gradient(180deg, #000 62%, transparent 92%); }
+/* Телефоны без «растворения» снизу (серый ореол на светлом фоне): в истории телефон чисто обрезан краем панели,
+   в первом экране его низ уходит под карточку «Утекает без заявок». */
+@media (max-width: 1023px) {
+    .scene-side { margin-top: -28px; }
 }
 
 .m-menu:not([open]) .m-menu-list { display: none; }
