@@ -202,11 +202,15 @@ get_header();
                         <?= dl_cta( 'final', 'btn-primary btn-xl' ) ?>
                     </div>
                 </div>
-                <ul class="final-visual" aria-hidden="true">
-                    <li class="toast"><span class="toast-mark"><?= dl_mark( 36 ) // phpcs:ignore ?></span><span><b>Площадка без&nbsp;заявок</b><small>1&nbsp;840&nbsp;₽ за 7&nbsp;дней на pazly&#8209;dlya&#8209;vseh.app</small></span><time>15:02</time></li>
-                    <li class="toast"><span class="toast-mark"><?= dl_mark( 36 ) // phpcs:ignore ?></span><span><b>Бюджет вернули</b><small>«Окна&nbsp;— Поиск»: 6&nbsp;000&nbsp;→ 1&nbsp;500&nbsp;₽</small></span><time>11:24</time></li>
-                    <li class="toast"><span class="toast-mark"><?= dl_mark( 36 ) // phpcs:ignore ?></span><span><b>Сайт снова открывается</b><small>Можно включать&nbsp;рекламу</small></span><span class="tm">Пн</span></li>
-                </ul>
+                <div class="final-phone" aria-hidden="true">
+                    <div class="fp-scr">
+                        <div class="fp-isl"></div>
+                        <div class="fp-date">Понедельник, 28&nbsp;ноября</div>
+                        <div class="fp-time">15:20</div>
+                        <div class="fp-n"><?= dl_mark( 30 ) // phpcs:ignore ?><span><b>Площадка без&nbsp;заявок</b><small>1&nbsp;840&nbsp;₽ за&nbsp;7&nbsp;дней. Заблокировать?</small></span><i>15:02</i></div>
+                        <div class="fp-n"><?= dl_mark( 30 ) // phpcs:ignore ?><span><b>Бюджет вернули</b><small>«Окна&nbsp;— Поиск»: 6&nbsp;000&nbsp;→ 1&nbsp;500&nbsp;₽</small></span><i>11:24</i></div>
+                    </div>
+                </div>
             </div>
         </div>
     </section>

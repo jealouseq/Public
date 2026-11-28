@@ -1005,7 +1005,6 @@ html:has(.qr-dialog[open]), body:has(.qr-dialog[open]) { overflow: hidden; }
     .tiles > .tile:nth-child(n) .tile-body { display: block; }
     .final-card { grid-template-columns: minmax(0, 1fr); text-align: center; }
     .final-card .btn { margin-inline: auto; }
-    .final-visual { max-width: 560px; margin-inline: auto; width: 100%; }
     .dl-split { grid-template-columns: minmax(0, 1fr); }
     .dl-split .section-title { text-align: center; }
     .dl-split .stage-plain { margin-top: 24px; }
@@ -1213,14 +1212,6 @@ html:has(.qr-dialog[open]), body:has(.qr-dialog[open]) { overflow: hidden; }
 .aud p { font-size: 16px; line-height: 1.5; color: rgba(255, 255, 255, .88); }
 
 /* Финал: три уведомления приложения столбиком (без поворота, без предметов) */
-.final-visual { display: flex; flex-direction: column; gap: 12px; margin: 0; padding: clamp(18px, 2.6vw, 30px); list-style: none; border-radius: var(--r-lg); background: rgba(255, 255, 255, .38); }
-.toast { display: flex; align-items: center; gap: 12px; padding: 12px 16px 12px 12px; border-radius: 20px; background: #fff; text-align: left; box-shadow: 0 18px 40px -26px rgba(3, 61, 35, .6); }
-.toast-mark { flex: none; display: block; }
-.toast-mark svg { display: block; }
-.toast > span:nth-child(2) { display: flex; flex-direction: column; flex: 1; min-width: 0; }
-.toast b { font-size: 15px; font-weight: 700; line-height: 1.3; color: var(--text); }
-.toast small { font-size: 14px; line-height: 1.35; color: var(--muted); }
-.toast time, .toast .tm { flex: none; align-self: flex-start; font-size: 13px; color: var(--muted); }
 
 /* История: плотнее, ближе к заголовку; крупные плитки читаются лучше */
 .story-sec { padding-top: clamp(36px, 4.5vw, 60px); }
@@ -1295,7 +1286,6 @@ html:has(.qr-dialog[open]), body:has(.qr-dialog[open]) { overflow: hidden; }
     .aud-body { padding: 20px 18px; }
     .aud p { font-size: 15px; }
     .aud h3, .tile h3 { font-size: 19px; }
-    .toast time, .toast .tm { display: none; }
 }
 /* Планшет: в три узкие колонки текст закрывал фото, поэтому карточки выше и шрифт чуть меньше */
 @media (min-width: 641px) and (max-width: 1023px) {
@@ -1399,3 +1389,24 @@ html:has(.qr-dialog[open]), body:has(.qr-dialog[open]) { overflow: hidden; }
 }
 /* Подписи под полосками шагов: пять подписей помещаются только на широком экране */
 @media (max-width: 1199px) { .st-seg-t { display: none; } .st-seg { min-height: 36px; padding-top: 0; } .st-seg i { top: 16px; } }
+
+/* Финал: текст и кнопка слева, справа телефон с экраном блокировки и уведомлениями; низ телефона обрезан краем панели */
+.final-card { align-items: end; padding-bottom: 0; }
+.final-copy { align-self: center; padding-bottom: clamp(32px, 5vw, 72px); }
+.final-card h2 { font-weight: 800; letter-spacing: -.04em; text-wrap: balance; }
+.final-phone { --w: min(330px, 78vw); justify-self: center; width: var(--w); height: calc(var(--w) * 1.12); padding: 12px 12px 0; border-radius: 52px 52px 0 0; background: #1b1b1d; box-shadow: 0 40px 80px -40px rgba(3, 61, 35, .8), inset 0 0 0 1px #3a3a3c; }
+.fp-scr { height: 100%; overflow: hidden; padding: 1.55em 1em 0; font-size: calc(var(--w) / 23.5); border-radius: 42px 42px 0 0; background: linear-gradient(170deg, #3a1450, #170a22 60%); color: #fff; text-align: center; }
+.fp-isl { width: 32%; height: 1.85em; margin: -.7em auto 1em; border-radius: 99px; background: #000; }
+.fp-date { font-size: 1em; font-weight: 600; opacity: .8; }
+.fp-time { font-size: calc(var(--w) * .19); font-weight: 700; letter-spacing: -.03em; line-height: 1.05; font-variant-numeric: tabular-nums; }
+.fp-n { display: flex; align-items: flex-start; gap: .7em; margin-top: .7em; padding: .8em .85em; border-radius: 1.4em; background: rgba(255, 255, 255, .14); text-align: left; }
+.fp-n + .fp-n { opacity: .75; transform: scale(.96); transform-origin: top; }
+.fp-n svg { flex: none; display: block; width: 2.15em; height: 2.15em; }
+.fp-n span { flex: 1; min-width: 0; }
+.fp-n b { display: block; font-size: 1em; line-height: 1.3; }
+.fp-n small { display: block; font-size: .93em; line-height: 1.3; opacity: .8; }
+.fp-n i { flex: none; font-style: normal; font-size: .85em; opacity: .6; }
+@media (max-width: 1023px) { .final-copy { padding-bottom: 0; } .final-phone { margin-top: 8px; } }
+@media (max-width: 640px) { .final-card { padding-bottom: 0; } }
+@media print { .final-phone { display: none; } .final-card { padding-bottom: 32px; } }
+@media (max-width: 380px) { .final-card h2 { font-size: 1.8rem; } }
