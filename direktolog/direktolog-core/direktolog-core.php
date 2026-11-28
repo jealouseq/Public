@@ -2,7 +2,7 @@
 /**
  * Plugin Name: Директолог — ядро
  * Description: Настройки лендинга «Директолог»: ссылка на скачивание приложения, данные компании, юридические страницы (политика, условия, cookies), Яндекс Метрика / Meta Pixel / Google tag с согласием на cookies, SEO.
- * Version: 1.0.0
+ * Version: 1.1.0
  * Author: Директолог
  * Requires at least: 6.2
  * Requires PHP: 7.4
@@ -889,6 +889,7 @@ add_shortcode( 'direktolog_if2', 'direktolog_core_sc_if' );
  * ====================================================================== */
 
 require_once __DIR__ . '/legal-templates.php';
+require_once __DIR__ . '/setup.php'; /* «Настройка сайта»: WordPress одной кнопкой и перенос настроек файлом */
 
 function direktolog_core_legal_templates() {
     $texts = direktolog_core_legal_texts();
@@ -1428,6 +1429,13 @@ function direktolog_core_overview() {
     }
     echo '</ul></div>';
 
+    $setup_left = 0;
+    foreach ( direktolog_setup_steps() as $st ) {
+        $setup_left += $st[1] ? 0 : 1;
+    }
+    if ( $setup_left ) {
+        echo '<div class="direktolog-box"><p><strong>WordPress ещё не настроен под сайт:</strong> не сделано шагов: ' . (int) $setup_left . '. <a class="button button-primary" href="' . esc_url( direktolog_core_admin_url( 'direktolog-setup' ) ) . '">Настроить одной кнопкой</a></p></div>';
+    }
     echo '<h2 class="direktolog-h2">Что где менять</h2><div class="direktolog-cards">';
     foreach ( direktolog_core_pages() as $slug => $p ) {
         echo '<a class="direktolog-card" href="' . esc_url( direktolog_core_admin_url( $slug ) ) . '"><strong>' . esc_html( $p['menu'] ) . '</strong><span>' . esc_html( $p['desc'] ) . '</span></a>';
@@ -1602,6 +1610,7 @@ function direktolog_core_admin_css() {
         . '.direktolog-h2{margin:26px 0 8px}'
         . '.direktolog-check-box{background:#fff;border:1px solid #dcdcde;border-left:4px solid #d63638;border-radius:6px;padding:4px 20px 14px;margin:16px 0}'
         . '.direktolog-check-box.is-done{border-left-color:#1a7f37}'
+        . '.direktolog-why{display:block;margin:2px 0 0 18px;color:#646970;font-size:12px}'
         . '.direktolog-check-box ul{columns:2;margin:0}.direktolog-check-box li{margin:6px 0;break-inside:avoid}'
         . '.direktolog-check-box .ok{color:#1a7f37;font-weight:700}.direktolog-check-box .no{color:#d63638;font-weight:700}.direktolog-check-box .opt{color:#8c8f94}'
         . '.direktolog-cards{display:grid;grid-template-columns:repeat(auto-fill,minmax(270px,1fr));gap:12px}'
