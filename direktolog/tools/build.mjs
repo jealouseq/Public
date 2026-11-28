@@ -8,4 +8,6 @@ const esbuild = createRequire(import.meta.url)('esbuild');
 const theme = resolve(dirname(fileURLToPath(import.meta.url)), '../direktolog-theme');
 esbuild.buildSync({ entryPoints: [resolve(theme, 'style.css')], outfile: resolve(theme, 'style.min.css'), minify: true, bundle: false, legalComments: 'none' });
 esbuild.buildSync({ entryPoints: [resolve(theme, 'assets/js/theme.js')], outfile: resolve(theme, 'assets/js/theme.min.js'), minify: true, bundle: false, target: 'es2018', legalComments: 'none' });
-console.log('Готово: style.min.css, assets/js/theme.min.js');
+// QR-генератор: оставляем в сжатом файле строку с лицензией (комментарий вида /*! ... */)
+esbuild.buildSync({ entryPoints: [resolve(theme, 'assets/js/qr.js')], outfile: resolve(theme, 'assets/js/qr.min.js'), minify: true, bundle: false, target: 'es2018', legalComments: 'inline' });
+console.log('Готово: style.min.css, assets/js/theme.min.js, assets/js/qr.min.js');

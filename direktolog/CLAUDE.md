@@ -27,4 +27,6 @@
 
 - Тексты — `direktolog-theme/inc/copy.php` (ключ отсутствует = элемент не выводится), поля админки — `direktolog-core/direktolog-core.php`.
 - Возможности: `f1…f4` — закреплённая история с экранами в телефоне, `f5…f10` — карточки «А ещё приложение умеет».
+- Кнопка скачивания (`dl_cta`): режимы `file` / `page` / `none` (см. `direktolog_download_target`). В режиме `file` кнопка пишет «Загрузка началась», на компьютере есть QR-код (`assets/js/qr.js`, грузится только на широком экране с мышью). Без ссылки ни того ни другого нет.
+- Зерно (`--grain`) и плавающая шапка (`.site-header.is-scrolled`, ≥641px) заданы в `style.css`; высота шапки фиксирована (71px), чтобы страница не дёргалась.
 - Сборка min-файлов: `node tools/build.mjs`; архивы: `zip -r dist/direktolog-theme.zip direktolog-theme`, `zip -r dist/direktolog-core.zip direktolog-core` (из папки `direktolog`).

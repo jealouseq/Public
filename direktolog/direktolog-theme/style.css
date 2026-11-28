@@ -41,6 +41,7 @@ Text Domain: direktolog
     --info: #8aa8ff; --info-bg: rgba(138, 168, 255, .14);
     --glass: linear-gradient(180deg, rgba(255, 255, 255, .075), rgba(255, 255, 255, .025));
     --wrap: 1180px;
+    --grain: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='240' height='240'%3E%3Cfilter id='n' x='0' y='0' width='100%25' height='100%25' color-interpolation-filters='sRGB'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='.8' numOctaves='2' stitchTiles='stitch'/%3E%3CfeColorMatrix values='0 0 0 0 .8  0 0 0 0 .85  0 0 0 0 1  0 0 0 .26 -.08'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23n)'/%3E%3C/svg%3E");
     --ease: cubic-bezier(.22, 1, .36, 1);
     --font: "Inter", ui-sans-serif, system-ui, -apple-system, "Segoe UI", Roboto, "Helvetica Neue", Arial, sans-serif;
     color-scheme: dark;
@@ -118,6 +119,14 @@ button { font: inherit; color: inherit; }
 .lang-menu a { display: flex; align-items: center; min-height: 42px; padding: 0 14px; border-radius: 10px; font-size: 15px; color: var(--muted); }
 .lang-menu a:hover { background: rgba(255, 255, 255, .07); color: var(--text); }
 .scroll-bar { position: absolute; left: 0; bottom: -1px; width: 100%; height: 2px; background: var(--grad); transform-origin: 0 50%; transform: scaleX(var(--p, 0)); pointer-events: none; }
+/* На компьютере после прокрутки шапка становится плавающей «таблеткой»: полоса исчезает, остаётся стеклянная панель с кнопкой скачивания */
+@media (min-width: 641px) {
+    .site-header { min-height: 71px; } /* высота шапки не меняется, когда панель уменьшается: страница не дёргается */
+    .header-in { border: 1px solid transparent; border-radius: 20px; transition: transform .4s var(--ease), min-height .4s var(--ease), padding .4s var(--ease), background-color .3s, border-color .3s, box-shadow .4s; }
+    .site-header.is-scrolled { background: transparent; border-bottom-color: transparent; -webkit-backdrop-filter: none; backdrop-filter: none; }
+    .site-header.is-scrolled .header-in { transform: translateY(8px); min-height: 62px; padding-inline: 18px; background: rgba(9, 13, 26, .78); border-color: var(--line-2); -webkit-backdrop-filter: saturate(160%) blur(18px); backdrop-filter: saturate(160%) blur(18px); box-shadow: 0 18px 44px -18px rgba(0, 0, 0, .85), inset 0 1px 0 rgba(255, 255, 255, .06); }
+    .site-header.is-scrolled .scroll-bar { bottom: 1px; left: calc((100% - min(var(--wrap), 100% - 40px)) / 2 + 20px); width: calc(min(var(--wrap), 100% - 40px) - 40px); }
+}
 
 /* ==========================================================================
    Первый экран
@@ -126,6 +135,7 @@ button { font: inherit; color: inherit; }
 .hero::after { content: ""; position: absolute; z-index: -1; left: 0; right: 0; bottom: 0; height: clamp(90px, 10vw, 150px); background: linear-gradient(180deg, transparent, var(--bg)); pointer-events: none; }
 .hero-bg { --mx: 50%; --my: 30%; position: absolute; inset: 0; z-index: -1; pointer-events: none; -webkit-mask-image: linear-gradient(180deg, #000 68%, transparent 100%); mask-image: linear-gradient(180deg, #000 68%, transparent 100%);
     background:
+        var(--grain) 0 0 / 240px 240px,
         radial-gradient(56% 48% at 14% 0%, rgba(79, 70, 229, .55), transparent 72%),
         radial-gradient(52% 44% at 88% 4%, rgba(29, 107, 255, .44), transparent 72%),
         radial-gradient(46% 36% at 50% 62%, rgba(14, 165, 233, .14), transparent 75%),
@@ -763,13 +773,34 @@ button.ap-btn:focus-visible { outline: 2px solid #fff; outline-offset: 2px; }
 
 /* Финальный блок */
 .final { padding-bottom: clamp(56px, 8vw, 96px); }
-.final-card { position: relative; overflow: hidden; isolation: isolate; display: grid; grid-template-columns: minmax(0, 1.05fr) minmax(0, .95fr); gap: clamp(28px, 5vw, 72px); align-items: center; padding: clamp(32px, 5vw, 72px); border-radius: 34px; border: 1px solid var(--line-2); background: radial-gradient(60% 90% at 0% 0%, rgba(79, 70, 229, .6), transparent 70%), radial-gradient(60% 90% at 100% 100%, rgba(29, 107, 255, .42), transparent 70%), #090e1b; box-shadow: 0 60px 130px -44px rgba(74, 92, 246, .55); }
+.final-card { position: relative; overflow: hidden; isolation: isolate; display: grid; grid-template-columns: minmax(0, 1.05fr) minmax(0, .95fr); gap: clamp(28px, 5vw, 72px); align-items: center; padding: clamp(32px, 5vw, 72px); border-radius: 34px; border: 1px solid var(--line-2); background: var(--grain) 0 0 / 240px 240px, radial-gradient(60% 90% at 0% 0%, rgba(79, 70, 229, .6), transparent 70%), radial-gradient(60% 90% at 100% 100%, rgba(29, 107, 255, .42), transparent 70%), #090e1b; box-shadow: 0 60px 130px -44px rgba(74, 92, 246, .55); }
 .final-card::before { content: ""; position: absolute; inset: 0; z-index: -1; background: repeating-linear-gradient(90deg, rgba(255, 255, 255, .05) 0 1px, transparent 1px 110px); -webkit-mask-image: linear-gradient(180deg, #000, transparent 85%); mask-image: linear-gradient(180deg, #000, transparent 85%); }
 .final-card::after { content: ""; position: absolute; z-index: -1; right: -12%; top: -34%; width: 62%; aspect-ratio: 1; border-radius: 50%; background: radial-gradient(circle, rgba(106, 77, 240, .5), transparent 66%); filter: blur(40px); pointer-events: none; animation: aurora 14s ease-in-out infinite alternate; }
 @keyframes aurora { to { transform: translate(-16%, 34%) scale(1.15); } }
 .final-card h2 { font-size: clamp(2.1rem, 4.8vw, 3.8rem); font-weight: 780; line-height: 1.02; letter-spacing: -.05em; }
 .final-card p { margin-top: 16px; font-size: 18px; color: var(--muted); }
-.final-act { margin-top: 34px; }
+.final-act { display: flex; flex-wrap: wrap; align-items: center; gap: 22px 30px; margin-top: 34px; }
+/* Кнопка «Скачать» после нажатия: на пару секунд зелёная, с галочкой */
+.btn-primary.is-done { background: linear-gradient(112deg, #0a8559 0%, #066646 100%); box-shadow: inset 0 1px 0 rgba(255, 255, 255, .3), inset 0 -2px 0 rgba(0, 0, 0, .18), 0 14px 34px -10px rgba(16, 185, 129, .65); }
+.btn-xl.btn-primary.is-done { box-shadow: inset 0 1px 0 rgba(255, 255, 255, .3), inset 0 -2px 0 rgba(0, 0, 0, .18), 0 0 0 9px rgba(16, 185, 129, .16), 0 20px 50px -12px rgba(16, 185, 129, .75); }
+/* QR-код для компьютера: рядом с финальной кнопкой и в окошке после нажатия (рисует theme.js, только широкий экран с мышью) */
+.qr-card[hidden], .qr-pop[hidden] { display: none; }
+.qr-card { display: flex; align-items: center; gap: 16px; max-width: 310px; }
+.qr-img { display: block; flex: none; width: 112px; height: 112px; overflow: hidden; border-radius: 14px; background: #fff; box-shadow: 0 0 0 1px rgba(255, 255, 255, .2), 0 14px 30px -12px rgba(0, 0, 0, .8); }
+.qr-img svg { display: block; width: 100%; height: 100%; }
+.final-card .qr-card p { margin: 0; font-size: 15px; line-height: 1.4; color: var(--body); }
+.qr-pop { position: fixed; z-index: 90; right: 24px; bottom: 24px; display: grid; grid-template-columns: auto minmax(0, 1fr) auto; align-items: start; gap: 16px; width: min(430px, calc(100vw - 48px)); padding: 16px; border-radius: 22px; background: rgba(14, 20, 34, .94); -webkit-backdrop-filter: blur(16px); backdrop-filter: blur(16px); border: 1px solid var(--line-2); box-shadow: 0 30px 70px -20px rgba(0, 0, 0, .9), 0 0 0 1px rgba(74, 92, 246, .22); opacity: 0; transform: translateY(10px) scale(.98); transition: opacity .3s, transform .35s var(--ease); }
+.qr-pop.is-in { opacity: 1; transform: none; }
+body:has(.consent:not([hidden])) .qr-pop { bottom: 118px; }
+.qr-pop .qr-img { width: 128px; height: 128px; }
+.qr-pop-copy { padding-top: 4px; }
+.qr-pop-copy b { display: block; font-size: 16px; font-weight: 700; line-height: 1.3; color: var(--text); }
+.qr-pop-copy p { margin: 8px 0 0; font-size: 14.5px; line-height: 1.45; color: var(--body); }
+.qr-x { display: grid; place-items: center; width: 40px; height: 40px; margin: -6px -6px 0 0; border: 0; border-radius: 12px; background: transparent; color: var(--muted); cursor: pointer; transition: background-color .15s, color .15s; }
+.qr-x:hover { background: rgba(255, 255, 255, .08); color: var(--text); }
+@media (prefers-reduced-motion: reduce) { .qr-pop { transition: none; transform: none; } }
+@media (prefers-reduced-motion: no-preference) { .btn.is-done .ic { animation: done-pop .5s var(--ease); } }
+@keyframes done-pop { 0% { transform: scale(.4); opacity: 0; } 60% { transform: scale(1.25); } 100% { transform: none; opacity: 1; } }
 .final-visual { position: relative; aspect-ratio: 4 / 3; overflow: hidden; border-radius: 26px; border: 1px solid rgba(255, 255, 255, .18); box-shadow: 0 44px 90px -34px rgba(0, 0, 0, .95); transform: rotate(2deg); }
 .final-visual img { width: 100%; height: 100%; object-fit: cover; }
 .final-visual::after { content: ""; position: absolute; inset: 0; background: linear-gradient(180deg, rgba(5, 7, 13, 0) 45%, rgba(5, 7, 13, .6)); pointer-events: none; }

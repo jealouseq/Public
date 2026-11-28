@@ -386,6 +386,10 @@ function dl_cta( $place, $class = 'btn-primary btn-lg', $attrs = '' ) {
     $more = '';
     if ( 'file' === $t['mode'] ) {
         $more = ' download' . ( '' !== $t['filename'] ? '="' . esc_attr( $t['filename'] ) . '"' : '' );
+        /* The file saves quietly in the background, so the button confirms it for a moment (theme.js: initDownloadFx). */
+        if ( direktolog_has_text( 'cta_done' ) ) {
+            $more .= ' data-done="' . esc_attr( dl_t_raw( 'cta_done' ) ) . '"';
+        }
     } elseif ( 'page' === $t['mode'] ) {
         if ( $t['new_tab'] ) {
             $more = ' target="_blank"';
@@ -448,15 +452,22 @@ function direktolog_consent_needed() {
 function direktolog_assets() {
     wp_enqueue_style( 'direktolog-style', direktolog_style_url(), array(), DIREKTOLOG_VERSION );
     wp_enqueue_script( 'direktolog-theme', direktolog_build_url( 'assets/js/theme.min.js', 'assets/js/theme.js' ), array(), DIREKTOLOG_VERSION, true );
-    wp_localize_script(
-        'direktolog-theme',
-        'direktologConfig',
-        array(
-            'lang'    => direktolog_lang(),
-            'consent' => direktolog_consent_needed(),
-            'ym'      => (int) direktolog_option( 'metrika_id' ),
-        )
+    $config = array(
+        'lang'    => direktolog_lang(),
+        'consent' => direktolog_consent_needed(),
+        'ym'      => (int) direktolog_option( 'metrika_id' ),
     );
+    /* QR code for computers: the small generator is fetched only where there is a real download link to encode,
+       and only by a visitor on a computer (theme.js: initDownloadFx). */
+    if ( 'none' !== direktolog_download_target()['mode'] ) {
+        $config['qr']    = direktolog_build_url( 'assets/js/qr.min.js', 'assets/js/qr.js' );
+        $config['qrPop'] = array(
+            'title' => dl_t_raw( 'qr_pop_title' ),
+            'text'  => dl_t_raw( 'qr_pop_text' ),
+            'close' => dl_t_raw( 'qr_close' ),
+        );
+    }
+    wp_localize_script( 'direktolog-theme', 'direktologConfig', $config );
 }
 add_action( 'wp_enqueue_scripts', 'direktolog_assets' );
 
