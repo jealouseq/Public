@@ -10,7 +10,7 @@ if ( ! defined( 'ABSPATH' ) ) {
     exit;
 }
 
-define( 'DIREKTOLOG_VERSION', '4.8.0' );
+define( 'DIREKTOLOG_VERSION', '4.9.0' );
 define( 'DIREKTOLOG_DIR', get_template_directory() );
 define( 'DIREKTOLOG_URI', get_template_directory_uri() );
 
@@ -530,7 +530,8 @@ function direktolog_assets() {
     );
     /* On a computer the button opens a window with a QR code instead of downloading (an app file is no use on a PC):
        the small generator is fetched only where there is a real link to encode, and only by a visitor with a mouse (theme.js: initDownloadFx). */
-    if ( 'none' !== direktolog_download_target()['mode'] ) {
+    /* QR на компьютере есть всегда (и пока файл приложения не загружен): он ведёт на главную страницу сайта */
+    {
         $qr               = direktolog_build_url( 'assets/js/qr.min.js', 'assets/js/qr.js' );
         $config['qr']     = add_query_arg( 'ver', direktolog_asset_ver( $qr ), $qr );
         $config['qrText'] = array(
@@ -540,7 +541,7 @@ function direktolog_assets() {
             'ios'   => dl_t_raw( 'qr_ios' ),
             'iosUrl' => home_url( '/' . direktolog_lang() . '/ios/' ),
         );
-        /* The code holds /app/, not the file itself: an iPhone that scans it gets the iPhone page, an Android phone the download. */
+        /* В коде главная страница сайта: на телефоне человек видит сайт и нажимает «Попробовать» (Android скачает, iPhone попадёт на страницу iPhone) */
         $config['qrUrl'] = direktolog_qr_url();
     }
     wp_localize_script( 'direktolog-theme', 'direktologConfig', $config );
@@ -643,9 +644,9 @@ add_action(
     1
 );
 
-/** Address in the QR code on a computer: /app/ (with several languages /ru/app/). */
+/** Address in the QR code on a computer: the home page of the site (with several languages /ru/). */
 function direktolog_qr_url() {
-    return home_url( count( direktolog_languages() ) > 1 ? '/' . direktolog_lang() . '/app/' : '/app/' );
+    return home_url( count( direktolog_languages() ) > 1 ? '/' . direktolog_lang() . '/' : '/' );
 }
 
 /* /app/ and /ru/app/: the phone that scans the QR code lands in the right place. An iPhone or iPad opens the iPhone page,
@@ -1096,7 +1097,7 @@ function direktolog_owner_warning() {
     $has_core = function_exists( 'direktolog_core_settings' );
     $url      = $has_core ? admin_url( 'admin.php?page=direktolog-link' ) : admin_url( 'plugins.php' );
     $label    = $has_core ? 'Загрузить файл .apk' : 'Включить плагин «Директолог»';
-    echo '<div class="owner-warn" role="alert">Кнопка «Попробовать» никуда не ведёт и QR-кода нет: не загружен файл приложения. <a href="' . esc_url( $url ) . '">' . esc_html( $label ) . '</a> (это сообщение видите только вы)</div>';
+    echo '<div class="owner-warn" role="alert">На телефоне кнопка «Попробовать» никуда не ведёт: не загружен файл приложения. <a href="' . esc_url( $url ) . '">' . esc_html( $label ) . '</a> (это сообщение видите только вы)</div>';
 }
 add_action( 'wp_body_open', 'direktolog_owner_warning' );
 

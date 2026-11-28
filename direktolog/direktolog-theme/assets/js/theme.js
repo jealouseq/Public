@@ -19,25 +19,16 @@
     return match ? decodeURIComponent(match[1]) : '';
   }
 
-  /* Header: gets a hairline border once the page scrolls. On phones it also tucks away while you scroll down
-     (more room for the content) and comes back as soon as you scroll up, at the top of the page, or while the language menu is open. */
+  /* Header: gets a hairline border (on a computer, the floating look) once the page scrolls. It never hides itself. */
   function initHeader() {
     var header = document.querySelector('[data-header]');
     if (!header) return;
     var phone = window.matchMedia ? window.matchMedia('(max-width: 640px)') : { matches: false };
     var lang = header.querySelector('[data-lang]');
-    var lastY = Math.max(0, window.scrollY);
     function show() { header.classList.remove('is-hidden'); }
+    /* Шапка не прячется при прокрутке: на телефоне она уезжает вместе со страницей (CSS), на компьютере плавает сверху */
     function update() {
-      var y = window.scrollY;
-      header.classList.toggle('is-scrolled', y > 8);
-      if (!phone.matches || y <= 80 || (lang && lang.hasAttribute('open'))) { show(); lastY = Math.max(0, y); return; }
-      /* Rubber-band overscroll at the bottom of the page must not flip the header. */
-      if (y + window.innerHeight >= document.documentElement.scrollHeight - 2) return;
-      var dy = y - lastY;
-      if (Math.abs(dy) < 7) return;
-      header.classList.toggle('is-hidden', dy > 0);
-      lastY = y;
+      header.classList.toggle('is-scrolled', window.scrollY > 8);
     }
     update();
     /* Не чаще одного раза за кадр: иначе на телефоне каждое событие прокрутки пересчитывает раскладку */
@@ -979,6 +970,8 @@
     if (!canvas) return;
     /* Слабый телефон (до 4 ядер или до 4 ГБ памяти): остаётся CSS-градиент, батарея важнее движения фона. */
     if ((navigator.hardwareConcurrency && navigator.hardwareConcurrency <= 4) || (navigator.deviceMemory && navigator.deviceMemory <= 4)) return;
+    /* Телефоны и планшеты (палец без мыши): живой фон во время прокрутки отнимает кадры, остаётся тот же CSS-градиент */
+    if (window.matchMedia && window.matchMedia('(pointer: coarse)').matches && !window.matchMedia('(any-pointer: fine)').matches) return;
     var bg = canvas.parentNode;
     var gl = null;
     try { gl = canvas.getContext('webgl', { antialias: false, alpha: false, powerPreference: 'low-power' }); } catch (e) { gl = null; }
@@ -1144,6 +1137,7 @@
       var x = dialog.querySelector('.qr-x');
       x.setAttribute('aria-label', t.close || '');
       x.addEventListener('click', function () { dialog.close(); });
+      dialog.addEventListener('close', function () { document.documentElement.classList.remove('is-qr-open'); });
       /* Нажатие мимо карточки (на затемнённый фон) закрывает окно */
       dialog.addEventListener('click', function (event) { if (event.target === dialog) dialog.close(); });
       document.body.appendChild(dialog);
@@ -1154,6 +1148,7 @@
       if (!dialog) buildDialog();
       dialog.querySelector('.qr-img').innerHTML = svg;
       try { dialog.showModal(); } catch (e) { return false; }
+      document.documentElement.classList.add('is-qr-open');
       return true;
     }
 
@@ -1161,7 +1156,6 @@
       link.addEventListener('click', function (event) {
         if (bypass || !canQr || !isComputer() || link.hasAttribute('data-ios-on')) return;
         if (event.button !== 0 || event.ctrlKey || event.metaKey || event.shiftKey || event.altKey) return; /* «открыть в новой вкладке» остаётся как есть */
-        if ((link.getAttribute('href') || '').charAt(0) === '#') return; /* ссылка ещё не задана: кнопка просто прокручивает вверх */
         event.preventDefault();
         event.stopImmediatePropagation();
         passAdTags(link);

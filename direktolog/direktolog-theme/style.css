@@ -2,7 +2,7 @@
 Theme Name: Директолог
 Author: Директолог
 Description: Лендинг приложения для контроля рекламы в Яндекс Директе: приложение для Android, которое скачивают с сайта. Скрытые страницы /download и /support, публичная /ios. Работает вместе с плагином «Директолог — ядро».
-Version: 4.8.0
+Version: 4.9.0
 License: GPL-2.0-or-later
 License URI: https://www.gnu.org/licenses/gpl-2.0.html
 Tags: one-column, custom-logo, light, landing-page
@@ -684,7 +684,7 @@ button.ap-btn:focus-visible { outline: 2px solid #fff; outline-offset: 2px; }
 
 /* Пока открыт QR, страница за окном не прокручивается; место полосы прокрутки остаётся, чтобы страница не прыгала */
 html { scrollbar-gutter: stable; }
-html:has(.qr-dialog[open]), body:has(.qr-dialog[open]) { overflow: hidden; }
+html.is-qr-open, html.is-qr-open body { overflow: hidden; } /* класс ставит theme.js: :has() на html пересчитывал стили всей страницы при каждом изменении */
 /* Низкое окно (ноутбук с увеличением 200%): код и подписи плотнее, всё помещается без прокрутки */
 @media (max-height: 520px) {
     .qr-in { padding: 26px 28px 22px; border-radius: 22px; }
@@ -984,7 +984,9 @@ html:has(.qr-dialog[open]), body:has(.qr-dialog[open]) { overflow: hidden; }
     .footer-col { flex: 1 1 150px; }
 }
 @media (max-width: 640px) {
-    .site-header.is-hidden { transform: translateY(-100%); }
+    .site-header.is-hidden { transform: none; }
+    html { scroll-padding-top: 12px; }
+    .site-header { position: relative; } /* на телефоне шапка уезжает вместе со страницей: ничего не прыгает, кнопка «Попробовать» внизу экрана */
     .site-header { background: rgba(255, 255, 255, .97); -webkit-backdrop-filter: none; backdrop-filter: none; } /* размытие под шапкой на телефоне дёргает прокрутку */
     .story-stage { padding-top: 10px; }
     .story-copy { gap: 12px; padding-top: 14px; }
