@@ -681,9 +681,11 @@
     if (on) root.classList.add('is-ready');
 
     function clamp(v, lo, hi) { return Math.max(lo, Math.min(hi, v)); }
+    /* Высоты меняются только при смене размера окна: на каждом кадре прокрутки читаем лишь положение трека */
+    var total = 0;
+    function measure() { total = track.offsetHeight - stage.offsetHeight; }
     function metrics() {
-      var rect = track.getBoundingClientRect();
-      return { top: rect.top, total: track.offsetHeight - stage.offsetHeight };
+      return { top: track.getBoundingClientRect().top, total: total };
     }
     function setStep(i) {
       if (i === cur || i < 0 || i >= n) return;
@@ -696,10 +698,14 @@
       var tab = scr ? parseInt(scr.getAttribute('data-tab'), 10) : 0;
       tabs.forEach(function (t, k) { t.classList.toggle('is-on', k === tab); });
       /* Экран проигрывается заново: нажатия, числа, графики */
-      screens[i].classList.remove('is-live');
-      void screens[i].offsetWidth;
-      screens[i].classList.add('is-live');
-      Array.prototype.forEach.call(screens[i].querySelectorAll('[data-count]'), countUp);
+      /* без принудительного пересчёта раскладки посреди прокрутки: класс снимается и ставится через кадр */
+      var sc = screens[i];
+      sc.classList.remove('is-live');
+      requestAnimationFrame(function () { requestAnimationFrame(function () {
+        if (cur !== i) return;
+        sc.classList.add('is-live');
+        Array.prototype.forEach.call(sc.querySelectorAll('[data-count]'), countUp);
+      }); });
     }
     /* Длина шага: вся прокрутка сцены делится на n шагов и «хвост» в 0,4 шага (см. --st в style.css) */
     var TAIL = 0.4;
@@ -710,7 +716,10 @@
       var step = m.total > 0 ? m.total / (n + TAIL) : 1;
       var pos = clamp(-m.top, 0, m.total);
       var f = pos / step, idx = Math.min(n - 1, Math.floor(f));
-      segs.forEach(function (sg, k) { sg.style.setProperty('--k', clamp(f - k, 0, 1).toFixed(3)); });
+      segs.forEach(function (sg, k) {
+        var v = clamp(f - k, 0, 1).toFixed(3);
+        if (sg._k !== v) { sg._k = v; sg.style.setProperty('--k', v); } /* пишем только изменившиеся полоски */
+      });
       if (started) setStep(idx);
     }
     function go(i) {
@@ -725,7 +734,10 @@
     /* Клавиатура: фокус на кнопке скрытого шага переключает историю на этот шаг */
     slides.forEach(function (sl, k) { sl.addEventListener('focusin', function () { if (k !== cur) go(k); }); });
     window.addEventListener('scroll', queue, { passive: true });
-    window.addEventListener('resize', queue);
+    /* На телефоне resize приходит при каждом показе/скрытии адресной строки: высоты пересчитываем не чаще раза в кадр */
+    var rq = false;
+    window.addEventListener('resize', function () { if (rq) return; rq = true; requestAnimationFrame(function () { rq = false; measure(); update(); }); });
+    measure();
     if ('IntersectionObserver' in window) {
       var io = new IntersectionObserver(function (entries) {
         if (!entries[entries.length - 1].isIntersecting || started) return;
@@ -736,7 +748,7 @@
     var onLow = function () {
       on = !LOW.matches;
       root.classList.toggle('is-ready', on);
-      if (on) { cur = -1; update(); } else { slides.concat(screens).forEach(function (el) { el.classList.remove('is-active', 'is-past'); }); }
+      if (on) { cur = -1; measure(); update(); } else { slides.concat(screens).forEach(function (el) { el.classList.remove('is-active', 'is-past'); }); }
     };
     if (LOW.addEventListener) { LOW.addEventListener('change', onLow); } else if (LOW.addListener) { LOW.addListener(onLow); }
     update();

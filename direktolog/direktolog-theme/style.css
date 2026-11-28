@@ -557,10 +557,13 @@ button.ap-btn:focus-visible { outline: 2px solid #fff; outline-offset: 2px; }
    Возможности: закреплённая сцена. Слева шаги и кнопка, справа телефон; всё меняется, пока листаешь
    ========================================================================== */
 @property --tint { syntax: "<color>"; inherits: true; initial-value: rgba(193, 247, 155, .3); }
-.story-sec { --tint: rgba(255, 130, 160, .5); padding-bottom: 0; transition: --tint .9s ease; }
-.story-sec[data-step="1"] { --tint: rgba(251, 200, 70, .5); }
-.story-sec[data-step="2"] { --tint: rgba(160, 130, 255, .45); }
-.story-sec[data-step="3"] { --tint: rgba(110, 225, 160, .5); }
+.story-sec { padding-bottom: 0; }
+/* Цвет свечения за телефоном меняется только у самого свечения: раньше переход шёл по всей секции и на телефоне
+   каждый кадр пересчитывал сотни элементов */
+.st-glow { --tint: rgba(255, 130, 160, .5); transition: --tint .9s ease; }
+.story-sec[data-step="1"] .st-glow { --tint: rgba(251, 200, 70, .5); }
+.story-sec[data-step="2"] .st-glow { --tint: rgba(160, 130, 255, .45); }
+.story-sec[data-step="3"] .st-glow { --tint: rgba(110, 225, 160, .5); }
 .story { position: relative; }
 .story-stage { position: relative; display: flex; align-items: center; min-height: 100vh; min-height: 100svh; overflow: hidden; }
 .story-bg { position: absolute; inset: 0; pointer-events: none; background: radial-gradient(50% 60% at 78% 50%, rgba(255, 255, 255, .7), transparent 70%); }
@@ -585,10 +588,10 @@ button.ap-btn:focus-visible { outline: 2px solid #fff; outline-offset: 2px; }
 .st-phone::before, .st-phone::after { content: none; position: absolute; left: 50%; top: 50%; border-radius: 50%; pointer-events: none; transform: translate(-50%, -50%) rotate(calc(var(--p, 0) * 70deg)) scale(calc(.92 + var(--p, 0) * .16)); }
 .st-phone::before { width: calc(var(--w) * 1.95); aspect-ratio: 1; border: 1px solid rgba(45, 8, 58, .1); }
 .st-phone::after { width: calc(var(--w) * 2.5); aspect-ratio: 1; border: 1px dashed rgba(45, 8, 58, .08); transform: translate(-50%, -50%) rotate(calc(var(--p, 0) * -50deg)) scale(calc(1.02 - var(--p, 0) * .08)); }
-.st-glow { position: absolute; left: 50%; top: 50%; width: calc(var(--w) * 2.3); aspect-ratio: 1; border-radius: 50%; transform: translate(-50%, -50%); background: radial-gradient(circle, var(--tint), transparent 66%); filter: blur(30px); pointer-events: none; }
+.st-glow { position: absolute; left: 50%; top: 50%; width: calc(var(--w) * 2.3); aspect-ratio: 1; border-radius: 50%; transform: translate(-50%, -50%); background: radial-gradient(circle, var(--tint), transparent 66%); pointer-events: none; } /* без filter: blur — градиент и так мягкий, а размытие дорого перерисовывать */
 .st-device { position: absolute; left: 0; top: 0; transform: translateY(calc(var(--p, 0) * -10px)); }
 .st-feed { padding: 0; }
-.sc-slide { position: absolute; inset: 0; opacity: 0; visibility: hidden; transform: translateY(18px) scale(.985); transition: opacity .45s ease, transform .75s var(--ease), visibility 0s .45s; }
+.sc-slide { position: absolute; inset: 0; opacity: 0; visibility: hidden; will-change: opacity, transform; transform: translateY(18px) scale(.985); transition: opacity .45s ease, transform .75s var(--ease), visibility 0s .45s; }
 .sc-slide.is-active { opacity: 1; visibility: visible; transform: none; transition-delay: 0s; }
 .sc-slide.is-past { transform: translateY(-18px) scale(.985); }
 .sc-slide .sc-screen { position: absolute; inset: 0; height: auto; }
@@ -728,7 +731,7 @@ html:has(.qr-dialog[open]), body:has(.qr-dialog[open]) { overflow: hidden; }
 @keyframes done-pop { 0% { transform: scale(.4); opacity: 0; } 60% { transform: scale(1.25); } 100% { transform: none; opacity: 1; } }
 
 /* Нижняя кнопка на телефоне */
-.dock { position: fixed; z-index: 80; left: 0; right: 0; bottom: 0; display: none; padding: 12px 14px calc(12px + env(safe-area-inset-bottom)); border-radius: 24px 24px 0 0; border-bottom: 0; -webkit-backdrop-filter: blur(24px) saturate(160%); backdrop-filter: blur(24px) saturate(160%); transform: translateY(100%); visibility: hidden; opacity: 0; pointer-events: none; transition: transform .35s var(--ease), opacity .25s, visibility 0s .35s; }
+.dock { position: fixed; z-index: 80; left: 0; right: 0; bottom: 0; display: none; padding: 12px 14px calc(12px + env(safe-area-inset-bottom)); border-radius: 24px 24px 0 0; border-bottom: 0; transform: translateY(100%); visibility: hidden; opacity: 0; pointer-events: none; transition: transform .35s var(--ease), opacity .25s, visibility 0s .35s; }
 .dock .btn { width: 100%; min-height: 58px; font-size: 18px; border-radius: 16px; }
 .dock.is-visible { transform: none; visibility: visible; opacity: 1; pointer-events: auto; transition: transform .35s var(--ease), opacity .25s, visibility 0s; }
 
@@ -1015,6 +1018,7 @@ html:has(.qr-dialog[open]), body:has(.qr-dialog[open]) { overflow: hidden; }
 }
 @media (max-width: 640px) {
     .site-header.is-hidden { transform: translateY(-100%); }
+    .site-header { background: rgba(255, 255, 255, .97); -webkit-backdrop-filter: none; backdrop-filter: none; } /* размытие под шапкой на телефоне дёргает прокрутку */
     .story-stage { padding-top: 10px; }
     .story-copy { gap: 12px; padding-top: 14px; }
     .st-cta { display: none; }
