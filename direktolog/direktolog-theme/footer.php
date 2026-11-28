@@ -11,7 +11,7 @@ $phone   = direktolog_option( 'phone' );
 $hours   = direktolog_option( 'hours' );
 
 $docs = array();
-foreach ( array( 'privacy', 'terms', 'cookies' ) as $doc ) {
+foreach ( array( 'privacy', 'terms', 'cookies', 'consent' ) as $doc ) {
     $url = direktolog_legal_url( $doc );
     if ( $url ) {
         $docs[ $doc ] = $url;
@@ -74,6 +74,7 @@ $consent_on   = direktolog_consent_needed();
             if ( dl_on( 'show_sec_features' ) ) { $app_links[] = array( dl_anchor( 'features' ), dl_t( 'nav_features' ) ); }
             if ( dl_on( 'show_sec_faq' ) && dl_faq_items() ) { $app_links[] = array( dl_anchor( 'faq' ), dl_t( 'nav_faq' ) ); }
             if ( ! direktolog_is_ios() && dl_on( 'show_ios_link' ) && direktolog_has_text( 'f_ios' ) ) { $app_links[] = array( esc_url( home_url( '/' . direktolog_lang() . '/ios/' ) ), dl_t( 'f_ios' ) ); }
+            $app_links = direktolog_nav_items( 'footer', $app_links ); /* меню «Подвал» из админки, если назначено */
         }
         ?>
         <?php if ( $app_links ) : ?>
@@ -116,7 +117,7 @@ $consent_on   = direktolog_consent_needed();
         <div class="footer-col footer-docs">
             <h2 class="footer-title"><?= dl_t('f_docs') ?></h2>
             <ul>
-                <?php foreach ( $docs as $doc => $link ) : ?><li><a href="<?= esc_url( $link ) ?>"><?= dl_t( $doc ) ?></a></li><?php endforeach; ?>
+                <?php foreach ( $docs as $doc => $link ) : ?><li><a href="<?= esc_url( $link ) ?>"><?= dl_t( 'consent' === $doc ? 'doc_consent' : $doc ) ?></a></li><?php endforeach; ?>
                 <?php foreach ( $extras['links'] as $item ) : if ( ! $is_url( $item['value'] ) ) { continue; } ?><li><a href="<?= esc_url( $item['value'] ) ?>"><?= esc_html( '' !== $item['label'] ? $item['label'] : $item['value'] ) ?></a></li><?php endforeach; ?>
                 <?php if ( $consent_on ) : ?><li><button type="button" class="footer-link" data-consent-open><?= dl_t('cookie_settings') ?></button></li><?php endif; ?>
             </ul>

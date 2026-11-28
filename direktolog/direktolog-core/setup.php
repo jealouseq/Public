@@ -80,7 +80,7 @@ function direktolog_setup_sample_comment() {
 function direktolog_setup_old_legal() {
     $s      = direktolog_core_settings();
     $chosen = array();
-    foreach ( array( 'privacy', 'terms', 'cookies' ) as $k ) {
+    foreach ( array( 'privacy', 'terms', 'cookies', 'consent' ) as $k ) {
         $chosen[] = isset( $s[ 'page_' . $k ] ) ? (int) $s[ 'page_' . $k ] : 0;
     }
     $out = array();
@@ -130,11 +130,70 @@ function direktolog_setup_name_is_default( $name ) {
 }
 
 /** Список шагов: [название, сделано?, пояснение]. */
+/**
+ * Меню «Шапка» и «Подвал» (тема регистрирует обе области). Создаются, только если в области ещё нет меню:
+ * то, что владелец собрал или назначил сам, не трогаем. Пункты — разделы главной (#якорь) и страница iPhone;
+ * адреса относительные, поэтому меню переживает перенос сайта на другой домен.
+ */
+function direktolog_setup_menu_items() {
+    $lang = function_exists( 'direktolog_lang' ) ? direktolog_lang() : 'ru';
+    return array(
+        array( 'Для бизнеса', '#business', '' ),
+        array( 'Возможности', '#features', '' ),
+        array( 'Вопросы', '#faq', '' ),
+        array( 'Скоро на iPhone', '/' . $lang . '/ios/', 'nav-ios' ),
+    );
+}
+function direktolog_setup_menus_missing() {
+    $registered = get_registered_nav_menus();
+    $locations  = get_nav_menu_locations();
+    $missing    = array();
+    foreach ( array( 'primary', 'footer' ) as $loc ) {
+        if ( isset( $registered[ $loc ] ) && ( empty( $locations[ $loc ] ) || ! wp_get_nav_menu_object( $locations[ $loc ] ) ) ) {
+            $missing[] = $loc;
+        }
+    }
+    return $missing;
+}
+function direktolog_setup_menus() {
+    $missing = direktolog_setup_menus_missing();
+    if ( ! $missing ) {
+        return 0;
+    }
+    $names     = array( 'primary' => 'Директолог: шапка', 'footer' => 'Директолог: подвал' );
+    $locations = get_nav_menu_locations();
+    $done      = 0;
+    foreach ( $missing as $loc ) {
+        $menu = wp_get_nav_menu_object( $names[ $loc ] );
+        $id   = $menu ? (int) $menu->term_id : wp_create_nav_menu( $names[ $loc ] );
+        if ( is_wp_error( $id ) || ! $id ) {
+            continue;
+        }
+        if ( ! $menu ) {
+            $pos = 0;
+            foreach ( direktolog_setup_menu_items() as $it ) {
+                wp_update_nav_menu_item( $id, 0, array(
+                    'menu-item-title'    => $it[0],
+                    'menu-item-url'      => $it[1],
+                    'menu-item-classes'  => $it[2],
+                    'menu-item-type'     => 'custom',
+                    'menu-item-status'   => 'publish',
+                    'menu-item-position' => ++$pos,
+                ) );
+            }
+        }
+        $locations[ $loc ] = $id;
+        ++$done;
+    }
+    set_theme_mod( 'nav_menu_locations', $locations );
+    return $done;
+}
+
 function direktolog_setup_steps() {
     $brand = (string) direktolog_core_value( 'brand', 'Директолог' );
     $s     = direktolog_core_settings();
     $legal = true;
-    foreach ( array( 'privacy', 'terms', 'cookies' ) as $k ) {
+    foreach ( array( 'privacy', 'terms', 'cookies', 'consent' ) as $k ) {
         $id    = isset( $s[ 'page_' . $k ] ) ? (int) $s[ 'page_' . $k ] : 0;
         $legal = $legal && ( ! empty( $s[ $k . '_url' ] ) || ( $id && 'publish' === get_post_status( $id ) ) );
     }
@@ -156,9 +215,10 @@ function direktolog_setup_steps() {
         'links'    => array( 'Красивые адреса страниц (/ru/, /download/, /support/)', '' !== (string) get_option( 'permalink_structure' ), 'Без них скрытые страницы не открываются.' ),
         'comments' => array( 'Комментарии, пингбэки и аватары выключены', 'closed' === get_option( 'default_comment_status' ) && 'closed' === get_option( 'default_ping_status' ) && ! get_option( 'show_avatars' ) && 0 === $open_comments, 'У лендинга нет комментариев, а спам через них приходит.' ),
         'sample'   => array( 'Убраны «Привет, мир!», страница-пример и тестовый комментарий', ! direktolog_setup_sample_content() && ! direktolog_setup_sample_comment(), 'Чтобы они не попали в поиск.' ),
-        'legal'    => array( 'Политика, условия и cookies: по одной странице с чистым адресом', $legal && ! direktolog_setup_old_legal() && ! direktolog_setup_legal_slugs(), 'Копии от прежних версий (с сырым кодом вроде [pixelora_legal]) удаляются, адреса вида /privacy-policy-3/ становятся /privacy-policy/.' ),
+        'legal'    => array( 'Политика, условия, cookies и согласие на обработку данных: по одной странице с чистым адресом', $legal && ! direktolog_setup_old_legal() && ! direktolog_setup_legal_slugs(), 'Копии от прежних версий (с сырым кодом вроде [pixelora_legal]) удаляются, адреса вида /privacy-policy-3/ становятся /privacy-policy/.' ),
         'files'    => array( 'Удалены readme.html, license.txt и wp-config-sample.php', ! $files, 'readme.html показывает всем версию WordPress.' . ( $files ? $no_write : '' ) ),
         'hello'    => array( 'Удалён пример плагина Hello Dolly', ! $hello, 'Он ничего не делает и только висит в списке.' ),
+        'menus'    => array( 'Меню в шапке и подвале (Внешний вид → Меню)', ! direktolog_setup_menus_missing(), 'Пункты: «Для бизнеса», «Возможности», «Вопросы», «Скоро на iPhone». Своё меню владельца не заменяется.' ),
     );
 }
 
@@ -251,7 +311,11 @@ function direktolog_setup_run( $full = true ) {
        владелец мог скрыть документ сам. */
     if ( $full ) {
         $done += (int) direktolog_core_create_pages();
+    } elseif ( ! get_option( 'direktolog_consent_page_v' ) ) {
+        /* Новый документ «Согласие на обработку персональных данных» (с версии 1.5) создаётся один раз и на уже настроенных сайтах */
+        $done += (int) direktolog_core_create_pages( array( 'consent' ) );
     }
+    update_option( 'direktolog_consent_page_v', 1, false );
     foreach ( direktolog_setup_old_legal() as $p ) {
         if ( wp_trash_post( $p->ID ) ) {
             ++$done;
@@ -284,6 +348,8 @@ function direktolog_setup_run( $full = true ) {
             }
         }
     }
+    /* Меню: создаётся, только если в области его ещё нет */
+    $done += direktolog_setup_menus();
     flush_rewrite_rules( true );
     direktolog_core_purge_caches();
     return $done;
@@ -294,7 +360,7 @@ function direktolog_setup_run( $full = true ) {
  * Первый раз на сайте — полная; после каждого обновления плагина — бережная: значок, примеры, документы, файлы,
  * а язык, время, форматы и название меняются, только если там стоит значение WordPress по умолчанию.
  */
-define( 'DIREKTOLOG_SETUP_V', '3' );
+define( 'DIREKTOLOG_SETUP_V', '4' ); /* 4: меню в шапке и подвале, страница согласия на обработку данных */
 /** Один запуск: полный, если на этом сайте настройки ещё не было, иначе бережный. Отмечает версию, чтобы не повторяться. */
 function direktolog_setup_once() {
     /* Полная только на сайте, где настройка не запускалась ни разу: версии плагина до 1.3 отмечали лишь direktolog_setup_v */

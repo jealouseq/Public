@@ -159,7 +159,7 @@ get_header();
             <div class="aud-grid">
 <?php foreach ( $dl_aud as $dl_i => $dl_n ) : ?>
                 <article class="aud" data-reveal style="--i:<?= (int) $dl_i ?>">
-                    <img src="<?= dl_photo( 'aud-' . $dl_n . '.jpg' ) ?>" alt="" width="640" height="853" loading="lazy" decoding="async">
+                    <picture><?php if ( file_exists( DIREKTOLOG_DIR . '/assets/photos/aud-' . $dl_n . '.webp' ) ) : ?><source srcset="<?= dl_photo( 'aud-' . $dl_n . '.webp' ) ?>" type="image/webp"><?php endif; ?><img src="<?= dl_photo( 'aud-' . $dl_n . '.jpg' ) ?>" alt="" width="640" height="853" loading="lazy" decoding="async"></picture>
                     <div class="aud-body">
                         <h3><?= dl_t( 'aud' . $dl_n . '_t' ) ?></h3>
                         <p><?= dl_t( 'aud' . $dl_n ) ?></p>

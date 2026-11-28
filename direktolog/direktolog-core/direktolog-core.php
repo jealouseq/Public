@@ -2,7 +2,7 @@
 /**
  * Plugin Name: Директолог — ядро
  * Description: Настройки лендинга «Директолог»: ссылка на скачивание приложения, данные компании, юридические страницы (политика, условия, cookies), Яндекс Метрика / Meta Pixel / Google tag с согласием на cookies, SEO.
- * Version: 1.4.2
+ * Version: 1.5.0
  * Author: Директолог
  * Requires at least: 6.2
  * Requires PHP: 7.4
@@ -116,14 +116,16 @@ function direktolog_core_tabs_base() {
             'title'    => 'Юридические страницы',
             'sections' => array(
                 array(
-                    'title'  => 'Страницы (политика конфиденциальности, условия, cookies)',
+                    'title'  => 'Страницы (политика конфиденциальности, условия, cookies, согласие)',
                     'fields' => array(
                         'page_privacy' => array( 'Политика конфиденциальности', 'page', 'Выберите страницу или нажмите «Создать страницы» выше. Ссылка появится в подвале и на баннере cookies.', '' ),
                         'page_terms'   => array( 'Условия использования', 'page', '', '' ),
                         'page_cookies' => array( 'Политика cookies', 'page', '', '' ),
+                        'page_consent' => array( 'Согласие на обработку персональных данных', 'page', 'Отдельный документ согласия (152-ФЗ, с 01.09.2025): ссылка на него стоит у галочки в формах поддержки и «Скоро на iPhone».', '' ),
                         'privacy_url'  => array( 'Или внешняя ссылка на политику конфиденциальности', 'url', 'Заполняйте только если политика лежит на другом сайте. Имеет приоритет над страницей.', '' ),
                         'terms_url'    => array( 'Или внешняя ссылка на условия', 'url', '', '' ),
                         'cookies_url'  => array( 'Или внешняя ссылка на политику cookies', 'url', '', '' ),
+                        'consent_url'  => array( 'Или внешняя ссылка на согласие на обработку данных', 'url', '', '' ),
                     ),
                 ),
                 array(
@@ -862,6 +864,16 @@ function direktolog_core_field_text( $field ) {
             return ( direktolog_core_value( 'metrika_id' ) || direktolog_core_value( 'meta_pixel_id' ) || direktolog_core_value( 'google_tag_id' ) ) ? '1' : '';
         case 'brand':
             return direktolog_core_value( 'brand', 'Директолог' );
+        case 'reg_full': /* «ОГРН 1234…»: подпись не дублируется, если владелец уже написал её в поле */
+        case 'tax_full':
+            $v   = trim( (string) direktolog_core_value( 'reg_full' === $field ? 'reg_number' : 'tax_id' ) );
+            $lbl = 'reg_full' === $field ? 'ОГРН' : 'ИНН';
+            return '' === $v ? '' : ( preg_match( '/^\s*(ОГРН|ИНН)/u', $v ) ? $v : $lbl . ' ' . $v );
+        case 'consent_on': /* баннер согласия на cookie показывается (включён и есть что спрашивать) */
+        case 'consent_off':
+            $ads = ( direktolog_core_value( 'metrika_id' ) || direktolog_core_value( 'meta_pixel_id' ) || direktolog_core_value( 'google_tag_id' ) );
+            $on  = $ads && '0' !== (string) direktolog_core_value( 'consent', '1' );
+            return ( 'consent_on' === $field ? $on : ( $ads && ! $on ) ) ? '1' : '';
         default:
             /* Только простые поля настроек (не тексты, не списки и не служебные значения) */
             $fields = direktolog_core_all_fields();
@@ -907,7 +919,7 @@ require_once __DIR__ . '/setup.php'; /* «Настройка сайта»: WordP
 function direktolog_core_legal_templates() {
     $texts = direktolog_core_legal_texts();
     $out   = array();
-    foreach ( array( 'privacy' => 'privacy-policy', 'terms' => 'terms', 'cookies' => 'cookies' ) as $key => $slug ) {
+    foreach ( array( 'privacy' => 'privacy-policy', 'terms' => 'terms', 'cookies' => 'cookies', 'consent' => 'personal-data-consent' ) as $key => $slug ) {
         $out[ $key ] = array(
             'title'   => $texts['ru'][ $key ]['title'],
             'slug'    => $slug,
@@ -945,7 +957,7 @@ function direktolog_core_legal_title( $title, $post_id = 0 ) {
         return $title;
     }
     $texts = direktolog_core_legal_texts();
-    foreach ( array( 'privacy', 'terms', 'cookies' ) as $key ) {
+    foreach ( array( 'privacy', 'terms', 'cookies', 'consent' ) as $key ) {
         if ( (int) direktolog_core_value( 'page_' . $key ) === (int) $post_id && isset( $texts[ $lang ][ $key ] ) ) {
             return $texts[ $lang ][ $key ]['title'];
         }
@@ -1046,10 +1058,13 @@ add_shortcode( 'direktolog_link', 'direktolog_core_sc_link' );
  * Creating the pages
  * ====================================================================== */
 
-function direktolog_core_create_pages() {
+function direktolog_core_create_pages( $only = array() ) {
     $settings = direktolog_core_settings();
     $created  = 0;
     foreach ( direktolog_core_legal_templates() as $key => $tpl ) {
+        if ( $only && ! in_array( $key, $only, true ) ) {
+            continue;
+        }
         $field = 'page_' . $key;
         $id    = isset( $settings[ $field ] ) ? (int) $settings[ $field ] : 0;
         if ( ( $id && 'publish' === get_post_status( $id ) ) || ! empty( $settings[ $key . '_url' ] ) ) {
@@ -1196,7 +1211,7 @@ function direktolog_core_checklist() {
 function direktolog_core_stray_pages() {
     $s      = direktolog_core_settings();
     $chosen = array();
-    foreach ( array( 'privacy', 'terms', 'cookies' ) as $k ) {
+    foreach ( array( 'privacy', 'terms', 'cookies', 'consent' ) as $k ) {
         $chosen[] = isset( $s[ 'page_' . $k ] ) ? (int) $s[ 'page_' . $k ] : 0;
     }
     $titles = array();
@@ -1807,6 +1822,10 @@ function direktolog_core_purge_caches() {
 }
 add_action( 'update_option_' . DIREKTOLOG_CORE_OPTION, 'direktolog_core_purge_caches' );
 add_action( 'add_option_' . DIREKTOLOG_CORE_OPTION, 'direktolog_core_purge_caches' );
+/* Меню изменили или назначили области — страницы в кэше тоже обновляются */
+add_action( 'wp_update_nav_menu', 'direktolog_core_purge_caches' );
+add_action( 'wp_delete_nav_menu', 'direktolog_core_purge_caches' );
+add_action( 'update_option_theme_mods_' . get_option( 'stylesheet' ), 'direktolog_core_purge_caches' );
 
 /* Meta domain verification: a plain meta tag, not a tracker, so it is printed regardless of cookie consent. */
 function direktolog_core_head_verify() {

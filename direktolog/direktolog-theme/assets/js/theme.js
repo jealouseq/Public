@@ -1236,8 +1236,16 @@
     });
   }
 
+  /* Пункты меню из админки, которые ведут на раздел, которого на этой странице нет (раздел выключен), убираются */
+  function initNavGuard() {
+    Array.prototype.forEach.call(document.querySelectorAll('.nav a[href^="#"], .m-menu-list a[href^="#"], .footer-app a[href^="#"]'), function (a) {
+      var id = a.getAttribute('href').slice(1);
+      if (id && !document.getElementById(id)) { var li = a.closest('li'); (li || a).parentNode.removeChild(li || a); }
+    });
+  }
+
   /* Each part starts on its own: if one fails on an unusual browser, the others (the cookie banner above all) still work. */
-  [initIosLinks, initPush, initRails, initPause, initIosCarousel, initIosSteps, initIosForm, initSupportForm, initReveal, initAccordion,
+  [initNavGuard, initIosLinks, initPush, initRails, initPause, initIosCarousel, initIosSteps, initIosForm, initSupportForm, initReveal, initAccordion,
     initHeader, initLanguage, initMenu, initDock, initDownloadFx, initTracking, initConsent,
     initCtaFx, initBizTabs, initLive, initStory, initSwipe, initDemo, initHeroFx, initGlowLater, initSpy, initTileSpot].forEach(function (start) {
     try { start(); } catch (error) { if (window.console && console.error) console.error(error); }

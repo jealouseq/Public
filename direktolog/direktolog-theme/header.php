@@ -29,7 +29,7 @@ if ( ! defined( 'ABSPATH' ) ) { exit; }
         </a>
 
         <?php
-        /* Пункты меню: разделы главной и в конце страница iPhone. На компьютере строкой, на телефоне и планшете в «Меню». */
+        /* Пункты меню: разделы главной и в конце страница iPhone (или меню из админки). На компьютере строкой, на телефоне и планшете в «Меню». */
         $dl_menu = array();
         if ( ! direktolog_hidden_page() && ! direktolog_is_ios() ) {
             if ( dl_on( 'show_sec_launch' ) && direktolog_has_text( 'nav_biz' ) ) {
@@ -46,6 +46,8 @@ if ( ! defined( 'ABSPATH' ) ) { exit; }
             if ( dl_on( 'show_ios_link' ) && direktolog_has_text( 'f_ios' ) ) {
                 $dl_menu[] = array( esc_url( home_url( '/' . direktolog_lang() . '/ios/' ) ), dl_t( 'f_ios' ), 'nav-ios' );
             }
+            /* Меню, назначенное в «Внешний вид → Меню → Шапка», заменяет набор по умолчанию */
+            $dl_menu = direktolog_nav_items( 'primary', $dl_menu );
         }
         ?>
         <?php if ( $dl_menu ) : ?>

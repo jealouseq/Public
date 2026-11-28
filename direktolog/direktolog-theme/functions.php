@@ -10,7 +10,7 @@ if ( ! defined( 'ABSPATH' ) ) {
     exit;
 }
 
-define( 'DIREKTOLOG_VERSION', '4.12.3' );
+define( 'DIREKTOLOG_VERSION', '4.13.0' );
 define( 'DIREKTOLOG_DIR', get_template_directory() );
 define( 'DIREKTOLOG_URI', get_template_directory_uri() );
 
@@ -36,6 +36,8 @@ function direktolog_defaults() {
         'page_privacy' => '',
         'page_terms'   => '',
         'page_cookies' => '',
+        'page_consent' => '',
+        'consent_url' => '',
         'company'     => '',
         'reg_number'  => '',
         'tax_id'      => '',
@@ -323,6 +325,64 @@ function dl_home_url() {
 }
 
 /** In-page anchor for the header menu: on the landing page itself it stays "#features", elsewhere it leads back to it. */
+/**
+ * Меню из админки («Внешний вид → Меню»): две области — шапка (на телефоне в кнопке «Меню») и колонка «Приложение» в подвале.
+ * Пункт «#business» ведёт к разделу главной с любой страницы; пункты к выключенным разделам не выводятся;
+ * адрес вида «/ru/ios/» дополняется адресом сайта (меню переносится с тестового домена на рабочий без правок).
+ * Если владелец меню не назначил, выводится набор по умолчанию ($fallback). Возвращает [адрес, название, класс].
+ */
+function direktolog_section_on( $id ) {
+    switch ( $id ) {
+        case 'business':
+            return dl_on( 'show_sec_launch' );
+        case 'features':
+            return dl_on( 'show_sec_features' );
+        case 'more':
+            return dl_on( 'show_sec_more' );
+        case 'faq':
+            return dl_on( 'show_sec_faq' ) && dl_faq_items();
+    }
+    return true;
+}
+function direktolog_nav_items( $location, $fallback ) {
+    $locations = get_nav_menu_locations();
+    if ( empty( $locations[ $location ] ) ) {
+        return $fallback;
+    }
+    $items = wp_get_nav_menu_items( (int) $locations[ $location ], array( 'update_post_term_cache' => false ) );
+    if ( ! $items ) {
+        return $fallback;
+    }
+    $out = array();
+    foreach ( $items as $item ) {
+        if ( ! empty( $item->menu_item_parent ) ) {
+            continue; /* шапка в одну строку: вложенные пункты не показываем */
+        }
+        $url   = trim( (string) $item->url );
+        $title = trim( wp_strip_all_tags( (string) $item->title ) );
+        if ( '' === $url || '' === $title ) {
+            continue;
+        }
+        if ( '#' === $url[0] ) {
+            $id = sanitize_html_class( substr( $url, 1 ) );
+            if ( '' === $id || ! direktolog_section_on( $id ) ) {
+                continue;
+            }
+            $url = dl_anchor( $id );
+        } elseif ( '/' === $url[0] && ( ! isset( $url[1] ) || '/' !== $url[1] ) ) {
+            if ( direktolog_is_ios() && preg_match( '#/ios/?$#', $url ) ) {
+                continue; /* на странице iPhone ссылка на неё же не нужна */
+            }
+            $url = esc_url( home_url( $url ) );
+        } else {
+            $url = esc_url( $url );
+        }
+        $cls   = array_filter( array_map( 'sanitize_html_class', (array) $item->classes ) );
+        $out[] = array( $url, esc_html( dl_typo( $title ) ), implode( ' ', $cls ) );
+    }
+    return $out ? $out : $fallback;
+}
+
 function dl_anchor( $id ) {
     if ( direktolog_is_home() ) {
         return '#' . $id;
@@ -470,6 +530,10 @@ function dl_cta( $place, $class = 'btn-primary btn-lg', $attrs = '', $label = 'c
 
 function direktolog_setup() {
     add_theme_support( 'title-tag' );
+    register_nav_menus( array(
+        'primary' => 'Шапка (на телефоне — в кнопке «Меню»)',
+        'footer'  => 'Подвал: колонка «Приложение»',
+    ) );
     add_theme_support( 'post-thumbnails' );
     add_theme_support( 'custom-logo', array( 'height' => 64, 'width' => 220, 'flex-height' => true, 'flex-width' => true ) );
     add_theme_support( 'html5', array( 'search-form', 'comment-form', 'comment-list', 'gallery', 'caption', 'style', 'script' ) );
@@ -979,9 +1043,9 @@ add_filter(
         if ( 'page' === $post_type && $front && ! direktolog_option( 'canonical' ) ) {
             $args['post__not_in'] = array_merge( isset( $args['post__not_in'] ) ? (array) $args['post__not_in'] : array(), array( $front ) );
         }
-        /* Only the three legal pages chosen in the settings: duplicates and leftovers of other sites stay out of search. */
+        /* Only the legal pages chosen in the settings: duplicates and leftovers of other sites stay out of search. */
         $legal = array();
-        foreach ( array( 'privacy', 'terms', 'cookies' ) as $doc ) {
+        foreach ( array( 'privacy', 'terms', 'cookies', 'consent' ) as $doc ) {
             $id = (int) direktolog_option( 'page_' . $doc );
             if ( $id && 'publish' === get_post_status( $id ) ) {
                 $legal[] = $id;

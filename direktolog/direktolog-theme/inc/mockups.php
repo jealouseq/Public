@@ -339,7 +339,7 @@ function dl_scr_guard() {
         <div class="ap-sec rv" style="--d:.6s">Следим каждые 5 минут</div>
         <div class="ap-list g-list">
             <?= dl_ap_row( 'globe', 'bad', 'Сайт', 'okna-nord-msk.ru', '<span class="g-st is-bad">Не отвечает</span>', ' class="rv" style="--d:.75s"' ) // phpcs:ignore ?>
-            <?= dl_ap_row( 'wallet', 'info', 'Баланс', '18&nbsp;400&nbsp;₽', '<span class="g-st">На 9 дней</span>', ' class="rv" style="--d:.9s"' ) // phpcs:ignore ?>
+            <?= dl_ap_row( 'wallet', 'info', 'Баланс', '45&nbsp;900&nbsp;₽', '<span class="g-st">На 9 дней</span>', ' class="rv" style="--d:.9s"' ) // phpcs:ignore ?>
             <?= dl_ap_row( 'file', 'ok', 'Модерация', '24 объявления', '<span class="g-st is-ok">Всё одобрено</span>', ' class="rv" style="--d:1.05s"' ) // phpcs:ignore ?>
             <?= dl_ap_row( 'pulse', 'ok', 'Счётчик Метрики', 'цели на месте', '<span class="g-st is-ok">Работает</span>', ' class="rv" style="--d:1.2s"' ) // phpcs:ignore ?>
         </div>
@@ -569,7 +569,7 @@ function dl_direct_window() {
     );
     $h  = '<div class="dr"><div class="dr-chrome"><i></i><i></i><i></i><span class="dr-url">' . $svg( 'lock' ) . 'direct.yandex.ru</span></div>';
     $h .= '<div class="dr-bar"><span class="dr-logo"><b>Д</b>Директ</span><span class="dr-acc">okna-nord <em>▾</em></span>'
-        . '<span class="dr-bal"><small>Общий счёт</small>18&nbsp;400&nbsp;₽</span><span class="dr-pay">Пополнить</span><span class="dr-ic">' . $svg( 'bell' ) . '</span><span class="dr-ava">ОН</span></div>';
+        . '<span class="dr-bal"><small>Общий счёт</small>45&nbsp;900&nbsp;₽</span><span class="dr-pay">Пополнить</span><span class="dr-ic">' . $svg( 'bell' ) . '</span><span class="dr-ava">ОН</span></div>';
     $h .= '<div class="dr-app"><div class="dr-nav"><span class="on">' . $svg( 'camp' ) . '</span><span>' . $svg( 'stat' ) . '</span><span>' . $svg( 'tool' ) . '</span><span>' . $svg( 'help' ) . '</span></div><div class="dr-main">';
     $h .= '<div class="dr-head"><b class="dr-h">Кампании</b><span class="dr-btn">+ Создать</span></div>';
     $h .= '<div class="dr-tabs"><span class="on">Кампании</span><span>Группы</span><span>Объявления</span><span>Ключевые фразы</span></div>';
