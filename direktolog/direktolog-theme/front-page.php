@@ -32,7 +32,7 @@ get_header();
 
 <?php if ( dl_on( 'show_sec_features' ) ) :
     $dl_sc = array();
-    foreach ( array( 1, 2, 3, 4 ) as $dl_n ) {
+    foreach ( direktolog_story_features() as $dl_n ) {
         if ( dl_on( 'show_f' . $dl_n ) ) {
             $dl_sc[] = $dl_n;
         }
@@ -84,8 +84,8 @@ get_header();
             <h2 class="section-title" data-reveal><?= dl_title( 'more_title' ) ?></h2>
 
             <div class="tiles">
-<?php foreach ( range( 5, 10 ) as $dl_n ) : if ( dl_on( 'show_f' . $dl_n ) ) : ?>
-                <article class="tile" data-reveal style="--i:<?= (int) ( $dl_n - 5 ) % 3 ?>">
+<?php $dl_ti = 0; foreach ( direktolog_more_features() as $dl_n ) : if ( dl_on( 'show_f' . $dl_n ) ) : ?>
+                <article class="tile" data-reveal style="--i:<?= (int) ( $dl_ti++ % 3 ) ?>">
                     <div class="tile-vis" aria-hidden="true"><?php dl_mock_card( 'f' . $dl_n ); ?></div>
                     <div class="tile-body">
                         <h3><?= dl_t( 'f' . $dl_n ) ?></h3>

@@ -10,7 +10,7 @@ if ( ! defined( 'ABSPATH' ) ) {
     exit;
 }
 
-define( 'DIREKTOLOG_VERSION', '4.2.0' );
+define( 'DIREKTOLOG_VERSION', '4.3.0' );
 define( 'DIREKTOLOG_DIR', get_template_directory() );
 define( 'DIREKTOLOG_URI', get_template_directory_uri() );
 
@@ -274,6 +274,14 @@ function dl_title( $key ) {
 }
 
 
+/** Главные возможности (история с телефоном) и плитки «Что ещё внутри», в порядке показа. Номера — ключи f… в copy.php. */
+function direktolog_story_features() {
+    return array( 1, 2, 11, 3, 4 );
+}
+function direktolog_more_features() {
+    return array( 5, 12, 13, 15, 14, 9 );
+}
+
 /** URL of a photo in assets/photos (the «Кому подойдёт» cards). */
 function dl_photo( $file ) {
     return esc_url( DIREKTOLOG_URI . '/assets/photos/' . ltrim( $file, '/' ) . '?v=' . DIREKTOLOG_VERSION );
@@ -376,6 +384,9 @@ function dl_icon( $name, $size = 22 ) {
         'x'        => 'M6 6l12 12M18 6 6 18',
         'moon'     => 'M20 14.2A8.5 8.5 0 0 1 9.8 4 8.5 8.5 0 1 0 20 14.2z',
         'qr'       => 'M4 4h6v6H4zM14 4h6v6h-6zM4 14h6v6H4zM14 14h3v3h-3zM20 14v3M14 20h3M20 20v.01',
+        'send'     => 'M20.5 3.5 3.5 10.6l6.6 2.8 2.8 6.6zM10.1 13.4l10.4-9.9',
+        'cursor'   => 'M5 3.5l13 6.2-5.6 1.6-2.2 5.4z',
+        'clock'    => 'M12 21a9 9 0 1 0 0-18 9 9 0 0 0 0 18zM12 7.5V12l3 2',
     );
     $d = isset( $paths[ $name ] ) ? $paths[ $name ] : '';
     $class = 'ic ic-' . $name;
