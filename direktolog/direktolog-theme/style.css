@@ -233,19 +233,18 @@ button { font: inherit; color: inherit; }
 /* Окно рекламного кабинета: три столбца, строки без заявок уже отмечены, внизу сумма */
 
 @media (min-width: 1024px) {
-    .hero-grid { grid-template-columns: minmax(0, .9fr) minmax(0, 1.1fr); align-items: center; column-gap: clamp(28px, 4vw, 64px); justify-items: stretch; padding-top: 0; text-align: left; min-height: clamp(560px, calc(100svh - var(--hh) - var(--pane) - 8px), 900px); }
+    .hero-grid { grid-template-columns: minmax(0, .74fr) minmax(0, 1.26fr); align-items: center; column-gap: clamp(28px, 4vw, 64px); justify-items: stretch; padding-top: 0; text-align: left; min-height: clamp(560px, calc(100svh - var(--hh) - var(--pane) - 8px), 900px); }
     .hero-in { align-items: flex-start; padding-block: 48px; }
-    .hero h1 { font-size: clamp(2.6rem, 4vw, 4.2rem); }
+    .hero h1 { font-size: clamp(2.1rem, 3.15vw, 2.9rem); }
     .h-sub { max-width: 31rem; }
     .cta-block { align-items: flex-start; margin-top: 32px; }
     .hero-scene-wrap { display: flex; align-items: center; align-self: stretch; margin: 0; }
-    .scene { --pw: min(44cqh, 300px, 42cqw); container-type: size; display: block; width: 100%; margin: 0; height: clamp(540px, calc(100svh - var(--hh) - var(--pane) - 40px), 820px); perspective: 1500px; }
+    .scene { --pw: min(232px, 34cqh); container-type: size; display: block; width: 100%; margin: 0; height: clamp(540px, calc(100svh - var(--hh) - var(--pane) - 40px), 820px); }
     .scene-glow { top: 50%; left: auto; right: -10%; width: 90cqw; transform: translateY(-50%); }
-    .scene-phone { position: absolute; right: 0; top: 50%; margin: 0; transform: translateY(-50%); height: auto; overflow: visible; }
-    .scene .scene-win { position: absolute; z-index: 2; left: 0; top: 50%; width: calc(100% - var(--pw) - 12px); transform: translateY(-50%) rotateY(14deg); transform-origin: left center; }
-    .scene .scene-win .dr { --dfs: min(11px, calc(100cqw / 43)); box-shadow: 0 0 0 1px rgba(0, 0, 0, .08), 30px 50px 90px -40px rgba(45, 8, 58, .6); }
-    .scene .scene-win .c-clk { display: none; }
-    .scene-again { position: absolute; z-index: 4; left: 0; bottom: 4%; width: calc(100% - var(--pw) - 12px); }
+    .scene-phone { position: absolute; right: -10px; bottom: 3%; top: auto; margin: 0; height: auto; overflow: visible; }
+    .scene .scene-win { position: absolute; z-index: 2; left: 0; top: 50%; width: calc(100% - 16px); transform: translateY(-60%); }
+    .scene .scene-win .dr { --dfs: min(12px, calc((100cqw - var(--pw)) / 44)); box-shadow: 0 0 0 1px rgba(0, 0, 0, .07), 0 40px 80px -36px rgba(45, 8, 58, .5); }
+    .scene-again { position: absolute; z-index: 4; left: 0; bottom: 3%; width: calc(100% - var(--pw) - 20px); }
     .scene .dm-phone, .scene .stage-plain .phone { --w: var(--pw); }
     .scene .phone { transform: perspective(1400px) rotateY(calc(var(--px, 0) * 5deg)) rotateX(calc(var(--py, 0) * -3deg)); transition: transform .35s ease-out; }
 }
@@ -1505,3 +1504,27 @@ html:has(.qr-dialog[open]), body:has(.qr-dialog[open]) { overflow: hidden; }
 /* Пока уведомление на месте, шапка Директа под ним не нужна (не просвечивает и не мешает чтению с экрана) */
 .scene-m .pd-url, .scene-m .pd-top, .scene-m .pd-h { transition: visibility 0s; }
 .js .scene-m.is-in:not(.is-gone) .pd-url, .js .scene-m.is-in:not(.is-gone) .pd-top, .js .scene-m.is-in:not(.is-gone) .pd-h { visibility: hidden; transition-delay: .45s; }
+
+/* Окно Директа на компьютере: как в кабинете — шапка со счётом, «Кампании» и «Создать» рядом, вкладки, фильтры, таблица.
+   Главные столбцы слева (статус, расход, конверсии, цена цели); под телефоном справа только клики, CTR и цена клика. */
+.dr-pay { display: inline-flex; padding: .45em .85em; border-radius: .6em; background: #f4f4f5; font-weight: 600; }
+.dr-head { justify-content: flex-start; gap: .9em; padding: .85em 0 .5em; }
+.dr-tabs { display: flex; gap: 1.4em; margin-bottom: .7em; border-bottom: 1px solid #ebebed; color: #8a8a90; white-space: nowrap; }
+.dr-tabs span { padding: .5em 0 .55em; }
+.dr-tabs .on { color: #1f1f1f; font-weight: 600; box-shadow: inset 0 -2px 0 #1f1f1f; }
+.dr-tool { gap: .45em; margin-bottom: .7em; }
+.dr-in { flex: 0 1 17em; }
+.dr-t thead th { background: #f6f6f8; }
+.dr-t thead th:first-child { border-radius: .55em 0 0 .55em; }
+.dr-t thead th:last-child { border-radius: 0 .55em .55em 0; }
+.dr-t td, .dr-t th { padding: .6em .65em; }
+.dr-t .c-name small { white-space: nowrap; }
+.dr-t .c-ctr, .dr-t .c-cpc, .dr-t .c-clk { color: #55555c; }
+/* Таблица по ширине своих столбцов: главные слева; правее только «Клики», дальше место под телефоном (CTR и цену клика не рисуем — их не видно) */
+.dr-t { width: auto; min-width: 0; }
+.dr .c-ctr, .dr .c-cpc { display: none; }
+.dr-main, .dr-tool { overflow: hidden; overflow: clip; }
+@container (max-width: 620px) {
+    .scene .scene-win .dr { --dfs: min(12px, calc((100cqw - var(--pw)) / 36)); }
+    .dr .c-st, .dr .dr-pay, .dr .dr-tool .dr-chip:nth-child(2) { display: none; }
+}

@@ -559,25 +559,30 @@ function dl_direct_window() {
     $svg = function ( $k ) use ( $ic ) {
         return '<svg viewBox="0 0 20 20" aria-hidden="true">' . $ic[ $k ] . '</svg>';
     };
-    /* название, номер, идут показы?, расход, клики, конверсии, цена цели, подсветка */
+    /* название, тип, номер, расход, конверсии, цена цели, клики, CTR, цена клика, подсветка */
     $rows = array(
-        array( 'Окна — Поиск', '104873211', 1, '15&nbsp;240', '1&nbsp;128', '38', '401', '' ),
-        array( 'Окна — РСЯ', '104873212', 1, '4&nbsp;120', '1&nbsp;904', '0', '—', 'is-mark is-first' ),
-        array( 'Ремонт квартир', '105220087', 1, '11&nbsp;300', '846', '21', '538', '' ),
-        array( 'Бренд', '105220090', 1, '2&nbsp;980', '612', '18', '166', '' ),
-        array( 'Конкуренты', '106004311', 1, '2&nbsp;020', '377', '0', '—', 'is-mark' ),
+        array( 'Окна — Поиск', 'ЕПК', '104873211', '15&nbsp;240', '38', '401', '1&nbsp;128', '6,4', '13,5', '' ),
+        array( 'Окна — РСЯ', 'ЕПК', '104873212', '4&nbsp;120', '0', '—', '1&nbsp;904', '0,9', '2,2', 'is-mark is-first' ),
+        array( 'Ремонт квартир', 'Мастер', '105220087', '11&nbsp;300', '21', '538', '846', '4,1', '13,4', '' ),
+        array( 'Бренд', 'ЕПК', '105220090', '2&nbsp;980', '18', '166', '612', '12,8', '4,9', '' ),
+        array( 'Конкуренты', 'ЕПК', '106004311', '2&nbsp;020', '0', '—', '377', '1,7', '5,4', 'is-mark' ),
     );
     $h  = '<div class="dr"><div class="dr-chrome"><i></i><i></i><i></i><span class="dr-url">' . $svg( 'lock' ) . 'direct.yandex.ru</span></div>';
-    $h .= '<div class="dr-bar"><span class="dr-logo"><b>Д</b>Директ</span><span class="dr-acc">okna-nord <em>▾</em></span><span class="dr-bal"><small>Общий счёт</small>18&nbsp;400&nbsp;₽</span><span class="dr-ic">' . $svg( 'bell' ) . '</span><span class="dr-ava">ОН</span></div>';
+    $h .= '<div class="dr-bar"><span class="dr-logo"><b>Д</b>Директ</span><span class="dr-acc">okna-nord <em>▾</em></span>'
+        . '<span class="dr-bal"><small>Общий счёт</small>18&nbsp;400&nbsp;₽</span><span class="dr-pay">Пополнить</span><span class="dr-ic">' . $svg( 'bell' ) . '</span><span class="dr-ava">ОН</span></div>';
     $h .= '<div class="dr-app"><div class="dr-nav"><span class="on">' . $svg( 'camp' ) . '</span><span>' . $svg( 'stat' ) . '</span><span>' . $svg( 'tool' ) . '</span><span>' . $svg( 'help' ) . '</span></div><div class="dr-main">';
     $h .= '<div class="dr-head"><b class="dr-h">Кампании</b><span class="dr-btn">+ Создать</span></div>';
-    $h .= '<div class="dr-tool"><span class="dr-in">' . $svg( 'search' ) . 'Поиск</span><span class="dr-chip">' . $svg( 'filter' ) . 'Фильтры</span><span class="dr-chip dr-date">' . $svg( 'cal' ) . '22–28 ноя</span></div>';
-    $h .= '<table class="dr-t"><thead><tr><th scope="col" class="c-chk"><i></i></th><th scope="col" class="c-name">Кампания</th><th scope="col" class="c-st">Статус</th><th scope="col" class="c-sp">Расход,&nbsp;₽</th><th scope="col" class="c-clk">Клики</th><th scope="col" class="c-conv">Конверсии</th><th scope="col" class="c-cpa">Цена цели,&nbsp;₽</th></tr></thead><tbody>';
+    $h .= '<div class="dr-tabs"><span class="on">Кампании</span><span>Группы</span><span>Объявления</span><span>Ключевые фразы</span></div>';
+    $h .= '<div class="dr-tool"><span class="dr-in">' . $svg( 'search' ) . 'Поиск по&nbsp;названию или&nbsp;№</span><span class="dr-chip">Статус: все</span><span class="dr-chip dr-date">' . $svg( 'cal' ) . '22–28 ноя</span><span class="dr-chip">' . $svg( 'filter' ) . 'Фильтр</span></div>';
+    $h .= '<table class="dr-t"><thead><tr><th scope="col" class="c-chk"><i></i></th><th scope="col" class="c-name">Кампания</th><th scope="col" class="c-st">Статус</th>'
+        . '<th scope="col" class="c-sp">Расход,&nbsp;₽</th><th scope="col" class="c-conv">Конверсии</th><th scope="col" class="c-cpa">Цена цели,&nbsp;₽</th>'
+        . '<th scope="col" class="c-clk">Клики</th><th scope="col" class="c-ctr">CTR,&nbsp;%</th><th scope="col" class="c-cpc">Цена клика,&nbsp;₽</th></tr></thead><tbody>';
     foreach ( $rows as $r ) {
-        $h .= '<tr' . ( $r[7] ? ' class="' . $r[7] . '"' : '' ) . '><td class="c-chk"><i></i></td><td class="c-name"><b>' . $r[0] . '</b><small>№&nbsp;' . $r[1] . '</small></td>'
-            . '<td class="c-st"><span class="dst">Идут показы</span></td><td class="c-sp">' . $r[3] . '</td><td class="c-clk">' . $r[4] . '</td><td class="c-conv">' . $r[5] . '</td><td class="c-cpa">' . $r[6] . '</td></tr>';
+        $h .= '<tr' . ( $r[9] ? ' class="' . $r[9] . '"' : '' ) . '><td class="c-chk"><i></i></td><td class="c-name"><b>' . $r[0] . '</b><small>' . $r[1] . ' · №&nbsp;' . $r[2] . '</small></td>'
+            . '<td class="c-st"><span class="dst">Идут показы</span></td><td class="c-sp">' . $r[3] . '</td><td class="c-conv">' . $r[4] . '</td><td class="c-cpa">' . $r[5] . '</td>'
+            . '<td class="c-clk">' . $r[6] . '</td><td class="c-ctr">' . $r[7] . '</td><td class="c-cpc">' . $r[8] . '</td></tr>';
     }
-    $h .= '</tbody><tfoot><tr><td class="c-chk"></td><td class="c-name">Итого</td><td class="c-st"></td><td class="c-sp">35&nbsp;660</td><td class="c-clk">4&nbsp;867</td><td class="c-conv">77</td><td class="c-cpa">463</td></tr></tfoot></table>';
+    $h .= '</tbody><tfoot><tr><td class="c-chk"></td><td class="c-name">Итого</td><td class="c-st"></td><td class="c-sp">35&nbsp;660</td><td class="c-conv">77</td><td class="c-cpa">463</td><td class="c-clk">4&nbsp;867</td><td class="c-ctr">3,9</td><td class="c-cpc">7,3</td></tr></tfoot></table>';
     return $h . '</div></div></div>';
 }
 
