@@ -1131,7 +1131,8 @@
       dialog.innerHTML = '<div class="qr-in"><button type="button" class="qr-x"><svg class="ic" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true"><path d="M6 6l12 12M18 6 6 18"/></svg></button>' +
         '<span class="qr-img" aria-hidden="true"></span><h2 id="qr-title"></h2><p></p><a class="qr-ios"></a></div>';
       dialog.querySelector('h2').textContent = t.title || '';
-      dialog.querySelector('p').textContent = t.text || '';
+      var qp = dialog.querySelector('p');
+      if (t.text) qp.textContent = t.text; else qp.remove(); /* без подписи — пустой абзац не оставляем */
       var ios = dialog.querySelector('.qr-ios');
       if (t.ios && t.iosUrl) { ios.textContent = t.ios; ios.href = t.iosUrl; } else { ios.remove(); }
       var x = dialog.querySelector('.qr-x');

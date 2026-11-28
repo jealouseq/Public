@@ -536,7 +536,7 @@ function direktolog_assets() {
         $config['qr']     = add_query_arg( 'ver', direktolog_asset_ver( $qr ), $qr );
         $config['qrText'] = array(
             'title' => dl_t_raw( 'qr_title' ),
-            'text'  => dl_t_raw( 'qr_text' ),
+            'text'  => direktolog_has_text( 'qr_text' ) ? dl_t_raw( 'qr_text' ) : '',
             'close' => dl_t_raw( 'qr_close' ),
             'ios'   => dl_t_raw( 'qr_ios' ),
             'iosUrl' => home_url( '/' . direktolog_lang() . '/ios/' ),
