@@ -572,7 +572,7 @@ function dl_direct_window() {
     $h .= '<div class="dr-app"><div class="dr-nav"><span class="on">' . $svg( 'camp' ) . '</span><span>' . $svg( 'stat' ) . '</span><span>' . $svg( 'tool' ) . '</span><span>' . $svg( 'help' ) . '</span></div><div class="dr-main">';
     $h .= '<div class="dr-head"><b class="dr-h">Кампании</b><span class="dr-btn">+ Создать</span></div>';
     $h .= '<div class="dr-tool"><span class="dr-in">' . $svg( 'search' ) . 'Поиск</span><span class="dr-chip">' . $svg( 'filter' ) . 'Фильтры</span><span class="dr-chip dr-date">' . $svg( 'cal' ) . '22–28 ноя</span></div>';
-    $h .= '<table class="dr-t"><thead><tr><th class="c-chk"><i></i></th><th class="c-name">Кампания</th><th class="c-st">Статус</th><th class="c-sp">Расход,&nbsp;₽</th><th class="c-clk">Клики</th><th class="c-conv">Конверсии</th><th class="c-cpa">Цена цели,&nbsp;₽</th></tr></thead><tbody>';
+    $h .= '<table class="dr-t"><thead><tr><th scope="col" class="c-chk"><i></i></th><th scope="col" class="c-name">Кампания</th><th scope="col" class="c-st">Статус</th><th scope="col" class="c-sp">Расход,&nbsp;₽</th><th scope="col" class="c-clk">Клики</th><th scope="col" class="c-conv">Конверсии</th><th scope="col" class="c-cpa">Цена цели,&nbsp;₽</th></tr></thead><tbody>';
     foreach ( $rows as $r ) {
         $h .= '<tr' . ( $r[7] ? ' class="' . $r[7] . '"' : '' ) . '><td class="c-chk"><i></i></td><td class="c-name"><b>' . $r[0] . '</b><small>№&nbsp;' . $r[1] . '</small></td>'
             . '<td class="c-st"><span class="dst">Идут показы</span></td><td class="c-sp">' . $r[3] . '</td><td class="c-clk">' . $r[4] . '</td><td class="c-conv">' . $r[5] . '</td><td class="c-cpa">' . $r[6] . '</td></tr>';
