@@ -2,7 +2,7 @@
 Theme Name: Директолог
 Author: Директолог
 Description: Лендинг приложения для контроля рекламы в Яндекс Директе: приложение для Android, которое скачивают с сайта. Скрытые страницы /download и /support, публичная /ios. Работает вместе с плагином «Директолог — ядро».
-Version: 4.10.0
+Version: 4.11.0
 License: GPL-2.0-or-later
 License URI: https://www.gnu.org/licenses/gpl-2.0.html
 Tags: one-column, custom-logo, light, landing-page
@@ -34,10 +34,11 @@ Text Domain: direktolog
     --plum-2: #3a3a3a;
     --y: #ffdb4d; --y-2: #ffd21f; /* жёлтый Директа: главные кнопки, акценты */
     --link: #0d5bd8;
-    --mint: #ffdb4d;
+    --mint: #c9d3ff; /* свой цвет Директолога: лавандово-голубой (знак, маркер в заголовке, акценты на тёмном) */
+    --acc: #c9d3ff; --acc-soft: #eef1ff;
     --sky-soft: #eef2f8;
-    --mint-soft: #fff6d1;
-    --p-pink: #fff1bd; --p-sky: #e2eaf7; --p-lilac: #eceef2; --p-mint: #fff6d6; --p-cream: #f1f2f4; --p-violet: #e6ebf3;
+    --mint-soft: #eef1ff;
+    --p-pink: #e6ebff; --p-sky: #e2eaf7; --p-lilac: #eceef2; --p-mint: #f1f2f4; --p-cream: #fff4cc; --p-violet: #e6ebf3;
         --mint-ink: #1f1f1f;
     --orange: #f2531a;
     --line: rgba(0, 0, 0, .08);
@@ -90,7 +91,7 @@ h1, h2 { font-family: var(--display); }
 button { font: inherit; color: inherit; }
 [hidden] { display: none !important; }
 .ic { flex: none; }
-::selection { background: var(--lilac-2); color: var(--plum); }
+::selection { background: var(--acc); color: var(--plum); }
 :focus-visible { outline: 2px solid var(--plum); outline-offset: 3px; border-radius: 6px; }
 .wrap { width: min(var(--wrap), calc(100% - 40px - env(safe-area-inset-left, 0px) - env(safe-area-inset-right, 0px))); margin-inline: auto; }
 .wrap-mid { width: min(var(--wrap), calc(100% - 40px - env(safe-area-inset-left, 0px) - env(safe-area-inset-right, 0px))); }
@@ -156,7 +157,7 @@ button { font: inherit; color: inherit; }
 .nav { display: flex; align-items: center; justify-content: center; gap: 4px; }
 .nav a { display: inline-flex; align-items: center; gap: 8px; min-height: 36px; padding: 0 16px; border-radius: 30px; font-size: 15px; font-weight: 500; color: var(--text); transition: color .15s, background-color .15s; }
 .nav a:hover { background: var(--lilac); }
-.nav a.is-current, .nav a[aria-current] { background: var(--lilac-2); }
+.nav a.is-current, .nav a[aria-current] { background: var(--acc-soft); }
 .nav .nav-ios { color: var(--muted); }
 .header-end { display: flex; align-items: center; gap: 10px; justify-self: end; }
 /* Меню на телефоне и планшете: кнопка «Меню», под ней список разделов */
@@ -170,7 +171,7 @@ button { font: inherit; color: inherit; }
 .m-menu-list { position: absolute; right: 0; top: calc(100% + 8px); z-index: 60; display: flex; flex-direction: column; min-width: 230px; padding: 6px; border-radius: 18px; background: #fff; border: 1px solid var(--line); box-shadow: 0 24px 60px -20px rgba(0, 0, 0, .35); }
 .m-menu-list a { display: flex; align-items: center; min-height: 48px; padding: 0 14px; border-radius: 12px; font-size: 16px; font-weight: 500; color: var(--text); }
 .m-menu-list a:hover { background: var(--surface); }
-.m-menu-list a[aria-current] { background: var(--lilac-2); font-weight: 600; }
+.m-menu-list a[aria-current] { background: var(--acc-soft); font-weight: 600; }
 .m-menu-list .nav-ios { color: var(--muted); }
 @media (max-width: 1023px) {
     .nav { display: none; }
@@ -199,13 +200,13 @@ button { font: inherit; color: inherit; }
    без заявок». На компьютере (от 1024px) две колонки: слева текст и кнопка, справа окно кабинета с найденными строками,
    под ним карточка, рядом телефон. Сцена считается от своей высоты (cqh), поэтому телефон целиком помещается на экран ноутбука.
    ========================================================================== */
-.hero { position: relative; isolation: isolate; overflow: hidden; margin: 0 var(--pane); border-radius: var(--r-xl); background: #fbf7ea; }
+.hero { position: relative; isolation: isolate; overflow: hidden; margin: 0 var(--pane); border-radius: var(--r-xl); background: #f6f6f8; }
 .hero-bg { position: absolute; inset: 0; z-index: -1; overflow: hidden; pointer-events: none;
     background:
-        radial-gradient(52% 64% at 6% 22%, #ffe680, transparent 72%),
-        radial-gradient(48% 62% at 96% 8%, #e1e7f1, transparent 72%),
-        radial-gradient(46% 56% at 52% 104%, #fff0b3, transparent 72%),
-        radial-gradient(40% 50% at 70% 60%, #f2f3f5, transparent 72%), #fbf7ea; }
+        radial-gradient(40% 50% at 4% 16%, #fff1c2, transparent 72%),
+        radial-gradient(50% 64% at 98% 6%, #dfe5ff, transparent 72%),
+        radial-gradient(46% 56% at 50% 108%, #eceef3, transparent 72%),
+        radial-gradient(40% 50% at 72% 60%, #eef1ff, transparent 72%), #f7f7f9; }
 .hero-gl { position: absolute; inset: 0; z-index: 1; display: block; width: 100%; height: 100%; opacity: 0; transition: opacity 1.4s ease; }
 .hero-bg.has-gl .hero-gl { opacity: 1; }
 .hero-grid { display: grid; grid-template-columns: minmax(0, 1fr); justify-items: center; padding-top: clamp(30px, 5vh, 56px); text-align: center; }
@@ -213,8 +214,8 @@ button { font: inherit; color: inherit; }
 .hero h1 { margin: 0; font-size: clamp(2rem, 6.6vw, 3.5rem); font-weight: 800; line-height: 1.04; letter-spacing: -.035em; color: var(--plum); }
 .hero h1 .hl { display: block; }
 .hl { overflow: hidden; padding: .06em .08em .16em; margin: 0 -.08em -.16em; }
-/* Акцент заголовка: жёлтый маркер под словами, как выделение в Директе */
-.hero .accent > span, .dl-hero .accent, .sp-hero .accent, .ios-hero .accent { color: inherit; background: linear-gradient(transparent 58%, var(--y) 58%, var(--y) 92%, transparent 92%); -webkit-box-decoration-break: clone; box-decoration-break: clone; padding-inline: .06em; }
+/* Акцент заголовка: маркер под словами своим лавандовым цветом (жёлтый оставлен только кнопкам) */
+.hero .accent > span, .dl-hero .accent, .sp-hero .accent, .ios-hero .accent { color: inherit; background: linear-gradient(transparent 58%, var(--acc) 58%, var(--acc) 92%, transparent 92%); -webkit-box-decoration-break: clone; box-decoration-break: clone; padding-inline: .06em; }
 /* Пояснение под заголовком только на компьютере: на телефоне и планшете под заголовком сразу кнопка */
 @media (max-width: 1023px) { .h-sub { display: none; } }
 .h-sub { margin-top: 16px; max-width: 36rem; font-size: clamp(1.0625rem, 1.5vw, 1.2rem); line-height: 1.5; font-weight: 500; color: var(--body); text-wrap: pretty; }
@@ -526,10 +527,10 @@ button.ap-btn:focus-visible { outline: 2px solid #fff; outline-offset: 2px; }
 .story-sec { padding-bottom: 0; }
 /* Цвет свечения за телефоном меняется только у самого свечения: раньше переход шёл по всей секции и на телефоне
    каждый кадр пересчитывал сотни элементов */
-.st-glow { --tint: rgba(255, 219, 77, .5); transition: --tint .9s ease; }
-.story-sec[data-step="1"] .st-glow { --tint: rgba(255, 196, 0, .4); }
-.story-sec[data-step="2"] .st-glow { --tint: rgba(150, 180, 235, .45); }
-.story-sec[data-step="3"] .st-glow { --tint: rgba(255, 219, 77, .45); }
+.st-glow { --tint: rgba(170, 186, 255, .5); transition: --tint .9s ease; }
+.story-sec[data-step="1"] .st-glow { --tint: rgba(255, 214, 77, .35); }
+.story-sec[data-step="2"] .st-glow { --tint: rgba(170, 186, 255, .5); }
+.story-sec[data-step="3"] .st-glow { --tint: rgba(190, 205, 235, .5); }
 /* На телефонах цвет свечения меняется сразу: плавный переход перерисовывал большое пятно 60 раз в секунду прямо во время прокрутки */
 @media (hover: none) { .st-glow { transition: none; } }
 .story { position: relative; }
@@ -656,15 +657,15 @@ button.ap-btn:focus-visible { outline: 2px solid #fff; outline-offset: 2px; }
 /* Финальный блок: мятная панель, как первый экран Яндекс Сплита; кнопка тёмно-зелёная */
 .final { padding-bottom: calc(var(--pane) + 12px); }
 .final .wrap { width: auto; margin-inline: var(--pane); }
-.final-card { position: relative; overflow: hidden; isolation: isolate; display: grid; grid-template-columns: minmax(0, 1.05fr) minmax(0, .95fr); gap: clamp(28px, 5vw, 72px); align-items: center; padding: clamp(32px, 5vw, 72px) max(clamp(24px, 5vw, 72px), calc((100% - 1180px) / 2)); border-radius: var(--r-xl); border: 0; color: var(--mint-ink); background: var(--mint); }
+.final-card { position: relative; overflow: hidden; isolation: isolate; display: grid; grid-template-columns: minmax(0, 1.05fr) minmax(0, .95fr); gap: clamp(28px, 5vw, 72px); align-items: center; padding: clamp(32px, 5vw, 72px) max(clamp(24px, 5vw, 72px), calc((100% - 1180px) / 2)); border-radius: var(--r-xl); border: 0; color: var(--mint-ink); background: #e3e9ff; } /* светло-лавандовая панель: свой цвет, жёлтой остаётся только кнопка */
 .final-card::before { content: ""; position: absolute; z-index: -1; left: -10%; bottom: -40%; width: 60%; aspect-ratio: 1; border-radius: 50%; background: radial-gradient(circle, rgba(255, 255, 255, .55), transparent 66%); filter: blur(30px); pointer-events: none; }
 .final-card::after { display: none; }
 .final-card h2 { color: var(--mint-ink); font-size: clamp(2rem, 4.2vw, 3.4rem); font-weight: 700; line-height: 1.04; letter-spacing: -.035em; }
 .final-card p { margin-top: 16px; font-size: 19px; color: rgba(0, 0, 0, .72); }
 .final-act { margin-top: 34px; }
-.final-card .btn-primary { color: var(--mint); background: var(--mint-ink); box-shadow: 0 18px 40px -18px rgba(0, 0, 0, .8); }
-.final-card .btn-primary:hover { background: #3a3a3a; }
-.final-card .btn-primary::after { background: radial-gradient(closest-side, rgba(255, 219, 77, .3), rgba(255, 219, 77, 0)); }
+.final-card .btn-primary { color: var(--text); background: var(--y); box-shadow: 0 18px 40px -18px rgba(120, 100, 0, .5); }
+.final-card .btn-primary:hover { background: var(--y-2); }
+.final-card .btn-primary::after { background: radial-gradient(closest-side, rgba(255, 255, 255, .55), rgba(255, 255, 255, 0)); }
 .final-card .btn-primary.is-done { background: #1f9d55; color: #fff; }
 /* Кнопка «Попробовать» на телефоне после нажатия: на пару секунд зелёная, с галочкой («Загрузка началась») */
 .btn-primary.is-done { background: linear-gradient(112deg, #1f9d55 0%, #177a44 100%); box-shadow: inset 0 1px 0 rgba(255, 255, 255, .3), inset 0 -2px 0 rgba(0, 0, 0, .18), 0 14px 34px -10px rgba(16, 185, 129, .65); }
@@ -1374,7 +1375,7 @@ html.is-qr-open, html.is-qr-open body { overflow: hidden; } /* класс ста
 .final-phone { --w: min(330px, 74vw); justify-self: center; box-sizing: content-box; width: var(--w); height: calc(var(--w) * 1.14); padding: 60px 110px 0; margin: -24px -110px 0; overflow: hidden; overflow: clip; } /* поля, чтобы тень и боковые кнопки телефона не обрезались */
 .final-phone .phone { --w: inherit; width: var(--w); }
 /* Экран блокировки: тёмный, как остальные экраны приложения, с мягким мятным светом сверху */
-.fp-scr { flex: 1; padding: 3.2em 1em 0; font-size: calc(var(--w) / 23.5); color: #fff; text-align: center; background: radial-gradient(120% 60% at 50% 0%, rgba(255, 219, 77, .16), transparent 70%), var(--a-bg, #0f0f10); }
+.fp-scr { flex: 1; padding: 3.2em 1em 0; font-size: calc(var(--w) / 23.5); color: #fff; text-align: center; background: radial-gradient(120% 60% at 50% 0%, rgba(201, 211, 255, .16), transparent 70%), var(--a-bg, #0f0f10); }
 .fp-date { font-size: 1em; font-weight: 600; opacity: .75; }
 .fp-time { font-size: calc(var(--w) * .19); font-weight: 700; letter-spacing: -.03em; line-height: 1.05; font-variant-numeric: tabular-nums; }
 .fp-n { display: flex; align-items: flex-start; gap: .7em; margin-top: .7em; padding: .8em .85em; border-radius: 1.4em; background: var(--a-card, #1c1c1e); text-align: left; }

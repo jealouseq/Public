@@ -10,7 +10,7 @@ if ( ! defined( 'ABSPATH' ) ) {
     exit;
 }
 
-define( 'DIREKTOLOG_VERSION', '4.10.0' );
+define( 'DIREKTOLOG_VERSION', '4.11.0' );
 define( 'DIREKTOLOG_DIR', get_template_directory() );
 define( 'DIREKTOLOG_URI', get_template_directory_uri() );
 
@@ -331,13 +331,13 @@ function dl_anchor( $id ) {
 }
 
 /**
- * The brand mark: a bold «Д» (Golos Text 800) in Direct yellow on a near-black squircle, like the letter marks of Yandex services.
+ * The brand mark: a bold «Д» (Golos Text 800) in lavender-blue on a near-black squircle, like the letter marks of Yandex services.
  * $bare = true prints only the letter in currentColor (for places that already draw their own plate).
  */
 function dl_mark( $size = 34, $bare = false ) {
     $d = 'M6.02 19V13.92H7.17Q7.38 13.41 7.54 12.78Q7.69 12.15 7.79 11.45Q7.88 10.74 7.94 9.98Q7.99 9.22 7.99 8.43V5.4H16.83V13.92H17.98V19H14.87V16.87H9.14V19ZM10.64 13.92H13.19V8.35H11.19V9.29Q11.19 10.73 11.06 11.9Q10.92 13.06 10.64 13.92Z';
     $plate = $bare ? '' : '<rect width="24" height="24" rx="7" fill="#1f1f1f"/>';
-    $fill  = $bare ? 'currentColor' : '#ffdb4d';
+    $fill  = $bare ? 'currentColor' : '#c9d3ff';
     return '<svg class="dl-mark" width="' . (int) $size . '" height="' . (int) $size . '" viewBox="0 0 24 24" aria-hidden="true" focusable="false">' . $plate . '<path d="' . $d . '" fill="' . $fill . '"/></svg>';
 }
 

@@ -988,12 +988,12 @@
       + 'float g2=smoothstep(.85,0.,length(w-vec2(-.5*asp,.46)));'
       + 'float g3=smoothstep(.62,0.,length(w-vec2(.52*asp,.6+.05*cos(t*4.))));'
       + 'float g4=smoothstep(.6,0.,length(w-vec2(-.05*asp,.1+.06*sin(t*6.))));'
-      + 'vec3 col=vec3(.984,.969,.918);'
+      + 'vec3 col=vec3(.969,.969,.976);'
       + 'float k=mix(.8,1.,smoothstep(.6,1.4,asp));'
-      + 'col=mix(col,vec3(1.,.902,.502),clamp(g2*g2*1.5*k,0.,1.));'
-      + 'col=mix(col,vec3(.882,.906,.945),clamp(g3*g3*1.6*k,0.,1.));'
-      + 'col=mix(col,vec3(1.,.941,.702),clamp(g1*g1*1.3*k,0.,1.));'
-      + 'col=mix(col,vec3(.949,.953,.961),clamp(g4*g4*.8*k,0.,1.));'
+      + 'col=mix(col,vec3(1.,.945,.761),clamp(g2*g2*1.5*k,0.,1.));'
+      + 'col=mix(col,vec3(.875,.898,1.),clamp(g3*g3*1.6*k,0.,1.));'
+      + 'col=mix(col,vec3(.933,.945,1.),clamp(g1*g1*1.3*k,0.,1.));'
+      + 'col=mix(col,vec3(.925,.933,.953),clamp(g4*g4*.8*k,0.,1.));'
       + 'col+=(h(gl_FragCoord.xy+uT)-.5)*.01;'
       + 'gl_FragColor=vec4(col,1.);}';
     function mk(type, src) {
