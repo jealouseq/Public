@@ -2,7 +2,7 @@
 Theme Name: Директолог
 Author: Директолог
 Description: Лендинг приложения для контроля рекламы в Яндекс Директе: приложение для Android, которое скачивают с сайта. Скрытые страницы /download и /support, публичная /ios. Работает вместе с плагином «Директолог — ядро».
-Version: 4.6.0
+Version: 4.7.0
 License: GPL-2.0-or-later
 License URI: https://www.gnu.org/licenses/gpl-2.0.html
 Tags: one-column, custom-logo, light, landing-page
@@ -215,9 +215,6 @@ button { font: inherit; color: inherit; }
 .hero .accent > span, .dl-hero .accent, .sp-hero .accent, .ios-hero .accent { background: var(--grad-text); -webkit-background-clip: text; background-clip: text; color: transparent; -webkit-text-fill-color: transparent; }
 .h-sub { margin-top: 16px; max-width: 36rem; font-size: clamp(1.0625rem, 1.5vw, 1.2rem); line-height: 1.5; font-weight: 500; color: var(--body); text-wrap: pretty; }
 .cta-block { display: flex; flex-direction: column; align-items: center; margin-top: 26px; }
-.js h1[data-reveal] .hl > span { display: inline-block; transform: translateY(110%); transition: transform .8s var(--ease) .1s; }
-.js h1[data-reveal] .hl.accent > span { transition-delay: .2s; }
-.js h1[data-reveal].is-in .hl > span { transform: none; }
 .dl-intro > h1:first-child, .sp-hero-in > h1:first-child, .ios-copy-main > h1:first-child { margin-top: 0; }
 
 /* Сцена: телефон (на узком экране обрезан снизу и тает), под ним карточка. Окно кабинета только на компьютере. */
@@ -253,12 +250,12 @@ button { font: inherit; color: inherit; }
 .cab-url svg { width: 1em; height: 1em; }
 .cab-main { display: flex; flex-direction: column; gap: .9em; padding: 1.1em 1.2em 1.2em; }
 .cab-table { width: 100%; border-collapse: collapse; overflow: hidden; border-radius: .6em; background: #fff; font-size: 1em; font-variant-numeric: tabular-nums; }
-.cab-table th { padding: .6em .75em; text-align: right; background: #eaeef5; color: #667085; font-weight: 600; white-space: nowrap; }
+.cab-table th { padding: .6em .75em; text-align: right; background: #eaeef5; color: #4b5565; font-weight: 600; white-space: nowrap; }
 .cab-table td { padding: .55em .75em; text-align: right; border-top: 1px solid #edf0f5; white-space: nowrap; }
 .cab-table th:first-child, .cab-table td:first-child { text-align: left; }
 .cab-table tr.is-bad td { background: #fff1ea; color: #c2410c; font-weight: 600; }
 .cab-total { display: flex; align-items: center; justify-content: space-between; gap: 1em; padding: .75em 1em; border-radius: .9em; background: #fff1ea; color: #9a3412; font-weight: 600; }
-.cab-total b { font-size: 1.3em; font-weight: 800; letter-spacing: -.02em; white-space: nowrap; color: var(--orange); }
+.cab-total b { font-size: 1.3em; font-weight: 800; letter-spacing: -.02em; white-space: nowrap; color: #c2410c; }
 
 @media (min-width: 1024px) {
     .hero-grid { grid-template-columns: minmax(0, .9fr) minmax(0, 1.1fr); align-items: center; column-gap: clamp(28px, 4vw, 64px); justify-items: stretch; padding-top: 0; text-align: left; min-height: clamp(560px, calc(100svh - var(--hh) - var(--pane) - 8px), 900px); }
@@ -969,7 +966,7 @@ body:has(.qr-dialog[open]) { overflow: hidden; }
     html { scroll-behavior: auto; }
     *, *::before, *::after { animation: none !important; transition: none !important; }
     .js [data-reveal] { opacity: 1; transform: none; }
-    .js h1[data-reveal] .hl > span, .js [data-split][data-reveal] .w > span { transform: none; }
+    .js [data-split][data-reveal] .w > span { transform: none; }
 }
 
 /* ==========================================================================

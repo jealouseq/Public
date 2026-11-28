@@ -3,31 +3,38 @@
  * «Настройка сайта»: всё, что можно настроить в WordPress без данных владельца, одной кнопкой; плюс перенос всех настроек
  * Директолога одним файлом (выгрузить с тестового сайта, загрузить на рабочий).
  *
- * Каждый шаг безопасен и повторяем: трогает только то, что ещё стоит по умолчанию WordPress или явно мешает сайту.
+ * Каждый шаг повторяем. Сама (после обновлений) настройка трогает только значения WordPress по умолчанию и явный мусор;
+ * полная настройка — при первом запуске на сайте и по кнопке «Настроить всё».
  * Видимость для поисковиков не меняется сама: у тестового домена она обычно закрыта, это решает владелец кнопкой рядом.
  */
 if ( ! defined( 'ABSPATH' ) ) {
     exit;
 }
 
-/** Можно ли удалять файлы без запроса FTP-пароля (на большинстве хостингов — да). */
+/**
+ * Можно ли трогать файлы WordPress: способ записи «напрямую» (без FTP-пароля), корень сайта доступен для записи,
+ * владелец не запретил изменения файлов (DISALLOW_FILE_MODS) и это не сеть сайтов (там файлы общие).
+ */
 function direktolog_setup_can_write() {
+    if ( is_multisite() || ( function_exists( 'wp_is_file_mod_allowed' ) && ! wp_is_file_mod_allowed( 'direktolog_setup' ) ) ) {
+        return false;
+    }
     if ( ! function_exists( 'get_filesystem_method' ) ) {
         require_once ABSPATH . 'wp-admin/includes/file.php';
     }
-    return 'direct' === get_filesystem_method();
+    return 'direct' === get_filesystem_method( array(), ABSPATH ) && wp_is_writable( ABSPATH );
 }
 
-/** Файл значка из темы (если тема «Директолог» включена). */
+/** Файл из темы «Директолог» (если она включена). */
 function direktolog_setup_theme_file( $rel ) {
     $f = get_stylesheet_directory() . '/' . $rel;
     return file_exists( $f ) ? $f : '';
 }
 
-/** Ставит значок «Д» как «Значок сайта» WordPress: его видно во вкладке админки, на странице входа и в приложении WordPress. */
+/** Ставит значок «Д» как «Значок сайта» WordPress, если владелец не выбрал свой: его видно в админке, на входе и в приложении WordPress. */
 function direktolog_setup_icon() {
     if ( (int) get_option( 'site_icon' ) ) {
-        return 0; /* значок уже выбран (свой или наш) */
+        return 0;
     }
     $src = direktolog_setup_theme_file( 'assets/brand/icon-512.png' );
     if ( ! $src ) {
@@ -48,7 +55,7 @@ function direktolog_setup_icon() {
     return 1;
 }
 
-/** Стандартная запись «Привет, мир!», страница-пример и комментарий WordPress, если их никто не правил. */
+/** Стандартная запись «Привет, мир!» и страница-пример, если их никто не правил. */
 function direktolog_setup_sample_content() {
     $out = array();
     foreach ( get_posts( array( 'post_type' => array( 'post', 'page' ), 'post_status' => array( 'publish', 'draft' ), 'numberposts' => 20, 'orderby' => 'ID', 'order' => 'ASC' ) ) as $p ) {
@@ -66,6 +73,61 @@ function direktolog_setup_sample_comment() {
     return ( $c && 'wapuu@wordpress.example' === $c->comment_author_email ) ? $c : null;
 }
 
+/**
+ * Лишние страницы документов: копии, оставшиеся от прежних версий плагина (с сырым кодом [pixelora_legal], [pagera_legal]
+ * или нашим [direktolog_legal], но не выбранные в настройках). Свои страницы владельца с другим текстом не трогаются.
+ */
+function direktolog_setup_old_legal() {
+    $s      = direktolog_core_settings();
+    $chosen = array();
+    foreach ( array( 'privacy', 'terms', 'cookies' ) as $k ) {
+        $chosen[] = isset( $s[ 'page_' . $k ] ) ? (int) $s[ 'page_' . $k ] : 0;
+    }
+    $out = array();
+    foreach ( get_posts( array( 'post_type' => 'page', 'post_status' => array( 'publish', 'draft', 'private' ), 'numberposts' => 100 ) ) as $p ) {
+        if ( in_array( (int) $p->ID, $chosen, true ) ) {
+            continue;
+        }
+        if ( preg_match( '/^\s*\[(pixelora|pagera|direktolog)_legal\b[^\]]*\]\s*$/', $p->post_content ) ) {
+            $out[] = $p;
+        }
+    }
+    return $out;
+}
+
+/** Выбранные страницы документов, у которых адрес с хвостом «-2», «-3»: после удаления копий им возвращаются чистые адреса. */
+function direktolog_setup_legal_slugs() {
+    $s   = direktolog_core_settings();
+    $out = array();
+    foreach ( direktolog_core_legal_templates() as $key => $tpl ) {
+        $id = isset( $s[ 'page_' . $key ] ) ? (int) $s[ 'page_' . $key ] : 0;
+        $p  = $id ? get_post( $id ) : null;
+        if ( $p && 'publish' === $p->post_status && $p->post_name !== $tpl['slug'] && preg_match( '/^' . preg_quote( $tpl['slug'], '/' ) . '-\d+$/', $p->post_name ) ) {
+            $out[ $id ] = $tpl['slug'];
+        }
+    }
+    return $out;
+}
+
+/** Значения WordPress по умолчанию (на английском, украинском и русском), которые настройка имеет право менять сама. */
+function direktolog_setup_is_default( $key, $value ) {
+    $value    = (string) $value;
+    $defaults = array(
+        'timezone_string' => array( '', 'UTC', 'UTC+0', 'Europe/London', 'Europe/Kiev', 'Europe/Kyiv' ),
+        'date_format'     => array( 'F j, Y', 'j F Y', 'd.m.Y' ),
+        'time_format'     => array( 'g:i a', 'G:i', 'H:i' ),
+        'blogdescription' => array( '', 'Just another WordPress site', 'Просто ещё один сайт на WordPress', 'Ще один сайт на WordPress' ),
+    );
+    return isset( $defaults[ $key ] ) && in_array( $value, $defaults[ $key ], true );
+}
+
+/** Название сайта «по умолчанию»: пусто, «WordPress» или домен (так его ставит установщик хостинга). */
+function direktolog_setup_name_is_default( $name ) {
+    $name = trim( wp_specialchars_decode( (string) $name, ENT_QUOTES ) );
+    $host = (string) wp_parse_url( home_url(), PHP_URL_HOST );
+    return '' === $name || 'WordPress' === $name || 0 === strcasecmp( $name, $host ) || 0 === strcasecmp( $name, preg_replace( '/^www\./', '', $host ) );
+}
+
 /** Список шагов: [название, сделано?, пояснение]. */
 function direktolog_setup_steps() {
     $brand = (string) direktolog_core_value( 'brand', 'Директолог' );
@@ -78,44 +140,48 @@ function direktolog_setup_steps() {
     $open_comments = (int) $GLOBALS['wpdb']->get_var( "SELECT COUNT(*) FROM {$GLOBALS['wpdb']->posts} WHERE comment_status = 'open' OR ping_status = 'open'" ); // phpcs:ignore
     $files         = array_filter( array( 'readme.html', 'license.txt', 'wp-config-sample.php' ), function ( $f ) { return file_exists( ABSPATH . $f ); } );
     $hello         = file_exists( WP_PLUGIN_DIR . '/hello.php' );
-    $ico_src  = direktolog_setup_theme_file( 'assets/brand/favicon.ico' );
-    $ico_root = ABSPATH . 'favicon.ico';
-    $ico_ok   = ! $ico_src || ( file_exists( $ico_root ) && md5_file( $ico_root ) === md5_file( $ico_src ) );
-    $locales  = 0;
+    $ico_ok        = ! direktolog_setup_theme_file( 'assets/brand/favicon.ico' ) || file_exists( ABSPATH . 'favicon.ico' );
+    $locales       = 0;
     foreach ( get_users( array( 'role__in' => array( 'administrator', 'editor' ), 'fields' => 'ID' ) ) as $uid ) {
-        $l = (string) get_user_meta( $uid, 'locale', true );
+        $l        = (string) get_user_meta( $uid, 'locale', true );
         $locales += ( '' !== $l && 'ru_RU' !== $l ) ? 1 : 0;
     }
+    $no_write = ! direktolog_setup_can_write() ? ' Хостинг не даёт менять файлы из админки: сделайте это в файловом менеджере хостинга.' : '';
     return array(
-        'icon'     => array( 'Значок «Д» во вкладке, в поиске, на телефоне, в админке и на входе', (bool) get_option( 'site_icon' ) && $ico_ok, 'Файл favicon.ico кладётся в корень сайта: его спрашивают роботы поисковиков.' ),
-        'name'     => array( 'Название сайта «' . $brand . '», без стандартного описания', get_option( 'blogname' ) === $brand && '' === (string) get_option( 'blogdescription' ), 'Видно во вкладке браузера и в поиске.' ),
-        'lang'     => array( 'Русский язык сайта и админки', ( 'ru_RU' === get_option( 'WPLANG' ) || 'ru_RU' === get_locale() ) && ! $locales, 'Если перевода WordPress ещё нет, он скачается; у администраторов с другим языком профиля он сбрасывается на язык сайта.' ),
+        'icon'     => array( 'Значок «Д» во вкладке, в поиске, на телефоне, в админке и на входе', (bool) get_option( 'site_icon' ) && $ico_ok, 'Файл favicon.ico кладётся в корень сайта: его спрашивают роботы поисковиков.' . ( $ico_ok ? '' : $no_write ) ),
+        'name'     => array( 'Название сайта «' . $brand . '», без стандартного описания', wp_specialchars_decode( (string) get_option( 'blogname' ), ENT_QUOTES ) === $brand && '' === (string) get_option( 'blogdescription' ), 'Видно во вкладке браузера и в поиске.' ),
+        'lang'     => array( 'Русский язык сайта и админки', ( 'ru_RU' === get_option( 'WPLANG' ) || 'ru_RU' === get_locale() ) && ! $locales, 'Если перевода WordPress ещё нет, он скачается; язык профилей администраторов становится языком сайта.' ),
         'time'     => array( 'Время Москвы, даты вида 28.11.2026, неделя с понедельника', 'Europe/Moscow' === get_option( 'timezone_string' ) && 'd.m.Y' === get_option( 'date_format' ) && 'H:i' === get_option( 'time_format' ) && 1 === (int) get_option( 'start_of_week' ), 'Время заявок из форм и дата обновления политик.' ),
-        'links'    => array( 'Красивые адреса страниц (/ru/, /download/, /support/)', '/%postname%/' === get_option( 'permalink_structure' ), 'Без них скрытые страницы не открываются.' ),
+        'links'    => array( 'Красивые адреса страниц (/ru/, /download/, /support/)', '' !== (string) get_option( 'permalink_structure' ), 'Без них скрытые страницы не открываются.' ),
         'comments' => array( 'Комментарии, пингбэки и аватары выключены', 'closed' === get_option( 'default_comment_status' ) && 'closed' === get_option( 'default_ping_status' ) && ! get_option( 'show_avatars' ) && 0 === $open_comments, 'У лендинга нет комментариев, а спам через них приходит.' ),
         'sample'   => array( 'Убраны «Привет, мир!», страница-пример и тестовый комментарий', ! direktolog_setup_sample_content() && ! direktolog_setup_sample_comment(), 'Чтобы они не попали в поиск.' ),
-        'legal'    => array( 'Созданы политика конфиденциальности, условия и cookies', $legal, 'Тексты берут название компании и почту с экрана «Компания и контакты».' ),
-        'files'    => array( 'Удалены readme.html, license.txt и wp-config-sample.php', ! $files, 'readme.html показывает всем версию WordPress.' . ( $files && ! direktolog_setup_can_write() ? ' Хостинг не даёт удалять файлы из админки: удалите их в файловом менеджере.' : '' ) ),
+        'legal'    => array( 'Политика, условия и cookies: по одной странице с чистым адресом', $legal && ! direktolog_setup_old_legal() && ! direktolog_setup_legal_slugs(), 'Копии от прежних версий (с сырым кодом вроде [pixelora_legal]) удаляются, адреса вида /privacy-policy-3/ становятся /privacy-policy/.' ),
+        'files'    => array( 'Удалены readme.html, license.txt и wp-config-sample.php', ! $files, 'readme.html показывает всем версию WordPress.' . ( $files ? $no_write : '' ) ),
         'hello'    => array( 'Удалён пример плагина Hello Dolly', ! $hello, 'Он ничего не делает и только висит в списке.' ),
     );
 }
 
-/** Выполняет все шаги. Возвращает число сделанных изменений. */
-function direktolog_setup_run() {
+/**
+ * Выполняет настройку. $full = true (кнопка «Настроить всё» и самый первый запуск на сайте): ставит язык, время, форматы
+ * и формат адресов как нужно сайту. $full = false (после обновлений плагина): меняет их, только если там стоит значение
+ * WordPress по умолчанию, чтобы не перезаписать то, что владелец выбрал сам. Возвращает число изменений.
+ */
+function direktolog_setup_run( $full = true ) {
     global $wpdb;
     $done  = 0;
     $done += direktolog_setup_icon();
     $brand = (string) direktolog_core_value( 'brand', 'Директолог' );
-    if ( $brand && get_option( 'blogname' ) !== $brand ) {
+    $name  = (string) get_option( 'blogname' );
+    if ( $brand && wp_specialchars_decode( $name, ENT_QUOTES ) !== $brand && ( $full || direktolog_setup_name_is_default( $name ) ) ) {
         update_option( 'blogname', $brand );
         ++$done;
     }
-    if ( '' !== (string) get_option( 'blogdescription' ) ) {
+    if ( '' !== (string) get_option( 'blogdescription' ) && ( $full || direktolog_setup_is_default( 'blogdescription', get_option( 'blogdescription' ) ) ) ) {
         update_option( 'blogdescription', '' );
         ++$done;
     }
-    /* Язык */
-    if ( 'ru_RU' !== get_option( 'WPLANG' ) ) {
+    /* Язык сайта и профилей администраторов (хостинг часто ставит украинский или английский) */
+    if ( $full && 'ru_RU' !== get_option( 'WPLANG' ) ) {
         require_once ABSPATH . 'wp-admin/includes/translation-install.php';
         $have = in_array( 'ru_RU', get_available_languages(), true );
         if ( ! $have && function_exists( 'wp_can_install_language_pack' ) && wp_can_install_language_pack() ) {
@@ -126,8 +192,7 @@ function direktolog_setup_run() {
             ++$done;
         }
     }
-    /* Язык профиля администраторов (у хостинга бывает украинский или английский): пусть будет языком сайта */
-    if ( 'ru_RU' === get_option( 'WPLANG' ) ) {
+    if ( $full && 'ru_RU' === get_option( 'WPLANG' ) ) {
         foreach ( get_users( array( 'role__in' => array( 'administrator', 'editor' ), 'fields' => 'ID' ) ) as $uid ) {
             $l = (string) get_user_meta( $uid, 'locale', true );
             if ( '' !== $l && 'ru_RU' !== $l ) {
@@ -137,26 +202,38 @@ function direktolog_setup_run() {
         }
     }
     /* Время и даты */
-    foreach ( array( 'timezone_string' => 'Europe/Moscow', 'date_format' => 'd.m.Y', 'time_format' => 'H:i', 'start_of_week' => 1 ) as $k => $v ) {
-        if ( (string) get_option( $k ) !== (string) $v ) {
+    foreach ( array( 'timezone_string' => 'Europe/Moscow', 'date_format' => 'd.m.Y', 'time_format' => 'H:i' ) as $k => $v ) {
+        $now = (string) get_option( $k );
+        if ( $now !== $v && ( $full || direktolog_setup_is_default( $k, $now ) ) ) {
             update_option( $k, $v );
             ++$done;
         }
     }
-    /* Адреса */
-    if ( '/%postname%/' !== get_option( 'permalink_structure' ) ) {
+    if ( $full && 1 !== (int) get_option( 'start_of_week' ) ) {
+        update_option( 'start_of_week', 1 );
+        ++$done;
+    }
+    /* Адреса: только если стоят «некрасивые» (?p=123). Свою структуру владельца не трогаем. */
+    if ( '' === (string) get_option( 'permalink_structure' ) ) {
         global $wp_rewrite;
         $wp_rewrite->set_permalink_structure( '/%postname%/' );
         ++$done;
     }
     /* Комментарии */
-    foreach ( array( 'default_comment_status' => 'closed', 'default_ping_status' => 'closed', 'default_pingback_flag' => 0, 'show_avatars' => 0, 'comment_registration' => 1 ) as $k => $v ) {
+    foreach ( array( 'default_comment_status' => 'closed', 'default_ping_status' => 'closed', 'default_pingback_flag' => 0, 'show_avatars' => 0 ) as $k => $v ) {
         if ( (string) get_option( $k ) !== (string) $v ) {
             update_option( $k, $v );
             ++$done;
         }
     }
-    $done += (int) $wpdb->query( "UPDATE {$wpdb->posts} SET comment_status = 'closed', ping_status = 'closed' WHERE comment_status = 'open' OR ping_status = 'open'" ); // phpcs:ignore
+    $open = $wpdb->get_col( "SELECT ID FROM {$wpdb->posts} WHERE comment_status = 'open' OR ping_status = 'open'" ); // phpcs:ignore
+    if ( $open ) {
+        $wpdb->query( "UPDATE {$wpdb->posts} SET comment_status = 'closed', ping_status = 'closed' WHERE comment_status = 'open' OR ping_status = 'open'" ); // phpcs:ignore
+        foreach ( $open as $pid ) {
+            clean_post_cache( (int) $pid );
+        }
+        $done += count( $open );
+    }
     /* Пример содержимого */
     foreach ( direktolog_setup_sample_content() as $p ) {
         wp_delete_post( $p->ID, true );
@@ -167,12 +244,22 @@ function direktolog_setup_run() {
         wp_delete_comment( $c->comment_ID, true );
         ++$done;
     }
-    /* Юридические страницы (существующие не трогаются) */
+    /* Документы: свои страницы создаются, копии прежних версий удаляются, выбранным возвращаются чистые адреса */
     $done += (int) direktolog_core_create_pages();
-    /* Лишние файлы и Hello Dolly */
+    foreach ( direktolog_setup_old_legal() as $p ) {
+        wp_delete_post( $p->ID, true );
+        ++$done;
+    }
+    foreach ( direktolog_setup_legal_slugs() as $id => $slug ) {
+        if ( ! get_page_by_path( $slug, OBJECT, 'page' ) ) {
+            wp_update_post( array( 'ID' => $id, 'post_name' => $slug ) ); /* WordPress сам запомнит старый адрес и будет переводить с него */
+            ++$done;
+        }
+    }
+    /* Файлы: favicon.ico в корень (если его там нет), лишние файлы и Hello Dolly — только если хостинг разрешает */
     if ( direktolog_setup_can_write() ) {
         $ico = direktolog_setup_theme_file( 'assets/brand/favicon.ico' );
-        if ( $ico && ( ! file_exists( ABSPATH . 'favicon.ico' ) || md5_file( ABSPATH . 'favicon.ico' ) !== md5_file( $ico ) ) && @copy( $ico, ABSPATH . 'favicon.ico' ) ) { // phpcs:ignore
+        if ( $ico && ! file_exists( ABSPATH . 'favicon.ico' ) && @copy( $ico, ABSPATH . 'favicon.ico' ) ) { // phpcs:ignore
             ++$done;
         }
         foreach ( array( 'readme.html', 'license.txt', 'wp-config-sample.php' ) as $f ) {
@@ -180,7 +267,7 @@ function direktolog_setup_run() {
                 ++$done;
             }
         }
-        if ( file_exists( WP_PLUGIN_DIR . '/hello.php' ) ) {
+        if ( file_exists( WP_PLUGIN_DIR . '/hello.php' ) && current_user_can( 'delete_plugins' ) ) {
             if ( ! function_exists( 'deactivate_plugins' ) ) {
                 require_once ABSPATH . 'wp-admin/includes/plugin.php';
             }
@@ -196,16 +283,23 @@ function direktolog_setup_run() {
 }
 
 /*
- * Настройка запускается сама: при включении плагина и один раз после каждого обновления плагина (при первом заходе в админку).
- * Так после замены архивов сайт уже готов, кнопку можно не нажимать. Видимость для поисковиков сама не меняется.
+ * Настройка запускается сама при первом заходе администратора в админку (и при включении плагина или темы).
+ * Первый раз на сайте — полная; после каждого обновления плагина — бережная: значок, примеры, документы, файлы,
+ * а язык, время, форматы и название меняются, только если там стоит значение WordPress по умолчанию.
  */
-define( 'DIREKTOLOG_SETUP_V', '2' );
+define( 'DIREKTOLOG_SETUP_V', '3' );
+/** Один запуск: полный, если на этом сайте настройки ещё не было, иначе бережный. Отмечает версию, чтобы не повторяться. */
+function direktolog_setup_once() {
+    $first = ! get_option( 'direktolog_setup_full' );
+    update_option( 'direktolog_setup_v', DIREKTOLOG_SETUP_V );
+    update_option( 'direktolog_setup_full', 1 );
+    return direktolog_setup_run( $first );
+}
 function direktolog_setup_auto() {
     if ( ! current_user_can( 'manage_options' ) || wp_doing_ajax() || DIREKTOLOG_SETUP_V === get_option( 'direktolog_setup_v' ) ) {
         return;
     }
-    update_option( 'direktolog_setup_v', DIREKTOLOG_SETUP_V );
-    direktolog_setup_run();
+    direktolog_setup_once();
 }
 add_action( 'admin_init', 'direktolog_setup_auto', 40 );
 
@@ -232,7 +326,7 @@ function direktolog_setup_export_data() {
 function direktolog_setup_import( $json ) {
     $data = json_decode( (string) $json, true );
     if ( ! is_array( $data ) ) {
-        return 'Файл не читается: это не файл настроек Директолога.';
+        return 'bad_json';
     }
     $in = isset( $data['settings'] ) && is_array( $data['settings'] ) ? $data['settings'] : $data;
     unset( $in['_page'], $in['direktolog'], $in['version'], $in['from'], $in['date'] );
@@ -242,7 +336,7 @@ function direktolog_setup_import( $json ) {
         }
     }
     if ( ! $in ) {
-        return 'В файле нет настроек.';
+        return 'empty';
     }
     $clean = direktolog_core_sanitize( $in ); /* без _page: меняются только поля из файла, остальное остаётся как было */
     update_option( DIREKTOLOG_CORE_OPTION, $clean );
@@ -256,7 +350,9 @@ function direktolog_setup_handle_run() {
         wp_die( 'Недостаточно прав.' );
     }
     check_admin_referer( 'direktolog_setup_run' );
-    $n = direktolog_setup_run();
+    $n = direktolog_setup_run( true );
+    update_option( 'direktolog_setup_full', 1 );
+    update_option( 'direktolog_setup_v', DIREKTOLOG_SETUP_V );
     wp_safe_redirect( admin_url( 'admin.php?page=direktolog-setup&ran=' . (int) $n ) );
     exit;
 }
@@ -301,7 +397,7 @@ function direktolog_setup_handle_import() {
         $json = wp_unslash( $_POST['json'] ); // phpcs:ignore
     }
     $r = direktolog_setup_import( $json );
-    $q = is_int( $r ) ? 'imported=' . $r : 'import_error=' . rawurlencode( $r );
+    $q = is_int( $r ) ? 'imported=' . $r : 'import_error=' . rawurlencode( $r ); /* только код: текст ошибки берётся из списка на экране */
     wp_safe_redirect( admin_url( 'admin.php?page=direktolog-setup&' . $q ) );
     exit;
 }
@@ -327,8 +423,13 @@ function direktolog_setup_screen() {
     if ( isset( $_GET['imported'] ) ) {
         echo '<div class="notice notice-success"><p>Настройки загружены: ' . (int) $_GET['imported'] . ' полей. Проверьте «Обзор»: там видно, что ещё не заполнено.</p></div>';
     }
-    if ( isset( $_GET['import_error'] ) ) {
-        echo '<div class="notice notice-error"><p>' . esc_html( sanitize_text_field( wp_unslash( $_GET['import_error'] ) ) ) . '</p></div>';
+    $import_errors = array(
+        'bad_json' => 'Файл не читается: это не файл настроек Директолога.',
+        'empty'    => 'В файле нет настроек.',
+    );
+    $ie = isset( $_GET['import_error'] ) ? sanitize_key( wp_unslash( $_GET['import_error'] ) ) : '';
+    if ( isset( $import_errors[ $ie ] ) ) {
+        echo '<div class="notice notice-error"><p>' . esc_html( $import_errors[ $ie ] ) . '</p></div>';
     }
     // phpcs:enable
 

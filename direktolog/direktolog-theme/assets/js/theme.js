@@ -6,6 +6,8 @@
   document.documentElement.classList.add('js', 'dl-ready');
 
   var config = window.direktologConfig || {};
+  /* Номер счётчика Метрики приходит из PHP строкой, а ym() ждёт число (как при инициализации) */
+  if (config.ym) config.ym = parseInt(config.ym, 10) || 0;
   var ALLOWED_LANGS = ['ru']; /* добавьте коды языков, когда они появятся в теме */
 
   function setCookie(name, value, days) {
@@ -38,7 +40,13 @@
       lastY = y;
     }
     update();
-    window.addEventListener('scroll', update, { passive: true });
+    /* Не чаще одного раза за кадр: иначе на телефоне каждое событие прокрутки пересчитывает раскладку */
+    var queued = false;
+    window.addEventListener('scroll', function () {
+      if (queued) return;
+      queued = true;
+      requestAnimationFrame(function () { queued = false; update(); });
+    }, { passive: true });
     window.addEventListener('resize', function () { if (!phone.matches) show(); });
     if (lang) lang.addEventListener('toggle', function () { if (lang.hasAttribute('open')) show(); });
   }
@@ -466,7 +474,8 @@
 
     /* Swipe on the phone. */
     var startX = null;
-    phone.addEventListener('pointerdown', function (e) { startX = e.clientX; });
+    /* Колода минус-слов внутри слайда смахивается сама: её жест карусель не листает */
+    phone.addEventListener('pointerdown', function (e) { startX = (e.target.closest && e.target.closest('.q-deck, .q-acts')) ? null : e.clientX; });
     phone.addEventListener('pointerup', function (e) {
       if (startX === null) return;
       var dx = e.clientX - startX;
@@ -761,6 +770,10 @@
       if (done) done.hidden = false;
       if (again) again.hidden = false;
       if (toast) toast.classList.remove('is-show');
+      /* Фокус не теряется: кнопка, на которой он был, исчезла, поэтому он переходит на «Начать заново» */
+      if (again && document.activeElement && (document.activeElement === document.body || document.activeElement.closest('[data-demo-card]'))) {
+        try { again.focus({ preventScroll: true }); } catch (e) { again.focus(); }
+      }
       /* Человек всё прошёл: главная кнопка на пару секунд привлекает внимание */
       root.classList.add('is-done');
       setTimeout(function () { root.classList.remove('is-done'); }, 4200);
@@ -918,6 +931,14 @@
       });
     }, { rootMargin: '-40% 0px -55% 0px' });
     map.forEach(function (m) { io.observe(m.el); });
+  }
+
+  /* Живой градиент не мешает первой отрисовке и нажатиям: шейдер собирается после загрузки страницы, когда браузер свободен.
+     До этого виден тот же CSS-градиент. */
+  function initGlowLater() {
+    var idle = window.requestIdleCallback ? function (f) { window.requestIdleCallback(f, { timeout: 2000 }); } : function (f) { setTimeout(f, 300); };
+    var go = function () { idle(function () { try { initGlow(); } catch (e) {} }); };
+    if (document.readyState === 'complete') go(); else window.addEventListener('load', go, { once: true });
   }
 
   function initGlow() {
@@ -1142,7 +1163,7 @@
   /* Each part starts on its own: if one fails on an unusual browser, the others (the cookie banner above all) still work. */
   [initIosLinks, initRails, initPause, initIosCarousel, initIosSteps, initIosForm, initSupportForm, initReveal, initAccordion,
     initHeader, initLanguage, initMenu, initDock, initDownloadFx, initTracking, initConsent,
-    initCtaFx, initBizTabs, initLive, initStory, initSwipe, initDemo, initHeroFx, initGlow, initSpy, initTileSpot].forEach(function (start) {
+    initCtaFx, initBizTabs, initLive, initStory, initSwipe, initDemo, initHeroFx, initGlowLater, initSpy, initTileSpot].forEach(function (start) {
     try { start(); } catch (error) { if (window.console && console.error) console.error(error); }
   });
 })();

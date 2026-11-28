@@ -111,11 +111,11 @@ function direktolog_support_handle() {
     }
 
     /* At most 5 messages per hour from one connection (a mobile carrier can put many people behind one address;
-       on IPv6 the whole /64 network counts as one), and 60 per hour for the whole site (a flood stopper). */
+       on IPv6 the whole /64 network counts as one), and 200 per hour for the whole site (a flood stopper). */
     $tkey     = 'direktolog_sp_' . wp_hash( direktolog_rate_bucket( direktolog_support_ip() ) ); /* salted, so the stored key cannot be turned back into an address */
-    $attempts = (int) get_transient( $tkey );
-    $total    = (int) get_transient( 'direktolog_sp_all' );
-    if ( $attempts >= 5 || $total >= 60 ) {
+    $attempts = direktolog_rate_count( $tkey );
+    $total    = direktolog_rate_count( 'direktolog_sp_all' );
+    if ( $attempts >= 5 || $total >= 200 ) {
         direktolog_support_state( array( 'status' => 'rate', 'errors' => array(), 'values' => $values ) );
         return;
     }
@@ -147,8 +147,8 @@ function direktolog_support_handle() {
         direktolog_support_state( array( 'status' => 'fail', 'errors' => array(), 'values' => $values ) );
         return;
     }
-    set_transient( $tkey, $attempts + 1, HOUR_IN_SECONDS );
-    set_transient( 'direktolog_sp_all', $total + 1, HOUR_IN_SECONDS );
+    direktolog_rate_hit( $tkey );
+    direktolog_rate_hit( 'direktolog_sp_all' );
     direktolog_support_done();
 }
 
@@ -196,7 +196,8 @@ function direktolog_support_ip() {
                 break;
             }
         }
-        $keys = $from_cf ? array( 'HTTP_CF_CONNECTING_IP' ) : ( $local_proxy ? array( 'HTTP_CF_CONNECTING_IP', 'HTTP_X_REAL_IP' ) : array() );
+        /* Локальному прокси (nginx, Docker) верим только в X-Real-IP: заголовок Cloudflare посетитель может прислать сам. */
+        $keys = $from_cf ? array( 'HTTP_CF_CONNECTING_IP' ) : ( $local_proxy ? array( 'HTTP_X_REAL_IP' ) : array() );
         foreach ( $keys as $key ) {
             if ( ! empty( $_SERVER[ $key ] ) ) {
                 $forwarded = trim( sanitize_text_field( wp_unslash( $_SERVER[ $key ] ) ) );
@@ -214,6 +215,24 @@ function direktolog_support_ip() {
  * What the rate limit counts as "one visitor": the IPv4 address, or the /64 network of an IPv6 address
  * (one phone or home gets a whole /64 and could otherwise use a new address for every message).
  */
+/**
+ * Счётчик отправок за час. Хранится число и время первой отправки: окно в один час не продлевается каждой новой отправкой
+ * (иначе «5 в час» превращалось бы в «5 подряд без часового перерыва»), и через час счётчик сбрасывается.
+ */
+function direktolog_rate_count( $key ) {
+    $v = get_transient( $key );
+    if ( ! is_array( $v ) || ! isset( $v[0], $v[1] ) || (int) $v[1] + HOUR_IN_SECONDS <= time() ) {
+        return 0;
+    }
+    return (int) $v[0];
+}
+function direktolog_rate_hit( $key ) {
+    $v     = get_transient( $key );
+    $start = ( is_array( $v ) && isset( $v[1] ) && (int) $v[1] + HOUR_IN_SECONDS > time() ) ? (int) $v[1] : time();
+    $count = direktolog_rate_count( $key ) + 1;
+    set_transient( $key, array( $count, $start ), max( 60, $start + HOUR_IN_SECONDS - time() ) );
+}
+
 function direktolog_rate_bucket( $ip ) {
     if ( false !== strpos( $ip, ':' ) ) {
         $bin = @inet_pton( $ip );

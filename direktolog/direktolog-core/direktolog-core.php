@@ -2,7 +2,7 @@
 /**
  * Plugin Name: Директолог — ядро
  * Description: Настройки лендинга «Директолог»: ссылка на скачивание приложения, данные компании, юридические страницы (политика, условия, cookies), Яндекс Метрика / Meta Pixel / Google tag с согласием на cookies, SEO.
- * Version: 1.2.0
+ * Version: 1.3.0
  * Author: Директолог
  * Requires at least: 6.2
  * Requires PHP: 7.4
@@ -653,6 +653,10 @@ function direktolog_core_scope( $slug ) {
 }
 
 function direktolog_core_all_fields() {
+    static $cache = null;
+    if ( null !== $cache ) {
+        return $cache;
+    }
     $out = array();
     foreach ( array_keys( direktolog_core_pages() ) as $slug ) {
         $scope = direktolog_core_scope( $slug );
@@ -660,6 +664,7 @@ function direktolog_core_all_fields() {
             $out[ $key ] = $def;
         }
     }
+    $cache = $out;
     return $out;
 }
 
@@ -732,7 +737,7 @@ function direktolog_core_sanitize( $input ) {
                     /* A typo ("info@pixelredact" without ".com") must not silently erase the address: the old one stays and the owner is told. */
                     $mail = isset( $old[ $key ] ) ? (string) $old[ $key ] : '';
                     if ( function_exists( 'add_settings_error' ) ) {
-                        add_settings_error( DIREKTOLOG_CORE_OPTION, 'bad_' . $key, sprintf( 'Адрес «%s» не похож на email (поле «%s»). Сохранён прежний адрес — проверьте написание.', $raw, $def[0] ), 'error' );
+                        add_settings_error( DIREKTOLOG_CORE_OPTION, 'bad_' . $key, sprintf( 'Адрес «%s» не похож на email (поле «%s»). Сохранён прежний адрес — проверьте написание.', esc_html( $raw ), esc_html( $def[0] ) ), 'error' );
                     }
                 }
                 $output[ $key ] = $mail;
@@ -859,7 +864,13 @@ function direktolog_core_field_text( $field ) {
         case 'brand':
             return direktolog_core_value( 'brand', 'Директолог' );
         default:
-            return (string) direktolog_core_value( $field );
+            /* Только простые поля настроек (не тексты, не списки и не служебные значения) */
+            $fields = direktolog_core_all_fields();
+            if ( ! isset( $fields[ $field ] ) || in_array( $fields[ $field ][1], array( 'checkbox', 'page' ), true ) ) {
+                return '';
+            }
+            $v = direktolog_core_value( $field );
+            return is_scalar( $v ) ? (string) $v : '';
     }
 }
 
@@ -868,6 +879,9 @@ function direktolog_core_sc_field( $atts ) {
     $v = direktolog_core_field_text( sanitize_key( $a['field'] ) );
     if ( '' === $v ) {
         $v = $a['default'];
+    }
+    if ( in_array( $a['field'], array( 'domain', 'site', 'email' ), true ) ) {
+        return '<span style="white-space:nowrap">' . esc_html( $v ) . '</span>'; /* адрес не рвётся по дефису */
     }
     return nl2br( esc_html( $v ) );
 }
@@ -980,6 +994,27 @@ function direktolog_core_tidy_defaults() {
     }
 }
 
+/**
+ * Старые адреса документов вида /privacy-policy-3/ (от прежних установок) ведут на текущую страницу с кодом 301:
+ * WordPress сам такие адреса для страниц не запоминает, а в поиске и в чужих ссылках они могли остаться.
+ */
+function direktolog_core_legal_old_urls() {
+    if ( ! is_404() ) {
+        return;
+    }
+    $path = trim( (string) wp_parse_url( isset( $_SERVER['REQUEST_URI'] ) ? wp_unslash( $_SERVER['REQUEST_URI'] ) : '', PHP_URL_PATH ), '/' ); // phpcs:ignore
+    foreach ( direktolog_core_legal_templates() as $key => $tpl ) {
+        if ( preg_match( '#(^|/)' . preg_quote( $tpl['slug'], '#' ) . '-\d+$#', $path ) ) {
+            $url = direktolog_core_page_url( $key );
+            if ( $url ) {
+                wp_safe_redirect( $url, 301 );
+                exit;
+            }
+        }
+    }
+}
+add_action( 'template_redirect', 'direktolog_core_legal_old_urls', 1 );
+
 /** Public URL of a legal page: an external link wins, otherwise the chosen WordPress page. */
 function direktolog_core_page_url( $key ) {
     $url = direktolog_core_value( $key . '_url' );
@@ -1081,8 +1116,8 @@ add_action( 'admin_init', 'direktolog_core_migrate', 30 ); /* in the admin only:
 
 function direktolog_core_activate() {
     direktolog_core_create_pages();
-    if ( function_exists( 'direktolog_setup_run' ) ) {
-        direktolog_setup_run(); /* вся настройка WordPress сразу при включении плагина */
+    if ( function_exists( 'direktolog_setup_once' ) ) {
+        direktolog_setup_once(); /* настройка WordPress сразу при включении плагина (один раз на версию) */
     }
 }
 register_activation_hook( __FILE__, 'direktolog_core_activate' );
@@ -1174,6 +1209,11 @@ function direktolog_core_stray_pages() {
 /* Warnings at the top of every admin screen: things that break the site's only job (the download) or confuse search engines. */
 function direktolog_core_notices() {
     if ( ! current_user_can( 'manage_options' ) ) {
+        return;
+    }
+    /* Только в консоли и на экранах Директолога: на остальных экранах админки лишние запросы и шум не нужны */
+    $screen = function_exists( 'get_current_screen' ) ? get_current_screen() : null;
+    if ( $screen && 'dashboard' !== $screen->id && false === strpos( (string) $screen->id, 'direktolog' ) ) {
         return;
     }
     $s   = direktolog_core_settings();

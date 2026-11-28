@@ -46,7 +46,7 @@ $tools = array( 'ban', 'shield', 'trend', 'gauge', 'file' );
     $ios_inner = dl_ap_status() . '<div class="ap-body ios-slides" aria-live="off">';
     foreach ( array( 'f1', 'f2', 'f3' ) as $ios_i => $ios_key ) {
         $ios_label  = ( $ios_i + 1 ) . ' / 3 · ' . dl_t_raw( $ios_key );
-        $ios_inner .= '<div class="ios-slide sc-slide' . ( 0 === $ios_i ? ' is-active is-live' : '' ) . '" data-slide role="group" aria-roledescription="slide" aria-label="' . esc_attr( $ios_label ) . '">' . dl_screen( $ios_key ) . '</div>';
+        $ios_inner .= '<div class="ios-slide sc-slide' . ( 0 === $ios_i ? ' is-active is-live' : '' ) . '" data-slide role="group" aria-roledescription="slide" aria-label="' . esc_attr( $ios_label ) . '"><div aria-hidden="true">' . dl_screen( $ios_key ) . '</div></div>'; /* экран — рисунок: его смысл в подписи слайда */
     }
     $ios_inner .= '</div>' . dl_ap_nav( 0 );
     echo dl_phone( $ios_inner, 'ios-phone', ' data-ios-carousel role="group" aria-roledescription="carousel" aria-label="' . esc_attr( dl_t_raw( 'ios_screens' ) ) . '"' ); // phpcs:ignore

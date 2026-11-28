@@ -77,8 +77,8 @@ function direktolog_ios_handle() {
     /* At most 5 sign-ups per hour from one connection (mobile carriers share one address between many people;
        IPv6 counts the whole /64 network) and 200 per hour for the whole site. */
     $tkey     = 'direktolog_ios_' . wp_hash( direktolog_rate_bucket( direktolog_support_ip() ) );
-    $attempts = (int) get_transient( $tkey );
-    $total    = (int) get_transient( 'direktolog_ios_all' );
+    $attempts = direktolog_rate_count( $tkey );
+    $total    = direktolog_rate_count( 'direktolog_ios_all' );
     if ( $attempts >= 5 || $total >= 200 ) {
         direktolog_ios_state( array( 'status' => 'rate', 'errors' => array(), 'email' => $email, 'consent' => $consent ) );
         return;
@@ -99,8 +99,8 @@ function direktolog_ios_handle() {
         direktolog_ios_state( array( 'status' => 'fail', 'errors' => array(), 'email' => $email, 'consent' => $consent ) );
         return;
     }
-    set_transient( $tkey, $attempts + 1, HOUR_IN_SECONDS );
-    set_transient( 'direktolog_ios_all', $total + 1, HOUR_IN_SECONDS );
+    direktolog_rate_hit( $tkey );
+    direktolog_rate_hit( 'direktolog_ios_all' );
     direktolog_ios_done( true );
 }
 

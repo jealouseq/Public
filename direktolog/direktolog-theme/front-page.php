@@ -11,17 +11,17 @@ get_header();
 ?>
 <main id="main">
 
-    <!-- Первый экран: крупный заголовок и кнопка, под ними сцена: кабинет с «проверкой», телефон с рабочей кнопкой, счётчик утечки -->
+    <!-- Первый экран (заголовок, текст и кнопка видны сразу, без анимации: так быстрее для LCP): крупный заголовок и кнопка, под ними сцена: кабинет с «проверкой», телефон с рабочей кнопкой, счётчик утечки -->
 <?php $dl_demo = dl_on( 'show_sec_demo' ); ?>
     <section class="hero" id="top" data-hero<?= $dl_demo ? ' data-demo' : '' ?>>
         <div class="hero-bg" aria-hidden="true"><canvas class="hero-gl" data-gl></canvas></div>
         <div class="wrap hero-grid">
             <div class="hero-in">
-                <h1 data-reveal style="--i:0"><span class="hl"><span><?= dl_t('h1') ?></span></span> <span class="hl accent"><span><?= dl_t('h1b') ?></span></span></h1>
+                <h1><span class="hl"><span><?= dl_t('h1') ?></span></span> <span class="hl accent"><span><?= dl_t('h1b') ?></span></span></h1>
 <?php if ( direktolog_has_text( 'h_sub' ) ) : ?>
-                <p class="h-sub" data-reveal style="--i:1"><?= dl_t('h_sub') ?></p>
+                <p class="h-sub"><?= dl_t('h_sub') ?></p>
 <?php endif; ?>
-                <div class="cta-block" data-reveal style="--i:2">
+                <div class="cta-block">
                     <?= dl_cta( 'hero', 'btn-primary btn-xl', 'data-hero-cta' ) ?>
                 </div>
             </div>
@@ -203,9 +203,9 @@ get_header();
                     </div>
                 </div>
                 <ul class="final-visual" aria-hidden="true">
-                    <li class="toast"><span class="toast-mark"><?= dl_mark( 36 ) // phpcs:ignore ?></span><span><b>Площадка без&nbsp;заявок</b><small>1&nbsp;840&nbsp;₽ за 7&nbsp;дней на puzzle&#8209;games.app</small></span><time>12:41</time></li>
-                    <li class="toast"><span class="toast-mark"><?= dl_mark( 36 ) // phpcs:ignore ?></span><span><b>Бюджет вернули</b><small>«Окна&nbsp;— Москва»: 6&nbsp;000&nbsp;→ 1&nbsp;500&nbsp;₽</small></span><time>15:09</time></li>
-                    <li class="toast"><span class="toast-mark"><?= dl_mark( 36 ) // phpcs:ignore ?></span><span><b>Сайт снова открывается</b><small>Реклама включена</small></span><time>Пн</time></li>
+                    <li class="toast"><span class="toast-mark"><?= dl_mark( 36 ) // phpcs:ignore ?></span><span><b>Площадка без&nbsp;заявок</b><small>1&nbsp;840&nbsp;₽ за 7&nbsp;дней на pazly&#8209;dlya&#8209;vseh.app</small></span><time>15:02</time></li>
+                    <li class="toast"><span class="toast-mark"><?= dl_mark( 36 ) // phpcs:ignore ?></span><span><b>Бюджет вернули</b><small>«Окна&nbsp;— Поиск»: 6&nbsp;000&nbsp;→ 1&nbsp;500&nbsp;₽</small></span><time>11:24</time></li>
+                    <li class="toast"><span class="toast-mark"><?= dl_mark( 36 ) // phpcs:ignore ?></span><span><b>Сайт снова открывается</b><small>Можно включать&nbsp;рекламу</small></span><time>Пн</time></li>
                 </ul>
             </div>
         </div>

@@ -10,7 +10,7 @@ if ( ! defined( 'ABSPATH' ) ) {
     exit;
 }
 
-define( 'DIREKTOLOG_VERSION', '4.6.0' );
+define( 'DIREKTOLOG_VERSION', '4.7.0' );
 define( 'DIREKTOLOG_DIR', get_template_directory() );
 define( 'DIREKTOLOG_URI', get_template_directory_uri() );
 
@@ -571,6 +571,15 @@ function direktolog_site_icons() {
 }
 add_action( 'wp_head', 'direktolog_site_icons', 3 );
 
+/* Основной шрифт (кириллица) запрашивается заранее: заголовок первого экрана рисуется сразу нужным шрифтом, без подмены. */
+add_action(
+    'wp_head',
+    function () {
+        echo '<link rel="preload" href="' . esc_url( DIREKTOLOG_URI . '/assets/fonts/golos-cyrillic.woff2?v=2' ) . '" as="font" type="font/woff2" crossorigin>' . "\n";
+    },
+    1
+);
+
 /* Наш значок уже выведен выше: стандартные теги WordPress не дублируют его на сайте (в админке и на входе они остаются). */
 add_action(
     'wp',
@@ -659,6 +668,10 @@ function direktolog_dashboard() {
         esc_html( direktolog_option( 'brand' ) ),
         function () {
             $home = esc_url( home_url( '/' ) );
+            if ( ! function_exists( 'direktolog_core_settings' ) ) {
+                echo '<p>Все настройки сайта живут в плагине «Директолог». <a href="' . esc_url( admin_url( 'plugins.php' ) ) . '">Включите его</a>, и здесь появятся ссылки на нужные экраны.</p>';
+                return;
+            }
             echo '<p style="display:flex;align-items:center;gap:12px;margin:4px 0 12px"><img src="' . esc_url( DIREKTOLOG_URI . '/assets/brand/logo-mark.svg' ) . '" width="44" height="44" alt="" style="border-radius:12px">'
                 . '<span>Сайт приложения. Все настройки — в меню <b>Директолог</b> слева.</span></p><ul style="margin:0">';
             $links = array(
@@ -729,7 +742,9 @@ function direktolog_cache_headers() {
     }
     /* Cache plugins and hosting page caches (LiteSpeed, WP Rocket ...) ignore the headers below. Pages that differ per visitor
        (language by cookie / browser, a form with a one-day nonce) tell them to keep out. */
-    if ( ! direktolog_path_lang() || direktolog_hidden_page() || direktolog_is_ios() ) {
+    /* Пока язык один, «/» и юридические страницы одинаковы для всех и тоже кэшируются. */
+    $per_visitor = ! direktolog_path_lang() && count( direktolog_languages() ) > 1;
+    if ( $per_visitor || direktolog_hidden_page() || direktolog_is_ios() ) {
         if ( ! defined( 'DONOTCACHEPAGE' ) ) {
             define( 'DONOTCACHEPAGE', true );
         }
@@ -740,7 +755,7 @@ function direktolog_cache_headers() {
     if ( direktolog_hidden_page() || direktolog_is_ios() ) {
         return; /* hidden pages and the iPhone page (it has a form with a nonce) send their own no-store headers */
     }
-    if ( direktolog_path_lang() ) {
+    if ( ! $per_visitor ) {
         header( 'Cache-Control: public, max-age=0, s-maxage=600, must-revalidate' );
     } else {
         header( 'Cache-Control: private, no-cache, max-age=0, must-revalidate' );
@@ -783,6 +798,28 @@ add_filter(
     }
 );
 
+/* Логин администратора не должен утекать и через oEmbed (превью ссылок): там по умолчанию есть имя автора и ссылка на /author/. */
+add_filter(
+    'oembed_response_data',
+    function ( $data ) {
+        unset( $data['author_name'], $data['author_url'] );
+        return $data;
+    }
+);
+
+/* Страница входа не подсказывает, существует ли такой пользователь: одна общая фраза на любую ошибку логина или пароля. */
+add_filter(
+    'login_errors',
+    function ( $error ) {
+        global $errors;
+        $codes = ( isset( $errors ) && is_wp_error( $errors ) ) ? $errors->get_error_codes() : array();
+        if ( array_intersect( $codes, array( 'invalid_username', 'invalid_email', 'incorrect_password' ) ) ) {
+            return '<strong>Ошибка:</strong> неверное имя пользователя или пароль.';
+        }
+        return $error;
+    }
+);
+
 /* The sitemap lists only the landing pages and legal pages: no blog posts, categories or user pages. */
 add_filter(
     'wp_sitemaps_post_types',
@@ -802,11 +839,39 @@ add_filter(
 
 /* The plain "/" points its canonical at /ru/ (unless the owner set an own canonical), so the sitemap lists the language
    addresses instead of it: neither the "latest posts" home entry nor a static front page is listed then. */
+/* Ядро всегда добавляет в карту страниц запись о главной, и если её «выключить» фильтром, остаётся пустой <url/>
+   (Вебмастер считает это ошибкой). Поэтому список страниц собирается здесь сам, без записи о «/». */
 add_filter(
-    'wp_sitemaps_posts_show_on_front_entry',
-    function ( $show ) {
-        return direktolog_option( 'canonical' ) ? $show : false;
-    }
+    'wp_sitemaps_posts_pre_url_list',
+    function ( $list, $post_type, $page ) {
+        if ( null !== $list || 'page' !== $post_type || direktolog_option( 'canonical' ) || 'posts' !== get_option( 'show_on_front' ) ) {
+            return $list;
+        }
+        $args = apply_filters(
+            'wp_sitemaps_posts_query_args',
+            array(
+                'orderby'                => 'ID',
+                'order'                  => 'ASC',
+                'post_type'              => 'page',
+                'posts_per_page'         => wp_sitemaps_get_max_urls( 'post' ),
+                'paged'                  => max( 1, (int) $page ),
+                'post_status'            => array( 'publish' ),
+                'has_password'           => false,
+                'no_found_rows'          => true,
+                'update_post_term_cache' => false,
+                'update_post_meta_cache' => false,
+                'ignore_sticky_posts'    => true,
+            ),
+            'page'
+        );
+        $out = array();
+        foreach ( ( new WP_Query( $args ) )->posts as $post ) {
+            $out[] = apply_filters( 'wp_sitemaps_posts_entry', array( 'loc' => get_permalink( $post ), 'lastmod' => wp_date( DATE_W3C, strtotime( $post->post_modified_gmt ) ) ), $post, 'page' );
+        }
+        return $out;
+    },
+    10,
+    3
 );
 add_filter(
     'wp_sitemaps_posts_query_args',
@@ -841,6 +906,13 @@ function direktolog_security_headers() {
     header( 'Referrer-Policy: strict-origin-when-cross-origin' );
     header( 'X-Frame-Options: SAMEORIGIN' );
     header( 'Permissions-Policy: camera=(), microphone=(), geolocation=(), payment=()' );
+    /* Браузер полгода открывает сайт только по https; версию PHP не показываем */
+    if ( is_ssl() ) {
+        header( 'Strict-Transport-Security: max-age=15552000' );
+    }
+    if ( function_exists( 'header_remove' ) ) {
+        header_remove( 'X-Powered-By' );
+    }
 }
 add_action( 'send_headers', 'direktolog_security_headers' );
 
@@ -889,8 +961,8 @@ add_action( 'after_switch_theme', 'direktolog_first_run' );
 add_action(
     'after_switch_theme',
     function () {
-        if ( function_exists( 'direktolog_setup_run' ) ) {
-            direktolog_setup_run();
+        if ( function_exists( 'direktolog_setup_once' ) ) {
+            direktolog_setup_once();
         }
     },
     20
@@ -920,8 +992,11 @@ function direktolog_owner_warning() {
     if ( ! current_user_can( 'manage_options' ) || 'none' !== direktolog_download_target()['mode'] ) {
         return;
     }
-    $url = admin_url( 'admin.php?page=direktolog-link' );
-    echo '<div class="owner-warn" role="alert">Кнопка «Попробовать» никуда не ведёт: не задана ссылка на приложение. <a href="' . esc_url( $url ) . '">Указать ссылку</a> (это сообщение видите только вы)</div>';
+    /* Без плагина «Директолог» экрана настроек нет: тогда подсказываем включить плагин */
+    $has_core = function_exists( 'direktolog_core_settings' );
+    $url      = $has_core ? admin_url( 'admin.php?page=direktolog-link' ) : admin_url( 'plugins.php' );
+    $label    = $has_core ? 'Указать ссылку' : 'Включить плагин «Директолог»';
+    echo '<div class="owner-warn" role="alert">Кнопка «Попробовать» никуда не ведёт: не задана ссылка на приложение. <a href="' . esc_url( $url ) . '">' . esc_html( $label ) . '</a> (это сообщение видите только вы)</div>';
 }
 add_action( 'wp_body_open', 'direktolog_owner_warning' );
 
@@ -981,6 +1056,29 @@ function direktolog_doc_toc( $html ) {
     return false === $pos ? $toc . $html : substr( $html, 0, $pos + 4 ) . $toc . substr( $html, $pos + 4 );
 }
 add_filter( 'the_content', 'direktolog_doc_toc', 20 );
+
+/* Заголовки документов (политика, условия, cookies) переносятся по тем же правилам, что и тексты сайта:
+   короткие предлоги и последнее короткое слово не остаются одни на строке. */
+add_filter(
+    'the_content',
+    function ( $html ) {
+        if ( ! is_page() || false === strpos( $html, '<h2' ) ) {
+            return $html;
+        }
+        return preg_replace_callback(
+            '#<h2([^>]*)>([^<]+)</h2>#u',
+            function ( $m ) {
+                $text = dl_typo( $m[2] );
+                if ( preg_match( '/(?<!\S)(\S{1,12}) (\S{1,12})$/u', $text, $pair ) && substr_count( $text, ' ' ) >= 1 && preg_match_all( '/./us', $pair[1] . $pair[2] ) <= 20 ) {
+                    $text = preg_replace( '/ (\S{1,12})$/u', '&nbsp;$1', $text );
+                }
+                return '<h2' . $m[1] . '>' . $text . '</h2>';
+            },
+            $html
+        );
+    },
+    15 /* до оглавления: в него попадают уже склеенные заголовки */
+);
 
 /* Documents get a description built from their own first lines. */
 function direktolog_page_description() {
@@ -1243,6 +1341,21 @@ function direktolog_hidden_meta() {
     }
 }
 add_action( 'wp_head', 'direktolog_hidden_meta', 1 );
+
+/* Виртуальные адреса (/ru/, /download/, /support/, /ios/) показывают свои шаблоны: основной запрос не выбирает записи из базы зря. */
+add_filter(
+    'posts_pre_query',
+    function ( $posts, $query ) {
+        if ( $query->is_main_query() && ! is_admin() && ( $query->get( 'direktolog_lang' ) || $query->get( 'direktolog_download' ) || $query->get( 'direktolog_support' ) || $query->get( 'direktolog_ios' ) ) ) {
+            $query->found_posts   = 0;
+            $query->max_num_pages = 0;
+            return array();
+        }
+        return $posts;
+    },
+    10,
+    2
+);
 
 require_once DIREKTOLOG_DIR . '/inc/support.php';
 require_once DIREKTOLOG_DIR . '/inc/ios.php';

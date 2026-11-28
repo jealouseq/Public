@@ -8,6 +8,7 @@
         <script>(function(d){d.className+=' js';setTimeout(function(){if(!/(^|\s)dl-ready(\s|$)/.test(d.className))d.className=d.className.replace(/(^|\s)js(?=\s|$)/g,' ');},4000);})(document.documentElement);</script>
     <title>Помощь: что-то не работает в Директологе</title>
 <meta name='robots' content='noindex, nofollow, noarchive' />
+<link rel="preload" href="theme/assets/fonts/golos-cyrillic.woff2?v=2" as="font" type="font/woff2" crossorigin>
 <meta name="robots" content="noindex, nofollow, noarchive">
 <link rel="icon" href="theme/assets/brand/favicon.ico" sizes="48x48">
 <link rel="icon" href="theme/assets/brand/favicon.svg" type="image/svg+xml">
@@ -55,7 +56,7 @@ img:is([sizes=auto i],[sizes^="auto," i]){contain-intrinsic-size:3000px 1500px}
     <!-- Quick fixes -->
     <section class="section" id="fix">
         <div class="wrap">
-            <h2 class="section-title" data-reveal>Быстрые решения</h2>
+            <h2 class="section-title" data-reveal>Сначала попробуйте&nbsp;это</h2>
             <ol class="sp-fixes">
                 <li class="sp-fix" data-reveal style="--i:0">
                     <span class="sp-fix-n" aria-hidden="true">1</span>
@@ -88,7 +89,7 @@ img:is([sizes=auto i],[sizes^="auto," i]){contain-intrinsic-size:3000px 1500px}
             <div class="faq" data-accordion>
                 <div class="acc-item">
                     <h3 class="acc-h"><button type="button" class="acc-btn" id="sp-h1" aria-controls="sp-p1" aria-expanded="false"><span>Приложение не устанавливается</span><i class="acc-pm" aria-hidden="true"></i></button></h3>
-                    <div class="acc-panel" id="sp-p1" role="region" aria-labelledby="sp-h1"><div class="acc-inner"><p>Когда телефон спросит разрешение, нажмите «Разрешить» или «Продолжить», затем снова откройте&nbsp;файл.</p></div></div>
+                    <div class="acc-panel" id="sp-p1" role="region" aria-labelledby="sp-h1"><div class="acc-inner"><p>Когда телефон спросит разрешение, нажмите «Настройки», включите «Разрешить из этого источника» и снова откройте файл из «Загрузок».</p></div></div>
                 </div>
                 <div class="acc-item">
                     <h3 class="acc-h"><button type="button" class="acc-btn" id="sp-h2" aria-controls="sp-p2" aria-expanded="false"><span>Приложение вылетает при запуске</span><i class="acc-pm" aria-hidden="true"></i></button></h3>
@@ -118,7 +119,7 @@ img:is([sizes=auto i],[sizes^="auto," i]){contain-intrinsic-size:3000px 1500px}
                         <li><span><svg class="ic ic-check" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 12.5l4.5 4.5L19 7"/></svg></span>Отвечаем на ваш&nbsp;email</li>
                         <li><span><svg class="ic ic-lifebuoy" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 21a9 9 0 1 0 0-18 9 9 0 0 0 0 18zM12 16a4 4 0 1 0 0-8 4 4 0 0 0 0 8zM4.9 4.9l4.3 4.3M14.8 14.8l4.3 4.3M14.8 9.2l4.3-4.3M4.9 19.1l4.3-4.3"/></svg></span>Если нужно, уточняем&nbsp;детали</li>
                     </ol>
-                                        <p class="sp-direct">Или напишите напрямую<br><a href="mailto:&#104;&#101;l&#108;o&#064;e&#120;&#097;m&#112;&#108;e&#046;&#099;&#111;&#109;">&#104;&#101;llo&#064;&#101;&#120;a&#109;p&#108;e&#046;com</a></p>
+                                        <p class="sp-direct">Или напишите напрямую<br><a href="mailto:&#104;&#101;l&#108;&#111;&#064;exam&#112;le&#046;&#099;o&#109;">h&#101;ll&#111;&#064;&#101;xa&#109;&#112;&#108;e.&#099;om</a></p>
                                     </div>
 
                 <div class="sp-main">
@@ -164,11 +165,11 @@ img:is([sizes=auto i],[sizes^="auto," i]){contain-intrinsic-size:3000px 1500px}
 
                         <label class="sp-consent" for="sp_consent">
                             <input id="sp_consent" name="sp_consent" type="checkbox" value="1" required>
-                            <span>Даю согласие на обработку введённых данных, чтобы получить ответ на обращение. <a href="privacy-policy/" target="_blank" rel="noopener">Конфиденциальность</a>                            </span>
+                            <span>Согласен на обработку имени, email, телефона и описания проблемы, чтобы получить ответ. Согласие можно отозвать, написав нам; подробности — в политике конфиденциальности. <a href="privacy-policy/" target="_blank" rel="noopener">Конфиденциальность</a>                            </span>
                         </label>
 
                         <button type="submit" class="btn btn-primary btn-lg sp-submit"><span>Отправить обращение</span></button>
-                        <p class="sp-note">Вместе с анкетой придут данные браузера (например, версия Android): они помогают найти причину. Пароли не присылайте.</p>
+                        <p class="sp-note">Вместе с анкетой придут данные браузера: они помогают найти причину. Пароли не присылайте.</p>
                     </form>
                 </div>
             </div>
@@ -183,7 +184,7 @@ img:is([sizes=auto i],[sizes^="auto," i]){contain-intrinsic-size:3000px 1500px}
                 <span class="brand-mark" aria-hidden="true"><svg class="dl-mark" width="34" height="34" viewBox="0 0 24 24" aria-hidden="true" focusable="false"><rect width="24" height="24" rx="7" fill="#2d083a"/><path d="M6.02 19V13.92H7.17Q7.38 13.41 7.54 12.78Q7.69 12.15 7.79 11.45Q7.88 10.74 7.94 9.98Q7.99 9.22 7.99 8.43V5.4H16.83V13.92H17.98V19H14.87V16.87H9.14V19ZM10.64 13.92H13.19V8.35H11.19V9.29Q11.19 10.73 11.06 11.9Q10.92 13.06 10.64 13.92Z" fill="#c1f79b"/></svg></span>
                 <span class="brand-name">Директолог</span>
             </a>
-            <p class="footer-about">Следит за рекламой в Директе: находит утечки бюджета, чистит запросы, замечает упавший сайт и чужие&nbsp;правки.</p>                    </div>
+            <p class="footer-about">Следит за рекламой в Директе: показывает, куда уходит бюджет и окупаются ли&nbsp;кампании.</p>                    </div>
 
                 
                 <div class="footer-col">
@@ -195,7 +196,7 @@ img:is([sizes=auto i],[sizes^="auto," i]){contain-intrinsic-size:3000px 1500px}
                 <div class="footer-col">
             <h2 class="footer-title">Контакты</h2>
             <ul>
-                <li><a href="mailto:h&#101;&#108;&#108;&#111;&#064;e&#120;a&#109;pl&#101;&#046;&#099;om">hel&#108;o&#064;&#101;xa&#109;&#112;le&#046;&#099;&#111;&#109;</a></li>                                <li><a href="tel:+79000000000">+7 900 000-00-00</a></li>                                            </ul>
+                <li><a href="mailto:&#104;e&#108;lo&#064;&#101;&#120;&#097;&#109;p&#108;&#101;.&#099;&#111;&#109;">he&#108;lo&#064;&#101;&#120;a&#109;&#112;&#108;e.com</a></li>                                <li><a href="tel:+79000000000">+7 900 000-00-00</a></li>                                            </ul>
         </div>
         
                 <div class="footer-col footer-docs">
@@ -206,7 +207,7 @@ img:is([sizes=auto i],[sizes^="auto," i]){contain-intrinsic-size:3000px 1500px}
             </div>
 
     <div class="wrap footer-bottom">
-        <p class="footer-tm">Яндекс и Яндекс Директ — товарные знаки ООО «Яндекс». Сервис независимый и не связан с компанией&nbsp;Яндекс.</p>        <p class="copyright">© 2026 ООО «Тест»</p>
+        <p class="footer-tm">Яндекс и Яндекс Директ — товарные знаки ООО «Яндекс». Директолог — независимый сервис, не продукт и не партнёр компании&nbsp;Яндекс.</p>        <p class="copyright">© 2026 ООО «Тест»</p>
     </div>
 </footer>
 
@@ -222,7 +223,7 @@ img:is([sizes=auto i],[sizes^="auto," i]){contain-intrinsic-size:3000px 1500px}
 {"prefetch":[{"source":"document","where":{"and":[{"href_matches":"/*"},{"not":{"href_matches":["/wp-*.php","/wp-admin/*","/wp-content/uploads/*","/wp-content/*","/wp-content/plugins/*","/wp-content/themes/direktolog-theme/*","/*\\?(.+)"]}},{"not":{"selector_matches":"a[rel~=\"nofollow\"]"}},{"not":{"selector_matches":".no-prefetch, .no-prefetch a"}}]},"eagerness":"conservative"}]}
 </script>
 <script id="direktolog-theme-js-extra">
-var direktologConfig = {"lang":"ru","consent":"1","ym":"98765432","qr":"theme/assets/js/qr.min.js","qrText":{"title":"\u041d\u0430\u0432\u0435\u0434\u0438\u0442\u0435 \u043a\u0430\u043c\u0435\u0440\u0443 \u0442\u0435\u043b\u0435\u0444\u043e\u043d\u0430","text":"\u041a\u043e\u0434 \u043e\u0442\u043a\u0440\u043e\u0435\u0442 \u0437\u0430\u0433\u0440\u0443\u0437\u043a\u0443 \u0414\u0438\u0440\u0435\u043a\u0442\u043e\u043b\u043e\u0433\u0430 \u043f\u0440\u044f\u043c\u043e \u043d\u0430 \u0442\u0435\u043b\u0435\u0444\u043e\u043d\u0435.","close":"\u0417\u0430\u043a\u0440\u044b\u0442\u044c","ios":"\u0414\u043b\u044f iPhone \u0432\u0435\u0440\u0441\u0438\u044f \u043f\u043e\u043a\u0430 \u0432 \u043f\u043b\u0430\u043d\u0430\u0445","iosUrl":"ios.html"}};
+var direktologConfig = {"lang":"ru","consent":"1","ym":"98765432","qr":"theme/assets/js/qr.min.js","qrText":{"title":"\u041d\u0430\u0432\u0435\u0434\u0438\u0442\u0435 \u043a\u0430\u043c\u0435\u0440\u0443 \u0442\u0435\u043b\u0435\u0444\u043e\u043d\u0430","text":"\u041a\u043e\u0434 \u043e\u0442\u043a\u0440\u043e\u0435\u0442 \u0437\u0430\u0433\u0440\u0443\u0437\u043a\u0443 \u0414\u0438\u0440\u0435\u043a\u0442\u043e\u043b\u043e\u0433\u0430 \u043d\u0430 \u0442\u0435\u043b\u0435\u0444\u043e\u043d\u0435.","close":"\u0417\u0430\u043a\u0440\u044b\u0442\u044c","ios":"\u0412\u0435\u0440\u0441\u0438\u044f \u0434\u043b\u044f iPhone \u0433\u043e\u0442\u043e\u0432\u0438\u0442\u0441\u044f","iosUrl":"ios.html"}};
 //# sourceURL=direktolog-theme-js-extra
 </script>
 <script id="direktolog-theme-js" src="theme/assets/js/theme.min.js"></script>
