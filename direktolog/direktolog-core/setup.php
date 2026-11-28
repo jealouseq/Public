@@ -18,6 +18,36 @@ function direktolog_setup_can_write() {
     return 'direct' === get_filesystem_method();
 }
 
+/** Файл значка из темы (если тема «Директолог» включена). */
+function direktolog_setup_theme_file( $rel ) {
+    $f = get_stylesheet_directory() . '/' . $rel;
+    return file_exists( $f ) ? $f : '';
+}
+
+/** Ставит значок «Д» как «Значок сайта» WordPress: его видно во вкладке админки, на странице входа и в приложении WordPress. */
+function direktolog_setup_icon() {
+    if ( (int) get_option( 'site_icon' ) ) {
+        return 0; /* значок уже выбран (свой или наш) */
+    }
+    $src = direktolog_setup_theme_file( 'assets/brand/icon-512.png' );
+    if ( ! $src ) {
+        return 0;
+    }
+    $up = wp_upload_bits( 'direktolog-icon-512.png', null, file_get_contents( $src ) ); // phpcs:ignore
+    if ( ! empty( $up['error'] ) ) {
+        return 0;
+    }
+    require_once ABSPATH . 'wp-admin/includes/image.php';
+    $id = wp_insert_attachment( array( 'post_mime_type' => 'image/png', 'post_title' => 'Значок Директолога', 'post_status' => 'inherit' ), $up['file'] );
+    if ( ! $id || is_wp_error( $id ) ) {
+        return 0;
+    }
+    wp_update_attachment_metadata( $id, wp_generate_attachment_metadata( $id, $up['file'] ) );
+    update_post_meta( $id, '_direktolog_icon', 1 );
+    update_option( 'site_icon', $id );
+    return 1;
+}
+
 /** Стандартная запись «Привет, мир!», страница-пример и комментарий WordPress, если их никто не правил. */
 function direktolog_setup_sample_content() {
     $out = array();
@@ -48,9 +78,18 @@ function direktolog_setup_steps() {
     $open_comments = (int) $GLOBALS['wpdb']->get_var( "SELECT COUNT(*) FROM {$GLOBALS['wpdb']->posts} WHERE comment_status = 'open' OR ping_status = 'open'" ); // phpcs:ignore
     $files         = array_filter( array( 'readme.html', 'license.txt', 'wp-config-sample.php' ), function ( $f ) { return file_exists( ABSPATH . $f ); } );
     $hello         = file_exists( WP_PLUGIN_DIR . '/hello.php' );
+    $ico_src  = direktolog_setup_theme_file( 'assets/brand/favicon.ico' );
+    $ico_root = ABSPATH . 'favicon.ico';
+    $ico_ok   = ! $ico_src || ( file_exists( $ico_root ) && md5_file( $ico_root ) === md5_file( $ico_src ) );
+    $locales  = 0;
+    foreach ( get_users( array( 'role__in' => array( 'administrator', 'editor' ), 'fields' => 'ID' ) ) as $uid ) {
+        $l = (string) get_user_meta( $uid, 'locale', true );
+        $locales += ( '' !== $l && 'ru_RU' !== $l ) ? 1 : 0;
+    }
     return array(
+        'icon'     => array( 'Значок «Д» во вкладке, в поиске, на телефоне, в админке и на входе', (bool) get_option( 'site_icon' ) && $ico_ok, 'Файл favicon.ico кладётся в корень сайта: его спрашивают роботы поисковиков.' ),
         'name'     => array( 'Название сайта «' . $brand . '», без стандартного описания', get_option( 'blogname' ) === $brand && '' === (string) get_option( 'blogdescription' ), 'Видно во вкладке браузера и в поиске.' ),
-        'lang'     => array( 'Русский язык сайта и админки', 'ru_RU' === get_option( 'WPLANG' ) || 'ru_RU' === get_locale(), 'Если перевода WordPress ещё нет, он скачается.' ),
+        'lang'     => array( 'Русский язык сайта и админки', ( 'ru_RU' === get_option( 'WPLANG' ) || 'ru_RU' === get_locale() ) && ! $locales, 'Если перевода WordPress ещё нет, он скачается; у администраторов с другим языком профиля он сбрасывается на язык сайта.' ),
         'time'     => array( 'Время Москвы, даты вида 28.11.2026, неделя с понедельника', 'Europe/Moscow' === get_option( 'timezone_string' ) && 'd.m.Y' === get_option( 'date_format' ) && 'H:i' === get_option( 'time_format' ) && 1 === (int) get_option( 'start_of_week' ), 'Время заявок из форм и дата обновления политик.' ),
         'links'    => array( 'Красивые адреса страниц (/ru/, /download/, /support/)', '/%postname%/' === get_option( 'permalink_structure' ), 'Без них скрытые страницы не открываются.' ),
         'comments' => array( 'Комментарии, пингбэки и аватары выключены', 'closed' === get_option( 'default_comment_status' ) && 'closed' === get_option( 'default_ping_status' ) && ! get_option( 'show_avatars' ) && 0 === $open_comments, 'У лендинга нет комментариев, а спам через них приходит.' ),
@@ -65,6 +104,7 @@ function direktolog_setup_steps() {
 function direktolog_setup_run() {
     global $wpdb;
     $done  = 0;
+    $done += direktolog_setup_icon();
     $brand = (string) direktolog_core_value( 'brand', 'Директолог' );
     if ( $brand && get_option( 'blogname' ) !== $brand ) {
         update_option( 'blogname', $brand );
@@ -84,6 +124,16 @@ function direktolog_setup_run() {
         if ( $have ) {
             update_option( 'WPLANG', 'ru_RU' );
             ++$done;
+        }
+    }
+    /* Язык профиля администраторов (у хостинга бывает украинский или английский): пусть будет языком сайта */
+    if ( 'ru_RU' === get_option( 'WPLANG' ) ) {
+        foreach ( get_users( array( 'role__in' => array( 'administrator', 'editor' ), 'fields' => 'ID' ) ) as $uid ) {
+            $l = (string) get_user_meta( $uid, 'locale', true );
+            if ( '' !== $l && 'ru_RU' !== $l ) {
+                update_user_meta( $uid, 'locale', '' );
+                ++$done;
+            }
         }
     }
     /* Время и даты */
@@ -121,6 +171,10 @@ function direktolog_setup_run() {
     $done += (int) direktolog_core_create_pages();
     /* Лишние файлы и Hello Dolly */
     if ( direktolog_setup_can_write() ) {
+        $ico = direktolog_setup_theme_file( 'assets/brand/favicon.ico' );
+        if ( $ico && ( ! file_exists( ABSPATH . 'favicon.ico' ) || md5_file( ABSPATH . 'favicon.ico' ) !== md5_file( $ico ) ) && @copy( $ico, ABSPATH . 'favicon.ico' ) ) { // phpcs:ignore
+            ++$done;
+        }
         foreach ( array( 'readme.html', 'license.txt', 'wp-config-sample.php' ) as $f ) {
             if ( file_exists( ABSPATH . $f ) && @unlink( ABSPATH . $f ) ) { // phpcs:ignore
                 ++$done;
@@ -140,6 +194,20 @@ function direktolog_setup_run() {
     direktolog_core_purge_caches();
     return $done;
 }
+
+/*
+ * Настройка запускается сама: при включении плагина и один раз после каждого обновления плагина (при первом заходе в админку).
+ * Так после замены архивов сайт уже готов, кнопку можно не нажимать. Видимость для поисковиков сама не меняется.
+ */
+define( 'DIREKTOLOG_SETUP_V', '2' );
+function direktolog_setup_auto() {
+    if ( ! current_user_can( 'manage_options' ) || wp_doing_ajax() || DIREKTOLOG_SETUP_V === get_option( 'direktolog_setup_v' ) ) {
+        return;
+    }
+    update_option( 'direktolog_setup_v', DIREKTOLOG_SETUP_V );
+    direktolog_setup_run();
+}
+add_action( 'admin_init', 'direktolog_setup_auto', 40 );
 
 /* ---------- Перенос настроек одним файлом ---------- */
 

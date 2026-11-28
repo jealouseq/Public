@@ -22,6 +22,29 @@ async function svgToPng(svgPath, size, file, transparent = true) {
 await svgToPng(resolve(out, 'logo-mark.svg'), 32, 'favicon-32.png');
 await svgToPng(resolve(out, 'logo-mark.svg'), 48, 'favicon-48.png');
 await svgToPng(resolve(root, 'tools/brand/apple-touch-icon.svg'), 180, 'apple-touch-icon.png', false);
+/* Значки для главного экрана Android и поиска Яндекса (manifest и <link rel="icon" sizes="120x120">) */
+await svgToPng(resolve(out, 'logo-mark.svg'), 120, 'icon-120.png');
+await svgToPng(resolve(out, 'logo-mark.svg'), 192, 'icon-192.png');
+await svgToPng(resolve(out, 'logo-mark.svg'), 512, 'icon-512.png');
+/* «maskable»: квадрат без скруглений, буква внутри безопасного круга — телефон сам обрежет по форме своих значков */
+await svgToPng(resolve(root, 'tools/brand/apple-touch-icon.svg'), 512, 'icon-maskable-512.png', false);
+/* favicon.ico из трёх PNG (16, 32, 48): старые браузеры и поисковые роботы спрашивают именно его */
+await svgToPng(resolve(out, 'logo-mark.svg'), 16, 'favicon-16.png');
+{
+  const { writeFileSync, unlinkSync } = await import('node:fs');
+  const pngs = [16, 32, 48].map((n) => readFileSync(resolve(out, n === 16 ? 'favicon-16.png' : `favicon-${n}.png`)));
+  const head = Buffer.alloc(6 + 16 * pngs.length);
+  head.writeUInt16LE(0, 0); head.writeUInt16LE(1, 2); head.writeUInt16LE(pngs.length, 4);
+  let offset = head.length;
+  pngs.forEach((png, i) => {
+    const n = [16, 32, 48][i], e = 6 + 16 * i;
+    head.writeUInt8(n, e); head.writeUInt8(n, e + 1); head.writeUInt8(0, e + 2); head.writeUInt8(0, e + 3);
+    head.writeUInt16LE(1, e + 4); head.writeUInt16LE(32, e + 6); head.writeUInt32LE(png.length, e + 8); head.writeUInt32LE(offset, e + 12);
+    offset += png.length;
+  });
+  writeFileSync(resolve(out, 'favicon.ico'), Buffer.concat([head, ...pngs]));
+  unlinkSync(resolve(out, 'favicon-16.png'));
+}
 
 const og = await browser.newPage({ viewport: { width: 1200, height: 630 } });
 await og.goto('file://' + resolve(root, 'tools/brand/og.html'));
@@ -34,4 +57,4 @@ await shot.evaluate(() => document.querySelector('.og').setAttribute('style', '-
 await shot.waitForTimeout(600);
 await shot.locator('.og').screenshot({ path: resolve(root, 'direktolog-theme/screenshot.jpg'), type: 'jpeg', quality: 88 });
 await browser.close();
-console.log('Готово: favicon-32/48, apple-touch-icon, og-image.jpg, screenshot.jpg');
+console.log('Готово: favicon.ico, favicon-32/48, apple-touch-icon, icon-120/192/512, icon-maskable-512, og-image.jpg, screenshot.jpg');

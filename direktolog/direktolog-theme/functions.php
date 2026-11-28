@@ -10,7 +10,7 @@ if ( ! defined( 'ABSPATH' ) ) {
     exit;
 }
 
-define( 'DIREKTOLOG_VERSION', '4.5.1' );
+define( 'DIREKTOLOG_VERSION', '4.6.0' );
 define( 'DIREKTOLOG_DIR', get_template_directory() );
 define( 'DIREKTOLOG_URI', get_template_directory_uri() );
 
@@ -549,25 +549,141 @@ add_action( 'wp_enqueue_scripts', 'direktolog_assets' );
  * A site icon chosen in Appearance → Customize → Site Identity wins (WordPress prints it itself);
  * otherwise the theme's own Директолог icons are used, so the tab icon is never the WordPress default.
  * ---------------------------------------------------------------------- */
+/**
+ * Значки сайта: вкладка браузера (SVG, ICO, PNG), поиск Яндекса (120×120), закладка на iPhone, главный экран Android (manifest).
+ * Если владелец поставил свой «Значок сайта» в WordPress, работает он; значок, который поставила «Настройка сайта», считается нашим.
+ */
+function direktolog_own_site_icon() {
+    $id = (int) get_option( 'site_icon' );
+    return $id && ! get_post_meta( $id, '_direktolog_icon', true );
+}
+
 function direktolog_site_icons() {
-    if ( has_site_icon() ) {
+    if ( direktolog_own_site_icon() ) {
         return;
     }
     $base = DIREKTOLOG_URI . '/assets/brand/';
+    echo '<link rel="icon" href="' . esc_url( $base . 'favicon.ico' ) . '" sizes="48x48">' . "\n";
     echo '<link rel="icon" href="' . esc_url( $base . 'favicon.svg' ) . '" type="image/svg+xml">' . "\n";
-    echo '<link rel="icon" href="' . esc_url( $base . 'favicon-32.png' ) . '" sizes="32x32" type="image/png">' . "\n";
-    echo '<link rel="icon" href="' . esc_url( $base . 'favicon-48.png' ) . '" sizes="48x48" type="image/png">' . "\n";
+    echo '<link rel="icon" href="' . esc_url( $base . 'icon-120.png' ) . '" sizes="120x120" type="image/png">' . "\n";
     echo '<link rel="apple-touch-icon" href="' . esc_url( $base . 'apple-touch-icon.png' ) . '">' . "\n";
+    echo '<link rel="manifest" href="' . esc_url( home_url( '/manifest.webmanifest' ) ) . '">' . "\n";
 }
 add_action( 'wp_head', 'direktolog_site_icons', 3 );
 
-/* The login screen gets the same mark instead of the WordPress logo. */
+/* Наш значок уже выведен выше: стандартные теги WordPress не дублируют его на сайте (в админке и на входе они остаются). */
+add_action(
+    'wp',
+    function () {
+        if ( ! direktolog_own_site_icon() ) {
+            remove_action( 'wp_head', 'wp_site_icon', 99 );
+        }
+    }
+);
+
+/* /favicon.ico: браузеры и роботы поисковиков спрашивают его без всяких ссылок. */
+add_action(
+    'do_faviconico',
+    function () {
+        if ( direktolog_own_site_icon() ) {
+            return;
+        }
+        header( 'Content-Type: image/x-icon' );
+        header( 'Cache-Control: public, max-age=2592000' );
+        readfile( DIREKTOLOG_DIR . '/assets/brand/favicon.ico' ); // phpcs:ignore
+        exit;
+    },
+    5
+);
+
+/* /manifest.webmanifest: название, цвета и значки для «Добавить на главный экран» на Android. */
+add_action(
+    'parse_request',
+    function ( $wp ) {
+        if ( 'manifest.webmanifest' !== $wp->request ) {
+            return;
+        }
+        $base  = DIREKTOLOG_URI . '/assets/brand/';
+        $brand = (string) direktolog_option( 'brand' );
+        $data  = array(
+            'name'             => $brand,
+            'short_name'       => $brand,
+            'description'      => wp_strip_all_tags( (string) dl_t_raw( 'seo_desc' ) ),
+            'lang'             => 'ru',
+            'start_url'        => home_url( '/' ),
+            'scope'            => home_url( '/' ),
+            'display'          => 'browser',
+            'background_color' => '#ffffff',
+            'theme_color'      => '#2d083a',
+            'icons'            => array(
+                array( 'src' => $base . 'icon-192.png', 'sizes' => '192x192', 'type' => 'image/png', 'purpose' => 'any' ),
+                array( 'src' => $base . 'icon-512.png', 'sizes' => '512x512', 'type' => 'image/png', 'purpose' => 'any' ),
+                array( 'src' => $base . 'icon-maskable-512.png', 'sizes' => '512x512', 'type' => 'image/png', 'purpose' => 'maskable' ),
+            ),
+        );
+        status_header( 200 );
+        header( 'Content-Type: application/manifest+json; charset=utf-8' );
+        header( 'Cache-Control: public, max-age=86400' );
+        echo wp_json_encode( $data, JSON_UNESCAPED_UNICODE | JSON_UNESCAPED_SLASHES );
+        exit;
+    },
+    1
+);
+
+/* Страница входа в админку: знак «Д», фирменные цвета, ссылка на сайт вместо wordpress.org. */
 function direktolog_login_logo() {
-    echo '<style>.login h1 a{background-image:url(' . esc_url( DIREKTOLOG_URI . '/assets/brand/logo-mark.svg' ) . ');background-size:contain;width:84px;height:84px;border-radius:22px}</style>' . "\n";
+    $mark = esc_url( DIREKTOLOG_URI . '/assets/brand/logo-mark.svg' );
+    /* Стили WordPress для входа подключаются после этих, поэтому селекторы сильнее, а цвет кнопок задан через его же переменные. */
+    echo '<style>'
+        . 'html body.login{background:#f3f1f8;--wp-admin-theme-color:#2d083a;--wp-admin-theme-color--rgb:45,8,58;--wp-admin-theme-color-darker-10:#46125a;--wp-admin-theme-color-darker-10--rgb:70,18,90;--wp-admin-theme-color-darker-20:#1c0425;--wp-admin-theme-color-darker-20--rgb:28,4,37}'
+        . 'body.login #login h1 a{background:url(' . $mark . ') center/contain no-repeat;width:84px;height:84px;border-radius:22px}'
+        . 'body.login #login form{border:0;border-radius:20px;box-shadow:0 24px 60px -30px rgba(45,8,58,.45)}'
+        . 'body.login #login .button-primary{border-radius:10px}'
+        . 'body.login #backtoblog a,body.login #nav a{color:#2d083a}'
+        . '</style>' . "\n";
 }
 add_action( 'login_enqueue_scripts', 'direktolog_login_logo' );
 add_filter( 'login_headerurl', function () { return home_url( '/' ); } );
 add_filter( 'login_headertext', function () { return esc_html( direktolog_option( 'brand' ) ); } );
+
+/* Консоль админки: вместо новостей WordPress и «Быстрого черновика» — карточка Директолога со ссылками на нужные экраны. */
+function direktolog_dashboard() {
+    remove_meta_box( 'dashboard_primary', 'dashboard', 'side' );
+    remove_meta_box( 'dashboard_quick_press', 'dashboard', 'side' );
+    remove_action( 'welcome_panel', 'wp_welcome_panel' );
+    if ( ! current_user_can( 'manage_options' ) ) {
+        return;
+    }
+    wp_add_dashboard_widget(
+        'direktolog_dashboard',
+        esc_html( direktolog_option( 'brand' ) ),
+        function () {
+            $home = esc_url( home_url( '/' ) );
+            echo '<p style="display:flex;align-items:center;gap:12px;margin:4px 0 12px"><img src="' . esc_url( DIREKTOLOG_URI . '/assets/brand/logo-mark.svg' ) . '" width="44" height="44" alt="" style="border-radius:12px">'
+                . '<span>Сайт приложения. Все настройки — в меню <b>Директолог</b> слева.</span></p><ul style="margin:0">';
+            $links = array(
+                array( 'admin.php?page=direktolog-core', 'Обзор: что ещё не заполнено' ),
+                array( 'admin.php?page=direktolog-setup', 'Настройка сайта и перенос настроек' ),
+                array( 'admin.php?page=direktolog-link', 'Ссылка на приложение' ),
+                array( 'admin.php?page=direktolog-home', 'Тексты и блоки главной страницы' ),
+            );
+            foreach ( $links as $l ) {
+                if ( 0 === strpos( $l[0], 'admin.php?page=direktolog-setup' ) && ! function_exists( 'direktolog_setup_screen' ) ) {
+                    continue;
+                }
+                echo '<li><a href="' . esc_url( admin_url( $l[0] ) ) . '">' . esc_html( $l[1] ) . '</a></li>';
+            }
+            echo '</ul><p><a class="button button-primary" href="' . $home . '" target="_blank" rel="noopener">Открыть сайт</a></p>';
+        }
+    );
+    /* Карточка Директолога первой в левой колонке */
+    global $wp_meta_boxes;
+    if ( isset( $wp_meta_boxes['dashboard']['normal']['core']['direktolog_dashboard'] ) ) {
+        $mine = array( 'direktolog_dashboard' => $wp_meta_boxes['dashboard']['normal']['core']['direktolog_dashboard'] );
+        $wp_meta_boxes['dashboard']['normal']['core'] = $mine + $wp_meta_boxes['dashboard']['normal']['core']; // phpcs:ignore
+    }
+}
+add_action( 'wp_dashboard_setup', 'direktolog_dashboard', 20 );
 
 /* -------------------------------------------------------------------------
  * Cleaner, faster pages: no emoji script, no generator tag, no unused block / global styles on the landing pages.
@@ -768,6 +884,17 @@ function direktolog_first_run() {
     update_option( 'direktolog_rewrite_v', DIREKTOLOG_VERSION );
 }
 add_action( 'after_switch_theme', 'direktolog_first_run' );
+
+/* Если плагин «Директолог» уже стоит, тема при включении сразу делает всю настройку WordPress (значок, язык, время, примеры, файлы). */
+add_action(
+    'after_switch_theme',
+    function () {
+        if ( function_exists( 'direktolog_setup_run' ) ) {
+            direktolog_setup_run();
+        }
+    },
+    20
+);
 
 /**
  * Facts about the app file typed in Директолог → Скачивание → «О приложении». Empty strings when not filled:
