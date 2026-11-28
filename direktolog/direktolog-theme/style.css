@@ -42,7 +42,7 @@ Text Domain: direktolog
     --text: #1d1b22;
     --body: rgba(20, 16, 30, .74);
     --muted: rgba(20, 16, 30, .64);
-    --faint: rgba(20, 16, 30, .48);
+    --faint: rgba(20, 16, 30, .6);
     --lime: #c1f79b;
     --lime-2: #a9ec7a;
     --on-lime: #033d23;
@@ -1449,3 +1449,59 @@ body:has(.qr-dialog[open]) { overflow: hidden; }
 .tile h3, .how-body h3, .aud h3 { font-weight: 700; }
 @media (min-width: 861px) { .tile-vis { height: 268px; padding: 22px 20px; font-size: 14.5px; } }
 @media (min-width: 1700px) { .scene { max-width: 1320px; } .hero h1 { font-size: clamp(2rem, min(5vw, 8.2vh), 5.2rem); } }
+
+/* ==========================================================================
+   Объёмные «предметы» на CSS (монета, плитка с логотипом, стопка карточек). Размер задаёт font-size родителя.
+   ========================================================================== */
+.obj { display: block; position: relative; font-style: normal; flex: none; }
+.obj-coin { width: 7em; aspect-ratio: 1; display: grid; place-items: center; border-radius: 50%;
+    background: radial-gradient(circle at 30% 26%, rgba(255, 255, 255, .95) 0 5%, rgba(255, 255, 255, 0) 24%), radial-gradient(circle at 72% 80%, rgba(110, 200, 255, .95), transparent 56%), conic-gradient(from 210deg, #ff74c2, #a37bff, #5fb6ff, #ff9b6a, #ff74c2);
+    box-shadow: inset -.7em -.9em 1.6em rgba(60, 0, 130, .38), inset .5em .6em 1.1em rgba(255, 255, 255, .65), 0 1.6em 2.2em -1em rgba(110, 40, 180, .55); }
+.obj-coin::before { content: "₽"; font-size: 3.4em; font-weight: 800; line-height: 1; color: #fff; text-shadow: 0 .06em .12em rgba(80, 0, 120, .4); }
+.obj-tile { width: 7.4em; aspect-ratio: 1; }
+.obj-tile b { position: absolute; inset: 0; border-radius: 1.9em; background: linear-gradient(145deg, #ff9a5a, #f2531a); transform: translate(.55em, -.65em) rotate(8deg); box-shadow: 0 1.2em 2em -.8em rgba(242, 83, 26, .6); }
+.obj-tile span { position: absolute; inset: 0; display: grid; place-items: center; border-radius: 1.9em; color: var(--mint);
+    background: linear-gradient(150deg, rgba(255, 255, 255, .24), transparent 42%), linear-gradient(160deg, #4a1262, #2d083a 60%, #1c0526);
+    box-shadow: inset 0 .1em .2em rgba(255, 255, 255, .35), 0 .5em 0 -.05em #14031c, 0 1.6em 2.2em -.8em rgba(45, 8, 58, .6); }
+.obj-tile span svg { width: 3.4em; height: 3.4em; }
+.obj-cards { width: 12em; height: 9em; }
+.obj-cards b { position: absolute; left: 50%; top: 50%; width: 9.5em; height: 5.8em; margin: -2.9em 0 0 -4.75em; border-radius: 1.2em; box-shadow: 0 1em 1.6em -.8em rgba(45, 8, 58, .45), inset 0 .1em .15em rgba(255, 255, 255, .7); }
+.obj-cards b:nth-child(1) { background: var(--p-lilac); transform: translate(-1em, -1.4em) rotate(-9deg); }
+.obj-cards b:nth-child(2) { background: var(--p-pink); transform: translate(.9em, -.2em) rotate(5deg); }
+.obj-cards b:nth-child(3) { transform: translate(-.2em, 1.3em) rotate(-2deg);
+    background: linear-gradient(#e6ddfe, #e6ddfe) 1.1em 1.4em / 5em .5em no-repeat, linear-gradient(#efedf7, #efedf7) 1.1em 2.6em / 3.4em .5em no-repeat, radial-gradient(circle, #1f9d55 0 .62em, transparent .68em) calc(100% - 1em) 1em / 1.6em 1.6em no-repeat, #fff; }
+.scene-obj { position: absolute; z-index: 4; left: 2cqw; top: -4.6cqw; font-size: 1.1cqw; transform: rotate(-8deg); pointer-events: none; }
+@media (prefers-reduced-motion: no-preference) { .scene-obj { animation: bob 8s ease-in-out -1s infinite; } }
+@media (max-width: 860px) { .scene-obj { display: none; } }
+
+/* Кому подойдёт: цветные карточки с предметами вместо фотографий */
+.aud { display: flex; flex-direction: column; aspect-ratio: auto; padding: 10px; border: 0; box-shadow: none; background: var(--surface); }
+.aud:nth-child(1) { background: var(--lilac); }
+.aud:nth-child(3) { background: #e6f9d3; }
+.aud::after { display: none; }
+.aud-body { position: static; order: 1; padding: 22px 18px 18px; }
+.aud h3 { color: var(--text); }
+.aud p { color: var(--muted); }
+.aud-art { order: 2; margin-top: auto; display: grid; place-items: center; height: 230px; border-radius: 20px; font-size: 15px; background: radial-gradient(70% 80% at 50% 0%, rgba(255, 255, 255, .7), transparent 72%), var(--p-pink); transition: transform .5s var(--ease); }
+.aud:nth-child(1) .aud-art { background-color: var(--p-lilac); }
+.aud:nth-child(2) .aud-art { background-color: var(--p-sky); }
+.aud:nth-child(3) .aud-art { background-color: var(--p-mint); }
+.aud-art .obj { transition: transform .6s var(--ease); }
+.aud:hover .aud-art .obj { transform: translateY(-6px) rotate(-4deg) scale(1.04); }
+.aud-art .obj-coin { font-size: 17px; }
+.aud-art .obj-tile { font-size: 15px; }
+.aud-art .obj-cards { font-size: 16px; }
+
+/* Финал: мятная сцена с предметами вместо фотографии */
+.final-visual { container-type: inline-size; background: radial-gradient(80% 80% at 25% 15%, rgba(255, 255, 255, .8), transparent 70%), #9fe674; box-shadow: 0 40px 80px -40px rgba(3, 61, 35, .55); }
+.final-visual::after { display: none; }
+.final-art .obj-tile { position: absolute; left: 24%; top: 22%; font-size: 3.6cqw; }
+.final-art .obj-coin { position: absolute; right: 18%; bottom: 20%; font-size: 2.5cqw; }
+
+/* История: плотнее, ближе к заголовку; крупные плитки читаются лучше */
+.story-sec { padding-top: clamp(36px, 4.5vw, 60px); }
+.story-sec .section-title { margin-bottom: 0; }
+.story-n { -webkit-text-stroke: 1.5px rgba(45, 8, 58, .38); }
+@media (min-width: 861px) {
+    .tiles > .tile:nth-child(1) .tile-vis, .tiles > .tile:nth-child(4) .tile-vis { font-size: 17px; }
+}

@@ -240,10 +240,6 @@ function dl_title( $key ) {
     return '<span class="ttl-a">' . $t . '</span>';
 }
 
-/** URL of a photo from assets/photos (Pexels stock, see CREDITS.txt there). */
-function dl_photo( $file ) {
-    return esc_url( DIREKTOLOG_URI . '/assets/photos/' . ltrim( $file, '/' ) );
-}
 
 /** Copy as plain text (for attributes; escape on output). */
 function dl_t_raw( $key ) {

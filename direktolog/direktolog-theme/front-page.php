@@ -113,7 +113,7 @@ get_header();
             <div class="aud-grid">
 <?php foreach ( $dl_aud as $dl_i => $dl_n ) : ?>
                 <article class="aud" data-reveal style="--i:<?= (int) $dl_i ?>">
-                    <img src="<?= dl_photo( 'aud-' . $dl_n . '.jpg' ) ?>" alt="" width="640" height="853" loading="lazy" decoding="async">
+                    <div class="aud-art" aria-hidden="true"><?= dl_obj( array( 1 => 'coin', 2 => 'tile', 3 => 'cards' )[ $dl_n ] ) // phpcs:ignore ?></div>
                     <div class="aud-body">
                         <h3><?= dl_t( 'aud' . $dl_n . '_t' ) ?></h3>
                         <p><?= dl_t( 'aud' . $dl_n ) ?></p>
@@ -183,7 +183,7 @@ get_header();
                     </div>
                 </div>
                 <div class="final-visual" aria-hidden="true">
-                    <img src="<?= dl_photo( 'final.jpg' ) ?>" alt="" width="1200" height="799" loading="lazy" decoding="async">
+                    <div class="final-art"><?= dl_obj( 'tile' ) // phpcs:ignore ?><?= dl_obj( 'coin' ) // phpcs:ignore ?></div>
                     <div class="toast"><i class="brand-mark"><?= dl_icon( 'shield', 14 ) ?></i><b>Найден слив: 1&nbsp;840&nbsp;₽ за 7 дней без заявок</b></div>
                     <div class="toast"><i class="brand-mark"><?= dl_icon( 'check', 14 ) ?></i><b>Новая заявка: «купить окна пвх спб»</b></div>
                 </div>

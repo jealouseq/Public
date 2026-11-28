@@ -477,6 +477,22 @@ function dl_mock_card( $key ) {
  * в центре телефон с рабочей кнопкой, справа счётчик утечки и карточка с заявкой. Ход проверки рисует theme.js (initScan).
  * Всё в cqw от ширины сцены, поэтому масштабируется целиком; на узком экране окно и карточки прячутся, остаётся телефон и счётчик.
  */
+
+/**
+ * Глянцевые «предметы» на CSS (как объёмные картинки у Яндекс Пэй): монета с рублём, плитка с логотипом, стопка карточек.
+ * Размер задаёт font-size у родителя (всё в em).
+ */
+function dl_obj( $kind, $class = '' ) {
+    $c = $class ? ' ' . $class : '';
+    if ( 'coin' === $kind ) {
+        return '<i class="obj obj-coin' . $c . '" aria-hidden="true"></i>';
+    }
+    if ( 'tile' === $kind ) {
+        return '<i class="obj obj-tile' . $c . '" aria-hidden="true"><b></b><span>' . dl_icon( 'shield', 40 ) . '</span></i>';
+    }
+    return '<i class="obj obj-cards' . $c . '" aria-hidden="true"><b></b><b></b><b></b></i>';
+}
+
 function dl_hero_scene( $demo = true ) {
     $rows = array(
         array( 'Окна — Москва', '1&nbsp;204', '38', '15&nbsp;240', '' ),
@@ -513,6 +529,7 @@ function dl_hero_scene( $demo = true ) {
                 </div>
             </div>
         </div>
+        <div class="scene-obj" aria-hidden="true"><?= dl_obj( 'tile' ) // phpcs:ignore ?></div>
         <div class="scene-phone">
             <?= $demo ? dl_demo_phone() : dl_phone( dl_scr_home() ) // phpcs:ignore ?>
         </div>

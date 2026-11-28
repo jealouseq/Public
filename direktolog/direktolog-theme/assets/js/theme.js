@@ -872,6 +872,27 @@
 
   /* Живое свечение за первым экраном: мягкие цветные пятна плывут по шуму. Один фрагментный шейдер, без библиотек.
      Рисуем в половинном разрешении, останавливаемся за экраном и при скрытой вкладке; без WebGL остаётся CSS-свечение. */
+  /* Активный пункт меню: подсвечиваем раздел, который сейчас на экране (лиловая «таблетка», как в меню Яндекс Пэй) */
+  function initSpy() {
+    if (!('IntersectionObserver' in window)) return;
+    var links = [].slice.call(document.querySelectorAll('.nav a[href*="#"]'));
+    var map = [];
+    links.forEach(function (a) {
+      var id = (a.hash || '').slice(1), el = id && document.getElementById(id);
+      if (el) map.push({ a: a, el: el });
+    });
+    if (!map.length) return;
+    var io = new IntersectionObserver(function (entries) {
+      entries.forEach(function (e) {
+        map.forEach(function (m) {
+          if (m.el !== e.target) return;
+          if (e.isIntersecting) m.a.setAttribute('aria-current', 'true'); else m.a.removeAttribute('aria-current');
+        });
+      });
+    }, { rootMargin: '-40% 0px -55% 0px' });
+    map.forEach(function (m) { io.observe(m.el); });
+  }
+
   function initGlow() {
     var canvas = document.querySelector('[data-gl]');
     if (!canvas) return;
@@ -1140,7 +1161,7 @@
   /* Each part starts on its own: if one fails on an unusual browser, the others (the cookie banner above all) still work. */
   [initSplit, initPause, initIosCarousel, initIosSteps, initIosForm, initSupportForm, initReveal, initAccordion,
     initHeader, initLanguage, initCompare, initDock, initDownloadFx, initTracking, initConsent,
-    initLive, initStory, initDemo, initHeroFx, initGlow, initScan, initProgress, initTileSpot, initMagnet].forEach(function (start) {
+    initLive, initStory, initDemo, initHeroFx, initGlow, initScan, initSpy, initProgress, initTileSpot, initMagnet].forEach(function (start) {
     try { start(); } catch (error) { if (window.console && console.error) console.error(error); }
   });
 })();
