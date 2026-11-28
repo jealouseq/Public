@@ -466,6 +466,8 @@ button { font: inherit; color: inherit; }
 .q-stats small { font-size: .74em; color: #8a9ab0; }
 .q-stats b { font-size: 1.1em; font-weight: 740; color: #fff; white-space: nowrap; font-variant-numeric: tabular-nums; }
 .q-why { margin: 0; font-size: .92em; line-height: 1.4; color: #aab8cd; }
+.q-rel { width: 100%; margin: 0; padding: .5em .7em; border-radius: .7em; background: rgba(255, 99, 99, .09); border: 1px solid rgba(255, 120, 120, .16); font-size: .88em; line-height: 1.3; color: #ffc4c4; }
+.q-rel.is-ok { background: rgba(52, 211, 153, .09); border-color: rgba(52, 211, 153, .2); color: #a9f0d1; }
 .q-camp { display: flex; align-items: center; gap: .45em; margin: 0; font-size: .84em; color: #8a9ab0; }
 .q-camp svg { width: 1.05em; height: 1.05em; }
 .q-c2 > *, .q-c3 > * { opacity: 0; }
@@ -532,6 +534,7 @@ button { font: inherit; color: inherit; }
 .ap-line { display: block; width: 100%; height: auto; margin-top: .6em; overflow: visible; }
 .ap-line polyline { fill: none; stroke-width: 2.4; stroke-linecap: round; stroke-linejoin: round; }
 .ln-a { stroke: #ff7a7a; }
+.ln-band { fill: rgba(130, 160, 255, .13); stroke: rgba(150, 175, 255, .22); stroke-width: 1; stroke-dasharray: 3 3; }
 .ln-ref { stroke: rgba(255, 255, 255, .22); stroke-width: 1; stroke-dasharray: 3 3; }
 .ln-dot { fill: #ff7a7a; filter: drop-shadow(0 0 6px rgba(255, 107, 107, .9)); }
 .row-card { display: flex; align-items: center; gap: .8em; margin: 0 0 .6em; padding: .75em .85em; border-radius: .95em; background: linear-gradient(180deg, #18233a, #131c2f); border: 1px solid rgba(255, 255, 255, .09); text-align: left; color: #e6edf7; }
@@ -1310,7 +1313,8 @@ body:has(.qr-dialog[open]) { overflow: hidden; }
     .tiles > .tile { flex: 0 0 78%; max-width: 320px; scroll-snap-align: start; }
     .aud-grid > .aud { flex: 0 0 72%; max-width: 300px; scroll-snap-align: start; }
     .js .tiles [data-reveal], .js .aud-grid [data-reveal] { opacity: 1; transform: none; transition: none; }
-    .tile-vis { height: 210px; }
+    /* Картинка карточки считается в em: шрифт подгоняется под ширину карточки, поэтому макет не обрезается на 320–430 px */
+    .tile-vis { height: 19em; padding: 1.2em; font-size: clamp(10.5px, calc((78vw - 34px) / 22), 13px); }
     .dl-why, .ios-what, .sp-fixes { grid-template-columns: 1fr; }
     .sp-row { grid-template-columns: 1fr; }
     .sp-card { border-radius: 24px; }

@@ -211,7 +211,7 @@ function dl_scr_guard() {
             <div class="ap-row"><span class="ap-lead is-info"><?= dl_icon( 'sliders', 16 ) // phpcs:ignore ?></span><span class="ap-txt"><b>Бюджет и ставки</b></span><?= dl_ap_sw() // phpcs:ignore ?></div>
             <div class="ap-row g-site">
                 <span class="ap-lead is-ok g-site-ic"><?= dl_icon( 'globe', 16 ) // phpcs:ignore ?></span>
-                <span class="ap-txt"><b>Сайт</b><small class="g-ok">Открывается · 0,4 с</small><small class="g-bad">Реклама остановлена</small></span>
+                <span class="ap-txt"><b>Сайт</b><small class="g-ok">Открывается · 0,4 с</small><small class="g-bad">Не открывается · остановить?</small></span>
                 <?= dl_ap_sw() // phpcs:ignore ?>
             </div>
             <div class="ap-row"><span class="ap-lead is-info"><?= dl_icon( 'wallet', 16 ) // phpcs:ignore ?></span><span class="ap-txt"><b>Баланс счёта</b></span><?= dl_ap_sw() // phpcs:ignore ?></div>
@@ -220,7 +220,7 @@ function dl_scr_guard() {
         </div>
         <div class="g-more"><div class="ap-sec"><span>Недавно</span></div>
         <div class="ap-list g-hist">
-            <div class="ap-row"><span class="ap-lead is-ok"><?= dl_icon( 'globe', 16 ) // phpcs:ignore ?></span><span class="ap-txt"><b>Сайт снова открывается</b><small>Реклама запущена</small></span><time>Пн</time></div>
+            <div class="ap-row"><span class="ap-lead is-ok"><?= dl_icon( 'globe', 16 ) // phpcs:ignore ?></span><span class="ap-txt"><b>Сайт снова открывается</b><small>Рекламу включили</small></span><time>Пн</time></div>
             <div class="ap-row"><span class="ap-lead is-warn"><?= dl_icon( 'alert', 16 ) // phpcs:ignore ?></span><span class="ap-txt"><b>Ставка выросла вдвое</b><small>Предложено вернуть</small></span><time>Пт</time></div>
         </div></div>
     </div>
@@ -261,11 +261,12 @@ function dl_scr_audit() {
 
 /** Минус-слова свайпом: колода запросов, влево — в минус-слова, вправо — оставить. */
 function dl_scr_queries() {
-    $card = function ( $cls, $phrase, $pill, $tone, $why, $clicks, $leads, $cost, $stamp ) {
+    $card = function ( $cls, $phrase, $pill, $tone, $why, $rel, $clicks, $leads, $cost, $stamp ) {
         return '<div class="q-card ' . $cls . '"><span class="q-stamp is-' . $stamp . '">' . ( 'no' === $stamp ? 'В минус' : 'Оставить' ) . '</span>'
             . '<p class="q-phrase">' . $phrase . '</p>'
             . '<span class="ap-pill is-' . $tone . '">' . $pill . '</span>'
             . '<p class="q-why">' . $why . '</p>'
+            . '<p class="q-rel is-' . $tone . '">' . $rel . '</p>'
             . '<div class="q-stats"><span><small>Кликов</small><b>' . $clicks . '</b></span><span><small>Заявок</small><b' . ( '0' === $leads ? ' class="bad"' : '' ) . '>' . $leads . '</b></span><span><small>Расход</small><b>' . $cost . '</b></span></div>'
             . '<p class="q-camp">' . dl_icon( 'layers', 12 ) . 'Окна — Поиск</p></div>';
     };
@@ -275,9 +276,9 @@ function dl_scr_queries() {
         <?= dl_ap_bar( array( 'title' => 'Минус-слова', 'back' => true, 'right' => 'dots' ) ) // phpcs:ignore ?>
         <div class="q-head"><b>Запросы к проверке</b><span class="ap-pill">12</span></div>
         <div class="q-deck">
-            <?= $card( 'q-c3', 'окна своими руками', 'Слова «своими руками»', 'bad', 'Ищут, как сделать самому. Заявок нет.', '9', '0', '270&nbsp;₽', 'no' ) // phpcs:ignore ?>
-            <?= $card( 'q-c2', 'купить окна пвх спб', 'Целевой запрос', 'ok', 'Приносит заявки, лучше оставить.', '41', '6', '1&nbsp;240&nbsp;₽', 'ok' ) // phpcs:ignore ?>
-            <?= $card( 'q-c1', 'окна пвх бесплатно', 'Слово «бесплатно»', 'bad', 'Ищут бесплатный вариант. Заявок нет.', '18', '0', '540&nbsp;₽', 'no' ) // phpcs:ignore ?>
+            <?= $card( 'q-c3', 'окна своими руками', 'Слова «своими руками»', 'bad', 'Ищут, как сделать самому. Заявок нет.', 'Ещё 5 запросов с этими словами', '9', '0', '270&nbsp;₽', 'no' ) // phpcs:ignore ?>
+            <?= $card( 'q-c2', 'купить окна пвх спб', 'Целевой запрос', 'ok', 'Приносит заявки, лучше оставить.', 'Заявка здесь обходится в 207&nbsp;₽', '41', '6', '1&nbsp;240&nbsp;₽', 'ok' ) // phpcs:ignore ?>
+            <?= $card( 'q-c1', 'окна пвх бесплатно', 'Слово «бесплатно»', 'bad', 'Ищут бесплатный вариант. Заявок нет.', 'Ещё 14 запросов с этим словом', '18', '0', '540&nbsp;₽', 'no' ) // phpcs:ignore ?>
             <div class="q-done"><span class="q-done-ic"><?= dl_icon( 'check', 22 ) // phpcs:ignore ?></span><b>Проверено</b><span class="ap-pill is-ok">2 минус-слова</span></div>
         </div>
         <div class="q-acts"><span class="q-btn q-x"><?= dl_icon( 'x', 18 ) // phpcs:ignore ?>В минус</span><span class="q-btn q-ok"><?= dl_icon( 'check', 18 ) // phpcs:ignore ?>Оставить</span></div>
@@ -375,6 +376,7 @@ function dl_mock_card( $key ) {
                 <p class="lead-q"><?= dl_icon( 'search', 14 ) // phpcs:ignore ?>купить окна пвх спб</p>
                 <p class="ap-kv"><span>Кампания</span><b>Окна — Поиск</b></p>
                 <p class="ap-kv"><span>Цена заявки</span><b><?= dl_n( 312, '&nbsp;₽' ) // phpcs:ignore ?></b></p>
+                <div class="ap-acts"><?= dl_ap_btn( 'Целевая', 'ok' ) . dl_ap_btn( 'Спам', 'danger' ) // phpcs:ignore ?></div>
             </div>
             <?php
             break;
@@ -405,12 +407,21 @@ function dl_mock_card( $key ) {
             </div>
             <?php
             break;
-        case 'f8': // Деньги под присмотром
-            ?>
-            <div class="row-card"><span class="rc-ic"><?= dl_icon( 'wallet', 18 ) // phpcs:ignore ?></span><span class="rc-t"><b>Баланс</b><small>хватит на 2 дня</small></span><span class="rc-bar"><i style="--w:22%"></i></span></div>
-            <div class="row-card"><span class="rc-ic is-bad"><?= dl_icon( 'alert', 18 ) // phpcs:ignore ?></span><span class="rc-t"><b>Объявление отклонено</b><small>нужно подтвердить цену</small></span></div>
-            <div class="row-card"><span class="rc-ic is-warn"><?= dl_icon( 'gauge', 18 ) // phpcs:ignore ?></span><span class="rc-t"><b>Темп расхода</b><small>78% бюджета к 14:00</small></span><span class="rc-bar"><i style="--w:78%"></i></span></div>
-            <?php
+        case 'f8': // Необычный расход: сегодняшняя линия выходит из коридора «как обычно»
+            echo dl_ap_card( // phpcs:ignore
+                array(
+                    'icon'    => 'gauge',
+                    'tone'    => 'warn',
+                    'title'   => 'Расход выше обычного',
+                    'time'    => '14:05',
+                    'rows'    => array(
+                        array( 'Сегодня к 14:00', dl_n( 3900, '&nbsp;₽' ), true ),
+                        array( 'Обычно', '≈&nbsp;1&nbsp;200&nbsp;₽' ),
+                    ),
+                    'extra'   => '<svg class="ap-line" viewBox="0 0 220 56" role="presentation"><rect class="ln-band" x="0" y="26" width="220" height="18" rx="5"/><polyline class="ln-a" points="0,37 22,35 44,38 66,34 88,36 110,33 132,29 154,19 176,11 198,6 220,3"/><circle class="ln-dot" cx="220" cy="3" r="3.5"/></svg>',
+                    'actions' => array( array( 'Показать кампанию', 'primary' ) ),
+                )
+            );
             break;
         case 'f9': // Клиенты и отчёты
             ?>
