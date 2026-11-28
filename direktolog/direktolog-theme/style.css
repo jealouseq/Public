@@ -2,7 +2,7 @@
 Theme Name: Директолог
 Author: Директолог
 Description: Лендинг приложения для контроля рекламы в Яндекс Директе: приложение для Android, которое скачивают с сайта. Скрытые страницы /download и /support, публичная /ios. Работает вместе с плагином «Директолог — ядро».
-Version: 4.9.0
+Version: 4.9.1
 License: GPL-2.0-or-later
 License URI: https://www.gnu.org/licenses/gpl-2.0.html
 Tags: one-column, custom-logo, light, landing-page
@@ -531,6 +531,8 @@ button.ap-btn:focus-visible { outline: 2px solid #fff; outline-offset: 2px; }
 .story-sec[data-step="1"] .st-glow { --tint: rgba(251, 200, 70, .5); }
 .story-sec[data-step="2"] .st-glow { --tint: rgba(160, 130, 255, .45); }
 .story-sec[data-step="3"] .st-glow { --tint: rgba(110, 225, 160, .5); }
+/* На телефонах цвет свечения меняется сразу: плавный переход перерисовывал большое пятно 60 раз в секунду прямо во время прокрутки */
+@media (hover: none) { .st-glow { transition: none; } }
 .story { position: relative; }
 .story-stage { position: relative; display: flex; align-items: center; min-height: 100vh; min-height: 100svh; overflow: hidden; }
 .story-bg { position: absolute; inset: 0; pointer-events: none; background: radial-gradient(50% 60% at 78% 50%, rgba(255, 255, 255, .7), transparent 70%); }
@@ -558,8 +560,8 @@ button.ap-btn:focus-visible { outline: 2px solid #fff; outline-offset: 2px; }
 .st-glow { position: absolute; left: 50%; top: 50%; width: calc(var(--w) * 2.3); aspect-ratio: 1; border-radius: 50%; transform: translate(-50%, -50%); background: radial-gradient(circle, var(--tint), transparent 66%); pointer-events: none; } /* без filter: blur — градиент и так мягкий, а размытие дорого перерисовывать */
 .st-device { position: absolute; left: 0; top: 0; transform: translateY(calc(var(--p, 0) * -10px)); }
 .st-feed { padding: 0; }
-.sc-slide { position: absolute; inset: 0; opacity: 0; visibility: hidden; will-change: opacity, transform; transform: translateY(18px) scale(.985); transition: opacity .45s ease, transform .75s var(--ease), visibility 0s .45s; }
-.sc-slide.is-active { opacity: 1; visibility: visible; transform: none; transition-delay: 0s; }
+.sc-slide { position: absolute; inset: 0; opacity: 0; visibility: hidden; will-change: opacity, transform; transform: translateY(18px) scale(.985); transition: opacity .22s ease, transform .3s ease, visibility 0s .22s; }
+.sc-slide.is-active { opacity: 1; visibility: visible; transform: none; transition: opacity .4s ease .12s, transform .7s var(--ease) .12s, visibility 0s; }
 .sc-slide.is-past { transform: translateY(-18px) scale(.985); }
 .sc-slide .sc-screen { position: absolute; inset: 0; height: auto; }
 /* Без скрипта: все шаги подряд, телефон не нужен */
@@ -578,20 +580,24 @@ button.ap-btn:focus-visible { outline: 2px solid #fff; outline-offset: 2px; }
     .story-sec.is-ready .story { height: calc(100svh + (var(--n) + .4) * var(--st)); }
 }
 @media (max-width: 980px) { .story-sec { --st: 75vh; } @supports (height: 1svh) { .story-sec { --st: 75svh; } } }
-.story-sec.is-ready .story-stage { position: sticky; top: 0; height: 100vh; height: 100svh; }
+.story-sec.is-ready .story-stage { position: sticky; top: 0; height: 100vh; height: 100svh; -webkit-transform: translateZ(0); transform: translateZ(0); will-change: transform; }
+/* translateZ(0) выносит закреплённую сцену в отдельный слой видеокарты: Safari на iPhone двигает её вместе с прокруткой
+   сам, без основного потока, и сцена больше не дрожит на пиксель-два при каждом движении пальца */
+.sc-slide { contain: layout paint; }
 .story-sec.is-ready .st-segs { display: flex; }
 .story-sec.is-ready .st-slide > * { opacity: 0; transition: opacity .45s ease; }
 .story-sec.is-ready .st-slide.is-active > * { opacity: 1; }
 .story-sec.is-ready .st-feed .sc-slide { opacity: 0; }
 .story-sec.is-ready .st-feed .sc-slide.is-active { opacity: 1; }
 @media (prefers-reduced-motion: no-preference) {
-    .story-sec.is-ready .st-slide > * { transform: translateY(16px); transition: opacity .45s var(--ease), transform .6s var(--ease); }
-    .story-sec.is-ready .st-slide.is-past > * { transform: translateY(-24px); }
-    .story-sec.is-ready .st-slide.is-active > * { transform: none; }
-    .story-sec.is-ready .st-slide.is-active > :nth-child(1) { transition-delay: .04s; }
-    .story-sec.is-ready .st-slide.is-active > :nth-child(2) { transition-delay: .11s; }
-    .story-sec.is-ready .st-slide.is-active > :nth-child(3) { transition-delay: .18s; }
-    .story-sec.is-ready .st-slide.is-active > :nth-child(4) { transition-delay: .25s; }
+    /* Старый шаг гаснет быстро (.2 с), новый появляется после него: два заголовка не наезжают друг на друга */
+    .story-sec.is-ready .st-slide > * { transform: translateY(12px); transition: opacity .2s ease, transform .2s ease; }
+    .story-sec.is-ready .st-slide.is-past > * { transform: translateY(-12px); }
+    .story-sec.is-ready .st-slide.is-active > * { transform: none; transition: opacity .4s var(--ease), transform .5s var(--ease); }
+    .story-sec.is-ready .st-slide.is-active > :nth-child(1) { transition-delay: .18s; }
+    .story-sec.is-ready .st-slide.is-active > :nth-child(2) { transition-delay: .24s; }
+    .story-sec.is-ready .st-slide.is-active > :nth-child(3) { transition-delay: .3s; }
+    .story-sec.is-ready .st-slide.is-active > :nth-child(4) { transition-delay: .36s; }
 }
 
 /* Возможности, блок 2: серые карточки с тёмным «экраном» внутри (как плитки на странице Яндекс Пэй) */
@@ -1086,7 +1092,7 @@ html.is-qr-open, html.is-qr-open body { overflow: hidden; } /* класс ста
    Светлая тема: поправки для блоков, которые написаны под тёмный фон (подвал, окна, внутренние страницы)
    ========================================================================== */
 /* История «Возможности» живёт на лиловой панели */
-.story-sec { margin-inline: var(--pane); margin-top: var(--gap); border-radius: var(--r-xl); background: var(--lilac); }
+.story-sec { margin-inline: var(--pane); margin-top: var(--gap); border-radius: var(--r-xl); background: var(--lilac); overflow: visible; } /* без обрезки у предка: Safari ведёт закреплённую сцену проще и ровнее; лишнее и так режет сама сцена */
 .story-stage { padding-top: 24px; }
 .st-slide h3 { font-weight: 700; letter-spacing: -.035em; }
 
