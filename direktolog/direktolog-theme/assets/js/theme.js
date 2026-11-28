@@ -538,6 +538,40 @@
     requestAnimationFrame(frame);
   }
 
+  /* Главная кнопка: отсвет идёт за курсором (компьютер), волна от пальца и пружинка (телефон), блик один раз при первом появлении. */
+  function initCtaFx() {
+    var btns = Array.prototype.slice.call(document.querySelectorAll('.btn-primary'));
+    if (!btns.length) return;
+    function at(btn, x, y) {
+      var r = btn.getBoundingClientRect();
+      btn.style.setProperty('--mx', (x - r.left).toFixed(0) + 'px');
+      btn.style.setProperty('--my', (y - r.top).toFixed(0) + 'px');
+    }
+    btns.forEach(function (btn) {
+      btn.addEventListener('pointermove', function (e) { if (e.pointerType === 'mouse') at(btn, e.clientX, e.clientY); });
+      btn.addEventListener('pointerdown', function (e) {
+        if (e.pointerType === 'mouse') return;
+        at(btn, e.clientX, e.clientY);
+        btn.classList.remove('is-tap');
+        void btn.offsetWidth;
+        btn.classList.add('is-tap');
+      });
+      btn.addEventListener('animationend', function (e) { if (e.animationName === 'btn-tap') btn.classList.remove('is-tap'); });
+    });
+    if (REDUCE || !('IntersectionObserver' in window)) return;
+    var big = btns.filter(function (b) { return b.matches('.btn-lg, .btn-xl, .dock .btn'); });
+    var io = new IntersectionObserver(function (entries) {
+      entries.forEach(function (entry) {
+        if (!entry.isIntersecting) return;
+        var b = entry.target;
+        io.unobserve(b);
+        setTimeout(function () { b.classList.add('is-shine'); }, 350);
+        setTimeout(function () { b.classList.remove('is-shine'); }, 1700);
+      });
+    }, { threshold: 1 });
+    big.forEach(function (b) { io.observe(b); });
+  }
+
   /* «Для своего бизнеса»: переключатель «Реклама уже идёт» / «Ещё не запускали» (вкладки по правилам WAI-ARIA: стрелки, Home, End).
      При смене вкладки телефон в ней проигрывает свой экран заново. Без скрипта обе вкладки идут друг под другом. */
   function initBizTabs() {
@@ -1108,7 +1142,7 @@
   /* Each part starts on its own: if one fails on an unusual browser, the others (the cookie banner above all) still work. */
   [initIosLinks, initRails, initPause, initIosCarousel, initIosSteps, initIosForm, initSupportForm, initReveal, initAccordion,
     initHeader, initLanguage, initMenu, initDock, initDownloadFx, initTracking, initConsent,
-    initBizTabs, initLive, initStory, initSwipe, initDemo, initHeroFx, initGlow, initSpy, initTileSpot].forEach(function (start) {
+    initCtaFx, initBizTabs, initLive, initStory, initSwipe, initDemo, initHeroFx, initGlow, initSpy, initTileSpot].forEach(function (start) {
     try { start(); } catch (error) { if (window.console && console.error) console.error(error); }
   });
 })();
