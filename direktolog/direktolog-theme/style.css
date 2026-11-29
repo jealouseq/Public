@@ -2,7 +2,7 @@
 Theme Name: Директолог
 Author: Директолог
 Description: Лендинг приложения для контроля рекламы в Яндекс Директе: приложение для Android, которое скачивают с сайта. Скрытые страницы /download и /support, публичная /ios. Работает вместе с плагином «Директолог — ядро».
-Version: 4.18.1
+Version: 4.18.2
 License: GPL-2.0-or-later
 License URI: https://www.gnu.org/licenses/gpl-2.0.html
 Tags: one-column, custom-logo, light, landing-page
@@ -1055,6 +1055,9 @@ main.page { padding: clamp(40px, 6vw, 80px) 0 48px; min-height: 60vh; } /* main:
     .ios-step > h3 { margin-top: 8px; }
     .ios-step p { margin-bottom: 6px; }
 }
+/* Второй язык добавляет в шапку переключатель: где рядом с ним ещё и кнопка (страница iPhone), и на самых узких экранах от логотипа остаётся знак «Д» */
+@media (max-width: 430px) { body:not(.is-landing):not(.error404):not(.page) .site-header:has(.lang):has(.header-end > .btn) .brand-name { display: none; } }
+@media (max-width: 340px) { .site-header:has(.lang) .brand-name { display: none; } }
 /* На самых узких экранах логотип и кнопка страницы iPhone должны поместиться в одну строку */
 @media (max-width: 360px) {
     .header-in { column-gap: 8px; }
@@ -1170,7 +1173,7 @@ main.page { padding: clamp(40px, 6vw, 80px) 0 48px; min-height: 60vh; } /* main:
 .ios-num { background: #fff; border-color: var(--line-2); color: var(--muted); }
 .ios-step.is-done .ios-num { background: #1f9d55; border-color: #1f9d55; color: #fff; }
 .ios-step.is-now .ios-num { background: var(--plum); color: #fff; box-shadow: 0 0 0 6px rgba(0, 0, 0, .12); }
-.ios-step.is-done em { color: #1f9d55; }
+.ios-step.is-done em { color: #15803d; } /* темнее круга: мелкий зелёный текст на белом должен читаться (контраст 5:1) */
 .ios-step.is-now em { color: var(--plum); }
 .ios-stage::before { background: radial-gradient(circle, rgba(255, 255, 255, .8), rgba(220, 208, 251, .35) 50%, transparent 70%); }
 .dl-hero, .sp-hero, .ios-hero { background: none; }
@@ -1625,12 +1628,17 @@ main.page { padding: clamp(40px, 6vw, 80px) 0 48px; min-height: 60vh; } /* main:
     .doc-toc ol { padding-left: 18px; }
 }
 
-/* Сенсорные экраны: оглавление документа, кнопка в шапке планшета — области нажатия не меньше 44 px */
+/* Сенсорные экраны любой ширины (в т. ч. планшеты): оглавление документа, кнопка в шапке, переключатель языка, ссылки подвала и соцсетей, кнопки баннера cookie — области нажатия не меньше 44 px */
 @media (max-width: 640px), (pointer: coarse) {
     .doc-toc li { margin: 0; }
     .doc-toc a { display: inline-block; padding: 11px 0; }
 }
-@media (pointer: coarse) { .site-header .btn-sm { min-height: 44px; } }
+@media (pointer: coarse) {
+    .site-header .btn-sm { min-height: 44px; }
+    .footer-col a, .footer-col .footer-link, .footer-social a { display: inline-flex; align-items: center; min-height: 44px; }
+    .lang summary, .lang-menu a { min-height: 44px; }
+}
+@media (pointer: coarse) and (min-height: 301px) { .consent-actions .btn { min-height: 44px; } }
 
 /* Windows «Высокая контрастность» (forced-colors): фоны заменяются системными, поэтому
    - телефоны, окно кабинета и мини-экраны — это картинки приложения: остаются в своих цветах (иначе пропадают рамка, столбики, кнопки);
