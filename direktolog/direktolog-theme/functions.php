@@ -985,19 +985,52 @@ function direktolog_login_user_key( $username ) {
     $u = strtolower( trim( (string) $username ) );
     return '' === $u ? '' : 'direktolog_login_u_' . md5( $u );
 }
+/**
+ * Браузер, из которого этот пользователь уже входил: подписанная cookie (номер пользователя и HMAC с солью сайта, подделать нельзя).
+ * Для него пределы по адресу и по имени не действуют, считаются только неудачи самих доверенных браузеров (10 за час):
+ * иначе кто угодно с трёх адресов (30 неверных паролей) закрывал владельцу вход на час. Возвращает ключ счётчика или ''.
+ */
+function direktolog_login_device_sig( $uid ) {
+    return hash_hmac( 'sha256', 'direktolog-known|' . (int) $uid, wp_salt( 'secure_auth' ) );
+}
+function direktolog_login_device_key( $username ) {
+    $raw = ( isset( $_COOKIE['direktolog_known'] ) && is_string( $_COOKIE['direktolog_known'] ) ) ? wp_unslash( $_COOKIE['direktolog_known'] ) : ''; // phpcs:ignore WordPress.Security.ValidatedSanitizedInput
+    if ( '' === (string) $username || ! preg_match( '/^(\d{1,20})\.([a-f0-9]{64})$/', $raw, $m ) ) {
+        return '';
+    }
+    $user = get_user_by( 'login', $username );
+    if ( ! $user && is_email( $username ) ) {
+        $user = get_user_by( 'email', $username );
+    }
+    if ( ! $user || (int) $user->ID !== (int) $m[1] || ! hash_equals( direktolog_login_device_sig( $user->ID ), $m[2] ) ) {
+        return '';
+    }
+    return 'direktolog_login_d_' . md5( $raw );
+}
+add_action(
+    'wp_login',
+    function ( $login, $user = null ) {
+        if ( headers_sent() || ! ( $user instanceof WP_User ) ) {
+            return;
+        }
+        $value = $user->ID . '.' . direktolog_login_device_sig( $user->ID );
+        foreach ( array_unique( array( SITECOOKIEPATH, COOKIEPATH ) ) as $path ) { /* вход живёт по адресу WordPress (сайт может стоять в подпапке) */
+            setcookie( 'direktolog_known', $value, time() + YEAR_IN_SECONDS, $path, COOKIE_DOMAIN, is_ssl(), true );
+        }
+    },
+    10,
+    2
+);
 add_action(
     'wp_login_failed',
     function ( $username, $error = null ) {
         if ( is_wp_error( $error ) && $error->get_error_code() === 'direktolog_too_many' ) {
             return;
         }
-        $key = direktolog_login_key();
-        if ( $key ) {
-            direktolog_rate_hit( $key );
-        }
-        $ukey = direktolog_login_user_key( $username );
-        if ( $ukey ) {
-            direktolog_rate_hit( $ukey );
+        foreach ( array( direktolog_login_key(), direktolog_login_user_key( $username ), direktolog_login_device_key( $username ) ) as $key ) {
+            if ( $key ) {
+                direktolog_rate_hit( $key );
+            }
         }
     },
     10,
@@ -1006,15 +1039,51 @@ add_action(
 add_filter(
     'authenticate',
     function ( $user, $username ) {
-        $key  = direktolog_login_key();
-        $ukey = direktolog_login_user_key( $username );
-        if ( '' !== (string) $username && ( ( $key && direktolog_rate_count( $key ) >= 10 ) || ( $ukey && direktolog_rate_count( $ukey ) >= 30 ) ) ) {
+        if ( '' === (string) $username ) {
+            return $user;
+        }
+        $dkey = direktolog_login_device_key( $username );
+        if ( $dkey ) {
+            $blocked = direktolog_rate_count( $dkey ) >= 10;
+        } else {
+            $key     = direktolog_login_key();
+            $ukey    = direktolog_login_user_key( $username );
+            $blocked = ( $key && direktolog_rate_count( $key ) >= 10 ) || ( $ukey && direktolog_rate_count( $ukey ) >= 30 );
+        }
+        if ( $blocked ) {
             return new WP_Error( 'direktolog_too_many', '<strong>Ошибка:</strong> слишком много попыток входа. Попробуйте через час или восстановите пароль.' );
         }
         return $user;
     },
     30,
     2
+);
+/* Неизвестное имя отвечало на 60–80 мс быстрее, чем неверный пароль к настоящему (там проверяется хеш): по времени ответа
+   подбирали логины. Для неизвестного имени делается та же работа. */
+add_filter(
+    'authenticate',
+    function ( $user, $username, $password = '' ) {
+        if ( is_wp_error( $user ) && '' !== (string) $password && array_intersect( $user->get_error_codes(), array( 'invalid_username', 'invalid_email' ) ) ) {
+            wp_hash_password( (string) $password );
+        }
+        return $user;
+    },
+    25,
+    3
+);
+/* «Попробуйте через час или восстановите пароль»: после восстановления пароля (почта владельца) счётчики входа обнуляются */
+add_action(
+    'after_password_reset',
+    function ( $user ) {
+        if ( ! ( $user instanceof WP_User ) ) {
+            return;
+        }
+        foreach ( array( direktolog_login_key(), direktolog_login_user_key( $user->user_login ), direktolog_login_user_key( $user->user_email ) ) as $key ) {
+            if ( $key ) {
+                direktolog_rate_clear( $key );
+            }
+        }
+    }
 );
 
 /* «Забыли пароль?» тоже не подсказывает, есть ли такой пользователь (всегда «проверьте почту»), и не больше 5 запросов в час
@@ -1024,12 +1093,9 @@ add_action(
     function ( $errors, $user_data = false ) {
         $ip  = direktolog_support_ip();
         $key = $ip ? 'direktolog_lostpw_' . md5( direktolog_rate_bucket( $ip ) ) : '';
-        if ( $key && direktolog_rate_count( $key ) >= 5 ) {
+        if ( $key && direktolog_rate_hit( $key ) > 5 ) { /* засчитывается сразу и атомарно: параллельные запросы не проскочат */
             $errors->add( 'direktolog_too_many', '<strong>Ошибка:</strong> слишком много запросов. Попробуйте через час.' );
             return;
-        }
-        if ( $key ) {
-            direktolog_rate_hit( $key );
         }
         /* Такого пользователя нет: тот же ответ, что и для настоящего, письмо не отправляется */
         if ( ! $user_data && ! $errors->has_errors() ) {

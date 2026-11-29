@@ -78,10 +78,9 @@ function direktolog_ios_handle() {
 
     /* At most 5 sign-ups per hour from one connection (mobile carriers share one address between many people;
        IPv6 counts the whole /64 network) and 200 per hour for the whole site. */
-    $tkey     = 'direktolog_ios_' . wp_hash( direktolog_rate_bucket( direktolog_support_ip() ) );
-    $attempts = direktolog_rate_count( $tkey );
-    $total    = direktolog_rate_count( 'direktolog_ios_all' );
-    if ( $attempts >= 5 || $total >= 200 ) {
+    $tkey = 'direktolog_ios_' . wp_hash( direktolog_rate_bucket( direktolog_support_ip() ) );
+    /* Место в лимите берётся сразу и атомарно, до письма: одновременные запросы не проскочат мимо лимита */
+    if ( direktolog_rate_hit( $tkey ) > 5 || direktolog_rate_hit( 'direktolog_ios_all' ) > 200 ) {
         direktolog_ios_state( array( 'status' => 'rate', 'errors' => array(), 'email' => $typed, 'consent' => $consent ) );
         return;
     }
@@ -96,9 +95,7 @@ function direktolog_ios_handle() {
     $headers = array( 'Content-Type: text/plain; charset=UTF-8', 'Reply-To: ' . $email );
     $subject = '[' . direktolog_option( 'brand' ) . '] Подписка на выход для iPhone';
     $to      = direktolog_support_recipient();
-    direktolog_rate_hit( $tkey ); /* до отправки: параллельные запросы не проскочат мимо лимита */
-    direktolog_rate_hit( 'direktolog_ios_all' );
-    $sent    = $to ? wp_mail( $to, $subject, implode( "\n", $lines ), $headers ) : false;
+    $sent    =$to ? wp_mail( $to, $subject, implode( "\n", $lines ), $headers ) : false;
     if ( ! $sent ) {
         direktolog_ios_state( array( 'status' => 'fail', 'errors' => array(), 'email' => $typed, 'consent' => $consent ) );
         return;

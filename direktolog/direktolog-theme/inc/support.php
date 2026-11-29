@@ -112,10 +112,9 @@ function direktolog_support_handle() {
 
     /* At most 5 messages per hour from one connection (a mobile carrier can put many people behind one address;
        on IPv6 the whole /64 network counts as one), and 200 per hour for the whole site (a flood stopper). */
-    $tkey     = 'direktolog_sp_' . wp_hash( direktolog_rate_bucket( direktolog_support_ip() ) ); /* salted, so the stored key cannot be turned back into an address */
-    $attempts = direktolog_rate_count( $tkey );
-    $total    = direktolog_rate_count( 'direktolog_sp_all' );
-    if ( $attempts >= 5 || $total >= 200 ) {
+    /* Место в лимите берётся сразу и атомарно, до письма: одновременные запросы не проскочат мимо лимита */
+    $tkey = 'direktolog_sp_' . wp_hash( direktolog_rate_bucket( direktolog_support_ip() ) ); /* salted, so the stored key cannot be turned back into an address */
+    if ( direktolog_rate_hit( $tkey ) > 5 || direktolog_rate_hit( 'direktolog_sp_all' ) > 200 ) {
         direktolog_support_state( array( 'status' => 'rate', 'errors' => array(), 'values' => $values ) );
         return;
     }
@@ -142,10 +141,7 @@ function direktolog_support_handle() {
     $headers = array( 'Content-Type: text/plain; charset=UTF-8', 'Reply-To: ' . $values['email'] );
     $subject = '[' . direktolog_option( 'brand' ) . '] Обращение: ' . $type_ru;
 
-    /* Попытка засчитывается до отправки: письмо уходит медленно, и параллельные запросы не проскочат мимо лимита */
-    direktolog_rate_hit( $tkey );
-    direktolog_rate_hit( 'direktolog_sp_all' );
-    $sent = direktolog_support_recipient() ? wp_mail( direktolog_support_recipient(), $subject, implode( "\n", $lines ), $headers ) : false;
+    $sent =direktolog_support_recipient() ? wp_mail( direktolog_support_recipient(), $subject, implode( "\n", $lines ), $headers ) : false;
     if ( ! $sent ) {
         direktolog_support_state( array( 'status' => 'fail', 'errors' => array(), 'values' => $values ) );
         return;
@@ -217,21 +213,68 @@ function direktolog_support_ip() {
  * (one phone or home gets a whole /64 and could otherwise use a new address for every message).
  */
 /**
- * Счётчик отправок за час. Хранится число и время первой отправки: окно в один час не продлевается каждой новой отправкой
- * (иначе «5 в час» превращалось бы в «5 подряд без часового перерыва»), и через час счётчик сбрасывается.
+ * Счётчик попыток за час. Окно в один час начинается с первой попытки и не продлевается следующими
+ * (иначе «5 в час» превращалось бы в «5 подряд без часового перерыва»), через час счётчик начинается заново.
+ * Прибавление атомарное: прежнее «прочитать транзиент, записать +1» теряло попытки при одновременных запросах
+ * (20 параллельных отправок формы давали до 14 писем вместо 5, 20 неудачных входов считались за 10).
+ * Без внешнего кэша объектов счётчик — две строки в таблице настроек с именами транзиента (просроченные WordPress
+ * удаляет сам), с Redis / Memcached — ключ в кэше (там add и incr атомарны).
  */
+function direktolog_rate_names( $key ) {
+    return array( '_transient_' . $key . '_n', '_transient_timeout_' . $key . '_n' ); /* «_n»: не путается со старым форматом счётчика */
+}
 function direktolog_rate_count( $key ) {
-    $v = get_transient( $key );
-    if ( ! is_array( $v ) || ! isset( $v[0], $v[1] ) || (int) $v[1] + HOUR_IN_SECONDS <= time() ) {
+    if ( wp_using_ext_object_cache() ) {
+        return (int) wp_cache_get( $key, 'direktolog_rate', true );
+    }
+    global $wpdb;
+    list( $n, $t ) = direktolog_rate_names( $key );
+    $rows = $wpdb->get_results( $wpdb->prepare( "SELECT option_name, option_value FROM {$wpdb->options} WHERE option_name IN (%s, %s)", $n, $t ), OBJECT_K ); // phpcs:ignore WordPress.DB.DirectDatabaseQuery
+    if ( ! isset( $rows[ $n ], $rows[ $t ] ) || (int) $rows[ $t ]->option_value <= time() ) {
         return 0;
     }
-    return (int) $v[0];
+    return (int) $rows[ $n ]->option_value;
 }
+/** Засчитывает одну попытку и возвращает, сколько их стало в текущем окне (с этой). */
 function direktolog_rate_hit( $key ) {
-    $v     = get_transient( $key );
-    $start = ( is_array( $v ) && isset( $v[1] ) && (int) $v[1] + HOUR_IN_SECONDS > time() ) ? (int) $v[1] : time();
-    $count = direktolog_rate_count( $key ) + 1;
-    set_transient( $key, array( $count, $start ), max( 60, $start + HOUR_IN_SECONDS - time() ) );
+    if ( wp_using_ext_object_cache() ) {
+        wp_cache_add( $key, 0, 'direktolog_rate', HOUR_IN_SECONDS ); /* уже идущее окно не трогается */
+        $count = wp_cache_incr( $key, 1, 'direktolog_rate' );
+        if ( false === $count ) { /* ключ вытеснен из кэша между двумя вызовами */
+            wp_cache_set( $key, 1, 'direktolog_rate', HOUR_IN_SECONDS );
+            $count = 1;
+        }
+        return (int) $count;
+    }
+    global $wpdb;
+    list( $n, $t ) = direktolog_rate_names( $key );
+    $now = time();
+    $end = (string) ( $now + HOUR_IN_SECONDS );
+    // phpcs:disable WordPress.DB.DirectDatabaseQuery
+    /* Час прошёл: новое окно открывает ровно один из одновременных запросов (тот, чей UPDATE изменил строку) */
+    if ( $wpdb->query( $wpdb->prepare( "UPDATE {$wpdb->options} SET option_value = %s WHERE option_name = %s AND option_value + 0 <= %d", $end, $t, $now ) ) ) {
+        $wpdb->query( $wpdb->prepare( "UPDATE {$wpdb->options} SET option_value = '0' WHERE option_name = %s", $n ) );
+    }
+    /* Первая попытка создаёт обе строки; такая же вставка из параллельного запроса пропускается */
+    $wpdb->query( $wpdb->prepare( "INSERT IGNORE INTO {$wpdb->options} (option_name, option_value, autoload) VALUES (%s, %s, 'off'), (%s, '0', 'off')", $t, $end, $n ) );
+    $wpdb->query( $wpdb->prepare( "UPDATE {$wpdb->options} SET option_value = option_value + 1 WHERE option_name = %s", $n ) );
+    $count = (int) $wpdb->get_var( $wpdb->prepare( "SELECT option_value FROM {$wpdb->options} WHERE option_name = %s", $n ) );
+    // phpcs:enable
+    wp_cache_delete( $n, 'options' );
+    wp_cache_delete( $t, 'options' );
+    return $count;
+}
+/** Обнуляет счётчик (например, после восстановления пароля: владелец доказал, что почта его). */
+function direktolog_rate_clear( $key ) {
+    if ( wp_using_ext_object_cache() ) {
+        wp_cache_delete( $key, 'direktolog_rate' );
+        return;
+    }
+    global $wpdb;
+    list( $n, $t ) = direktolog_rate_names( $key );
+    $wpdb->query( $wpdb->prepare( "DELETE FROM {$wpdb->options} WHERE option_name IN (%s, %s)", $n, $t ) ); // phpcs:ignore WordPress.DB.DirectDatabaseQuery
+    wp_cache_delete( $n, 'options' );
+    wp_cache_delete( $t, 'options' );
 }
 
 function direktolog_rate_bucket( $ip ) {
