@@ -2,7 +2,7 @@
 Theme Name: Директолог
 Author: Директолог
 Description: Лендинг приложения для контроля рекламы в Яндекс Директе: приложение для Android, которое скачивают с сайта. Скрытые страницы /download и /support, публичная /ios. Работает вместе с плагином «Директолог — ядро».
-Version: 4.14.0
+Version: 4.14.1
 License: GPL-2.0-or-later
 License URI: https://www.gnu.org/licenses/gpl-2.0.html
 Tags: one-column, custom-logo, light, landing-page
@@ -1041,7 +1041,8 @@ html.is-qr-open, html.is-qr-open body { overflow: hidden; } /* класс ста
     .acc-btn { padding: 18px 20px; font-size: 17px; }
     .acc-inner { padding: 0 20px 22px; }
     .dock { display: block; }
-    .consent { flex-direction: column; align-items: stretch; gap: 12px; bottom: calc(10px + env(safe-area-inset-bottom, 0px)); }
+    .consent { flex-direction: column; align-items: stretch; gap: 10px; padding: 12px 14px; width: calc(100% - 20px); line-height: 1.4; bottom: calc(10px + env(safe-area-inset-bottom, 0px)); } /* компактнее: вместе с нижней кнопкой не закрывает треть маленького экрана */
+    .consent-actions .btn { min-height: 44px; }
     body.has-dock .consent { bottom: calc(92px + env(safe-area-inset-bottom, 0px)); }
     .consent-actions .btn { flex: 1; }
     .site-footer { padding: 44px 0 calc(110px + env(safe-area-inset-bottom)); }
@@ -1541,7 +1542,7 @@ html.is-qr-open, html.is-qr-open body { overflow: hidden; } /* класс ста
 
 /* Самые узкие телефоны (Galaxy Fold в сложенном виде, 280px): без прокрутки вбок */
 @media (max-width: 340px) {
-    .site-header:has(.header-end > .btn) .brand-name { display: none; } /* рядом с кнопкой остаётся знак «Д» */
+    body:not(.is-landing):not(.error404):not(.page) .site-header:has(.header-end > .btn) .brand-name { display: none; } /* рядом с видимой кнопкой остаётся знак «Д»; где кнопки в шапке нет, название остаётся */
     .footer-grid { grid-template-columns: minmax(0, 1fr); }
     .footer-grid > .footer-col { grid-column: 1 / -1; }
     .acc-btn { gap: 12px; padding-inline: 16px; }
