@@ -88,6 +88,11 @@
   function initMenu() {
     var menu = document.querySelector('[data-menu]');
     if (!menu) return;
+    var root = document.documentElement;
+    var wide = window.matchMedia ? window.matchMedia('(min-width: 1024px)') : null;
+    /* Открытое меню: страница под ним притемнена и не прокручивается */
+    menu.addEventListener('toggle', function () { root.classList.toggle('menu-open', menu.hasAttribute('open')); });
+    if (wide) { var shut = function () { if (wide.matches) menu.removeAttribute('open'); }; if (wide.addEventListener) wide.addEventListener('change', shut); else if (wide.addListener) wide.addListener(shut); }
     menu.addEventListener('click', function (event) { if (event.target.closest && event.target.closest('a')) menu.removeAttribute('open'); });
     document.addEventListener('click', function (event) { if (menu.hasAttribute('open') && !menu.contains(event.target)) menu.removeAttribute('open'); });
     document.addEventListener('keydown', function (event) { if (event.key === 'Escape' && menu.hasAttribute('open')) { menu.removeAttribute('open'); var s = menu.querySelector('summary'); if (s) s.focus(); } });

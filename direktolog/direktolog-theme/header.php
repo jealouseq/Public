@@ -74,9 +74,12 @@ if ( ! defined( 'ABSPATH' ) ) { exit; }
             <?php if ( $dl_menu ) : ?>
             <details class="m-menu" data-menu>
                 <summary aria-label="<?= dl_t( 'menu' ) ?>"><span class="m-menu-ic" aria-hidden="true"><i></i><i></i></span><span class="m-menu-t"><?= dl_t( 'menu' ) ?></span></summary>
-                <nav class="m-menu-list" aria-label="<?= dl_t('aria_nav') ?>">
-                    <?php foreach ( $dl_menu as $dl_item ) : ?><a<?= $dl_item[2] ? ' class="' . esc_attr( $dl_item[2] ) . '"' : '' ?> href="<?= $dl_item[0] // phpcs:ignore ?>"><?= $dl_item[1] // phpcs:ignore ?></a><?php endforeach; ?>
-                </nav>
+                <div class="m-menu-sheet">
+                    <nav class="m-menu-list" aria-label="<?= dl_t('aria_nav') ?>">
+                        <?php foreach ( $dl_menu as $dl_item ) : ?><a<?= $dl_item[2] ? ' class="' . esc_attr( $dl_item[2] ) . '"' : '' ?> href="<?= $dl_item[0] // phpcs:ignore ?>"><?= $dl_item[1] // phpcs:ignore ?></a><?php endforeach; ?>
+                    </nav>
+                    <?php if ( ! direktolog_is_ios() && ! direktolog_hidden_page() ) : ?><div class="m-menu-cta"><?= dl_cta( 'menu', 'btn-primary btn-lg' ) ?></div><?php endif; ?>
+                </div>
             </details>
             <?php endif; ?>
         </div>

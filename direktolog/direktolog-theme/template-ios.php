@@ -32,7 +32,7 @@ $tools = array( 'ban', 'shield', 'trend', 'gauge', 'file' );
         <div class="wrap ios-hero-in">
             <div class="hero-copy ios-copy-main">
                 <h1 data-reveal style="--i:1"><?= dl_t( 'ios_h1' ) ?> <span class="accent"><?= dl_t( 'ios_h1b' ) ?></span></h1>
-                <p class="dl-sub ios-sub" data-reveal style="--i:2"><?= dl_t( 'ios_sub' ) ?></p>
+                <?php if ( direktolog_has_text( 'ios_sub' ) ) : ?><p class="dl-sub ios-sub" data-reveal style="--i:2"><?= dl_t( 'ios_sub' ) ?></p><?php endif; ?>
 <?php if ( dl_on( 'show_ios_form' ) && 'sent' !== $status ) : ?>
                 <div class="ios-cta" data-reveal style="--i:3">
                     <a class="btn btn-primary btn-xl" href="#notify" data-ios-cta="hero"><span><?= dl_t( 'ios_notify' ) ?></span></a>
