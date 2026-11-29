@@ -53,7 +53,7 @@ function direktolog_core_legal_texts() {
 </ul>
 
 <h2>Основания обработки</h2>
-<p>Мы обрабатываем данные с вашего согласия (формы на сайте, доступ к рекламному кабинету[direktolog_if field="ads_enabled"], cookies аналитики и рекламы[/direktolog_if]) и для исполнения условий использования приложения, то есть договора с вами.</p>
+<p>Мы обрабатываем данные с вашего согласия (формы на сайте, доступ к рекламному кабинету[direktolog_if field="consent_on"], cookies аналитики и рекламы[/direktolog_if]) и для исполнения условий использования приложения, то есть договора с вами.</p>
 <p>Согласие на обработку данных из формы вы даёте отдельно: отметкой под формой перед отправкой (текст: [direktolog_link page="consent" text="Согласие на обработку персональных данных"]). Без отметки форма не отправляется. Согласие можно отозвать в любой момент, написав нам.</p>
 
 <h2>Доступ к рекламному кабинету</h2>
@@ -71,7 +71,7 @@ function direktolog_core_legal_texts() {
 [direktolog_if2 field="consent_on"]<p>Пока вы не нажали «Принять», эти сервисы не загружаются. Согласие можно отозвать в любой момент: ссылка «Настройки cookie» внизу сайта.</p>[/direktolog_if2][direktolog_if2 field="consent_off"]<p>Отключить эти файлы cookie можно в настройках браузера.</p>[/direktolog_if2][/direktolog_if]
 
 <h2>Кому мы передаём данные</h2>
-<p>Мы не продаём данные. Мы передаём их только поставщикам, без которых сайт и приложение не работают: хостингу, почтовому сервису, сервису уведомлений на устройство, Яндексу (для работы с кабинетом по вашему разрешению), Telegram (только отчёт, который вы сами отправляете клиенту)[direktolog_if field="ads_enabled"], а также (если вы дали согласие на cookies) сервисам аналитики и рекламы, перечисленным выше[/direktolog_if].</p>
+<p>Мы не продаём данные. Мы передаём их только поставщикам, без которых сайт и приложение не работают: хостингу, почтовому сервису, сервису уведомлений на устройство, Яндексу (для работы с кабинетом по вашему разрешению), Telegram (только отчёт, который вы сами отправляете клиенту)[direktolog_if field="consent_on"], а также (если вы дали согласие на cookies) сервисам аналитики и рекламы, перечисленным выше[/direktolog_if][direktolog_if field="consent_off"], а также сервисам аналитики и рекламы, перечисленным выше[/direktolog_if].</p>
 
 <h2>Передача данных в другие страны</h2>
 <p>Часть поставщиков может обрабатывать данные за пределами России, например Telegram, если вы отправляете через него отчёт клиенту. Мы передаём им только те данные, без которых сервис не работает.</p>
@@ -140,7 +140,7 @@ HTML,
     $t['ru']['consent'] = array(
         'title'   => 'Согласие на обработку персональных данных',
         'content' => <<<'HTML'
-<p>Отмечая галочку «Даю согласие» в форме на сайте [direktolog field="domain"] и отправляя форму, я свободно, своей волей и в своём интересе даю согласие оператору <strong>[direktolog field="operator"]</strong>[direktolog_if field="reg_number"] ([direktolog field="reg_full"][direktolog_if2 field="tax_id"], [direktolog field="tax_full"][/direktolog_if2])[/direktolog_if][direktolog_if field="address"], адрес: [direktolog field="address"][/direktolog_if] на обработку моих персональных данных на условиях ниже. Согласие оформлено отдельно от других документов сайта.</p>
+<p>Отмечая галочку «Даю согласие» в форме на сайте [direktolog field="domain"] и отправляя форму, я свободно, своей волей и в своём интересе даю согласие оператору <strong>[direktolog field="operator"]</strong>[direktolog_if field="reqs_full"] ([direktolog field="reqs_full"])[/direktolog_if][direktolog_if field="address"], адрес: [direktolog field="address"][/direktolog_if] на обработку моих персональных данных на условиях ниже. Согласие оформлено отдельно от других документов сайта.</p>
 
 <h2>Какие данные</h2>
 <ul>
@@ -175,11 +175,11 @@ HTML,
 <h2>Необходимые cookies (без согласия)</h2>
 <ul>
 <li><strong>direktolog_lang</strong>: запоминает выбранный язык сайта, хранится 12 месяцев;</li>
-[direktolog_if field="ads_enabled"]<li><strong>direktolog_consent</strong>: запоминает ваш выбор на баннере cookies, хранится 6 месяцев;</li>[/direktolog_if]
+[direktolog_if field="consent_on"]<li><strong>direktolog_consent</strong>: запоминает ваш выбор на баннере cookies, хранится 6 месяцев;</li>[/direktolog_if]
 <li><strong>direktolog_ios_lead</strong> (хранилище сессии браузера, не cookie): отмечает, что запись в список ожидания версии для iPhone уже учтена; удаляется при закрытии вкладки.</li>
 </ul>
 
-[direktolog_if field="ads_enabled"]<h2>Аналитические и рекламные cookies (только с вашего согласия)</h2>
+[direktolog_if field="ads_enabled"]<h2>Аналитические и рекламные cookies[direktolog_if2 field="consent_on"] (только с вашего согласия)[/direktolog_if2]</h2>
 <ul>
 [direktolog_if2 field="metrika_id"]<li><strong>Яндекс Метрика</strong> (ООО «Яндекс»): считает посещения и действия на сайте. Основные cookies: _ym_uid, _ym_d, _ym_isad, _ym_visorc и другие _ym_* (как правило, до 1 года).</li>[/direktolog_if2]
 [direktolog_if2 field="meta_pixel_id"]<li><strong>Meta Pixel</strong> (Meta Platforms): измеряет действия на сайте и помогает показывать рекламу. Основные cookies: _fbp и _fbc (как правило, до 3 месяцев).</li>[/direktolog_if2]

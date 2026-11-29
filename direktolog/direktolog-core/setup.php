@@ -36,6 +36,13 @@ function direktolog_setup_icon() {
     if ( (int) get_option( 'site_icon' ) ) {
         return 0;
     }
+    /* Значок, загруженный раньше, берётся снова: без новой копии в медиатеке при каждом запуске */
+    $prev = get_posts( array( 'post_type' => 'attachment', 'post_status' => 'inherit', 'meta_key' => '_direktolog_icon', 'fields' => 'ids', 'numberposts' => 1 ) ); // phpcs:ignore
+    $file = $prev ? get_attached_file( (int) $prev[0] ) : '';
+    if ( $file && file_exists( $file ) ) {
+        update_option( 'site_icon', (int) $prev[0] );
+        return 1;
+    }
     $src = direktolog_setup_theme_file( 'assets/brand/icon-512.png' );
     if ( ! $src ) {
         return 0;
@@ -89,7 +96,16 @@ function direktolog_setup_old_legal() {
         if ( in_array( (int) $p->ID, $chosen, true ) ) {
             continue;
         }
-        if ( preg_match( '/^\s*\[(pixelora|pagera|direktolog)_legal\b[^\]]*\]\s*$/', $p->post_content ) ) {
+        if ( preg_match( '/^\s*\[(pixelora|pagera|direktolog)_legal\b([^\]]*)\]\s*$/', $p->post_content, $m ) ) {
+            /* Наш документ — копия, только если у этого документа есть выбранная опубликованная страница.
+               Единственную страницу (владелец снял её выбор в настройках) в корзину не убираем. */
+            if ( 'direktolog' === $m[1] ) {
+                $doc = preg_match( '/\bdoc\s*=\s*["\']?([a-z_-]+)/i', $m[2], $d ) ? sanitize_key( $d[1] ) : 'privacy';
+                $own = isset( $s[ 'page_' . $doc ] ) ? (int) $s[ 'page_' . $doc ] : 0;
+                if ( ! $own || 'publish' !== get_post_status( $own ) ) {
+                    continue;
+                }
+            }
             $out[] = $p;
         }
     }
@@ -113,6 +129,9 @@ function direktolog_setup_legal_slugs() {
 /** Значения WordPress по умолчанию (на английском, украинском и русском), которые настройка имеет право менять сама. */
 function direktolog_setup_is_default( $key, $value ) {
     $value    = (string) $value;
+    if ( 'timezone_string' === $key && '' === $value && 0.0 !== (float) get_option( 'gmt_offset' ) ) {
+        return false; /* пустая зона при сдвиге вроде UTC+5 — это выбор владельца, а не значение по умолчанию */
+    }
     $defaults = array(
         'timezone_string' => array( '', 'UTC', 'UTC+0', 'Europe/London', 'Europe/Kiev', 'Europe/Kyiv' ),
         'date_format'     => array( 'F j, Y', 'j F Y', 'd.m.Y' ),
@@ -156,7 +175,9 @@ function direktolog_setup_menus_missing() {
     return $missing;
 }
 function direktolog_setup_menus() {
-    $missing = direktolog_setup_menus_missing();
+    /* Только для темы «Директолог»: у чужой темы свои области с теми же именами, пункты-якоря туда не подходят.
+       При включении темы настройка запускается снова и создаёт меню. */
+    $missing = 'direktolog-theme' === get_template() ? direktolog_setup_menus_missing() : array();
     if ( ! $missing ) {
         return 0;
     }
@@ -245,7 +266,8 @@ function direktolog_setup_run( $full = true ) {
     if ( $full && 'ru_RU' !== get_option( 'WPLANG' ) ) {
         require_once ABSPATH . 'wp-admin/includes/translation-install.php';
         $have = in_array( 'ru_RU', get_available_languages(), true );
-        if ( ! $have && function_exists( 'wp_can_install_language_pack' ) && wp_can_install_language_pack() ) {
+        /* install_languages: в сети сайтов перевод общий для всех сайтов, его ставит только суперадминистратор */
+        if ( ! $have && current_user_can( 'install_languages' ) && function_exists( 'wp_can_install_language_pack' ) && wp_can_install_language_pack() ) {
             $have = (bool) wp_download_language_pack( 'ru_RU' );
         }
         if ( $have ) {
@@ -409,12 +431,14 @@ function direktolog_setup_import( $json ) {
             unset( $in[ $k ] );
         }
     }
-    if ( ! $in ) {
+    /* Считаются только настройки Директолога: чужой JSON (или список) не должен давать «Настройки загружены» */
+    $known = array_intersect_key( $in, direktolog_core_all_fields() + array( 'texts' => 1, 'extras' => 1 ) );
+    if ( ! $known ) {
         return 'empty';
     }
     $clean = direktolog_core_sanitize( $in ); /* без _page: меняются только поля из файла, остальное остаётся как было */
     update_option( DIREKTOLOG_CORE_OPTION, $clean );
-    return count( $in );
+    return count( $known );
 }
 
 /* ---------- Обработчики кнопок ---------- */
@@ -498,7 +522,7 @@ function direktolog_setup_screen() {
         echo '<div class="notice notice-success"><p>' . ( '1' === $_GET['visible'] ? 'Сайт открыт для поисковиков.' : 'Сайт закрыт от поисковиков.' ) . '</p></div>';
     }
     if ( isset( $_GET['imported'] ) ) {
-        echo '<div class="notice notice-success"><p>Настройки загружены: ' . (int) $_GET['imported'] . ' полей. Проверьте «Обзор»: там видно, что ещё не заполнено.</p></div>';
+        echo '<div class="notice notice-success"><p>Настройки загружены, полей: ' . (int) $_GET['imported'] . '. Проверьте «Обзор»: там видно, что ещё не заполнено.</p></div>';
     }
     $import_errors = array(
         'bad_json' => 'Файл не читается: это не файл настроек Директолога.',

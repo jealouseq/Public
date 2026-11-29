@@ -2,7 +2,7 @@
 /**
  * Plugin Name: Директолог — ядро
  * Description: Настройки лендинга «Директолог»: ссылка на скачивание приложения, данные компании, юридические страницы (политика, условия, cookies), Яндекс Метрика / Meta Pixel / Google tag с согласием на cookies, SEO.
- * Version: 1.5.1
+ * Version: 1.5.2
  * Author: Директолог
  * Requires at least: 6.2
  * Requires PHP: 7.4
@@ -780,8 +780,12 @@ function direktolog_core_sanitize( $input ) {
             case 'id_google':
                 /* "g-abc123", or the id inside a pasted gtag snippet / URL. */
                 $output[ $key ] = preg_match( '/\b((?:G|AW)-[A-Z0-9]+(?:-[A-Z0-9]+)*)\b/i', $raw, $m ) ? strtoupper( $m[1] ) : '';
-                if ( '' !== $raw && '' === $output[ $key ] && function_exists( 'add_settings_error' ) ) {
-                    add_settings_error( DIREKTOLOG_CORE_OPTION, 'bad_' . $key, 'Google tag ID не распознан: нужен вид G-XXXXXXXXXX или AW-XXXXXXXXX (GTM-… — это контейнер Tag Manager, он сюда не подходит).', 'error' );
+                if ( '' !== $raw && '' === $output[ $key ] ) {
+                    /* Как с email: нераспознанное значение не стирает рабочий тег, остаётся прежний */
+                    $output[ $key ] = isset( $old[ $key ] ) ? (string) $old[ $key ] : '';
+                    if ( function_exists( 'add_settings_error' ) ) {
+                        add_settings_error( DIREKTOLOG_CORE_OPTION, 'bad_' . $key, 'Google tag ID не распознан: нужен вид G-XXXXXXXXXX или AW-XXXXXXXXX (GTM-… — это контейнер Tag Manager, он сюда не подходит).' . ( '' !== $output[ $key ] ? ' Сохранён прежний: ' . esc_html( $output[ $key ] ) . '.' : '' ), 'error' );
+                    }
                 }
                 break;
             case 'textarea':
@@ -793,7 +797,7 @@ function direktolog_core_sanitize( $input ) {
     }
 
     /* Extra footer items: a list of rows, empty rows are dropped, so deleting a row in the admin really removes it. */
-    if ( $has_extra && ( $form || isset( $input['extras'] ) ) ) {
+    if ( $has_extra && ( $form || ( isset( $input['extras'] ) && is_array( $input['extras'] ) ) ) ) { /* испорченное значение в файле настроек не стирает пункты */
         $extras = array();
         if ( isset( $input['extras'] ) && is_array( $input['extras'] ) ) {
             foreach ( $input['extras'] as $row ) {
@@ -868,8 +872,10 @@ function direktolog_core_field_text( $field ) {
         case 'reg_full': /* «ОГРН 1234…»: подпись не дублируется, если владелец уже написал её в поле */
         case 'tax_full':
             $v   = trim( (string) direktolog_core_value( 'reg_full' === $field ? 'reg_number' : 'tax_id' ) );
-            $lbl = 'reg_full' === $field ? 'ОГРН' : 'ИНН';
-            return '' === $v ? '' : ( preg_match( '/^\s*(ОГРН|ИНН)/u', $v ) ? $v : $lbl . ' ' . $v );
+            $lbl = 'reg_full' === $field ? ( preg_match( '/^\d{15}$/', $v ) ? 'ОГРНИП' : 'ОГРН' ) : 'ИНН'; /* 15 цифр — ОГРНИП предпринимателя */
+            return '' === $v ? '' : ( preg_match( '/^\s*(ОГРН|ИНН)/iu', $v ) ? $v : $lbl . ' ' . $v );
+        case 'reqs_full': /* «ОГРН …, ИНН …»: только заполненные, без висящей запятой */
+            return implode( ', ', array_filter( array( direktolog_core_field_text( 'reg_full' ), direktolog_core_field_text( 'tax_full' ) ), 'strlen' ) );
         case 'consent_on': /* баннер согласия на cookie показывается (включён и есть что спрашивать) */
         case 'consent_off':
             $ads = ( direktolog_core_value( 'metrika_id' ) || direktolog_core_value( 'meta_pixel_id' ) || direktolog_core_value( 'google_tag_id' ) );
@@ -1000,7 +1006,9 @@ function direktolog_core_tidy_defaults() {
     if ( $our && 'publish' === get_post_status( $our ) ) {
         update_option( 'wp_page_for_privacy_policy', $our );
         $post = get_post( $our );
-        if ( $post && 'privacy-policy' !== $post->post_name ) {
+        /* Только хвост «-2», «-3» (адрес был занят черновиком WordPress) и только если чистый адрес свободен:
+           свой адрес, выбранный владельцем, не меняется, и страница не переименовывается при каждом запуске */
+        if ( $post && preg_match( '/^privacy-policy-\d+$/', $post->post_name ) && ! get_page_by_path( 'privacy-policy', OBJECT, 'page' ) ) {
             wp_update_post( array( 'ID' => $our, 'post_name' => 'privacy-policy' ) );
         }
     }
@@ -1050,8 +1058,11 @@ function direktolog_core_page_url( $key ) {
 /** [direktolog_link page="privacy" text="…"] — a link to a legal page, or plain text if the page does not exist yet. */
 function direktolog_core_sc_link( $atts ) {
     $a   = shortcode_atts( array( 'page' => 'privacy', 'text' => '' ), $atts, 'direktolog_link' );
-    $url = direktolog_core_page_url( sanitize_key( $a['page'] ) );
-    $txt = esc_html( $a['text'] );
+    $key = sanitize_key( $a['page'] );
+    $url = direktolog_core_page_url( $key );
+    $tpl = direktolog_core_legal_templates();
+    /* Без text= ссылка не должна стать пустым <a>: подписью служит название документа */
+    $txt = esc_html( '' !== trim( (string) $a['text'] ) ? $a['text'] : ( isset( $tpl[ $key ] ) ? $tpl[ $key ]['title'] : '' ) );
     return $url ? '<a href="' . esc_url( $url ) . '">' . $txt . '</a>' : $txt;
 }
 add_shortcode( 'direktolog_link', 'direktolog_core_sc_link' );
@@ -1141,10 +1152,13 @@ function direktolog_core_migrate() {
 add_action( 'admin_init', 'direktolog_core_migrate', 30 ); /* in the admin only: no visitor request ever deletes or rewrites a page */
 
 function direktolog_core_activate() {
-    direktolog_core_create_pages();
     if ( function_exists( 'direktolog_setup_once' ) ) {
-        direktolog_setup_once(); /* настройка WordPress сразу при включении плагина (один раз на версию) */
+        /* Настройка WordPress сразу при включении плагина. Документы создаёт только первая (полная) настройка:
+           при повторном включении скрытая или удалённая владельцем страница не возвращается и не появляется копия «-2». */
+        direktolog_setup_once();
+        return;
     }
+    direktolog_core_create_pages();
 }
 register_activation_hook( __FILE__, 'direktolog_core_activate' );
 
@@ -1200,6 +1214,7 @@ function direktolog_core_checklist() {
         array( 'Политика конфиденциальности (страница или ссылка)', $page( 'privacy' ), true, 'legal' ),
         array( 'Условия использования', $page( 'terms' ), true, 'legal' ),
         array( 'Политика cookies', $page( 'cookies' ), true, 'legal' ),
+        array( 'Согласие на обработку персональных данных (ссылка у галочек в формах)', $page( 'consent' ), true, 'legal' ),
         array( 'Регистрационный номер', $has( 'reg_number' ), false, 'company' ),
         array( 'Описание обработки данных рекламного кабинета', $has( 'data_policy' ), true, 'legal' ),
         array( 'Дата обновления политик', $has( 'legal_updated' ), false, 'legal' ),
@@ -1225,7 +1240,7 @@ function direktolog_core_stray_pages() {
         if ( in_array( (int) $p->ID, $chosen, true ) ) {
             continue;
         }
-        if ( in_array( $p->post_title, $titles, true ) || preg_match( '/^(privacy-policy|terms|cookies)(-\d+)?$/', $p->post_name ) ) {
+        if ( in_array( $p->post_title, $titles, true ) || preg_match( '/^(privacy-policy|terms|cookies|personal-data-consent)(-\d+)?$/', $p->post_name ) ) {
             $out[] = $p;
         }
     }
@@ -1474,7 +1489,7 @@ function direktolog_core_intro_legal() {
     $reset = wp_nonce_url( admin_url( 'admin-post.php?action=direktolog_reset_pages' ), 'direktolog_reset_pages' );
     echo '<div class="direktolog-box"><p><strong>Не знаете, с чего начать?</strong> Нажмите — на сайте появятся четыре страницы с готовыми текстами: политика конфиденциальности, условия, cookies и согласие на обработку персональных данных. Название компании, адрес и email подставляются автоматически с экрана «Компания и контакты».</p>'
         . '<p><a class="button button-primary" href="' . esc_url( $url ) . '">Создать страницы</a> '
-        . '<a class="button" href="' . esc_url( $reset ) . '" onclick="return confirm(\'Тексты трёх страниц будут заменены на шаблонные. Ваши правки на этих страницах пропадут. Продолжить?\');">Обновить тексты</a></p>'
+        . '<a class="button" href="' . esc_url( $reset ) . '" onclick="return confirm(\'Тексты четырёх страниц будут заменены на шаблонные. Ваши правки на этих страницах пропадут. Продолжить?\');">Обновить тексты</a></p>'
         . '<p class="description">Это шаблоны общего вида, а не юридическая консультация: покажите их юристу вашей страны. «Обновить тексты» нужно, если страницы были созданы старой версией плагина. Чтобы написать страницу вручную, замените в ней строку <code>[direktolog_legal doc="privacy"]</code> своим текстом.</p></div>';
 }
 
@@ -1771,9 +1786,9 @@ function direktolog_core_head_tracking() {
         return;
     }
     $google = direktolog_core_value( 'google_tag_id' );
-    $google = ( $google && preg_match( '/^(G|AW)-[A-Z0-9-]+$/', $google ) ) ? $google : '';
+    $google = ( $google && preg_match( '/^(G|AW)-[A-Z0-9-]+$/', (string) $google ) ) ? (string) $google : '';
     $pixel  = direktolog_core_value( 'meta_pixel_id' );
-    $pixel  = ( $pixel && ctype_digit( $pixel ) ) ? $pixel : '';
+    $pixel  = ( $pixel && ctype_digit( (string) $pixel ) ) ? (string) $pixel : '';
     $ym     = direktolog_core_value( 'metrika_id' );
     $ym     = ( $ym && ctype_digit( (string) $ym ) ) ? (string) $ym : '';
     if ( ! $google && ! $pixel && ! $ym ) {
