@@ -850,7 +850,9 @@
     var screen = deck.closest('.sc-screen');
     var cards = Array.prototype.slice.call(deck.querySelectorAll('.q-card')).reverse(); /* сверху лежит последняя в разметке */
     var doneEl = deck.querySelector('.q-done');
+    var cnt = screen.querySelector('.q-cnt'), doneNote = doneEl ? doneEl.querySelector('small') : null;
     var manual = false, queue = [], drag = null;
+    function words(k) { return k === 0 ? 'Новых минус-слов нет' : k + (k === 1 ? ' новое минус-слово' : (k < 5 ? ' новых минус-слова' : ' новых минус-слов')); }
 
     function place() {
       queue.forEach(function (c, i) {
@@ -859,6 +861,9 @@
         c.classList.toggle('is-top', i === 0);
       });
       if (doneEl) doneEl.classList.toggle('is-show', !queue.length);
+      /* Счётчик в шапке экрана — сколько карточек осталось; итог — сколько слов на самом деле ушло в минус */
+      if (cnt) { cnt.textContent = String(queue.length); cnt.style.opacity = queue.length ? '1' : '0'; }
+      if (doneNote && !queue.length) doneNote.textContent = words(screen.querySelectorAll('.q-neg .is-new.is-added').length);
     }
     function start() {
       if (manual) return;
@@ -886,7 +891,7 @@
     deck.addEventListener('pointerdown', function (event) {
       start();
       var c = queue[0];
-      if (!c) { /* колода пуста: заново */ queue = cards.slice(); cards.forEach(function (k) { k.style.transition = 'none'; k.style.opacity = ''; k.querySelectorAll('.q-stamp').forEach(function (st) { st.style.opacity = ''; }); }); place(); return; }
+      if (!c) { /* колода пуста: заново */ queue = cards.slice(); screen.querySelectorAll('.q-neg .is-new').forEach(function (n) { n.classList.remove('is-added'); }); cards.forEach(function (k) { k.style.transition = 'none'; k.style.opacity = ''; k.querySelectorAll('.q-stamp').forEach(function (st) { st.style.opacity = ''; }); }); place(); return; }
       drag = { x: event.clientX, card: c };
       c.style.transition = 'none';
       try { deck.setPointerCapture(event.pointerId); } catch (e) {}

@@ -224,7 +224,7 @@ function dl_scr_audit() {
             <?= dl_ap_row( 'copy', 'warn', 'Пересечения ключей', '12 пар фраз', '<b>640&nbsp;₽</b>', ' class="rv" style="--d:.85s"' ) // phpcs:ignore ?>
             <?= dl_ap_row( 'sliders', 'info', 'Ошибки в настройках', 'регион, расписание, цели', '<b>3</b>', ' class="rv" style="--d:1s"' ) // phpcs:ignore ?>
         </div>
-        <div class="ap-cta rv" style="--d:1.2s"><?= dl_ap_btn( 'Закрыть самую дорогую', 'primary', '', 'press" style="--t:2.7s' ) // phpcs:ignore ?></div>
+        <div class="ap-cta rv" style="--d:1.2s"><span class="swap" style="--t:3.1s"><span class="s-a"><?= dl_ap_btn( 'Закрыть самую дорогую', 'primary', '', 'press" style="--t:2.7s' ) // phpcs:ignore ?></span><span class="s-b ap-done"><?= dl_icon( 'check', 16 ) // phpcs:ignore ?>Закрыли 5 площадок</span></span></div>
     </div>
     <?php
     return ob_get_clean();
@@ -243,7 +243,7 @@ function dl_scr_queries() {
     ob_start();
     ?>
     <div class="sc-screen" data-tab="1">
-        <?= dl_ap_bar( 'Минус-слова', '<span class="ap-badge">3</span>' ) // phpcs:ignore ?>
+        <?= dl_ap_bar( 'Минус-слова', '<span class="ap-badge q-cnt">3</span>' ) // phpcs:ignore ?>
         <div class="q-deck">
             <?= $card( 'q-c3', 'окна своими руками', 'Ищут, как сделать самому', 'bad', '9', '0', '270&nbsp;₽', 'no', 'своими руками' ) // phpcs:ignore ?>
             <?= $card( 'q-c2', 'купить окна пвх москва', 'Целевой, приносит заявки', 'ok', '41', '6', '1&nbsp;240&nbsp;₽', 'ok' ) // phpcs:ignore ?>
@@ -306,9 +306,8 @@ function dl_scr_undo() {
         <div class="ap-list">
             <?= dl_ap_row( 'sliders', 'info', 'Ставка', '38 → 95&nbsp;₽ · 10:05', '<span class="u-undo">' . dl_icon( 'undo', 15 ) . '</span>', ' class="rv" style="--d:.75s"' ) // phpcs:ignore ?>
             <?= dl_ap_row( 'power', 'info', 'Кампания выключена', 'Кофейня · 09:30', '<span class="u-undo">' . dl_icon( 'undo', 15 ) . '</span>', ' class="rv" style="--d:.9s"' ) // phpcs:ignore ?>
-            <?= dl_ap_row( 'minus', 'info', 'Минус-слово', '«бесплатно» · 08:15', '<span class="u-undo">' . dl_icon( 'undo', 15 ) . '</span>', ' class="rv" style="--d:1.05s"' ) // phpcs:ignore ?>
+            <?= dl_ap_row( 'minus', 'info', 'Минус-слово', '«отзывы» · 08:15', '<span class="u-undo">' . dl_icon( 'undo', 15 ) . '</span>', ' class="rv" style="--d:1.05s"' ) // phpcs:ignore ?>
         </div>
-        <div class="ap-cta rv" style="--d:1.3s"><span class="u-stop"><?= dl_icon( 'power', 17 ) // phpcs:ignore ?>Остановить всю рекламу</span></div>
     </div>
     <?php
     return ob_get_clean();
@@ -463,7 +462,7 @@ function dl_mock_card( $key ) {
                 <div class="ap-card-h"><?= dl_ap_ic( 'check', 'ok' ) // phpcs:ignore ?><b>Новая заявка</b><small>10:42</small></div>
                 <p class="lq rv" style="--d:.5s"><?= dl_icon( 'search', 14 ) // phpcs:ignore ?>купить окна пвх спб</p>
                 <p class="ap-cap rv" style="--d:.7s">Окна — Поиск · заявка за 312&nbsp;₽</p>
-                <div class="ap-acts swap" style="--t:2.1s"><span class="s-a"><?= dl_ap_btn( 'Целевая', 'primary', '', 'press" style="--t:1.7s' ) . dl_ap_btn( 'Спам' ) // phpcs:ignore ?></span><span class="s-b ap-done"><?= dl_icon( 'check', 16 ) // phpcs:ignore ?>Отмечено как целевая</span></div>
+                <div class="ap-acts swap" style="--t:2.1s"><span class="s-a"><?= dl_ap_btn( 'Целевая', 'primary' ) . dl_ap_btn( 'Спам', '', '', 'press" style="--t:1.7s' ) // phpcs:ignore ?></span><span class="s-b ap-done"><?= dl_icon( 'check', 16 ) // phpcs:ignore ?>Отмечено как спам</span></div>
             </div>
             <?php
             break;
