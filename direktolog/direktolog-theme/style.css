@@ -513,7 +513,7 @@ button.ap-btn:focus-visible { outline: 2px solid #fff; outline-offset: 2px; }
 .bl-track { display: block; height: .55em; margin-top: .8em; overflow: hidden; border-radius: 99px; background: var(--a-card-2); }
 .bl-track i { display: block; width: 22%; height: 100%; border-radius: inherit; background: var(--warn); }
 .rp-stats { display: grid; grid-template-columns: repeat(3, auto); justify-content: space-between; gap: .6em; margin-top: .9em; text-align: left; }
-.rp-stats span { display: flex; flex-direction: column; }
+.rp-stats > span { display: flex; flex-direction: column; } /* только колонки: число внутри (.num) остаётся строчным, иначе без анимации и при печати «₽» падал на вторую строку */
 .rp-stats small { font-size: .8em; color: var(--muted); }
 .rp-stats b { font-size: 1.22em; font-weight: 700; letter-spacing: -.02em; white-space: nowrap; font-variant-numeric: tabular-nums; }
 .acc-list .ap-row { padding-block: .8em; }
