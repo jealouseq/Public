@@ -1120,12 +1120,17 @@ add_filter(
     2
 );
 /* Неизвестное имя отвечало на 60–80 мс быстрее, чем неверный пароль к настоящему (там проверяется хеш): по времени ответа
-   подбирали логины. Для неизвестного имени делается та же работа. */
+   подбирали логины. Для неизвестного имени делается та же работа: проверка пароля по хешу настоящего пользователя
+   (тот же алгоритм и та же стоимость; результат не используется). */
 add_filter(
     'authenticate',
     function ( $user, $username, $password = '' ) {
         if ( is_wp_error( $user ) && '' !== (string) $password && array_intersect( $user->get_error_codes(), array( 'invalid_username', 'invalid_email' ) ) ) {
-            wp_hash_password( (string) $password );
+            global $wpdb;
+            $hash = (string) $wpdb->get_var( "SELECT user_pass FROM {$wpdb->users} ORDER BY ID ASC LIMIT 1" ); // phpcs:ignore WordPress.DB.DirectDatabaseQuery
+            if ( '' !== $hash ) {
+                wp_check_password( (string) $password, $hash );
+            }
         }
         return $user;
     },
