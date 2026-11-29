@@ -59,7 +59,7 @@ function direktolog_setup_icon() {
 function direktolog_setup_sample_content() {
     $out = array();
     foreach ( get_posts( array( 'post_type' => array( 'post', 'page' ), 'post_status' => array( 'publish', 'draft' ), 'numberposts' => 20, 'orderby' => 'ID', 'order' => 'ASC' ) ) as $p ) {
-        $default_post = 'post' === $p->post_type && in_array( $p->post_name, array( 'hello-world', 'privet-mir', 'привет-мир' ), true );
+        $default_post = 'post' === $p->post_type && in_array( urldecode( $p->post_name ), array( 'hello-world', 'privet-mir', 'привет-мир' ), true ); /* русский адрес хранится закодированным */
         $default_page = 'page' === $p->post_type && in_array( urldecode( $p->post_name ), array( 'sample-page', 'пример-страницы', 'primer-stranicy' ), true );
         if ( ( $default_post || $default_page ) && $p->post_modified === $p->post_date ) {
             $out[] = $p;
@@ -212,13 +212,13 @@ function direktolog_setup_steps() {
         'name'     => array( 'Название сайта «' . $brand . '», без стандартного описания', wp_specialchars_decode( (string) get_option( 'blogname' ), ENT_QUOTES ) === $brand && '' === (string) get_option( 'blogdescription' ), 'Видно во вкладке браузера и в поиске.' ),
         'lang'     => array( 'Русский язык сайта и админки', ( 'ru_RU' === get_option( 'WPLANG' ) || 'ru_RU' === get_locale() ) && ! $locales, 'Если перевода WordPress ещё нет, он скачается; язык профилей администраторов становится языком сайта.' ),
         'time'     => array( 'Время Москвы, даты вида 28.11.2026, неделя с понедельника', 'Europe/Moscow' === get_option( 'timezone_string' ) && 'd.m.Y' === get_option( 'date_format' ) && 'H:i' === get_option( 'time_format' ) && 1 === (int) get_option( 'start_of_week' ), 'Время заявок из форм и дата обновления политик.' ),
-        'links'    => array( 'Красивые адреса страниц (/ru/, /download/, /support/)', '' !== (string) get_option( 'permalink_structure' ), 'Без них скрытые страницы не открываются.' ),
+        'links'    => array( 'Красивые адреса страниц (/ru/, /download/, /support/)', '' !== (string) get_option( 'permalink_structure' ) && 'direktolog-theme' === get_template(), 'Без них скрытые страницы не открываются.' ),
         'comments' => array( 'Комментарии, пингбэки и аватары выключены', 'closed' === get_option( 'default_comment_status' ) && 'closed' === get_option( 'default_ping_status' ) && ! get_option( 'show_avatars' ) && 0 === $open_comments, 'У лендинга нет комментариев, а спам через них приходит.' ),
         'sample'   => array( 'Убраны «Привет, мир!», страница-пример и тестовый комментарий', ! direktolog_setup_sample_content() && ! direktolog_setup_sample_comment(), 'Чтобы они не попали в поиск.' ),
         'legal'    => array( 'Политика, условия, cookies и согласие на обработку данных: по одной странице с чистым адресом', $legal && ! direktolog_setup_old_legal() && ! direktolog_setup_legal_slugs(), 'Копии от прежних версий (с сырым кодом вроде [pixelora_legal]) удаляются, адреса вида /privacy-policy-3/ становятся /privacy-policy/.' ),
         'files'    => array( 'Удалены readme.html, license.txt и wp-config-sample.php', ! $files, 'readme.html показывает всем версию WordPress.' . ( $files ? $no_write : '' ) ),
         'hello'    => array( 'Удалён пример плагина Hello Dolly', ! $hello, 'Он ничего не делает и только висит в списке.' ),
-        'menus'    => array( 'Меню в шапке и подвале (Внешний вид → Меню)', ! direktolog_setup_menus_missing(), 'Пункты: «Для бизнеса», «Возможности», «Вопросы», «Скоро на iPhone». Своё меню владельца не заменяется.' ),
+        'menus'    => array( 'Меню в шапке и подвале (Внешний вид → Меню)', 'direktolog-theme' === get_template() && ! direktolog_setup_menus_missing(), 'Пункты: «Для бизнеса», «Возможности», «Вопросы», «Скоро на iPhone». Своё меню владельца не заменяется.' ),
     );
 }
 
@@ -486,6 +486,9 @@ function direktolog_setup_screen() {
     $act = esc_url( admin_url( 'admin-post.php' ) );
     echo '<div class="wrap direktolog-admin"><h1>Директолог: настройка сайта</h1>';
     echo '<p class="direktolog-lead">Здесь WordPress настраивается под сайт приложения одной кнопкой, а все настройки Директолога переносятся одним файлом.</p>';
+    if ( 'direktolog-theme' !== get_template() ) {
+        echo '<div class="notice notice-warning"><p><strong>Включите тему «Директолог»</strong> (Внешний вид → Темы). Без неё не работают страницы /ru/, /download/, /support/, меню и кнопка «Попробовать»; плагин сам по себе показывает только документы.</p></div>';
+    }
 
     // phpcs:disable WordPress.Security.NonceVerification
     if ( isset( $_GET['ran'] ) ) {

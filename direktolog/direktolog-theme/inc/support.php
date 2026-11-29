@@ -142,13 +142,14 @@ function direktolog_support_handle() {
     $headers = array( 'Content-Type: text/plain; charset=UTF-8', 'Reply-To: ' . $values['email'] );
     $subject = '[' . direktolog_option( 'brand' ) . '] Обращение: ' . $type_ru;
 
+    /* Попытка засчитывается до отправки: письмо уходит медленно, и параллельные запросы не проскочат мимо лимита */
+    direktolog_rate_hit( $tkey );
+    direktolog_rate_hit( 'direktolog_sp_all' );
     $sent = direktolog_support_recipient() ? wp_mail( direktolog_support_recipient(), $subject, implode( "\n", $lines ), $headers ) : false;
     if ( ! $sent ) {
         direktolog_support_state( array( 'status' => 'fail', 'errors' => array(), 'values' => $values ) );
         return;
     }
-    direktolog_rate_hit( $tkey );
-    direktolog_rate_hit( 'direktolog_sp_all' );
     direktolog_support_done();
 }
 

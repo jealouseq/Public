@@ -1177,6 +1177,24 @@
     }
     warm();
 
+    /* Встроенный браузер приложения на Android (WebView: «; wv)», Instagram, Facebook, VK, Одноклассники) */
+    var INAPP = ANDROID && /; wv\)|FBAN|FBAV|Instagram|VKAndroidApp|OKApp/.test(navigator.userAgent);
+    var noteEl = null, noteTimer = 0;
+    function inappNote(text) {
+      if (!noteEl) {
+        noteEl = document.createElement('div');
+        noteEl.className = 'dl-note';
+        noteEl.setAttribute('role', 'status');
+        noteEl.setAttribute('data-inapp-note', '');
+        document.body.appendChild(noteEl);
+      }
+      noteEl.textContent = text;
+      noteEl.hidden = false;
+      requestAnimationFrame(function () { noteEl.classList.add('is-show'); });
+      clearTimeout(noteTimer);
+      noteTimer = setTimeout(function () { noteEl.classList.remove('is-show'); setTimeout(function () { noteEl.hidden = true; }, 300); }, 9000);
+    }
+
     /* 2. Телефон: «Загрузка началась» */
     var CHECK = '<path d="M5 12.5l4.5 4.5L19 7"/>';
     links.forEach(function (link) {
@@ -1204,6 +1222,7 @@
         announce(done);
         clearTimeout(timer);
         timer = setTimeout(restore, 3800);
+        if (INAPP && config.inapp) inappNote(config.inapp);
       });
     });
   }

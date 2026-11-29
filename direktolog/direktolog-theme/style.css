@@ -2,7 +2,7 @@
 Theme Name: Директолог
 Author: Директолог
 Description: Лендинг приложения для контроля рекламы в Яндекс Директе: приложение для Android, которое скачивают с сайта. Скрытые страницы /download и /support, публичная /ios. Работает вместе с плагином «Директолог — ядро».
-Version: 4.13.0
+Version: 4.13.1
 License: GPL-2.0-or-later
 License URI: https://www.gnu.org/licenses/gpl-2.0.html
 Tags: one-column, custom-logo, light, landing-page
@@ -672,9 +672,9 @@ button.ap-btn:focus-visible { outline: 2px solid #fff; outline-offset: 2px; }
 .final-card .btn-primary { color: #fff; background: var(--plum); box-shadow: 0 18px 40px -18px rgba(0, 0, 0, .55); } /* на тёплой панели жёлтая кнопка терялась бы: тёмная, как чёрные кнопки на жёлтом у Яндекса */
 .final-card .btn-primary:hover { background: #3a3a3a; }
 .final-card .btn-primary::after { background: radial-gradient(closest-side, rgba(255, 179, 64, .45), rgba(255, 179, 64, 0)); }
-.final-card .btn-primary.is-done { background: #1f9d55; color: #fff; }
+.final-card .btn-primary.is-done { background: #188a49; color: #fff; }
 /* Кнопка «Попробовать» на телефоне после нажатия: на пару секунд зелёная, с галочкой («Загрузка началась») */
-.btn-primary.is-done { background: linear-gradient(112deg, #1f9d55 0%, #177a44 100%); box-shadow: inset 0 1px 0 rgba(255, 255, 255, .3), inset 0 -2px 0 rgba(0, 0, 0, .18), 0 14px 34px -10px rgba(16, 185, 129, .65); }
+.btn-primary.is-done { color: #fff; background: linear-gradient(112deg, #188a49 0%, #126b37 100%); box-shadow: inset 0 1px 0 rgba(255, 255, 255, .3), inset 0 -2px 0 rgba(0, 0, 0, .18), 0 14px 34px -10px rgba(16, 185, 129, .65); }
 .btn-xl.btn-primary.is-done { box-shadow: inset 0 1px 0 rgba(255, 255, 255, .3), inset 0 -2px 0 rgba(0, 0, 0, .18), 0 0 0 9px rgba(16, 185, 129, .16), 0 20px 50px -12px rgba(16, 185, 129, .75); }
 /* На компьютере (мышь) кнопка открывает окно с QR-кодом, поэтому вместо стрелки скачивания значок QR; на телефоне наоборот */
 
@@ -1554,4 +1554,16 @@ html.is-qr-open, html.is-qr-open body { overflow: hidden; } /* класс ста
     .footer-grid > .footer-col { grid-column: 1 / -1; }
     .acc-btn { gap: 12px; padding-inline: 16px; }
     .acc-btn > span { min-width: 0; overflow-wrap: anywhere; }
+}
+
+/* Подсказка во встроенном браузере приложения: если файл не скачался — открыть сайт в обычном браузере */
+.dl-note { position: fixed; z-index: 90; left: 50%; bottom: calc(96px + env(safe-area-inset-bottom, 0px)); width: max-content; max-width: min(92vw, 420px); padding: 12px 16px; border-radius: 14px; background: #1f1f1f; color: #fff; font-size: 15px; line-height: 1.4; text-align: center; box-shadow: 0 18px 40px -16px rgba(0, 0, 0, .55); transform: translate(-50%, 12px); opacity: 0; transition: opacity .25s, transform .25s; pointer-events: none; }
+.dl-note.is-show { opacity: 1; transform: translate(-50%, 0); }
+
+/* Браузеры без контейнерных единиц (Safari 15 и старше): сцена первого экрана получает обычные размеры вместо cqw/cqh */
+@supports not (width: 1cqw) {
+    .scene { --pw: 220px; }
+    .scene-glow { width: 60vw; }
+    .scene .scene-win .dr { --dfs: 10px; }
+    .scene-win .dr { --dfs: 8px; }
 }

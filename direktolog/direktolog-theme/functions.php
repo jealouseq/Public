@@ -10,7 +10,7 @@ if ( ! defined( 'ABSPATH' ) ) {
     exit;
 }
 
-define( 'DIREKTOLOG_VERSION', '4.13.0' );
+define( 'DIREKTOLOG_VERSION', '4.13.1' );
 define( 'DIREKTOLOG_DIR', get_template_directory() );
 define( 'DIREKTOLOG_URI', get_template_directory_uri() );
 
@@ -93,7 +93,7 @@ function direktolog_legal_url( $key ) {
     }
     $id = (int) direktolog_option( 'page_' . $key );
     /* Без плагина текст документа не собрать (на странице остался бы код [direktolog_legal]), ссылку не показываем */
-    if ( $id && 'publish' === get_post_status( $id ) && shortcode_exists( 'direktolog_legal' ) ) {
+    if ( $id && 'publish' === get_post_status( $id ) && function_exists( 'direktolog_core_sc_legal' ) ) { /* шорткод плагина, а не запасной темы */
         /* The page shows its text in the visitor's language; ?lang= makes the link right even without the language cookie
            (first visit, a reviewer from Meta, a search robot). The /ru/ page HTML is the same for everyone, so it stays cacheable. */
         $link = (string) get_permalink( $id );
@@ -331,6 +331,23 @@ function dl_home_url() {
  * адрес вида «/ru/ios/» дополняется адресом сайта (меню переносится с тестового домена на рабочий без правок).
  * Если владелец меню не назначил, выводится набор по умолчанию ($fallback). Возвращает [адрес, название, класс].
  */
+/* Плагин выключен или удалён: на страницах документов вместо сырого кода [direktolog_legal …] — понятная фраза */
+add_action(
+    'init',
+    function () {
+        if ( ! shortcode_exists( 'direktolog_legal' ) ) {
+            add_shortcode(
+                'direktolog_legal',
+                function () {
+                    $email = direktolog_option( 'email' );
+                    return '<p>Текст документа временно недоступен.' . ( $email ? ' Чтобы получить его, напишите нам: <a href="mailto:' . esc_attr( $email ) . '">' . esc_html( $email ) . '</a>.' : '' ) . '</p>';
+                }
+            );
+        }
+    },
+    99
+);
+
 function direktolog_section_on( $id ) {
     switch ( $id ) {
         case 'business':
@@ -607,6 +624,10 @@ function direktolog_assets() {
         );
         /* В коде главная страница сайта: на телефоне человек видит сайт и нажимает «Попробовать» (Android скачает, iPhone попадёт на страницу iPhone) */
         $config['qrUrl'] = direktolog_qr_url();
+    }
+    /* Встроенный браузер приложения (VK, Instagram, Facebook…) на Android часто молча не скачивает файл: после нажатия подсказка */
+    if ( direktolog_has_text( 'cta_inapp' ) ) {
+        $config['inapp'] = dl_t_raw( 'cta_inapp' );
     }
     wp_localize_script( 'direktolog-theme', 'direktologConfig', $config );
 }
@@ -959,12 +980,24 @@ function direktolog_login_key() {
     $ip = direktolog_support_ip();
     return $ip ? 'direktolog_login_' . md5( direktolog_rate_bucket( $ip ) ) : '';
 }
+/* Счётчик и по имени пользователя (30 неудач за час): подбор с разных адресов тоже упирается в предел */
+function direktolog_login_user_key( $username ) {
+    $u = strtolower( trim( (string) $username ) );
+    return '' === $u ? '' : 'direktolog_login_u_' . md5( $u );
+}
 add_action(
     'wp_login_failed',
     function ( $username, $error = null ) {
+        if ( is_wp_error( $error ) && $error->get_error_code() === 'direktolog_too_many' ) {
+            return;
+        }
         $key = direktolog_login_key();
-        if ( $key && ! ( is_wp_error( $error ) && $error->get_error_code() === 'direktolog_too_many' ) ) {
+        if ( $key ) {
             direktolog_rate_hit( $key );
+        }
+        $ukey = direktolog_login_user_key( $username );
+        if ( $ukey ) {
+            direktolog_rate_hit( $ukey );
         }
     },
     10,
@@ -973,14 +1006,59 @@ add_action(
 add_filter(
     'authenticate',
     function ( $user, $username ) {
-        $key = direktolog_login_key();
-        if ( '' !== (string) $username && $key && direktolog_rate_count( $key ) >= 10 ) {
+        $key  = direktolog_login_key();
+        $ukey = direktolog_login_user_key( $username );
+        if ( '' !== (string) $username && ( ( $key && direktolog_rate_count( $key ) >= 10 ) || ( $ukey && direktolog_rate_count( $ukey ) >= 30 ) ) ) {
             return new WP_Error( 'direktolog_too_many', '<strong>Ошибка:</strong> слишком много попыток входа. Попробуйте через час или восстановите пароль.' );
         }
         return $user;
     },
     30,
     2
+);
+
+/* «Забыли пароль?» тоже не подсказывает, есть ли такой пользователь (всегда «проверьте почту»), и не больше 5 запросов в час
+   с одного адреса: страницу нельзя использовать, чтобы засыпать почту администратора письмами. */
+add_action(
+    'lostpassword_post',
+    function ( $errors, $user_data = false ) {
+        $ip  = direktolog_support_ip();
+        $key = $ip ? 'direktolog_lostpw_' . md5( direktolog_rate_bucket( $ip ) ) : '';
+        if ( $key && direktolog_rate_count( $key ) >= 5 ) {
+            $errors->add( 'direktolog_too_many', '<strong>Ошибка:</strong> слишком много запросов. Попробуйте через час.' );
+            return;
+        }
+        if ( $key ) {
+            direktolog_rate_hit( $key );
+        }
+        /* Такого пользователя нет: тот же ответ, что и для настоящего, письмо не отправляется */
+        if ( ! $user_data && ! $errors->has_errors() ) {
+            wp_safe_redirect( add_query_arg( 'checkemail', 'confirm', wp_login_url() ) );
+            exit;
+        }
+    },
+    10,
+    2
+);
+
+/* XML-RPC лендингу не нужен (нет приложений, публикующих записи): xmlrpc.php отвечает 403, pingback и system.multicall убраны. */
+add_filter( 'xmlrpc_enabled', '__return_false' );
+add_action(
+    'init',
+    function () {
+        if ( defined( 'XMLRPC_REQUEST' ) && XMLRPC_REQUEST ) {
+            status_header( 403 );
+            exit;
+        }
+    },
+    0
+);
+add_filter(
+    'xmlrpc_methods',
+    function ( $methods ) {
+        unset( $methods['pingback.ping'], $methods['pingback.extensions.getPingbacks'], $methods['system.multicall'] );
+        return $methods;
+    }
 );
 
 /* The sitemap lists only the landing pages and legal pages: no blog posts, categories or user pages. */
@@ -1066,6 +1144,8 @@ function direktolog_security_headers() {
         return;
     }
     header( 'X-Content-Type-Options: nosniff' );
+    /* Минимальная политика: сайт нельзя встроить в чужую страницу, подменить базовый адрес или вставить плагины <object> */
+    header( "Content-Security-Policy: frame-ancestors 'self'; base-uri 'self'; object-src 'none'" );
     header( 'Referrer-Policy: strict-origin-when-cross-origin' );
     header( 'X-Frame-Options: SAMEORIGIN' );
     header( 'Permissions-Policy: camera=(), microphone=(), geolocation=(), payment=()' );

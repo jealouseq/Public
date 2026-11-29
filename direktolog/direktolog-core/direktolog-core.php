@@ -2,7 +2,7 @@
 /**
  * Plugin Name: Директолог — ядро
  * Description: Настройки лендинга «Директолог»: ссылка на скачивание приложения, данные компании, юридические страницы (политика, условия, cookies), Яндекс Метрика / Meta Pixel / Google tag с согласием на cookies, SEO.
- * Version: 1.5.0
+ * Version: 1.5.1
  * Author: Директолог
  * Requires at least: 6.2
  * Requires PHP: 7.4
@@ -438,6 +438,7 @@ function direktolog_core_text_groups() {
         ),
         'Скачивание'              => array(
             'cta_done'     => 'Кнопка на телефоне после нажатия (когда файл начал скачиваться)',
+            'cta_inapp'    => 'Подсказка во встроенном браузере приложения (VK, Instagram) после нажатия: если файл не скачался',
             'qr_title'     => 'Окно с QR-кодом на компьютере: заголовок',
             'qr_text'      => 'Окно с QR-кодом на компьютере: текст',
             'qr_close'     => 'Окно с QR-кодом: подпись крестика для скринридеров',
@@ -1119,7 +1120,8 @@ function direktolog_core_reset_pages() {
  * Pages that still contain the old, untouched template are switched to the three-language version.
  */
 function direktolog_core_migrate() {
-    if ( '2' === (string) get_option( 'direktolog_core_legal_v' ) ) {
+    /* admin_init срабатывает и для запросов посетителей к admin-ajax.php / admin-post.php: только администратор */
+    if ( '2' === (string) get_option( 'direktolog_core_legal_v' ) || ! current_user_can( 'manage_options' ) || wp_doing_ajax() ) {
         return;
     }
     $settings = direktolog_core_settings();
@@ -1470,7 +1472,7 @@ function direktolog_core_intro_ios() {
 function direktolog_core_intro_legal() {
     $url   = wp_nonce_url( admin_url( 'admin-post.php?action=direktolog_create_pages' ), 'direktolog_create_pages' );
     $reset = wp_nonce_url( admin_url( 'admin-post.php?action=direktolog_reset_pages' ), 'direktolog_reset_pages' );
-    echo '<div class="direktolog-box"><p><strong>Не знаете, с чего начать?</strong> Нажмите — на сайте появятся три страницы с готовыми текстами: политика конфиденциальности, условия и cookies. Название компании, адрес и email подставляются автоматически с экрана «Компания и контакты».</p>'
+    echo '<div class="direktolog-box"><p><strong>Не знаете, с чего начать?</strong> Нажмите — на сайте появятся четыре страницы с готовыми текстами: политика конфиденциальности, условия, cookies и согласие на обработку персональных данных. Название компании, адрес и email подставляются автоматически с экрана «Компания и контакты».</p>'
         . '<p><a class="button button-primary" href="' . esc_url( $url ) . '">Создать страницы</a> '
         . '<a class="button" href="' . esc_url( $reset ) . '" onclick="return confirm(\'Тексты трёх страниц будут заменены на шаблонные. Ваши правки на этих страницах пропадут. Продолжить?\');">Обновить тексты</a></p>'
         . '<p class="description">Это шаблоны общего вида, а не юридическая консультация: покажите их юристу вашей страны. «Обновить тексты» нужно, если страницы были созданы старой версией плагина. Чтобы написать страницу вручную, замените в ней строку <code>[direktolog_legal doc="privacy"]</code> своим текстом.</p></div>';

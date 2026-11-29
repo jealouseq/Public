@@ -96,13 +96,13 @@ function direktolog_ios_handle() {
     $headers = array( 'Content-Type: text/plain; charset=UTF-8', 'Reply-To: ' . $email );
     $subject = '[' . direktolog_option( 'brand' ) . '] Подписка на выход для iPhone';
     $to      = direktolog_support_recipient();
+    direktolog_rate_hit( $tkey ); /* до отправки: параллельные запросы не проскочат мимо лимита */
+    direktolog_rate_hit( 'direktolog_ios_all' );
     $sent    = $to ? wp_mail( $to, $subject, implode( "\n", $lines ), $headers ) : false;
     if ( ! $sent ) {
         direktolog_ios_state( array( 'status' => 'fail', 'errors' => array(), 'email' => $typed, 'consent' => $consent ) );
         return;
     }
-    direktolog_rate_hit( $tkey );
-    direktolog_rate_hit( 'direktolog_ios_all' );
     direktolog_ios_done( true );
 }
 
