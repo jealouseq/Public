@@ -723,8 +723,8 @@ function direktolog_core_sanitize( $input ) {
     }
 
     foreach ( $fields as $key => $def ) {
-        if ( ! $form && ! isset( $input[ $key ] ) ) {
-            continue;
+        if ( ! $form && ( ! isset( $input[ $key ] ) || ! is_scalar( $input[ $key ] ) ) ) {
+            continue; /* испорченное значение в файле настроек ({"apk_url": [...]}) не стирает сохранённое */
         }
         /* WordPress has already removed the slashes before this function runs. Numbers (page ids saved by a script) are kept as they are. */
         $raw = isset( $input[ $key ] ) ? $input[ $key ] : '';

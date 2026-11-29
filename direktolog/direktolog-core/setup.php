@@ -433,6 +433,14 @@ function direktolog_setup_import( $json ) {
     }
     /* Считаются только настройки Директолога: чужой JSON (или список) не должен давать «Настройки загружены» */
     $known = array_intersect_key( $in, direktolog_core_all_fields() + array( 'texts' => 1, 'extras' => 1 ) );
+    /* Значение не того типа (список вместо адреса) не записывается и в «полей: N» не считается */
+    $known = array_filter(
+        $known,
+        function ( $v, $k ) {
+            return in_array( $k, array( 'texts', 'extras' ), true ) ? is_array( $v ) : is_scalar( $v );
+        },
+        ARRAY_FILTER_USE_BOTH
+    );
     if ( ! $known ) {
         return 'empty';
     }
@@ -489,12 +497,22 @@ function direktolog_setup_handle_import() {
     }
     check_admin_referer( 'direktolog_setup_import' );
     $json = '';
-    if ( ! empty( $_FILES['file']['tmp_name'] ) && is_uploaded_file( $_FILES['file']['tmp_name'] ) && (int) $_FILES['file']['size'] < 1048576 ) { // phpcs:ignore
-        $json = (string) file_get_contents( $_FILES['file']['tmp_name'] ); // phpcs:ignore
-    } elseif ( ! empty( $_POST['json'] ) ) { // phpcs:ignore WordPress.Security.NonceVerification
+    $file = ( isset( $_FILES['file']['tmp_name'] ) && is_string( $_FILES['file']['tmp_name'] ) ) ? $_FILES['file']['tmp_name'] : ''; // phpcs:ignore -- file[] (массив) раньше давал фатальную ошибку
+    $r    = null;
+    if ( '' !== $file && is_uploaded_file( $file ) ) {
+        if ( (int) $_FILES['file']['size'] < 1048576 ) { // phpcs:ignore
+            $json = (string) file_get_contents( $file ); // phpcs:ignore
+        } else {
+            $r = 'too_big'; /* раньше молча считалось «не файл настроек» */
+        }
+    } elseif ( isset( $_FILES['file']['error'] ) && in_array( $_FILES['file']['error'], array( UPLOAD_ERR_INI_SIZE, UPLOAD_ERR_FORM_SIZE ), true ) ) { // phpcs:ignore
+        $r = 'too_big'; /* больше, чем разрешает хостинг (upload_max_filesize) */
+    } elseif ( isset( $_POST['json'] ) && is_string( $_POST['json'] ) ) { // phpcs:ignore WordPress.Security.NonceVerification
         $json = wp_unslash( $_POST['json'] ); // phpcs:ignore
     }
-    $r = direktolog_setup_import( $json );
+    if ( null === $r ) {
+        $r = direktolog_setup_import( $json );
+    }
     $q = is_int( $r ) ? 'imported=' . $r : 'import_error=' . rawurlencode( $r ); /* только код: текст ошибки берётся из списка на экране */
     wp_safe_redirect( admin_url( 'admin.php?page=direktolog-setup&' . $q ) );
     exit;
@@ -527,6 +545,7 @@ function direktolog_setup_screen() {
     $import_errors = array(
         'bad_json' => 'Файл не читается: это не файл настроек Директолога.',
         'empty'    => 'В файле нет настроек.',
+        'too_big'  => 'Файл больше 1 МБ: это не файл настроек Директолога.',
     );
     $ie = isset( $_GET['import_error'] ) ? sanitize_key( wp_unslash( $_GET['import_error'] ) ) : '';
     if ( isset( $import_errors[ $ie ] ) ) {

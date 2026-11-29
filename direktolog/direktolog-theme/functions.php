@@ -558,23 +558,51 @@ function direktolog_setup() {
 add_action( 'after_setup_theme', 'direktolog_setup' );
 
 /**
- * A compressed build is used while it is not older than its source (so a hand edit of style.css or theme.js still takes effect).
- * $min and $src are paths relative to the theme folder; returns the URL to load.
+ * Сжатый файл (style.min.css, theme.min.js, qr.min.js) подключается, только если собран из того исходника, что лежит рядом:
+ * сборка (tools/build.mjs) пишет в его начало комментарий с отпечатком исходника (src:md5). Правка style.css или theme.js в редакторе тем
+ * или по FTP меняет отпечаток, и посетители сразу получают исправленный исходник (до пересборки). Время изменения файлов
+ * не сравнивается: его сбивают распаковка архива, FTP с «сохранять время» и часы другого компьютера, и правка, сделанная
+ * в первые 10 минут после обновления темы, не доходила до сайта никогда. Сборка без отпечатка (старая) — прежнее правило:
+ * сжатый файл не старше исходника больше чем на 10 минут. $min и $src — пути от папки темы; возвращает адрес файла.
  */
 function direktolog_build_url( $min, $src ) {
     $min_file = DIREKTOLOG_DIR . '/' . $min;
     $src_file = DIREKTOLOG_DIR . '/' . $src;
-    if ( is_readable( $min_file ) && ( ! is_readable( $src_file ) || filemtime( $min_file ) + 600 >= filemtime( $src_file ) ) ) {
+    if ( ! is_readable( $min_file ) ) {
+        return DIREKTOLOG_URI . '/' . $src;
+    }
+    if ( ! is_readable( $src_file ) ) {
         return DIREKTOLOG_URI . '/' . $min;
     }
-    return DIREKTOLOG_URI . '/' . $src;
+    $head = (string) file_get_contents( $min_file, false, null, 0, 64 ); // phpcs:ignore WordPress.WP.AlternativeFunctions
+    if ( preg_match( '#^/\*src:([0-9a-f]{32})\*/#', $head, $tag ) ) {
+        $fresh = hash_equals( $tag[1], direktolog_file_md5( $src, $src_file ) );
+    } else {
+        $fresh = filemtime( $min_file ) + 600 >= filemtime( $src_file );
+    }
+    return DIREKTOLOG_URI . '/' . ( $fresh ? $min : $src );
 }
 
 /**
- * One stylesheet per kind of page, so a visitor never downloads rules for pages they are not on:
- * the iPhone page, the help pages (download / support / 404) and everything else (home page, legal pages).
- * Each build is the full style.css with the rules the page cannot use removed; the source stays the same file.
+ * md5 исходника. Чтобы не читать 150 КБ на каждый запрос, отпечаток хранится в настройке вместе с временем и размером файла
+ * и пересчитывается, только когда они изменились.
  */
+function direktolog_file_md5( $rel, $file ) {
+    static $memo = null;
+    if ( null === $memo ) {
+        $memo = get_option( 'direktolog_build_md5', array() );
+        $memo = is_array( $memo ) ? $memo : array();
+    }
+    clearstatcache( true, $file );
+    $stamp = filemtime( $file ) . ':' . filesize( $file );
+    if ( isset( $memo[ $rel ][0], $memo[ $rel ][1] ) && $memo[ $rel ][0] === $stamp ) {
+        return (string) $memo[ $rel ][1];
+    }
+    $memo[ $rel ] = array( $stamp, (string) md5_file( $file ) );
+    update_option( 'direktolog_build_md5', $memo, true );
+    return $memo[ $rel ][1];
+}
+
 /** Version for an asset address: the theme version plus the file's change time, so an updated file is never served from an old cache. */
 function direktolog_asset_ver( $url ) {
     $rel  = ltrim( (string) str_replace( DIREKTOLOG_URI, '', $url ), '/' );
@@ -661,11 +689,16 @@ function direktolog_site_icons() {
 }
 add_action( 'wp_head', 'direktolog_site_icons', 3 );
 
-/* Основной шрифт (кириллица) запрашивается заранее: заголовок первого экрана рисуется сразу нужным шрифтом, без подмены. */
+/* Основной шрифт запрашивается заранее: заголовок первого экрана рисуется сразу нужным шрифтом, без подмены.
+   Нужны оба файла: в «латинице» лежат пробел, цифры и знаки препинания (U+20–7E, U+A0), то есть она есть в каждой строке
+   русского текста. Без предзагрузки браузер находил её только после стилей, и заголовок первого экрана перерисовывался
+   (3G: шрифт приходил на 0,8–1 с позже). Адреса совпадают с @font-face в style.css байт в байт, иначе файл скачается дважды. */
 add_action(
     'wp_head',
     function () {
-        echo '<link rel="preload" href="' . esc_url( DIREKTOLOG_URI . '/assets/fonts/golos-cyrillic.woff2?v=2' ) . '" as="font" type="font/woff2" crossorigin>' . "\n";
+        foreach ( array( 'golos-cyrillic.woff2?v=2', 'golos-latin.woff2?v=2' ) as $font ) {
+            echo '<link rel="preload" href="' . esc_url( DIREKTOLOG_URI . '/assets/fonts/' . $font ) . '" as="font" type="font/woff2" crossorigin>' . "\n";
+        }
     },
     1
 );
