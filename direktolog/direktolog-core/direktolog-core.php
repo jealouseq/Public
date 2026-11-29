@@ -2,7 +2,7 @@
 /**
  * Plugin Name: Директолог — ядро
  * Description: Настройки лендинга «Директолог»: ссылка на скачивание приложения, данные компании, юридические страницы (политика, условия, cookies), Яндекс Метрика / Meta Pixel / Google tag с согласием на cookies, SEO.
- * Version: 1.5.2
+ * Version: 1.6.0
  * Author: Директолог
  * Requires at least: 6.2
  * Requires PHP: 7.4

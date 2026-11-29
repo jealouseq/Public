@@ -2,7 +2,7 @@
 Theme Name: Директолог
 Author: Директолог
 Description: Лендинг приложения для контроля рекламы в Яндекс Директе: приложение для Android, которое скачивают с сайта. Скрытые страницы /download и /support, публичная /ios. Работает вместе с плагином «Директолог — ядро».
-Version: 4.16.0
+Version: 4.17.0
 License: GPL-2.0-or-later
 License URI: https://www.gnu.org/licenses/gpl-2.0.html
 Tags: one-column, custom-logo, light, landing-page
@@ -101,7 +101,7 @@ button { font: inherit; color: inherit; }
    ========================================================================== */
 .btn { display: inline-flex; align-items: center; justify-content: center; gap: 10px; border: 1px solid transparent; border-radius: 16px; cursor: pointer; white-space: nowrap; font-weight: 600; letter-spacing: -.01em; line-height: 1.15; text-align: center; transition: transform .2s var(--ease), box-shadow .25s, background-color .2s, border-color .2s, color .2s; }
 .btn { max-width: 100%; }
-.btn-primary > span { white-space: normal; } /* свой длинный текст кнопки из админки переносится, а не обрезается краем экрана */
+.btn-primary[data-download] > span { white-space: normal; } /* свой длинный текст главной кнопки из админки переносится, а не обрезается краем экрана (кнопки форм не трогаем) */
 .btn:hover { transform: translateY(-2px); }
 .btn:active { transform: translateY(0) scale(.99); }
 .btn-primary { color: var(--text); background: var(--y); box-shadow: 0 10px 26px -14px rgba(150, 110, 0, .55); }
@@ -1549,7 +1549,7 @@ main.page { padding: clamp(40px, 6vw, 80px) 0 48px; min-height: 60vh; } /* main:
 .pd-txt em { font-style: normal; font-weight: 700; color: #ff6a5e; }
 .pd-acts { display: flex; gap: .5em; margin-top: .55em; }
 .pd-btn { position: relative; flex: 1; min-height: 2.8em; padding: 0 .8em; border: 0; border-radius: .95em; background: rgba(255, 255, 255, .13); color: #fff; font: 600 .92em/1 var(--font, "Golos Text"), sans-serif; cursor: pointer; }
-.pd-btn::after { content: ""; position: absolute; top: min(0px, calc(50% - 22px)); bottom: min(0px, calc(50% - 22px)); left: 0; right: 0; } /* палец: область нажатия не меньше 44px, кнопка на вид прежняя */
+.pd-btn::after { content: ""; position: absolute; top: max(-4px, min(0px, calc(100% - 44px))); bottom: min(0px, calc(100% - 40px)); left: 0; right: 0; } /* палец: область нажатия не меньше 44px, кнопка на вид прежняя; вверх не больше 4px (там текст уведомления), остальное вниз */
 .pd-btn.is-ok { background: #ffdb4d; color: #1f1f1f; }
 .pd-btn:focus-visible { outline: 2px solid #ffdb4d; outline-offset: 2px; }
 .scene-m.is-gone .pd-push { transform: translateY(-140%); opacity: 0; pointer-events: none; }
