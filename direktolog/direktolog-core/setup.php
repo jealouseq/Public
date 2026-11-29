@@ -134,8 +134,9 @@ function direktolog_setup_is_default( $key, $value ) {
     }
     $defaults = array(
         'timezone_string' => array( '', 'UTC', 'UTC+0', 'Europe/London', 'Europe/Kiev', 'Europe/Kyiv' ),
-        'date_format'     => array( 'F j, Y', 'j F Y', 'd.m.Y' ),
-        'time_format'     => array( 'g:i a', 'G:i', 'H:i' ),
+        /* «j F Y» и «G:i» — значения по умолчанию у украинского WordPress; на русском сайте их выбрал владелец */
+        'date_format'     => 'ru_RU' === get_option( 'WPLANG' ) ? array( 'F j, Y', 'd.m.Y' ) : array( 'F j, Y', 'j F Y', 'd.m.Y' ),
+        'time_format'     => 'ru_RU' === get_option( 'WPLANG' ) ? array( 'g:i a', 'H:i' ) : array( 'g:i a', 'G:i', 'H:i' ),
         'blogdescription' => array( '', 'Just another WordPress site', 'Просто ещё один сайт на WordPress', 'Ще один сайт на WordPress' ),
     );
     return isset( $defaults[ $key ] ) && in_array( $value, $defaults[ $key ], true );
@@ -216,7 +217,7 @@ function direktolog_setup_steps() {
     $legal = true;
     foreach ( array( 'privacy', 'terms', 'cookies', 'consent' ) as $k ) {
         $id    = isset( $s[ 'page_' . $k ] ) ? (int) $s[ 'page_' . $k ] : 0;
-        $legal = $legal && ( ! empty( $s[ $k . '_url' ] ) || ( $id && 'publish' === get_post_status( $id ) ) );
+        $legal = $legal && ( ! empty( $s[ $k . '_url' ] ) || ( $id && ! in_array( get_post_status( $id ), array( false, 'trash' ), true ) ) ); /* скрытый владельцем документ — его выбор */
     }
     $open_comments = (int) $GLOBALS['wpdb']->get_var( "SELECT COUNT(*) FROM {$GLOBALS['wpdb']->posts} WHERE comment_status = 'open' OR ping_status = 'open'" ); // phpcs:ignore
     $files         = array_filter( array( 'readme.html', 'license.txt', 'wp-config-sample.php' ), function ( $f ) { return file_exists( ABSPATH . $f ); } );
@@ -250,6 +251,9 @@ function direktolog_setup_steps() {
  */
 function direktolog_setup_run( $full = true ) {
     global $wpdb;
+    if ( ! direktolog_setup_lock() ) {
+        return false; /* настройка уже идёт в соседнем запросе (вторая вкладка админки, двойное нажатие) */
+    }
     $done  = 0;
     $done += direktolog_setup_icon();
     $brand = (string) direktolog_core_value( 'brand', 'Директолог' );
@@ -334,9 +338,14 @@ function direktolog_setup_run( $full = true ) {
        владелец мог скрыть документ сам. */
     if ( $full ) {
         $done += (int) direktolog_core_create_pages();
-    } elseif ( ! get_option( 'direktolog_consent_page_v' ) ) {
-        /* Новый документ «Согласие на обработку персональных данных» (с версии 1.5) создаётся один раз и на уже настроенных сайтах */
-        $done += (int) direktolog_core_create_pages( array( 'consent' ) );
+    } else {
+        if ( ! get_option( 'direktolog_consent_page_v' ) ) {
+            /* Новый документ «Согласие на обработку персональных данных» (с версии 1.5) создаётся один раз и на уже настроенных сайтах */
+            $done += (int) direktolog_core_create_pages( array( 'consent' ) );
+        }
+        /* Остальные документы бережная настройка не создаёт, но существующие страницы снова связывает с настройками:
+           после удаления и новой установки плагина номера страниц стёрты, а сами страницы остались */
+        direktolog_core_create_pages( array(), true );
     }
     update_option( 'direktolog_consent_page_v', 1, false );
     foreach ( direktolog_setup_old_legal() as $p ) {
@@ -375,7 +384,44 @@ function direktolog_setup_run( $full = true ) {
     $done += direktolog_setup_menus();
     flush_rewrite_rules( true );
     direktolog_core_purge_caches();
+    direktolog_setup_unlock();
     return $done;
+}
+
+/**
+ * Замок: на сайте одновременно идёт только одна настройка. Без него несколько вкладок админки сразу после обновления
+ * (или двойное нажатие «Настроить всё») запускали её параллельно: 8 одновременных запросов давали по два-три набора
+ * пунктов в каждом меню, до 8 значков в медиатеке, а выбранное в настройках «Согласие» оказывалось в корзине.
+ * Строка вставляется через INSERT IGNORE (успевает ровно один запрос). Замок оборвавшегося запроса (лимит времени хостинга)
+ * считается брошенным через max_execution_time + 30 с, но не раньше чем через 2 минуты.
+ */
+function direktolog_setup_lock() {
+    global $wpdb;
+    $now   = time();
+    $stale = max( 120, (int) ini_get( 'max_execution_time' ) + 30 );
+    // phpcs:disable WordPress.DB.DirectDatabaseQuery
+    $wpdb->query( $wpdb->prepare( "DELETE FROM {$wpdb->options} WHERE option_name = 'direktolog_setup_lock' AND option_value + 0 < %d", $now - $stale ) );
+    $got = (bool) $wpdb->query( $wpdb->prepare( "INSERT IGNORE INTO {$wpdb->options} (option_name, option_value, autoload) VALUES ('direktolog_setup_lock', %s, 'off')", (string) $now ) );
+    // phpcs:enable
+    return $got;
+}
+function direktolog_setup_unlock() {
+    global $wpdb;
+    $wpdb->query( "DELETE FROM {$wpdb->options} WHERE option_name = 'direktolog_setup_lock'" ); // phpcs:ignore WordPress.DB.DirectDatabaseQuery
+}
+
+/**
+ * Плагин уже стоял на этом сайте: остались его настройки (версии 1.0–1.1 других отметок не ставили) или, после удаления
+ * плагина, его страницы документов (в любом статусе, и в корзине), значок или меню.
+ */
+function direktolog_setup_seen_before() {
+    global $wpdb;
+    if ( false !== get_option( DIREKTOLOG_CORE_OPTION ) ) {
+        return true;
+    }
+    $page = $wpdb->get_var( $wpdb->prepare( "SELECT ID FROM {$wpdb->posts} WHERE post_type = 'page' AND post_content LIKE %s LIMIT 1", '%' . $wpdb->esc_like( '[direktolog_legal' ) . '%' ) ); // phpcs:ignore WordPress.DB.DirectDatabaseQuery
+    $icon = get_posts( array( 'post_type' => 'attachment', 'post_status' => 'inherit', 'meta_key' => '_direktolog_icon', 'fields' => 'ids', 'numberposts' => 1 ) ); // phpcs:ignore
+    return $page || $icon || wp_get_nav_menu_object( 'Директолог: шапка' );
 }
 
 /*
@@ -386,14 +432,21 @@ function direktolog_setup_run( $full = true ) {
 define( 'DIREKTOLOG_SETUP_V', '4' ); /* 4: меню в шапке и подвале, страница согласия на обработку данных */
 /** Один запуск: полный, если на этом сайте настройки ещё не было, иначе бережный. Отмечает версию, чтобы не повторяться. */
 function direktolog_setup_once() {
-    /* Полная только на сайте, где настройка не запускалась ни разу: версии плагина до 1.3 отмечали лишь direktolog_setup_v */
-    $first = ! get_option( 'direktolog_setup_full' ) && false === get_option( 'direktolog_setup_v' );
+    /* Полная только на сайте, где настройка не запускалась ни разу: версии плагина до 1.3 отмечали лишь direktolog_setup_v,
+       1.0–1.1 не отмечали ничего, а удаление плагина стирает отметки (см. direktolog_setup_seen_before).
+       «running»: прошлая полная настройка оборвалась (лимит времени хостинга, например на скачивании перевода) — она повторяется. */
+    $state = get_option( 'direktolog_setup_full' );
+    $first = 'running' === $state || ( ! $state && false === get_option( 'direktolog_setup_v' ) && ! direktolog_setup_seen_before() );
     update_option( 'direktolog_setup_v', DIREKTOLOG_SETUP_V );
-    update_option( 'direktolog_setup_full', 1 );
-    return direktolog_setup_run( $first );
+    update_option( 'direktolog_setup_full', $first ? 'running' : 1 );
+    $n = direktolog_setup_run( $first );
+    if ( $first && false !== $n ) {
+        update_option( 'direktolog_setup_full', 1 );
+    }
+    return (int) $n;
 }
 function direktolog_setup_auto() {
-    if ( ! current_user_can( 'manage_options' ) || wp_doing_ajax() || DIREKTOLOG_SETUP_V === get_option( 'direktolog_setup_v' ) ) {
+    if ( ! current_user_can( 'manage_options' ) || wp_doing_ajax() || ( DIREKTOLOG_SETUP_V === get_option( 'direktolog_setup_v' ) && 'running' !== get_option( 'direktolog_setup_full' ) ) ) {
         return;
     }
     direktolog_setup_once();
@@ -421,9 +474,17 @@ function direktolog_setup_export_data() {
 
 /** Загружает настройки из файла. Возвращает число записанных полей или строку с ошибкой. */
 function direktolog_setup_import( $json ) {
-    $data = json_decode( (string) $json, true );
+    /* Блокнот Windows сохраняет UTF-8 с BOM: json_decode такой файл не читает */
+    $json = preg_replace( '/^\xEF\xBB\xBF/', '', (string) $json );
+    if ( '' === trim( $json ) ) {
+        return 'nofile';
+    }
+    $data = json_decode( $json, true );
     if ( ! is_array( $data ) ) {
         return 'bad_json';
+    }
+    if ( isset( $data['settings'] ) && empty( $data['direktolog'] ) ) {
+        return 'empty'; /* выгрузка другого продукта ({"pixelora":1,"settings":{…}}) не переименовывает сайт */
     }
     $in = isset( $data['settings'] ) && is_array( $data['settings'] ) ? $data['settings'] : $data;
     unset( $in['_page'], $in['direktolog'], $in['version'], $in['from'], $in['date'] );
@@ -446,7 +507,13 @@ function direktolog_setup_import( $json ) {
         return 'empty';
     }
     $clean = direktolog_core_sanitize( $in ); /* без _page: меняются только поля из файла, остальное остаётся как было */
+    /* Уже очищено. Второй проход того же фильтра (register_setting) брал тексты из базы и возвращал те, что файл очищает ("h1": "") */
+    $hook = 'sanitize_option_' . DIREKTOLOG_CORE_OPTION;
+    $had  = remove_filter( $hook, 'direktolog_core_sanitize' );
     update_option( DIREKTOLOG_CORE_OPTION, $clean );
+    if ( $had ) {
+        add_filter( $hook, 'direktolog_core_sanitize' );
+    }
     return count( $known );
 }
 
@@ -510,6 +577,9 @@ function direktolog_setup_handle_import() {
         $r = 'too_big'; /* больше, чем разрешает хостинг (upload_max_filesize) */
     } elseif ( isset( $_POST['json'] ) && is_string( $_POST['json'] ) ) { // phpcs:ignore WordPress.Security.NonceVerification
         $json = wp_unslash( $_POST['json'] ); // phpcs:ignore
+        if ( strlen( $json ) >= 1048576 ) {
+            $r = 'too_big'; /* тот же предел, что у файла: 10 МБ, вставленные в поле, попадали в настройки и в каждую страницу */
+        }
     }
     if ( null === $r ) {
         $r = direktolog_setup_import( $json );
@@ -545,7 +615,8 @@ function direktolog_setup_screen() {
     }
     $import_errors = array(
         'bad_json' => 'Файл не читается: это не файл настроек Директолога.',
-        'empty'    => 'В файле нет настроек.',
+        'empty'    => 'В файле нет настроек Директолога.',
+        'nofile'   => 'Выберите файл настроек (.json) или вставьте его содержимое.',
         'too_big'  => 'Файл больше 1 МБ: это не файл настроек Директолога.',
     );
     $ie = isset( $_GET['import_error'] ) ? sanitize_key( wp_unslash( $_GET['import_error'] ) ) : '';
@@ -568,7 +639,7 @@ function direktolog_setup_screen() {
     echo '<form method="post" action="' . $act . '"><input type="hidden" name="action" value="direktolog_setup_run">';
     wp_nonce_field( 'direktolog_setup_run' );
     echo '<p><button class="button button-primary button-hero">' . ( $left ? 'Настроить всё' : 'Проверить ещё раз' ) . '</button></p>';
-    echo '<p class="description">Трогает только стандартные настройки WordPress и примеры. Ваши страницы, записи и тексты остаются как есть.</p></form></div>';
+    echo '<p class="description">Делает то, что отмечено крестиком в списке выше: название сайта, язык, московское время, адреса, комментарии, документы, меню. Ваши страницы, записи и тексты Директолога остаются как есть.</p></form></div>';
 
     /* 2. Поисковики */
     $public = '1' === (string) get_option( 'blog_public' );

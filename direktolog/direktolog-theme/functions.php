@@ -284,6 +284,10 @@ function direktolog_story_features() {
 function direktolog_more_features() {
     return array( 5, 12, 13, 15, 14, 9 );
 }
+/** Возможности из списка, которые не выключены в админке (порядок тот же). */
+function direktolog_features_shown( $list ) {
+    return array_values( array_filter( $list, function ( $n ) { return dl_on( 'show_f' . $n ); } ) );
+}
 
 /** URL of a photo in assets/photos (the «Кому подойдёт» cards). */
 function dl_photo( $file ) {
@@ -352,11 +356,11 @@ add_action(
 function direktolog_section_on( $id ) {
     switch ( $id ) {
         case 'business':
-            return dl_on( 'show_sec_launch' );
-        case 'features':
-            return dl_on( 'show_sec_features' );
+            return dl_on( 'show_sec_launch' ) && ( dl_on( 'show_biz_roi' ) || dl_on( 'show_biz_launch' ) ); /* обе вкладки скрыты — блока нет */
+        case 'features': /* блок без единой включённой возможности не выводится, ссылки на него тоже */
+            return dl_on( 'show_sec_features' ) && (bool) direktolog_features_shown( direktolog_story_features() );
         case 'more':
-            return dl_on( 'show_sec_more' );
+            return dl_on( 'show_sec_more' ) && (bool) direktolog_features_shown( direktolog_more_features() );
         case 'faq':
             return dl_on( 'show_sec_faq' ) && dl_faq_items();
     }
@@ -379,6 +383,10 @@ function direktolog_nav_items( $location, $fallback ) {
         $url   = trim( (string) $item->url );
         $title = trim( wp_strip_all_tags( (string) $item->title ) );
         if ( '' === $url || '' === $title ) {
+            continue;
+        }
+        /* «Скоро на iPhone» снят галочкой («Страница iPhone» → «Что показывать»): пункт меню с адресом …/ios/ тоже не выводится */
+        if ( ! dl_on( 'show_ios_link' ) && preg_match( '#/ios/?$#', (string) wp_parse_url( $url, PHP_URL_PATH ) ) ) {
             continue;
         }
         if ( '#' === $url[0] ) {

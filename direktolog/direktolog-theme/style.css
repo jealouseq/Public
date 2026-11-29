@@ -361,7 +361,7 @@ html.menu-open body::after { content: ""; position: fixed; inset: 0; z-index: 45
 .ap-cap b { font-weight: 600; }
 .ap-chip { display: inline-flex; margin: .7em 0 0; padding: .35em .7em; border-radius: .6em; background: var(--a-card-2); font-size: .82em; font-weight: 500; color: var(--body); }
 .ap-acts { display: flex; gap: .5em; margin-top: 1em; }
-.ap-acts > span { display: flex; gap: .5em; min-width: 0; }
+.ap-acts > span:not(.ap-btn) { display: flex; gap: .5em; min-width: 0; } /* обёртка .s-a; кнопка-span не сжимается уже своего текста */
 .ap-btn { position: relative; flex: 1; display: inline-flex; align-items: center; justify-content: center; gap: .45em; min-height: 2.75em; padding: .4em .9em; border: 0; border-radius: .9em; background: var(--a-card-2); color: var(--text); font: inherit; font-size: .92em; font-weight: 600; line-height: 1.15; text-align: center; white-space: nowrap; }
 .ap-btn svg { width: 1.1em; height: 1.1em; }
 .ap-btn.is-primary { background: var(--a-mint); color: var(--a-mint-ink); }
@@ -464,8 +464,9 @@ button.ap-btn:focus-visible { outline: 2px solid #fff; outline-offset: 2px; }
 .q-done-ic svg { width: 1.45em; height: 1.45em; }
 .q-done b { font-size: 1.1em; }
 .q-done small { font-size: .85em; color: var(--muted); }
-.q-acts { display: flex; flex: none; gap: .6em; }
-.q-btn { display: flex; flex: 1; align-items: center; justify-content: center; gap: .45em; min-height: 2.9em; border-radius: 1em; background: var(--a-card); font-size: .92em; font-weight: 600; cursor: pointer; }
+.q-acts { display: flex; flex: none; gap: .6em; user-select: none; -webkit-user-select: none; }
+.q-btn { position: relative; display: flex; flex: 1; align-items: center; justify-content: center; gap: .45em; min-height: 2.9em; border-radius: 1em; background: var(--a-card); font-size: .92em; font-weight: 600; cursor: pointer; }
+.q-btn::after { content: ""; position: absolute; inset: -8px 0; } /* область нажатия 44px на телефоне при кнопке 28px */
 .q-btn svg { width: 1.15em; height: 1.15em; }
 .q-x { color: var(--bad); }
 .q-ok { color: var(--ok); }
@@ -478,7 +479,7 @@ button.ap-btn:focus-visible { outline: 2px solid #fff; outline-offset: 2px; }
 [data-ios-carousel] { touch-action: pan-y; }
 .q-deck:active { cursor: grabbing; }
 .is-manual .q-card, .is-manual .q-card > *, .is-manual .q-done, .is-manual .q-cnt, .is-manual .q-x, .is-manual .q-ok, .is-manual .q-neg .is-new { animation: none !important; }
-.is-manual .q-card { opacity: 1; transition: transform .35s var(--ease), opacity .3s; }
+.is-manual .q-card { opacity: 1; transform: none; transition: transform .35s var(--ease), opacity .3s; }
 .is-manual .q-card > * { opacity: 1; }
 .is-manual .q-card > .q-stamp { opacity: 0; }
 .is-manual .q-done { opacity: 0; transition: opacity .4s; }
@@ -1126,6 +1127,7 @@ main.page { padding: clamp(40px, 6vw, 80px) 0 48px; min-height: 60vh; } /* main:
 /* История «Возможности» живёт на лиловой панели */
 .story-sec { margin-inline: var(--pane); margin-top: var(--gap); border-radius: var(--r-xl); background: var(--lilac); overflow: visible; } /* без обрезки у предка: Safari ведёт закреплённую сцену проще и ровнее; лишнее и так режет сама сцена */
 .story-stage { padding-top: 24px; }
+@media (min-width: 641px) and (max-width: 980px) { .story-stage { padding-top: 86px; } } /* липкая шапка (641–980) не закрывает полоски шагов */
 .st-slide h3 { font-weight: 700; letter-spacing: -.035em; }
 
 /* Нижняя кнопка на телефоне */
@@ -1312,6 +1314,18 @@ main.page { padding: clamp(40px, 6vw, 80px) 0 48px; min-height: 60vh; } /* main:
 
 @media (max-width: 360px) { .aud-grid > .aud, .tiles > .tile { flex-basis: 86%; } }
 @media (max-width: 980px) { .story-vis .ap-nav, .story-vis .ap-gesture { visibility: hidden; } }
+/* Телефон и планшет: экран в телефоне обрезан снизу (до 640px ещё и нижней кнопкой). Кнопка аудита и скликивания
+   стоит сразу под главной карточкой, а не у нижнего края: нажатие и плашка «готово» видны на любой высоте */
+@media (max-width: 980px) {
+    .st-phone .ap-bar, .st-phone .au-hero, .st-phone .bt-card, .st-phone .ap-cta { order: -1; }
+    .st-phone .ap-cta { margin-top: 0; padding: .9em 0 0; }
+    .st-phone .au-hero { padding-bottom: 0; }
+    .st-phone .au-list { margin-top: 1.15em; }
+}
+/* Компьютер с масштабом 150–200% попадает в ширину планшета при малой высоте: телефон уменьшается по высоте окна */
+@media (min-width: 641px) and (max-width: 980px) {
+    .st-phone { --w: min(330px, 46vw, calc((100svh - 300px) * .85)); }
+}
 /* ==========================================================================
    Для своего бизнеса: развилка сразу после первого экрана. Голубая панель, вверху переключатель
    «Реклама уже идёт» / «Ещё не запускали»; под ним слева заголовок, три шага и кнопка, справа телефон.

@@ -50,7 +50,7 @@ function dl_ap_ic( $icon, $tone = 'info' ) {
 
 /** Строка состояния телефона: время слева; Wi-Fi, сеть и батарея справа. */
 function dl_ap_status() {
-    return '<div class="ap-status"><span class="ap-time">15:20</span><span class="ap-sys">'
+    return '<div class="ap-status" aria-hidden="true"><span class="ap-time">15:20</span><span class="ap-sys">'
         . '<svg class="sy-wifi" viewBox="0 0 16 12" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round"><path d="M1.1 4.3a10 10 0 0 1 13.8 0M3.6 6.9a6.4 6.4 0 0 1 8.8 0M6.1 9.4a2.8 2.8 0 0 1 3.8 0"/></svg>'
         . '<svg class="sy-sig" viewBox="0 0 16 12" fill="currentColor"><rect x="0" y="8" width="3" height="4" rx=".8"/><rect x="4.3" y="5.4" width="3" height="6.6" rx=".8"/><rect x="8.6" y="2.7" width="3" height="9.3" rx=".8"/><rect x="12.9" y="0" width="3" height="12" rx=".8"/></svg>'
         . '<svg class="sy-bat" viewBox="0 0 26 12" fill="none"><rect x=".6" y=".6" width="22" height="10.8" rx="3.4" stroke="currentColor" stroke-opacity=".55" stroke-width="1.2"/><rect x="2.2" y="2.2" width="14.4" height="7.6" rx="2" fill="currentColor"/><rect x="24" y="3.8" width="1.6" height="4.4" rx=".8" fill="currentColor" fill-opacity=".55"/></svg>'
@@ -68,7 +68,7 @@ function dl_ap_bar( $title, $right = '' ) {
 /** Нижняя навигация приложения. $on — номер активной вкладки. */
 function dl_ap_nav( $on = 0 ) {
     $tabs = array( array( 'feed', 'Лента' ), array( 'layers', 'Кампании' ), array( 'shield', 'Защита' ), array( 'chart', 'Отчёты' ) );
-    $h    = '<div class="ap-nav" data-ap-nav>';
+    $h    = '<div class="ap-nav" data-ap-nav aria-hidden="true">';
     foreach ( $tabs as $i => $t ) {
         $h .= '<span class="ap-nav-i' . ( $i === $on ? ' is-on' : '' ) . '"><i>' . dl_icon( $t[0], 18 ) . '</i>' . $t[1] . '</span>';
     }
@@ -121,8 +121,8 @@ function dl_ap_row( $icon, $tone, $title, $sub = '', $right = '', $attrs = '' ) 
 function dl_ap_head() {
     ob_start();
     ?>
-    <div class="ap-top"><span class="ap-acct"><span class="ap-acct-ic">ОМ</span>Окна — Москва<?= dl_icon( 'chev', 12 ) // phpcs:ignore ?></span><span class="ap-bell"><?= dl_icon( 'bell', 18 ) // phpcs:ignore ?><i></i></span></div>
-    <div class="ap-sum">
+    <div class="ap-top" aria-hidden="true"><span class="ap-acct"><span class="ap-acct-ic">ОМ</span>Окна — Москва<?= dl_icon( 'chev', 12 ) // phpcs:ignore ?></span><span class="ap-bell"><?= dl_icon( 'bell', 18 ) // phpcs:ignore ?><i></i></span></div>
+    <div class="ap-sum" aria-hidden="true">
         <span class="ap-sum-l">Расход сегодня</span>
         <b class="ap-sum-n">2&nbsp;480&nbsp;₽</b>
         <span class="ap-sum-c"><span class="ap-up">6 заявок</span> · 413&nbsp;₽ за заявку</span>
@@ -133,7 +133,7 @@ function dl_ap_head() {
 
 /** Недавние события — низ ленты. */
 function dl_ap_recent() {
-    return '<div class="ap-sec">Недавно</div><div class="ap-list ap-recent">'
+    return '<div class="ap-sec" aria-hidden="true">Недавно</div><div class="ap-list ap-recent" aria-hidden="true">'
         . dl_ap_row( 'undo', 'ok', 'Бюджет вернули', '6&nbsp;000 → 1&nbsp;500&nbsp;₽', '<span class="tm">Вчера</span>' )
         . dl_ap_row( 'globe', 'warn', 'Сайт не открывался', 'Реклама стояла 40&nbsp;минут', '<span class="tm">Пн</span>' )
         . '</div>';
@@ -168,11 +168,11 @@ function dl_demo_cards( $live = true ) {
             'tone'     => 'warn',
             'title'    => 'Заявка подорожала',
             'time'     => '10:20',
-            'big'      => '431&nbsp;₽',
+            'big'      => '401&nbsp;₽',
             'big_tone' => 'bad',
-            'cap'      => 'в «Окна — РСЯ», неделю назад 312&nbsp;₽',
+            'cap'      => 'в «Окна — Поиск», неделю назад 312&nbsp;₽',
             'actions'  => array( array( 'Что изменилось', 'primary', $live ? 'ok' : '' ), array( 'Позже', '', $live ? 'skip' : '' ) ),
-            'attrs'    => $live ? ' data-demo-card data-ok="В «Окна — РСЯ» подняли ставки" data-skip="Напомним вечером" role="group" aria-label="Заявка подорожала"' : '',
+            'attrs'    => $live ? ' data-demo-card data-ok="В «Окна — Поиск» подняли ставки" data-skip="Напомним вечером" role="group" aria-label="Заявка подорожала"' : '',
         ),
     );
     $h = '';
@@ -201,10 +201,10 @@ function dl_scr_home() {
  */
 function dl_demo_phone() {
     $inner  = dl_ap_status() . '<div class="ap-body ap-home dm-area">' . dl_ap_head();
-    $inner .= '<div class="ap-sec">Требует решения <span class="ap-badge">3</span></div><div class="dm-slot"><div class="dm-stack" data-dm-stack>' . dl_demo_cards( true ) . '</div>';
+    $inner .= '<div class="ap-sec" aria-hidden="true">Требует решения <span class="ap-badge" data-dm-badge>3</span></div><div class="dm-slot"><div class="dm-stack" data-dm-stack>' . dl_demo_cards( true ) . '</div>';
     $inner .= '<div class="dm-done" data-dm-done hidden><span class="dm-done-ic">' . dl_icon( 'check', 22 ) . '</span><b>' . dl_t( 'demo_done_t' ) . '</b><p>' . dl_t( 'demo_done' ) . '</p></div></div>';
     $inner .= dl_ap_recent() . '<div class="dm-toast" data-dm-toast role="status" aria-live="polite"></div></div>' . dl_ap_nav( 0 );
-    return dl_phone( $inner, 'dm-phone', ' data-dm-phone' );
+    return dl_phone( $inner, 'dm-phone', ' data-dm-phone role="group" aria-label="Пример уведомлений в приложении"' );
 }
 
 /* ---------- Главные возможности: полные экраны истории ---------- */
@@ -223,7 +223,7 @@ function dl_scr_audit() {
             <b class="au-n swap" style="--t:3.3s"><span class="s-a"><?= dl_n( 6140, '&nbsp;₽' ) // phpcs:ignore ?></span><span class="s-b">2&nbsp;020&nbsp;₽</span></b>
             <span class="au-bar"><i class="au-s1" style="--g:4120"></i><i class="au-s2" style="--g:1380"></i><i class="au-s3" style="--g:640"></i></span>
         </div>
-        <div class="ap-list au-list">
+        <div class="ap-list au-list rv" style="--d:.55s">
             <?= dl_ap_row( 'ban', 'bad', 'Площадки без заявок', '5 площадок в РСЯ', '<span class="swap" style="--t:3.2s"><b class="s-a is-bad">4&nbsp;120&nbsp;₽</b><b class="s-b is-ok">' . dl_icon( 'check', 14 ) . 'Закрыто</b></span>', ' class="rv" style="--d:.55s"' ) // phpcs:ignore ?>
             <?= dl_ap_row( 'search', 'warn', 'Мусорные запросы', '37 запросов', '<b>1&nbsp;380&nbsp;₽</b>', ' class="rv" style="--d:.7s"' ) // phpcs:ignore ?>
             <?= dl_ap_row( 'copy', 'warn', 'Пересечения ключей', '12 пар фраз', '<b>640&nbsp;₽</b>', ' class="rv" style="--d:.85s"' ) // phpcs:ignore ?>
@@ -251,7 +251,7 @@ function dl_scr_queries() {
         <?= dl_ap_bar( 'Минус-слова', '<span class="ap-badge q-cnt">3</span>' ) // phpcs:ignore ?>
         <div class="q-deck">
             <?= $card( 'q-c3', 'окна своими руками', 'Ищут, как сделать самому', 'bad', '9', '0', '270&nbsp;₽', 'no', 'своими руками' ) // phpcs:ignore ?>
-            <?= $card( 'q-c2', 'купить окна пвх москва', 'Целевой, приносит заявки', 'ok', '41', '6', '1&nbsp;240&nbsp;₽', 'ok' ) // phpcs:ignore ?>
+            <?= $card( 'q-c2', 'купить окна пвх москва', 'Целевой, приносит заявки', 'ok', '40', '6', '1&nbsp;240&nbsp;₽', 'ok' ) // phpcs:ignore ?>
             <?= $card( 'q-c1', 'окна пвх бесплатно', 'Ищут бесплатно', 'bad', '18', '0', '540&nbsp;₽', 'no', 'бесплатно' ) // phpcs:ignore ?>
             <div class="q-done"><span class="q-done-ic"><?= dl_icon( 'check', 22 ) // phpcs:ignore ?></span><b>Всё проверено</b><small>2 новых минус-слова</small></div>
         </div>
@@ -284,7 +284,7 @@ function dl_scr_bots() {
             <span class="bt-axis"><span>13:00</span><span>14:00</span></span>
         </div>
         <div class="ap-sec rv" style="--d:1.2s">Почему похоже на ботов</div>
-        <div class="ap-list bt-list">
+        <div class="ap-list bt-list rv" style="--d:1.2s">
             <?= dl_ap_row( 'clock', 'bad', '3 секунды на сайте', 'обычно 1 минута 40 секунд', '', ' class="rv" style="--d:1.4s"' ) // phpcs:ignore ?>
             <?= dl_ap_row( 'x', 'bad', '96% уходят сразу', 'с других площадок 31%', '', ' class="rv" style="--d:1.65s"' ) // phpcs:ignore ?>
             <?= dl_ap_row( 'target', 'bad', '0 заявок', 'за 140 кликов', '', ' class="rv" style="--d:1.9s"' ) // phpcs:ignore ?>
@@ -308,7 +308,7 @@ function dl_scr_undo() {
             <div class="ap-acts swap" style="--t:2.9s"><span class="s-a"><?= dl_ap_btn( 'Вернуть 1&nbsp;500&nbsp;₽', 'primary', '', 'press" style="--t:2.5s' ) // phpcs:ignore ?></span><span class="s-b ap-done"><?= dl_icon( 'check', 16 ) // phpcs:ignore ?>Вернули как было</span></div>
         </div>
         <div class="ap-sec rv" style="--d:.6s">Ещё за сегодня</div>
-        <div class="ap-list">
+        <div class="ap-list rv" style="--d:.6s">
             <?= dl_ap_row( 'sliders', 'info', 'Ставка', '38 → 95&nbsp;₽ · 10:05', '<span class="u-undo">' . dl_icon( 'undo', 15 ) . '</span>', ' class="rv" style="--d:.75s"' ) // phpcs:ignore ?>
             <?= dl_ap_row( 'power', 'info', 'Кампания выключена', 'Кофейня · 09:30', '<span class="u-undo">' . dl_icon( 'undo', 15 ) . '</span>', ' class="rv" style="--d:.9s"' ) // phpcs:ignore ?>
             <?= dl_ap_row( 'minus', 'info', 'Минус-слово', '«отзывы» · 08:15', '<span class="u-undo">' . dl_icon( 'undo', 15 ) . '</span>', ' class="rv" style="--d:1.05s"' ) // phpcs:ignore ?>
@@ -328,20 +328,20 @@ function dl_scr_guard() {
             <div class="swap" style="--t:2.9s">
                 <div class="s-a">
                     <div class="ap-card-h"><?= dl_ap_ic( 'globe', 'bad' ) // phpcs:ignore ?><b>Сайт не открывается</b><small>15:08</small></div>
-                    <p class="ap-big is-bad"><?= dl_n( 14 ) // phpcs:ignore ?> <span class="ap-big-u">кликов впустую</span></p>
-                    <p class="ap-cap">okna-nord-msk.ru не отвечает 25 минут</p>
+                    <p class="ap-big is-bad"><?= dl_n( 6 ) // phpcs:ignore ?> <span class="ap-big-u">кликов впустую</span></p>
+                    <p class="ap-cap">okna-nord-msk.ru не отвечает 10 минут</p>
                     <div class="ap-acts"><?= dl_ap_btn( 'Остановить рекламу', 'primary', '', 'press" style="--t:2.5s' ) . dl_ap_btn( 'Позже' ) // phpcs:ignore ?></div>
                 </div>
                 <div class="s-b">
                     <div class="ap-card-h"><?= dl_ap_ic( 'check', 'ok' ) // phpcs:ignore ?><b>Реклама на паузе</b><small>15:09</small></div>
                     <p class="ap-big is-ok">0 <span class="ap-big-u">кликов впустую</span></p>
-                    <p class="ap-cap">Когда okna-nord-msk.ru откроется, придёт уведомление</p>
+                    <p class="ap-cap">Когда сайт откроется, придёт уведомление</p>
                     <div class="ap-acts"><?= dl_ap_btn( 'Включить сейчас' ) // phpcs:ignore ?></div>
                 </div>
             </div>
         </div>
         <div class="ap-sec rv" style="--d:.6s">Следим каждые 5 минут</div>
-        <div class="ap-list g-list">
+        <div class="ap-list g-list rv" style="--d:.6s">
             <?= dl_ap_row( 'globe', 'bad', 'Сайт', 'okna-nord-msk.ru', '<span class="g-st is-bad">Не отвечает</span>', ' class="rv" style="--d:.75s"' ) // phpcs:ignore ?>
             <?= dl_ap_row( 'wallet', 'info', 'Баланс', '45&nbsp;900&nbsp;₽', '<span class="g-st">На 9 дней</span>', ' class="rv" style="--d:.9s"' ) // phpcs:ignore ?>
             <?= dl_ap_row( 'file', 'ok', 'Модерация', '24 объявления', '<span class="g-st is-ok">Всё одобрено</span>', ' class="rv" style="--d:1.05s"' ) // phpcs:ignore ?>
@@ -461,7 +461,7 @@ function dl_screen( $key ) {
 function dl_mock_card( $key ) {
     echo '<div class="mock mock-' . esc_attr( $key ) . '">';
     switch ( $key ) {
-        case 'f5': // Заявка с запросом: приходит заявка, видно запрос и площадку, человек отмечает «Целевая»
+        case 'f5': // Заявка с запросом: приходит заявка с запросом, человек отмечает её как спам
             ?>
             <div class="ap-card rv" style="--d:.1s">
                 <div class="ap-card-h"><?= dl_ap_ic( 'check', 'ok' ) // phpcs:ignore ?><b>Новая заявка</b><small>10:42</small></div>
@@ -504,10 +504,10 @@ function dl_mock_card( $key ) {
                 <div class="wg">
                     <div class="wg-h"><span class="wg-mark"><?= dl_mark( 22 ) // phpcs:ignore ?></span>Сегодня<i class="wg-live"></i></div>
                     <b class="wg-n"><?= dl_n( 2480, '&nbsp;₽' ) // phpcs:ignore ?></b>
-                    <span class="wg-c">заявок <b class="swap" style="--t:2.2s"><span class="s-a">5</span><span class="s-b is-ok">6</span></b> · цена <b class="swap" style="--t:2.2s"><span class="s-a">496&nbsp;₽</span><span class="s-b">413&nbsp;₽</span></b></span>
+                    <span class="wg-c">заявок <b class="swap" style="--t:2.2s"><span class="s-a">5</span><span class="s-b is-ok">6</span></b>&nbsp;· цена <b class="swap" style="--t:2.2s"><span class="s-a">496&nbsp;₽</span><span class="s-b">413&nbsp;₽</span></b></span>
                 </div>
                 <div class="wg-apps"><i style="--c:#55565b"></i><i style="--c:#3f4044"></i><i style="--c:#4a4b50"></i><i style="--c:#36373b"></i><i style="--c:#45464a"></i><i style="--c:#5c5d62"></i></div>
-                <div class="wg-push rv" style="--d:2s"><span class="wg-mark"><?= dl_mark( 18 ) // phpcs:ignore ?></span><span><b>Новая заявка</b>купить окна пвх спб</span></div>
+                <div class="wg-push rv" style="--d:2s"><span class="wg-mark"><?= dl_mark( 18 ) // phpcs:ignore ?></span><span><b>Новая заявка</b>купить окна пвх москва</span></div>
             </div>
             <?php
             break;
@@ -541,8 +541,8 @@ function dl_mock_card( $key ) {
 
 /**
  * Сцена первого экрана. На компьютере (две колонки: текст слева, сцена справа): окно рекламного кабинета с уже найденными
- * строками без заявок, под ним карточка «Утекает без заявок», справа телефон с рабочими кнопками. На телефоне и планшете
- * окно прячется, карточка ложится под телефон. Размеры в cqh/cqw от сцены: всё помещается в высоту окна браузера.
+ * строками без заявок и поверх его правого нижнего угла телефон с рабочими кнопками. До 1023px вместо них телефон
+ * с Директом и уведомлением Директолога (dl_direct_phone). Размеры в cqh/cqw от сцены: всё помещается в высоту окна браузера.
  */
 /**
  * Окно кабинета Директа (список кампаний) для первого экрана: вид как в кабинете, без логотипа Яндекса.
@@ -603,9 +603,9 @@ function dl_direct_phone() {
         array( 'Бренд', '105220090', '18', '' ),
     );
     $h  = dl_ap_status();
-    $h .= '<div class="pd-top"><span class="pd-acc">okna-nord ▾</span></div>';
-    $h .= '<div class="pd-h"><b>Кампании</b><span>22–28 ноя</span></div>';
-    $h .= '<div class="pd-list"><div class="pd-th"><span>Кампания</span><span>Статус</span><span>Конв.</span></div>';
+    $h .= '<div class="pd-top" aria-hidden="true"><span class="pd-acc">okna-nord ▾</span></div>';
+    $h .= '<div class="pd-h" aria-hidden="true"><b>Кампании</b><span>22–28 ноя</span></div>';
+    $h .= '<div class="pd-list" aria-hidden="true"><div class="pd-th"><span>Кампания</span><span>Статус</span><span>Конв.</span></div>';
     foreach ( $rows as $r ) {
         $h .= '<div class="pd-row ' . $r[3] . '"><span class="pd-n"><b>' . $r[0] . '</b><small>№&nbsp;' . $r[1] . '</small></span>'
             . '<span class="pd-st">Идут показы</span><span class="pd-c">' . $r[2] . '</span></div>';
@@ -633,9 +633,6 @@ function dl_hero_scene( $demo = true ) {
             <?= $demo ? dl_demo_phone() : dl_phone( dl_scr_home() ) // phpcs:ignore ?>
         </div>
         <?= dl_direct_phone() // phpcs:ignore ?>
-<?php if ( $demo ) : ?>
-        <span class="screen-reader-text" data-dm-count>0</span>
-<?php endif; ?>
     </div>
     <?php
     return ob_get_clean();

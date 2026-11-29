@@ -1,8 +1,8 @@
 <?php
 /**
  * Лендинг. Одна цель: чтобы человек скачал приложение.
- * Блоки: первый экран (на компьютере две колонки: текст и кнопка слева, справа кабинет с найденными утечками, карточка
- * «Утекает без заявок» и телефон с рабочими кнопками), «Для своего бизнеса» (развилка: вкладка «Реклама уже идёт» — окупаемость,
+ * Блоки: первый экран (на компьютере две колонки: текст и кнопка слева, справа кабинет с найденными утечками
+ * и телефон с рабочими кнопками; до 1023px телефон с Директом и уведомлением Директолога), «Для своего бизнеса» (развилка: вкладка «Реклама уже идёт» — окупаемость,
  * вкладка «Ещё не запускали» — сборка кампании; в каждой три шага, кнопка и телефон), история возможностей (закреплённый телефон, пять шагов, одна кнопка),
  * 6 дополнительных возможностей, «кому подойдёт», вопросы, финальный блок.
  */
@@ -11,7 +11,7 @@ get_header();
 ?>
 <main id="main">
 
-    <!-- Первый экран (заголовок, текст и кнопка видны сразу, без анимации: так быстрее для LCP): крупный заголовок и кнопка, под ними сцена: кабинет с «проверкой», телефон с рабочей кнопкой, счётчик утечки -->
+    <!-- Первый экран (заголовок, текст и кнопка видны сразу, без анимации: так быстрее для LCP): крупный заголовок и кнопка, рядом сцена: кабинет с «проверкой» и телефон с рабочими кнопками -->
 <?php $dl_demo = dl_on( 'show_sec_demo' ); ?>
     <section class="hero" id="top" data-hero<?= $dl_demo ? ' data-demo' : '' ?>>
         <div class="hero-bg" aria-hidden="true"><canvas class="hero-gl" data-gl></canvas></div>
@@ -31,11 +31,11 @@ get_header();
         </div>
     </section>
 
-<?php if ( dl_on( 'show_sec_launch' ) ) :
-    /* Две вкладки: реклама уже идёт (окупаемость) и ещё не запускали (сборка кампании). Вкладка выводится, если у неё есть заголовок. */
+<?php if ( direktolog_section_on( 'business' ) ) :
+    /* Две вкладки: реклама уже идёт (окупаемость) и ещё не запускали (сборка кампании). Вкладка выводится, если она не снята галочкой и у неё есть заголовок. */
     $dl_biz = array();
     foreach ( array( 'roi' => 'dl_roi_phone', 'launch' => 'dl_launch_phone' ) as $dl_k => $dl_fn ) {
-        if ( direktolog_has_text( $dl_k . '_title' ) ) {
+        if ( dl_on( 'show_biz_' . $dl_k ) && direktolog_has_text( $dl_k . '_title' ) ) {
             $dl_biz[ $dl_k ] = $dl_fn;
         }
     }
@@ -76,13 +76,8 @@ get_header();
     </section>
 <?php endif; endif; ?>
 
-<?php if ( dl_on( 'show_sec_features' ) ) :
-    $dl_sc = array();
-    foreach ( direktolog_story_features() as $dl_n ) {
-        if ( dl_on( 'show_f' . $dl_n ) ) {
-            $dl_sc[] = $dl_n;
-        }
-    }
+<?php if ( direktolog_section_on( 'features' ) ) :
+    $dl_sc = direktolog_features_shown( direktolog_story_features() );
     if ( $dl_sc ) :
         $dl_keys = array();
         foreach ( $dl_sc as $dl_n ) {
@@ -96,14 +91,16 @@ get_header();
         </div>
         <div class="story" data-story-track>
             <div class="story-stage">
-                <div class="story-bg" aria-hidden="true"><i class="st-ring r1"></i><i class="st-ring r2"></i></div>
+                <div class="story-bg" aria-hidden="true"></div>
                 <div class="wrap story-in">
                     <div class="story-copy">
+<?php if ( count( $dl_sc ) > 1 ) : /* одна возможность: полоска шагов только повторила бы заголовок */ ?>
                         <div class="st-segs" role="group" aria-label="<?= dl_t('f_title') ?>">
 <?php foreach ( $dl_sc as $dl_i => $dl_n ) : ?>
                             <button type="button" class="st-seg" data-i="<?= (int) $dl_i ?>" aria-label="<?= esc_attr( ( $dl_i + 1 ) . '. ' . dl_t_raw( 'f' . $dl_n ) ) ?>"><i aria-hidden="true"></i><span class="st-seg-t"><?= dl_t( 'f' . $dl_n ) ?></span></button>
 <?php endforeach; ?>
                         </div>
+<?php endif; ?>
                         <div class="st-slides">
 <?php foreach ( $dl_sc as $dl_i => $dl_n ) : ?>
                             <article class="st-slide<?= 0 === $dl_i ? ' is-active' : '' ?>" data-i="<?= (int) $dl_i ?>">
@@ -123,22 +120,22 @@ get_header();
     </section>
 <?php endif; endif; ?>
 
-<?php if ( dl_on( 'show_sec_more' ) ) : ?>
+<?php if ( direktolog_section_on( 'more' ) ) : ?>
     <!-- Ещё шесть возможностей — сетка карточек -->
     <section class="section" id="more">
         <div class="wrap">
             <h2 class="section-title" data-reveal><?= dl_title( 'more_title' ) ?></h2>
 
             <div class="tiles">
-<?php $dl_ti = 0; foreach ( direktolog_more_features() as $dl_n ) : if ( dl_on( 'show_f' . $dl_n ) ) : ?>
-                <article class="tile" data-reveal style="--i:<?= (int) ( $dl_ti++ % 3 ) ?>">
+<?php foreach ( direktolog_features_shown( direktolog_more_features() ) as $dl_ti => $dl_n ) : /* --i: плитки идут рядами по две */ ?>
+                <article class="tile" data-reveal style="--i:<?= (int) ( $dl_ti % 2 ) ?>">
                     <div class="tile-vis" aria-hidden="true"><?php dl_mock_card( 'f' . $dl_n ); ?></div>
                     <div class="tile-body">
                         <h3><?= dl_t( 'f' . $dl_n ) ?></h3>
                         <p><?= dl_t( 'f' . $dl_n . '_t' ) ?></p>
                     </div>
                 </article>
-<?php endif; endforeach; ?>
+<?php endforeach; ?>
             </div>
             <div class="sec-cta" data-reveal><?= dl_cta( 'more', 'btn-primary btn-lg' ) ?></div>
         </div>
@@ -203,17 +200,17 @@ get_header();
                     </div>
                 </div>
                 <div class="final-phone" aria-hidden="true">
-                    <?= dl_phone( '<div class="fp-scr"><div class="fp-date">Понедельник, 28&nbsp;ноября</div><div class="fp-time">15:20</div>'
+                    <?= dl_phone( '<div class="fp-scr"><div class="fp-date">Среда, 25&nbsp;ноября</div><div class="fp-time">15:20</div>'
                         . '<div class="fp-n">' . dl_mark( 30 ) . '<span><b>Площадка без&nbsp;заявок</b><small>1&nbsp;840&nbsp;₽ за&nbsp;7&nbsp;дней. Заблокировать?</small></span><i>15:02</i></div>'
                         . '<div class="fp-n">' . dl_mark( 30 ) . '<span><b>Бюджет вернули</b><small>«Окна&nbsp;— Поиск»: 6&nbsp;000&nbsp;→ 1&nbsp;500&nbsp;₽</small></span><i>11:24</i></div></div>', 'fp-phone' ) // phpcs:ignore ?>
                 </div>
             </div>
         </div>
     </section>
-</main>
 
-<!-- Нижняя кнопка на телефоне (появляется, когда главная кнопка ушла за экран) -->
-<div class="dock" data-dock aria-hidden="true">
-    <?= dl_cta( 'dock', 'btn-primary btn-lg', 'tabindex="-1"' ) ?>
-</div>
+    <!-- Нижняя кнопка на телефоне (появляется, когда главная кнопка ушла за экран); внутри main, чтобы диктор находил её в ориентирах -->
+    <div class="dock" data-dock aria-hidden="true">
+        <?= dl_cta( 'dock', 'btn-primary btn-lg', 'tabindex="-1"' ) ?>
+    </div>
+</main>
 <?php get_footer(); ?>

@@ -28,9 +28,6 @@
   function initHeader() {
     var header = document.querySelector('[data-header]');
     if (!header) return;
-    var phone = window.matchMedia ? window.matchMedia('(max-width: 640px)') : { matches: false };
-    var lang = header.querySelector('[data-lang]');
-    function show() { header.classList.remove('is-hidden'); }
     /* Шапка не прячется при прокрутке: на телефоне она уезжает вместе со страницей (CSS), на компьютере плавает сверху */
     function update() {
       header.classList.toggle('is-scrolled', window.scrollY > 8);
@@ -43,8 +40,6 @@
       queued = true;
       requestAnimationFrame(function () { queued = false; update(); });
     }, { passive: true });
-    window.addEventListener('resize', function () { if (!phone.matches) show(); });
-    if (lang) lang.addEventListener('toggle', function () { if (lang.hasAttribute('open')) show(); });
   }
 
   /* Language menu: remember the choice, close on outside click. */
@@ -248,6 +243,8 @@
       if (!/^(_fbp|_fbc|_ga|_ga_.+|_gid|_gat.*|_gcl_.+|_ym_.+|_ymab_param|yandexuid|yuidss|ymex|yabs-sid|_yasc|i|ys|gdpr|is_gdpr|is_gdpr_b|cmp\d+)$/.test(name)) return;
       domains.forEach(function (d) { document.cookie = name + '=; expires=Thu, 01 Jan 1970 00:00:00 GMT; path=/' + d; });
     });
+    /* Метрика хранит тот же идентификатор посетителя и в localStorage (_ym_uid и др.) */
+    try { Object.keys(window.localStorage).forEach(function (k) { if (/^(_ym|_gcl_)/.test(k)) window.localStorage.removeItem(k); }); } catch (e) {}
   }
 
   /* Cookie consent: the trackers are started in the browser after "yes" (no reload, so a form page is never re-sent).
@@ -264,6 +261,8 @@
     } catch (e) {}
     var banner = document.querySelector('[data-consent]');
     if (!banner) return;
+    /* После «Отклонить» страница перезагружается, а Google tag при выгрузке успевает записать _ga_… заново: остатки убираются при каждом открытии */
+    if (getCookie('direktolog_consent') === 'no') dropTrackerCookies();
     var accept = banner.querySelector('[data-consent-accept]');
     var reject = banner.querySelector('[data-consent-reject]');
     var wasYes = getCookie('direktolog_consent') === 'yes';
@@ -369,26 +368,22 @@
       items.forEach(function (el) { el.classList.add('is-in'); settle(el); });
       return;
     }
-    function hostOf(el) { return el; }
-    function reveal(el) { el.classList.add('is-in'); settle(el); }
     var io = new IntersectionObserver(function (entries) {
       entries.forEach(function (entry) {
         if (!entry.isIntersecting) return;
-        var host = entry.target;
-        if (host.hasAttribute('data-reveal')) reveal(host);
-        else [].forEach.call(host.children, function (child) { if (child.hasAttribute('data-reveal')) reveal(child); });
-        io.unobserve(host);
+        entry.target.classList.add('is-in');
+        settle(entry.target);
+        io.unobserve(entry.target);
       });
     }, { rootMargin: '0px 0px 120px 0px' }); /* блок проявляется чуть раньше, чем войдёт в окно: при быстрой прокрутке пустых мест нет */
-    var seen = [];
-    items.forEach(function (el) {
-      var host = hostOf(el);
-      if (seen.indexOf(host) === -1) { seen.push(host); io.observe(host); }
-    });
+    items.forEach(function (el) { io.observe(el); });
   }
 
   /* /support form: prefill phone model and Android version when the browser tells us (Android only), block double submits. */
   function initSupportForm() {
+    /* «Спасибо» после отправки: фокус на сообщении, чтобы диктор его прочитал (role=status, бывший в разметке при загрузке, не озвучивается) */
+    var doneBox = document.querySelector('.sp-done[tabindex]');
+    if (doneBox) { var focusDone = function () { try { doneBox.focus({ preventScroll: true }); } catch (e) { doneBox.focus(); } }; if (document.readyState === 'complete') setTimeout(focusDone, 60); else window.addEventListener('load', function () { setTimeout(focusDone, 60); }); }
     var form = document.querySelector('[data-support-form]');
     if (!form) return;
     /* The page came back with an error: move focus to the message so screen readers read it
@@ -414,6 +409,7 @@
       if (!wrap || !filled) return;
       wrap.classList.remove('has-error');
       field.removeAttribute('aria-invalid');
+      field.removeAttribute('aria-describedby'); /* описание вело на сообщение об ошибке, которое сейчас убираем */
       var msg = wrap.querySelector('.sp-msg');
       if (msg) msg.parentNode.removeChild(msg);
     }
@@ -483,7 +479,10 @@
     function schedule() {
       clearTimeout(timer);
       if (paused || !inView || document.hidden) return;
-      timer = setTimeout(function () { show(index + 1); }, DUR);
+      /* Экран минус-слов играет 6 с (колода в style.css: 0,4 + 5,6 с): ему 2 с сверху, чтобы «Всё проверено» успели увидеть */
+      var dur = slides[index] && slides[index].querySelector('.q-deck') ? DUR + 2000 : DUR;
+      ctrl.style.setProperty('--dur', dur + 'ms');
+      timer = setTimeout(function () { show(index + 1); }, dur);
       /* The progress dot restarts with the timer, so after a pause or scrolling away it never runs ahead. */
       var dot = dots[index];
       if (dot) { dot.classList.remove('is-active'); void dot.offsetWidth; dot.classList.add('is-active'); }
@@ -586,7 +585,6 @@
   /* 1 840 000 -> «1 840 000» с неразрывными пробелами */
   function fmtNum(n) { return String(Math.round(n)).replace(/\B(?=(\d{3})+(?!\d))/g, ' '); }
 
-  /* Число набегает от нуля (образец 21st.dev: Number Ticker). Конечное значение уже стоит в разметке. */
   /* Фокус на главную кнопку первого экрана (когда кнопка, на которой он был, исчезла) */
   /* Только для клавиатуры: у тех, кто нажимает мышью или пальцем, фокус не прыгает и рамка не появляется */
   var byKeys = false;
@@ -597,6 +595,7 @@
     var b = document.querySelector('[data-hero-cta]');
     if (b && b.offsetParent) { try { b.focus({ preventScroll: true }); } catch (e) { b.focus(); } }
   }
+  /* Число набегает от нуля (образец 21st.dev: Number Ticker). Конечное значение уже стоит в разметке. */
   function countUp(el) {
     var end = parseInt(el.getAttribute('data-count'), 10);
     if (isNaN(end) || REDUCE) return;
@@ -702,7 +701,15 @@
         io.unobserve(entry.target);
       });
     }, { rootMargin: '0px 0px -12% 0px', threshold: 0.15 });
-    targets.forEach(function (el) { io.observe(el); });
+    /* Плитки: на телефоне соседняя карточка ленты выглядывает сбоку; её сцена ждёт, пока по ширине видно больше половины */
+    var tio = new IntersectionObserver(function (entries) {
+      entries.forEach(function (entry) {
+        if (entry.intersectionRatio < 0.15 || entry.intersectionRect.width < entry.boundingClientRect.width * 0.6) return;
+        live(entry.target);
+        tio.unobserve(entry.target);
+      });
+    }, { rootMargin: '0px 0px -12% 0px', threshold: [0.15, 0.3, 0.45, 0.6, 0.8, 1] });
+    targets.forEach(function (el) { (el.closest('.tiles') ? tio : io).observe(el); });
   }
 
   /* История «Возможности»: сцена закрепляется на экране, а пока листаешь, меняются шаг слева и экран в телефоне справа
@@ -718,12 +725,18 @@
     var tabs = Array.prototype.slice.call(root.querySelectorAll('.ap-nav-i'));
     var n = slides.length;
     if (!track || !stage || !n || screens.length !== n) return;
-    var cur = -1, started = false, queued = false;
+    var cur = -1, started = false, queued = false, pin = -1, listK = -1;
     /* Телефон «на боку» (низкий экран): закреплённая сцена не помещается, шаги идут просто подряд, как без скрипта. */
     var LOW = window.matchMedia ? window.matchMedia('(max-height: 520px) and (orientation: landscape)') : { matches: false };
     var on = !LOW.matches;
     slides.concat(screens).forEach(function (el) { el.classList.remove('is-active'); });
-    if (on) root.classList.add('is-ready');
+    /* Браузер мог уже вернуть прокрутку (перезагрузка, «Назад») по короткой странице без закреплённой сцены. Пока история
+       вырастает, привязка прокрутки (scroll anchoring) выключена: иначе страница уезжает вниз на всю длину истории. */
+    var de0 = document.documentElement, oa0 = de0.style.overflowAnchor;
+    if (on) {
+      de0.style.overflowAnchor = 'none'; /* возвращается после первой раскладки, в первом кадре (ниже) */
+      root.classList.add('is-ready');
+    }
 
     function clamp(v, lo, hi) { return Math.max(lo, Math.min(hi, v)); }
     /* Высоты меняются только при смене размера окна: на каждом кадре прокрутки читаем лишь положение трека */
@@ -756,10 +769,11 @@
     var TAIL = 0.4;
     function update() {
       queued = false;
-      if (!on) return;
+      if (!on) { listK = inList(); return; }
       var m = metrics();
       var step = m.total > 0 ? m.total / (n + TAIL) : 1;
       var pos = clamp(-m.top, 0, m.total);
+      pin = m.top <= 0 && -m.top < m.total ? pos / m.total : -1; /* сколько истории пройдено, пока сцена закреплена */
       var f = pos / step, idx = Math.min(n - 1, Math.floor(f));
       segs.forEach(function (sg, k) {
         var v = clamp(f - k, 0, 1).toFixed(3);
@@ -776,13 +790,39 @@
     function queue() { if (!queued) { queued = true; requestAnimationFrame(update); } }
 
     segs.forEach(function (sg, k) { sg.addEventListener('click', function () { go(k); }); });
-    /* Клавиатура: фокус на кнопке скрытого шага переключает историю на этот шаг */
-    slides.forEach(function (sl, k) { sl.addEventListener('focusin', function () { if (k !== cur) go(k); }); });
     window.addEventListener('scroll', queue, { passive: true });
-    /* На телефоне resize приходит при каждом показе/скрытии адресной строки: высоты пересчитываем не чаще раза в кадр */
+    /* Смена размера окна и поворот телефона (resize и смена LOW): высоты пересчитываем не чаще раза в кадр, и человек остаётся
+       на том же шаге. Раньше шаг сдвигался (его длина считается от высоты окна), а после поворота «на бок» и обратно страница
+       уезжала к «Кому подойдёт». Адресная строка телефона высоту шага не меняет (svh): прокрутку тогда не трогаем. */
     var rq = false;
-    window.addEventListener('resize', function () { if (rq) return; rq = true; requestAnimationFrame(function () { rq = false; measure(); update(); }); });
-    measure();
+    function inList() { /* шаг, текст которого сейчас читают, пока история идёт списком (телефон «на боку») */
+      for (var i = 0; i < n; i++) { var r = slides[i].getBoundingClientRect(); if (r.bottom > 48) return r.top < window.innerHeight ? i : -1; }
+      return -1;
+    }
+    function relayout() {
+      rq = false;
+      var was = on, p = pin, old = total, k = was ? (p >= 0 ? cur : -1) : listK; /* место до поворота: раскладка уже новая */
+      on = !LOW.matches;
+      var turn = on !== was, de = document.documentElement, oa = de.style.overflowAnchor, y = -1;
+      if (turn && k >= 0) de.style.overflowAnchor = 'none'; /* место задаём сами, браузер не должен его подвинуть */
+      if (turn) {
+        root.classList.toggle('is-ready', on);
+        cur = -1;
+        if (!on) slides.concat(screens).forEach(function (el) { el.classList.remove('is-active', 'is-past'); });
+      }
+      measure();
+      if (on && !turn && p >= 0 && Math.abs(total - old) > 1) y = window.pageYOffset + track.getBoundingClientRect().top + p * total;
+      else if (turn && on && k >= 0) y = window.pageYOffset + track.getBoundingClientRect().top + (k + 0.08) * total / (n + TAIL);
+      else if (turn && !on && k >= 0) y = window.pageYOffset + slides[k].getBoundingClientRect().top - 24;
+      if (y >= 0 && Math.abs(y - window.pageYOffset) > 1) { try { window.scrollTo({ top: y, behavior: 'instant' }); } catch (e) { window.scrollTo(0, y); } }
+      de.style.overflowAnchor = oa;
+      update();
+    }
+    function relayoutSoon() { if (!rq) { rq = true; requestAnimationFrame(relayout); } }
+    window.addEventListener('resize', relayoutSoon);
+    /* Высоты меряем в первом кадре, а не сразу: чтение размеров посреди скрипта заставляло браузер раскладывать всю страницу
+       до первой отрисовки (около 100 мс на слабом телефоне). Привязка прокрутки возвращается уже после этой раскладки. */
+    requestAnimationFrame(function () { measure(); de0.style.overflowAnchor = oa0; update(); });
     if ('IntersectionObserver' in window) {
       var io = new IntersectionObserver(function (entries) {
         if (!entries[entries.length - 1].isIntersecting || started) return;
@@ -790,13 +830,7 @@
       }, { threshold: 0, rootMargin: '0px 0px -12% 0px' }); /* экран в телефоне начинает играть, как только сцена показалась, а не когда телефон уже виден пустым */
       io.observe(stage);
     } else { started = true; }
-    var onLow = function () {
-      on = !LOW.matches;
-      root.classList.toggle('is-ready', on);
-      if (on) { cur = -1; measure(); update(); } else { slides.concat(screens).forEach(function (el) { el.classList.remove('is-active', 'is-past'); }); }
-    };
-    if (LOW.addEventListener) { LOW.addEventListener('change', onLow); } else if (LOW.addListener) { LOW.addListener(onLow); }
-    update();
+    if (LOW.addEventListener) { LOW.addEventListener('change', relayoutSoon); } else if (LOW.addListener) { LOW.addListener(relayoutSoon); }
   }
 
   /* Первый экран: стопка уведомлений в телефоне, кнопки работают. Карточка рядом показывает сумму из первого уведомления:
@@ -809,11 +843,8 @@
     var cards = Array.prototype.slice.call(stack.querySelectorAll('[data-demo-card]'));
     var toast = root.querySelector('[data-dm-toast]');
     var done = root.querySelector('[data-dm-done]');
-    var stateEl = root.querySelector('[data-dm-state]');
-    var hint = root.querySelector('[data-dm-hint]');
     var cntEl = root.querySelector('[data-dm-count]');
-    var textLeak = stateEl ? stateEl.getAttribute('data-leak-text') || '' : '';
-    var textStop = stateEl ? stateEl.getAttribute('data-stop-text') || '' : '';
+    var badge = root.querySelector('[data-dm-badge]');
     var queue = [], handled = 0, toastTimer = 0, busy = false;
 
     function layout() {
@@ -822,6 +853,8 @@
         c.classList.toggle('is-front', i === 0);
         if (i === 0) c.removeAttribute('inert'); else c.setAttribute('inert', '');
       });
+      /* «Требует решения N» — сколько карточек осталось; когда всё разобрано, цифра не висит над «Готово» */
+      if (badge) { badge.textContent = String(queue.length); badge.style.visibility = queue.length ? '' : 'hidden'; }
     }
     function say(msg) {
       if (!toast) return;
@@ -835,9 +868,7 @@
       queue = cards.slice();
       handled = 0;
       if (done) done.hidden = true;
-      if (hint) hint.hidden = false;
       root.classList.remove('is-stopped', 'is-done');
-      if (stateEl) stateEl.textContent = textLeak;
       if (cntEl) cntEl.textContent = '0';
       if (toast) toast.classList.remove('is-show');
       layout();
@@ -867,11 +898,7 @@
       queue.shift();
       handled += 1;
       if (cntEl) cntEl.textContent = String(handled);
-      if (hint) hint.hidden = true;
-      if (ok && card.hasAttribute('data-leak')) {
-        root.classList.add('is-stopped');
-        if (stateEl) stateEl.textContent = textStop;
-      }
+      if (ok && card.hasAttribute('data-leak')) root.classList.add('is-stopped');
       layout();
       say(card.getAttribute(ok ? 'data-ok' : 'data-skip') || '');
       setTimeout(function () {
@@ -895,7 +922,11 @@
     var doneEl = deck.querySelector('.q-done');
     var cnt = screen.querySelector('.q-cnt'), doneNote = doneEl ? doneEl.querySelector('small') : null;
     var manual = false, queue = [], drag = null;
-    function words(k) { return k === 0 ? 'Новых минус-слов нет' : k + (k === 1 ? ' новое минус-слово' : (k < 5 ? ' новых минус-слова' : ' новых минус-слов')); }
+    function words(k) {
+      if (!k) return 'Новых минус-слов нет';
+      var d = k % 10, h = k % 100;
+      return k + (d === 1 && h !== 11 ? ' новое минус-слово' : (d >= 2 && d <= 4 && (h < 12 || h > 14) ? ' новых минус-слова' : ' новых минус-слов'));
+    }
 
     function place() {
       queue.forEach(function (c, i) {
@@ -911,9 +942,22 @@
     function start() {
       if (manual) return;
       manual = true;
+      /* Жест посреди автопоказа продолжает колоду с той карточки, что сейчас сверху: уже смахнутые не возвращаются под палец.
+         Автопоказ (q-1…q-3 в style.css): 5,6 с после паузы 0,4 с, карточки уходят с 16% и 44%; с 68% (последняя уходит) колода начинается заново. */
+      var gone = 0, anim = cards[0].getAnimations ? cards[0].getAnimations()[0] : null;
+      if (anim && anim.playState === 'running') {
+        var t = (anim.currentTime - 400) / 5600;
+        gone = t >= 0.69 ? 0 : (t >= 0.45 ? 2 : (t >= 0.17 ? 1 : 0));
+      }
       screen.classList.add('is-manual');
-      queue = cards.slice();
+      queue = cards.slice(gone);
       screen.querySelectorAll('.q-neg .is-new').forEach(function (n) { n.classList.remove('is-added'); });
+      cards.slice(0, gone).forEach(function (c) {
+        c.style.transition = 'none'; c.style.opacity = '0';
+        var word = c.querySelector('.q-stamp.is-no.is-auto') && c.getAttribute('data-neg');
+        var n = word ? screen.querySelector('.q-neg [data-word="' + word + '"]') : null;
+        if (n) n.classList.add('is-added');
+      });
       place();
     }
     function fling(dir) {
@@ -937,6 +981,8 @@
       screen.querySelectorAll('.q-neg .is-new').forEach(function (n) { n.classList.remove('is-added'); });
       cards.forEach(function (k) { k.style.transition = 'none'; k.style.opacity = ''; k.querySelectorAll('.q-stamp').forEach(function (st) { st.style.opacity = ''; }); });
       place();
+      /* Карточки вернулись без полёта; через кадр стопка снова сдвигается плавно (иначе после «заново» следующая карточка прыгает) */
+      requestAnimationFrame(function () { requestAnimationFrame(function () { cards.forEach(function (k) { if (k.style.transition === 'none') k.style.transition = ''; }); }); });
     }
     function snapBack(c) {
       c.style.transition = 'transform .35s cubic-bezier(.22,1,.36,1)';
@@ -949,7 +995,7 @@
        Кнопку мыши отпустили за колодой (отпускания колода не видит): мышь без нажатой кнопки карточку не тянет. */
     deck.addEventListener('pointerdown', function (event) {
       if (drag && drag.card) return;
-      drag = { x: event.clientX, last: event.clientX, card: null, id: event.pointerId };
+      drag = { x: event.clientX, y: event.clientY, last: event.clientX, card: null, id: event.pointerId };
     });
     deck.addEventListener('pointermove', function (event) {
       if (!drag || event.pointerId !== drag.id) return;
@@ -957,7 +1003,8 @@
       var dx = event.clientX - drag.x;
       drag.last = event.clientX;
       if (!drag.card) {
-        if (Math.abs(dx) < 8) return;
+        /* Наискосок вниз-вверх — это прокрутка страницы, а не бросок: колода «берётся», только если вбок больше, чем по вертикали */
+        if (Math.abs(dx) < 8 || Math.abs(dx) <= Math.abs(event.clientY - drag.y)) return;
         start();
         if (!queue[0]) { drag = null; return; }
         drag.card = queue[0];
@@ -1012,8 +1059,6 @@
     });
   }
 
-  /* Живое свечение за первым экраном: мягкие цветные пятна плывут по шуму. Один фрагментный шейдер, без библиотек.
-     Рисуем в половинном разрешении, останавливаемся за экраном и при скрытой вкладке; без WebGL остаётся CSS-свечение. */
   /* Активный пункт меню: подсвечиваем раздел, который сейчас на экране (лиловая «таблетка», как в меню Яндекс Пэй) */
   function initSpy() {
     if (!('IntersectionObserver' in window)) return;
@@ -1043,6 +1088,8 @@
     if (document.readyState === 'complete') go(); else window.addEventListener('load', go, { once: true });
   }
 
+  /* Живое свечение за первым экраном: мягкие цветные пятна плывут по шуму. Один фрагментный шейдер, без библиотек.
+     Рисуем в половинном разрешении, останавливаемся за экраном и при скрытой вкладке; без WebGL остаётся CSS-свечение. */
   function initGlow() {
     var canvas = document.querySelector('[data-gl]');
     if (!canvas) return;
@@ -1119,17 +1166,6 @@
     kick();
   }
 
-  /* Мягкая подсветка карточки под курсором. */
-  function initTileSpot() {
-    Array.prototype.forEach.call(document.querySelectorAll('.tile'), function (tile) {
-      tile.addEventListener('pointermove', function (event) {
-        var r = tile.getBoundingClientRect();
-        tile.style.setProperty('--mx', (event.clientX - r.left) + 'px');
-        tile.style.setProperty('--my', (event.clientY - r.top) + 'px');
-      });
-    });
-  }
-
   /* Кнопка «Попробовать».
      Телефон: ссылка ведёт на файл, он скачивается, а кнопка на несколько секунд пишет «Загрузка началась» (тихая загрузка иначе выглядит как «ничего не произошло»).
      Компьютер (есть мышь): приложение ставится на телефон, поэтому вместо скачивания открывается окно с QR-кодом. В коде адрес /app/:
@@ -1140,6 +1176,8 @@
     var links = Array.prototype.slice.call(document.querySelectorAll('a[data-download]'));
     if (!links.length) return;
     var live = null;
+    /* Область для «Загрузка началась» создаётся заранее: появившись вместе с текстом, она может промолчать (NVDA, TalkBack) */
+    if (document.querySelector('a[data-download][data-done]')) { live = document.createElement('div'); live.className = 'screen-reader-text'; live.setAttribute('role', 'status'); document.body.appendChild(live); }
 
     function announce(text) {
       if (!live) {
@@ -1183,6 +1221,8 @@
       return !(mq('(pointer: coarse)') && !mq('(any-pointer: fine)'));
     }
     var canQr = !!config.qr && typeof window.HTMLDialogElement === 'function';
+    /* На компьютере кнопка открывает окно с QR-кодом: диктор заранее слышит «диалог», а не ждёт скачивания */
+    if (canQr && isComputer()) links.forEach(function (l) { if (!l.hasAttribute('data-ios-on')) l.setAttribute('aria-haspopup', 'dialog'); });
     var state = 0, queue = [], bypass = false, dialog = null, pending = false;
 
     function withQr(ok, fail) {
@@ -1248,7 +1288,13 @@
         /* Окно уже открыто или генератор ещё грузится: повторные нажатия не открывают его снова и не считаются */
         if (pending || (dialog && dialog.open)) return;
         pending = true;
-        withQr(function () { pending = false; if (openDialog(url)) trackQr(place); else fallback(); }, function () { pending = false; fallback(); });
+        /* Ответ генератора может не прийти вовсе (сеть зависла, запрос не оборвался): через 3,5 с кнопка работает как обычная ссылка,
+           а опоздавший генератор окно уже не откроет (каждое нажатие разрешается один раз) */
+        var settled = false;
+        function once(fn) { return function () { if (settled) return; settled = true; clearTimeout(slow); pending = false; fn(); }; }
+        var onFail = once(fallback);
+        var slow = setTimeout(onFail, 3500);
+        withQr(once(function () { if (openDialog(url)) trackQr(place); else fallback(); }), onFail);
       });
     });
 
@@ -1281,35 +1327,40 @@
     }
 
     /* 2. Телефон: «Загрузка началась» */
-    var CHECK = '<path d="M5 12.5l4.5 4.5L19 7"/>';
     links.forEach(function (link) {
       var done = link.getAttribute('data-done');
       var label = link.querySelector('span');
-      var icon = link.querySelector('.ic-download');
       if (!done || !label) return;
       var timer = 0, saved = null;
       function restore() {
         if (!saved) return;
         label.textContent = saved.text;
-        if (icon) icon.innerHTML = saved.icon;
         link.style.minWidth = '';
         link.classList.remove('is-done');
         saved = null;
       }
       link.addEventListener('click', function () {
         if (!saved) {
-          saved = { text: label.textContent, icon: icon ? icon.innerHTML : '' };
+          saved = { text: label.textContent };
           link.style.minWidth = link.offsetWidth + 'px'; /* кнопка не прыгает, если новая подпись чуть длиннее */
         }
         label.textContent = done;
-        if (icon) icon.innerHTML = CHECK;
         link.classList.add('is-done');
         announce(done);
         clearTimeout(timer);
         timer = setTimeout(restore, 3800);
-        if (INAPP && config.inapp) inappNote(config.inapp);
       });
     });
+    /* Подсказка встроенного браузера — при любом режиме ссылки (файл, страница или переадресация на файл), кроме «прокрутить вверх» и iPhone */
+    if (INAPP && config.inapp) {
+      links.forEach(function (link) {
+        link.addEventListener('click', function () {
+          if ((link.getAttribute('href') || '').charAt(0) === '#' || link.hasAttribute('data-ios-on')) return;
+          inappNote(config.inapp);
+        });
+      });
+    }
+
   }
 
 
@@ -1355,7 +1406,7 @@
   /* Each part starts on its own: if one fails on an unusual browser, the others (the cookie banner above all) still work. */
   [initNavGuard, initIosLinks, initPush, initRails, initPause, initIosCarousel, initIosSteps, initIosForm, initSupportForm, initReveal, initAccordion,
     initHeader, initLanguage, initMenu, initDock, initDownloadFx, initTracking, initConsent,
-    initCtaFx, initBizTabs, initLive, initStory, initSwipe, initDemo, initHeroFx, initGlowLater, initSpy, initTileSpot].forEach(function (start) {
+    initCtaFx, initBizTabs, initLive, initStory, initSwipe, initDemo, initHeroFx, initGlowLater, initSpy].forEach(function (start) {
     try { start(); } catch (error) { if (window.console && console.error) console.error(error); }
   });
 })();
