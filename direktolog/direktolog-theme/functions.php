@@ -10,7 +10,7 @@ if ( ! defined( 'ABSPATH' ) ) {
     exit;
 }
 
-define( 'DIREKTOLOG_VERSION', '4.18.0' );
+define( 'DIREKTOLOG_VERSION', '4.18.1' );
 define( 'DIREKTOLOG_DIR', get_template_directory() );
 define( 'DIREKTOLOG_URI', get_template_directory_uri() );
 
@@ -1481,6 +1481,38 @@ add_filter(
     15 /* до оглавления: в него попадают уже склеенные заголовки */
 );
 
+/**
+ * Карточка ссылки для мессенджеров и соцсетей (Telegram, WhatsApp, ВКонтакте и др.): название, описание, адрес и картинка сайта.
+ * Картинка одна на весь сайт: своя из настроек («Картинка для превью в соцсетях») или assets/brand/og-image.jpg (1200×630).
+ */
+function direktolog_share_tags( $type, $title, $desc, $url ) {
+    $own     = (bool) direktolog_option( 'og_image' );
+    $default = DIREKTOLOG_URI . '/assets/brand/og-image.jpg';
+    /* версия в адресе: соцсети запоминают картинку по адресу и после обновления темы иначе показывали бы прежнюю */
+    $image   = $own ? direktolog_option( 'og_image' ) : add_query_arg( 'ver', direktolog_asset_ver( $default ), $default );
+    $locales = array( 'ru' => 'ru_RU', 'en' => 'en_US', 'kk' => 'kk_KZ' );
+    $title   = wp_strip_all_tags( (string) $title );
+    $desc    = trim( wp_strip_all_tags( (string) $desc ) );
+    echo '<meta property="og:site_name" content="' . esc_attr( direktolog_option( 'brand' ) ) . '">' . "\n";
+    echo '<meta property="og:locale" content="' . esc_attr( isset( $locales[ direktolog_lang() ] ) ? $locales[ direktolog_lang() ] : 'ru_RU' ) . '">' . "\n";
+    echo '<meta property="og:type" content="' . esc_attr( $type ) . '">' . "\n";
+    echo '<meta property="og:title" content="' . esc_attr( $title ) . '">' . "\n";
+    if ( '' !== $desc ) {
+        echo '<meta property="og:description" content="' . esc_attr( $desc ) . '">' . "\n";
+    }
+    echo '<meta property="og:url" content="' . esc_url( $url ) . '">' . "\n";
+    echo '<meta property="og:image" content="' . esc_url( $image ) . '">' . "\n";
+    if ( ! $own ) {
+        echo '<meta property="og:image:type" content="image/jpeg">' . "\n" . '<meta property="og:image:width" content="1200">' . "\n" . '<meta property="og:image:height" content="630">' . "\n";
+    }
+    echo '<meta name="twitter:card" content="summary_large_image">' . "\n";
+    echo '<meta name="twitter:title" content="' . esc_attr( $title ) . '">' . "\n";
+    if ( '' !== $desc ) {
+        echo '<meta name="twitter:description" content="' . esc_attr( $desc ) . '">' . "\n";
+    }
+    echo '<meta name="twitter:image" content="' . esc_url( $image ) . '">' . "\n";
+}
+
 /* Documents get a description built from their own first lines. */
 function direktolog_page_description() {
     if ( ! is_singular( 'page' ) || direktolog_is_home() || direktolog_hidden_page() || direktolog_is_ios() ) {
@@ -1506,21 +1538,8 @@ function direktolog_page_description() {
     }
     echo '<meta name="description" content="' . esc_attr( $text ) . '">' . "\n";
     /* Ссылка на документ в мессенджере показывается карточкой с названием и картинкой сайта */
-    $own   = (bool) direktolog_option( 'og_image' );
-    $image = $own ? direktolog_option( 'og_image' ) : DIREKTOLOG_URI . '/assets/brand/og-image.jpg';
     $title = wp_strip_all_tags( get_the_title( $post ) );
-    echo '<meta property="og:site_name" content="' . esc_attr( direktolog_option( 'brand' ) ) . '">' . "\n";
-    $locales = array( 'ru' => 'ru_RU', 'en' => 'en_US', 'kk' => 'kk_KZ' );
-    echo '<meta property="og:locale" content="' . esc_attr( isset( $locales[ direktolog_lang() ] ) ? $locales[ direktolog_lang() ] : 'ru_RU' ) . '">' . "\n";
-    echo '<meta property="og:type" content="article">' . "\n";
-    echo '<meta property="og:title" content="' . esc_attr( $title ) . '">' . "\n";
-    echo '<meta property="og:description" content="' . esc_attr( $text ) . '">' . "\n";
-    echo '<meta property="og:url" content="' . esc_url( get_permalink( $post ) ) . '">' . "\n";
-    echo '<meta property="og:image" content="' . esc_url( $image ) . '">' . "\n";
-    if ( ! $own ) {
-        echo '<meta property="og:image:width" content="1200">' . "\n" . '<meta property="og:image:height" content="630">' . "\n";
-    }
-    echo '<meta name="twitter:card" content="summary_large_image">' . "\n";
+    direktolog_share_tags( 'article', $title, $text, get_permalink( $post ) );
     direktolog_ld( direktolog_ld_breadcrumbs( $title, get_permalink( $post ) ) );
 }
 add_action( 'wp_head', 'direktolog_page_description', 2 );
@@ -1557,41 +1576,32 @@ add_action(
 );
 
 function direktolog_head_meta() {
-    $ios = direktolog_is_ios();
-    if ( ! $ios && ( ! direktolog_is_home() || direktolog_hidden_page() ) ) {
+    $ios    = direktolog_is_ios();
+    $hidden = direktolog_hidden_page();
+    if ( $hidden ) {
+        /* Скрытые страницы закрыты от поиска, но ссылку на них присылают людям: в мессенджере она тоже должна выглядеть карточкой */
+        $k = 'support' === $hidden ? 'sp' : 'dl';
+        direktolog_share_tags( 'website', direktolog_copy_value( $k . '_title' ), direktolog_copy_value( $k . '_sub' ), home_url( '/' . $hidden . '/' ) );
+        return;
+    }
+    if ( ! $ios && ! direktolog_is_home() ) {
         return;
     }
     $title     = direktolog_document_title( '' );
     $desc      = $ios ? direktolog_copy_value( 'ios_desc' ) : ( null !== direktolog_text_override( direktolog_lang(), 'seo_desc' ) ? direktolog_text_override( direktolog_lang(), 'seo_desc' ) : ( direktolog_option( 'seo_desc' ) ? direktolog_option( 'seo_desc' ) : direktolog_copy_value( 'seo_desc' ) ) );
     /* A custom canonical (Директолог → SEO) only applies to the plain home page; every language address keeps its own, as the hreflang tags promise. */
     $canonical = $ios ? home_url( '/' . direktolog_lang() . '/ios/' ) : ( ( direktolog_option( 'canonical' ) && ! direktolog_path_lang() ) ? direktolog_option( 'canonical' ) : home_url( '/' . direktolog_lang() . '/' ) );
-    $own_image = (bool) direktolog_option( 'og_image' );
-    $image     = $own_image ? direktolog_option( 'og_image' ) : DIREKTOLOG_URI . '/assets/brand/og-image.jpg';
-    $locales   = array( 'ru' => 'ru_RU', 'en' => 'en_US', 'kk' => 'kk_KZ' );
     /* x-default points at the address the plain "/" is canonical to (the Russian page, or the owner's own canonical), never at a URL that canonicalises elsewhere. */
     $x_default = $ios ? home_url( '/ru/ios/' ) : ( direktolog_option( 'canonical' ) ? direktolog_option( 'canonical' ) : home_url( '/ru/' ) );
 
     remove_action( 'wp_head', 'rel_canonical' ); /* WordPress would print a second canonical when a static front page is set */
     echo '<meta name="description" content="' . esc_attr( $desc ) . '">' . "\n";
-    echo '<meta property="og:site_name" content="' . esc_attr( direktolog_option( 'brand' ) ) . '">' . "\n";
-    echo '<meta property="og:locale" content="' . esc_attr( $locales[ direktolog_lang() ] ) . '">' . "\n";
     echo '<link rel="canonical" href="' . esc_url( $canonical ) . '">' . "\n";
     foreach ( array_keys( direktolog_languages() ) as $code ) {
         echo '<link rel="alternate" hreflang="' . esc_attr( $code ) . '" href="' . dl_lang_url( $code ) . '">' . "\n";
     }
     echo '<link rel="alternate" hreflang="x-default" href="' . esc_url( $x_default ) . '">' . "\n";
-    echo '<meta property="og:type" content="website">' . "\n";
-    echo '<meta property="og:title" content="' . esc_attr( $title ) . '">' . "\n";
-    echo '<meta property="og:description" content="' . esc_attr( $desc ) . '">' . "\n";
-    echo '<meta property="og:url" content="' . esc_url( $canonical ) . '">' . "\n";
-    echo '<meta property="og:image" content="' . esc_url( $image ) . '">' . "\n";
-    if ( ! $own_image ) {
-        echo '<meta property="og:image:width" content="1200">' . "\n" . '<meta property="og:image:height" content="630">' . "\n";
-    }
-    echo '<meta name="twitter:card" content="summary_large_image">' . "\n";
-    echo '<meta name="twitter:title" content="' . esc_attr( $title ) . '">' . "\n";
-    echo '<meta name="twitter:description" content="' . esc_attr( $desc ) . '">' . "\n";
-    echo '<meta name="twitter:image" content="' . esc_url( $image ) . '">' . "\n";
+    direktolog_share_tags( 'website', $title, $desc, $canonical );
 
     if ( $ios ) {
         /* no app structured data: the iPhone app is not released yet; only the place of the page on the site */
