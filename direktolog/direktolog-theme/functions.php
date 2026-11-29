@@ -142,7 +142,7 @@ function direktolog_lang() {
     if ( $query_ready ) {
         $candidate = direktolog_qv( 'direktolog_lang' );
     }
-    /* 2. ?lang=az (older links keep working). */
+    /* 2. ?lang=xx: the links to the legal pages carry the language this way. */
     if ( ! in_array( $candidate, $allowed, true ) && isset( $_GET['lang'] ) && is_string( $_GET['lang'] ) ) {
         $candidate = sanitize_key( wp_unslash( $_GET['lang'] ) );
     }
@@ -304,10 +304,6 @@ function dl_o( $key ) {
     return esc_html( direktolog_option( $key ) );
 }
 
-function dl_u( $key ) {
-    return esc_url( direktolog_option( $key ) );
-}
-
 function dl_lang_url( $code ) {
     $code = sanitize_key( $code );
     $page = direktolog_hidden_page();
@@ -329,13 +325,6 @@ function dl_home_url() {
     return esc_url( direktolog_path_lang() ? home_url( '/' . direktolog_lang() . '/' ) : home_url( '/' ) );
 }
 
-/** In-page anchor for the header menu: on the landing page itself it stays "#features", elsewhere it leads back to it. */
-/**
- * Меню из админки («Внешний вид → Меню»): две области — шапка (на телефоне в кнопке «Меню») и колонка «Приложение» в подвале.
- * Пункт «#business» ведёт к разделу главной с любой страницы; пункты к выключенным разделам не выводятся;
- * адрес вида «/ru/ios/» дополняется адресом сайта (меню переносится с тестового домена на рабочий без правок).
- * Если владелец меню не назначил, выводится набор по умолчанию ($fallback). Возвращает [адрес, название, класс].
- */
 /* Плагин выключен или удалён: на страницах документов вместо сырого кода [direktolog_legal …] — понятная фраза */
 add_action(
     'init',
@@ -366,6 +355,13 @@ function direktolog_section_on( $id ) {
     }
     return true;
 }
+
+/**
+ * Меню из админки («Внешний вид → Меню»): две области — шапка (на телефоне в кнопке «Меню») и колонка «Приложение» в подвале.
+ * Пункт «#business» ведёт к разделу главной с любой страницы; пункты к выключенным разделам не выводятся;
+ * адрес вида «/ru/ios/» дополняется адресом сайта (меню переносится с тестового домена на рабочий без правок).
+ * Если владелец меню не назначил, выводится набор по умолчанию ($fallback). Возвращает [адрес, название, класс].
+ */
 function direktolog_nav_items( $location, $fallback ) {
     $locations = get_nav_menu_locations();
     if ( empty( $locations[ $location ] ) ) {
@@ -412,6 +408,7 @@ function direktolog_nav_items( $location, $fallback ) {
     return $out ? $out : $fallback;
 }
 
+/** In-page anchor for the header menu: on the landing page itself it stays "#features", elsewhere it leads back to it. */
 function dl_anchor( $id ) {
     if ( direktolog_is_home() ) {
         return '#' . $id;
@@ -437,22 +434,16 @@ function dl_icon( $name, $size = 22 ) {
         'check'    => 'M5 12.5l4.5 4.5L19 7',
         'chev'     => 'M6 9l6 6 6-6',
         'shield'   => 'M12 3l7 3v5c0 4.5-3 8-7 10-4-2-7-5.5-7-10V6l7-3zM9 12l2 2 4-4',
-        'gear'     => 'M12 15a3 3 0 1 0 0-6 3 3 0 0 0 0 6zM19.4 15a1.7 1.7 0 0 0 .3 1.9l.1.1a2 2 0 1 1-2.8 2.8l-.1-.1a1.7 1.7 0 0 0-1.9-.3 1.7 1.7 0 0 0-1 1.5V21a2 2 0 1 1-4 0v-.1a1.7 1.7 0 0 0-1.1-1.5 1.7 1.7 0 0 0-1.9.3l-.1.1a2 2 0 1 1-2.8-2.8l.1-.1a1.7 1.7 0 0 0 .3-1.9 1.7 1.7 0 0 0-1.5-1H3a2 2 0 1 1 0-4h.1a1.7 1.7 0 0 0 1.5-1.1 1.7 1.7 0 0 0-.3-1.9l-.1-.1a2 2 0 1 1 2.8-2.8l.1.1a1.7 1.7 0 0 0 1.9.3H9a1.7 1.7 0 0 0 1-1.5V3a2 2 0 1 1 4 0v.1a1.7 1.7 0 0 0 1 1.5 1.7 1.7 0 0 0 1.9-.3l.1-.1a2 2 0 1 1 2.8 2.8l-.1.1a1.7 1.7 0 0 0-.3 1.9V9a1.7 1.7 0 0 0 1.5 1H21a2 2 0 1 1 0 4h-.1a1.7 1.7 0 0 0-1.5 1z',
         'phone'    => 'M7 2h10a2 2 0 0 1 2 2v16a2 2 0 0 1-2 2H7a2 2 0 0 1-2-2V4a2 2 0 0 1 2-2zM11 18h2',
         'mail'     => 'M4 6h16v12H4zM4 7l8 6 8-6',
         'lifebuoy' => 'M12 21a9 9 0 1 0 0-18 9 9 0 0 0 0 18zM12 16a4 4 0 1 0 0-8 4 4 0 0 0 0 8zM4.9 4.9l4.3 4.3M14.8 14.8l4.3 4.3M14.8 9.2l4.3-4.3M4.9 19.1l4.3-4.3',
         'copy'     => 'M9 9h10v10H9zM5 15V5h10',
-        'bolt'     => 'M13 2 4 14h7l-1 8 9-12h-7l1-8z',
         'ban'      => 'M12 3a9 9 0 1 0 0 18 9 9 0 0 0 0-18zM5.6 5.6l12.8 12.8',
         'alert'    => 'M10.3 4.2 2.6 17.7a2 2 0 0 0 1.7 3h15.4a2 2 0 0 0 1.7-3L13.7 4.2a2 2 0 0 0-3.4 0zM12 9.5v4M12 17h.01',
-        'chat'     => 'M20.5 11.5a8 8 0 0 1-11.9 7L3.5 20l1.5-4.6a8 8 0 1 1 15.5-3.9zM8.5 11.5h.01M12 11.5h.01M15.5 11.5h.01',
-        'gauge'    => 'M4 17a8.5 8.5 0 1 1 16 0M12 13l4-4M12 13h.01',
         'wallet'   => 'M19 7H5.5a2 2 0 0 1 0-4H17v4M3.5 5v13.5a2 2 0 0 0 2 2H20a1 1 0 0 0 1-1V8a1 1 0 0 0-1-1M16.5 13.5h.01',
         'pulse'    => 'M21.5 12h-4l-3 8-5-16-3 8h-3.5',
         'minus'    => 'M12 3a9 9 0 1 0 0 18 9 9 0 0 0 0-18zM8 12h8',
         'sliders'  => 'M21 4h-7M10 4H3M21 12h-9M8 12H3M21 20h-5M12 20H3M14 2v4M8 10v4M16 18v4',
-        'history'  => 'M3 12a9 9 0 1 0 9-9 9.75 9.75 0 0 0-6.74 2.74L3 8M3 3v5h5M12 7v5l4 2',
-        'users'    => 'M16 21v-2a4 4 0 0 0-4-4H6a4 4 0 0 0-4 4v2M9 11a4 4 0 1 0 0-8 4 4 0 0 0 0 8zM22 21v-2a4 4 0 0 0-3-3.87M16 3.13a4 4 0 0 1 0 7.75',
         'trend'    => 'M22 7l-8.5 8.5-5-5L2 17M16 7h6v6',
         'chart'    => 'M3 3v18h18M7 14v4M12 8v10M17 11v7',
         'file'     => 'M14 3H7a2 2 0 0 0-2 2v14a2 2 0 0 0 2 2h10a2 2 0 0 0 2-2V8zM14 3v5h5M9 13h6M9 17h6',
@@ -460,20 +451,13 @@ function dl_icon( $name, $size = 22 ) {
         'feed'     => 'M6 4h12a2 2 0 0 1 2 2v2a2 2 0 0 1-2 2H6a2 2 0 0 1-2-2V6a2 2 0 0 1 2-2zM6 14h12a2 2 0 0 1 2 2v2a2 2 0 0 1-2 2H6a2 2 0 0 1-2-2v-2a2 2 0 0 1 2-2z',
         'layers'   => 'm12 3.5 8.5 4.5-8.5 4.5L3.5 8zM3.5 12.5l8.5 4.5 8.5-4.5',
         'target'   => 'M12 3a9 9 0 1 0 0 18 9 9 0 0 0 0-18zM12 8a4 4 0 1 0 0 8 4 4 0 0 0 0-8zM12 11.5a.5.5 0 1 0 0 1 .5.5 0 0 0 0-1z',
-        'lock'     => 'M6.5 10.5h11a2 2 0 0 1 2 2v6a2 2 0 0 1-2 2h-11a2 2 0 0 1-2-2v-6a2 2 0 0 1 2-2zM8 10.5V8a4 4 0 0 1 8 0v2.5',
-        'hand'     => 'M8 12.5V6a1.5 1.5 0 0 1 3 0v5M11 11V4.5a1.5 1.5 0 0 1 3 0V11m0-4.5a1.5 1.5 0 0 1 3 0V13m0-3.5a1.5 1.5 0 0 1 3 0V15a6.5 6.5 0 0 1-6.5 6.5h-1A6 6 0 0 1 8 18.2L4.6 13.6a1.5 1.5 0 0 1 2.4-1.8L8 13',
         'back'     => 'm15 6-6 6 6 6',
-        'dots'     => 'M12 5.5h.01M12 12h.01M12 18.5h.01',
-        'arrow'    => 'M5 12h14M13 6l6 6-6 6',
         'globe'    => 'M12 3a9 9 0 1 0 0 18 9 9 0 0 0 0-18zM3 12h18M12 3c2.5 2.6 3.8 5.6 3.8 9s-1.3 6.4-3.8 9c-2.5-2.6-3.8-5.6-3.8-9S9.5 5.6 12 3z',
         'search'   => 'M11 4a7 7 0 1 0 0 14 7 7 0 0 0 0-14zM20.5 20.5 16 16',
-        'chevr'    => 'm9 6 6 6-6 6',
         'undo'     => 'M9 14 4 9l5-5M4 9h10.5a5.5 5.5 0 0 1 0 11H11',
-        'share'    => 'M12 3v12M8 7l4-4 4 4M5 12v7a2 2 0 0 0 2 2h10a2 2 0 0 0 2-2v-7',
         'power'    => 'M12 3v8M6.3 6.6a8 8 0 1 0 11.4 0',
         'x'        => 'M6 6l12 12M18 6 6 18',
         'moon'     => 'M20 14.2A8.5 8.5 0 0 1 9.8 4 8.5 8.5 0 1 0 20 14.2z',
-        'qr'       => 'M4 4h6v6H4zM14 4h6v6h-6zM4 14h6v6H4zM14 14h3v3h-3zM20 14v3M14 20h3M20 20v.01',
         'send'     => 'M20.5 3.5 3.5 10.6l6.6 2.8 2.8 6.6zM10.1 13.4l10.4-9.9',
         'cursor'   => 'M5 3.5l13 6.2-5.6 1.6-2.2 5.4z',
         'clock'    => 'M12 21a9 9 0 1 0 0-18 9 9 0 0 0 0 18zM12 7.5V12l3 2',
@@ -563,9 +547,8 @@ function direktolog_setup() {
         'primary' => 'Шапка (на телефоне — в кнопке «Меню»)',
         'footer'  => 'Подвал: колонка «Приложение»',
     ) );
-    add_theme_support( 'post-thumbnails' );
     add_theme_support( 'custom-logo', array( 'height' => 64, 'width' => 220, 'flex-height' => true, 'flex-width' => true ) );
-    add_theme_support( 'html5', array( 'search-form', 'comment-form', 'comment-list', 'gallery', 'caption', 'style', 'script' ) );
+    add_theme_support( 'html5', array( 'gallery', 'caption', 'style', 'script' ) );
 }
 add_action( 'after_setup_theme', 'direktolog_setup' );
 
@@ -574,8 +557,8 @@ add_action( 'after_setup_theme', 'direktolog_setup' );
  * сборка (tools/build.mjs) пишет в его начало комментарий с отпечатком исходника (src:md5). Правка style.css или theme.js в редакторе тем
  * или по FTP меняет отпечаток, и посетители сразу получают исправленный исходник (до пересборки). Время изменения файлов
  * не сравнивается: его сбивают распаковка архива, FTP с «сохранять время» и часы другого компьютера, и правка, сделанная
- * в первые 10 минут после обновления темы, не доходила до сайта никогда. Сборка без отпечатка (старая) — прежнее правило:
- * сжатый файл не старше исходника больше чем на 10 минут. $min и $src — пути от папки темы; возвращает адрес файла.
+ * в первые 10 минут после обновления темы, не доходила до сайта никогда. Сжатый файл без отпечатка не подключается.
+ * $min и $src — пути от папки темы; возвращает адрес файла.
  */
 function direktolog_build_url( $min, $src ) {
     $min_file = DIREKTOLOG_DIR . '/' . $min;
@@ -587,11 +570,7 @@ function direktolog_build_url( $min, $src ) {
         return DIREKTOLOG_URI . '/' . $min;
     }
     $head = (string) file_get_contents( $min_file, false, null, 0, 64 ); // phpcs:ignore WordPress.WP.AlternativeFunctions
-    if ( preg_match( '#^/\*src:([0-9a-f]{32})\*/#', $head, $tag ) ) {
-        $fresh = hash_equals( $tag[1], direktolog_file_md5( $src, $src_file ) );
-    } else {
-        $fresh = filemtime( $min_file ) + 600 >= filemtime( $src_file );
-    }
+    $fresh = preg_match( '#^/\*src:([0-9a-f]{32})\*/#', $head, $tag ) && hash_equals( $tag[1], direktolog_file_md5( $src, $src_file ) );
     return DIREKTOLOG_URI . '/' . ( $fresh ? $min : $src );
 }
 
@@ -644,27 +623,23 @@ function direktolog_assets() {
     $js  = direktolog_build_url( 'assets/js/theme.min.js', 'assets/js/theme.js' );
     wp_enqueue_style( 'direktolog-style', $css, array(), direktolog_asset_ver( $css ) );
     wp_enqueue_script( 'direktolog-theme', $js, array(), direktolog_asset_ver( $js ), true );
-    $config = array(
-        'lang'    => direktolog_lang(),
-        'consent' => direktolog_consent_needed(),
-        'ym'      => (int) direktolog_option( 'metrika_id' ),
-    );
     /* On a computer the button opens a window with a QR code instead of downloading (an app file is no use on a PC):
-       the small generator is fetched only where there is a real link to encode, and only by a visitor with a mouse (theme.js: initDownloadFx). */
-    /* QR на компьютере есть всегда (и пока файл приложения не загружен): он ведёт на главную страницу сайта */
-    {
-        $qr               = direktolog_build_url( 'assets/js/qr.min.js', 'assets/js/qr.js' );
-        $config['qr']     = add_query_arg( 'ver', direktolog_asset_ver( $qr ), $qr );
-        $config['qrText'] = array(
-            'title' => dl_t_raw( 'qr_title' ),
-            'text'  => direktolog_has_text( 'qr_text' ) ? dl_t_raw( 'qr_text' ) : '',
-            'close' => dl_t_raw( 'qr_close' ),
-            'ios'   => dl_t_raw( 'qr_ios' ),
+       the small generator is fetched only by a visitor with a mouse (theme.js: initDownloadFx). QR на компьютере есть всегда
+       (и пока файл приложения не загружен); в коде главная страница сайта: на телефоне человек видит сайт и нажимает
+       «Попробовать» (Android скачает, iPhone попадёт на страницу iPhone). */
+    $qr     = direktolog_build_url( 'assets/js/qr.min.js', 'assets/js/qr.js' );
+    $config = array(
+        'ym'     => (int) direktolog_option( 'metrika_id' ),
+        'qr'     => add_query_arg( 'ver', direktolog_asset_ver( $qr ), $qr ),
+        'qrUrl'  => direktolog_qr_url(),
+        'qrText' => array(
+            'title'  => dl_t_raw( 'qr_title' ),
+            'text'   => direktolog_has_text( 'qr_text' ) ? dl_t_raw( 'qr_text' ) : '',
+            'close'  => dl_t_raw( 'qr_close' ),
+            'ios'    => dl_t_raw( 'qr_ios' ),
             'iosUrl' => home_url( '/' . direktolog_lang() . '/ios/' ),
-        );
-        /* В коде главная страница сайта: на телефоне человек видит сайт и нажимает «Попробовать» (Android скачает, iPhone попадёт на страницу iPhone) */
-        $config['qrUrl'] = direktolog_qr_url();
-    }
+        ),
+    );
     /* Встроенный браузер приложения (VK, Instagram, Facebook…) на Android часто молча не скачивает файл: после нажатия подсказка */
     if ( direktolog_has_text( 'cta_inapp' ) ) {
         $config['inapp'] = dl_t_raw( 'cta_inapp' );
@@ -766,9 +741,7 @@ add_action(
         header( 'Content-Type: application/manifest+json; charset=utf-8' );
         header( 'Cache-Control: public, max-age=86400' );
         header( 'X-Content-Type-Options: nosniff' );
-        if ( function_exists( 'header_remove' ) ) {
-            header_remove( 'X-Powered-By' ); /* ответ уходит до send_headers, где версию PHP убирают для остальных страниц */
-        }
+        header_remove( 'X-Powered-By' ); /* ответ уходит до send_headers, где версию PHP убирают для остальных страниц */
         echo wp_json_encode( $data, JSON_UNESCAPED_UNICODE | JSON_UNESCAPED_SLASHES );
         exit;
     },
@@ -823,9 +796,7 @@ add_action(
         header( 'X-LiteSpeed-Cache-Control: no-cache' );
         header( 'X-Robots-Tag: noindex, nofollow' );
         header( 'Vary: User-Agent' );
-        if ( function_exists( 'header_remove' ) ) {
-            header_remove( 'X-Powered-By' );
-        }
+        header_remove( 'X-Powered-By' );
         wp_redirect( $to, 302, false ); // phpcs:ignore WordPress.Security.SafeRedirect -- the app link is set by the site owner and may be on another host
         exit;
     },
@@ -910,9 +881,7 @@ function direktolog_cleanup() {
     remove_action( 'wp_head', 'wp_oembed_add_discovery_links' );
     remove_action( 'wp_head', 'rest_output_link_wp_head', 10 );
     remove_action( 'template_redirect', 'rest_output_link_header', 11 );
-    /* Короткая ссылка ?p=123 не нужна и показывает номер записи */
-    remove_action( 'wp_head', 'wp_shortlink_wp_head', 10 );
-    remove_action( 'template_redirect', 'wp_shortlink_header', 11 );
+    remove_action( 'template_redirect', 'wp_shortlink_header', 11 ); /* короткая ссылка ?p=123 не нужна и показывает номер записи */
     remove_action( 'wp_head', 'feed_links_extra', 3 );
     remove_action( 'wp_head', 'feed_links', 2 );
     /* Global (block theme) styles are not used by this classic theme. */
@@ -1339,9 +1308,7 @@ function direktolog_security_headers() {
     if ( is_ssl() ) {
         header( 'Strict-Transport-Security: max-age=15552000' );
     }
-    if ( function_exists( 'header_remove' ) ) {
-        header_remove( 'X-Powered-By' );
-    }
+    header_remove( 'X-Powered-By' );
 }
 add_action( 'send_headers', 'direktolog_security_headers' );
 /* Переадресации не подписываются «X-Redirect-By: WordPress» */
@@ -1349,9 +1316,6 @@ add_filter( 'x_redirect_by', '__return_false' );
 
 /* The sitemap (/wp-sitemap.xml) also lists the three language addresses. The hidden pages are never listed. */
 function direktolog_sitemap_register() {
-    if ( ! class_exists( 'WP_Sitemaps_Provider' ) || ! function_exists( 'wp_register_sitemap_provider' ) ) {
-        return;
-    }
     require_once DIREKTOLOG_DIR . '/inc/sitemap.php';
     wp_register_sitemap_provider( 'direktolog', new Direktolog_Sitemap_Provider() );
 }
@@ -1800,10 +1764,6 @@ function direktolog_hidden_page() {
     return '';
 }
 
-function direktolog_is_download() {
-    return 'download' === direktolog_hidden_page();
-}
-
 function direktolog_is_support() {
     return 'support' === direktolog_hidden_page();
 }
@@ -1944,14 +1904,6 @@ function direktolog_hidden_title( $title ) {
     return $title;
 }
 add_filter( 'pre_get_document_title', 'direktolog_hidden_title', 20 );
-
-/* Last line of defence for sites without the wp_robots filter (WordPress < 5.7). */
-function direktolog_hidden_meta() {
-    if ( direktolog_hidden_page() && ! function_exists( 'wp_robots' ) ) {
-        echo '<meta name="robots" content="noindex, nofollow, noarchive">' . "\n";
-    }
-}
-add_action( 'wp_head', 'direktolog_hidden_meta', 1 );
 
 /* Виртуальные адреса (/ru/, /download/, /support/, /ios/) показывают свои шаблоны: основной запрос не выбирает записи из базы зря. */
 add_filter(

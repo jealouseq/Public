@@ -380,7 +380,6 @@ function direktolog_core_text_groups() {
         'sp_ok'          => 'После отправки: текст',
         'sp_err'         => 'Ошибка: проверьте красные поля',
         'sp_err_email'   => 'Ошибка: неверная почта',
-        'sp_err_req'     => 'Ошибка: пустое поле',
         'sp_err_desc'    => 'Ошибка: короткое описание',
         'sp_err_consent' => 'Ошибка: нет согласия',
         'sp_err_fail'    => 'Ошибка: письмо не отправилось',
@@ -485,7 +484,7 @@ function direktolog_core_text_groups() {
         'Финальный блок'          => array(
             'final_title' => 'Заголовок',
             'final_text'  => 'Подпись под заголовком',
-            'final_note'  => 'Строка под кнопкой (например, условия для первых пользователей). Пусто — строки нет',
+            'final_note'  => 'Строка над кнопкой (например, условия для первых пользователей). Пусто — строки нет',
         ),
         'Подвал и cookies'        => array(
             'f_company'       => 'Заголовок колонки «Компания»',
@@ -759,7 +758,7 @@ function direktolog_core_sanitize( $input ) {
             case 'email':
                 $mail = sanitize_email( $raw );
                 if ( '' !== $raw && '' === $mail ) {
-                    /* A typo ("info@pixelredact" without ".com") must not silently erase the address: the old one stays and the owner is told. */
+                    /* A typo ("info@example" without ".com") must not silently erase the address: the old one stays and the owner is told. */
                     $mail = isset( $old[ $key ] ) ? (string) $old[ $key ] : '';
                     if ( function_exists( 'add_settings_error' ) ) {
                         add_settings_error( DIREKTOLOG_CORE_OPTION, 'bad_' . $key, sprintf( 'Адрес «%s» не похож на адрес почты (поле «%s»). Сохранён прежний адрес — проверьте написание.', esc_html( $raw ), esc_html( $def[0] ) ), 'error' );
@@ -951,7 +950,7 @@ add_shortcode( 'direktolog_if', 'direktolog_core_sc_if' );
 add_shortcode( 'direktolog_if2', 'direktolog_core_sc_if' );
 
 /* =========================================================================
- * Legal pages (Russian, Azerbaijani, Armenian)
+ * Legal pages (Russian)
  * The three pages hold one shortcode, [direktolog_legal doc="privacy"], which prints the text in the visitor's language.
  * The texts live in legal-templates.php. They are generic starting texts, not legal advice:
  * have a lawyer of your country check them. To write a page by hand, replace the shortcode with your own text.

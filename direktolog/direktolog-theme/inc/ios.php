@@ -1,6 +1,6 @@
 <?php
 /**
- * /ios — "PixelRedact is coming to iPhone" page: the e-mail form "tell me when it is released".
+ * /ios — the "coming to iPhone" page: the e-mail form "tell me when it is released".
  * The address is sent to the owner by e-mail (the same address as the support form). Nothing is stored in the database
  * except small per-visitor counters that limit spam.
  */
@@ -52,12 +52,7 @@ function direktolog_ios_handle() {
     }
 
     /* Honeypot: real visitors never see this field. Pretend everything worked. */
-    $trap = '';
-    foreach ( array( 'dlhp_ios', 'ios_website' ) as $trap_field ) { /* the second name is the old one: forms opened before the update */
-        if ( isset( $_POST[ $trap_field ] ) ) { // phpcs:ignore WordPress.Security.NonceVerification
-            $trap .= sanitize_text_field( wp_unslash( $_POST[ $trap_field ] ) ); // phpcs:ignore WordPress.Security.NonceVerification
-        }
-    }
+    $trap = isset( $_POST['dlhp_ios'] ) ? sanitize_text_field( wp_unslash( $_POST['dlhp_ios'] ) ) : ''; // phpcs:ignore WordPress.Security.NonceVerification
     if ( '' !== $trap ) {
         direktolog_ios_done();
         return;

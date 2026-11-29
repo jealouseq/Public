@@ -4,8 +4,8 @@
 Полное описание, установка и список проверок перед рекламой — в `README.md` в корне проекта.
 
 - Тексты: `inc/copy.php` (русский; правятся в админке: Директолог → вкладки «Тексты»).
-- «Экраны приложения» (рамка телефона, пять полных экранов главных возможностей, экран блокировки, 12 карточек, кабинет «до»): `inc/mockups.php`.
-- Страницы: `front-page.php`, `template-download.php` (`/download/`), `template-support.php` (`/support/`), `template-ios.php` (`/ios/`), `page.php`/`index.php` (юридические страницы), `404.php`.
+- «Экраны приложения» (рамка телефона, пять экранов истории возможностей, шесть карточек «Что ещё внутри», два экрана «Для своего бизнеса», сцена первого экрана с окном кабинета): `inc/mockups.php`.
+- Страницы: `front-page.php`, `template-download.php` (`/download/`), `template-support.php` (`/support/`), `template-ios.php` (`/ios/`), `index.php` (юридические страницы), `404.php`.
 - Формы: `inc/support.php`, `inc/ios.php`. Карта сайта: `inc/sitemap.php`.
-- Стили и скрипт: `style.css`, `assets/js/theme.js` (сжатые `style.min.css`, `theme.min.js` собираются `tools/build.mjs`).
+- Стили и скрипт: `style.css`, `assets/js/theme.js` и `assets/js/qr.js` (сжатые `style.min.css`, `theme.min.js`, `qr.min.js` собираются `tools/build.mjs`).
 - Шрифт Golos Text хранится в `assets/fonts` (ничего не грузится с чужих серверов).

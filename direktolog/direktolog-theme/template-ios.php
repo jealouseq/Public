@@ -34,7 +34,7 @@ for ( $i = 1; $i <= 4; $i++ ) {
                 <?php if ( direktolog_has_text( 'ios_sub' ) ) : ?><p class="dl-sub ios-sub" data-reveal style="--i:2"><?= dl_t( 'ios_sub' ) ?></p><?php endif; ?>
 <?php if ( dl_on( 'show_ios_form' ) && 'sent' !== $status ) : ?>
                 <div class="ios-cta" data-reveal style="--i:3">
-                    <a class="btn btn-primary btn-xl" href="#notify" data-ios-cta="hero"><span><?= dl_t( 'ios_notify' ) ?></span></a>
+                    <a class="btn btn-primary btn-xl" href="#notify"><span><?= dl_t( 'ios_notify' ) ?></span></a>
                 </div>
 <?php endif; ?>
             </div>
@@ -116,7 +116,7 @@ for ( $i = 1; $i <= 4; $i++ ) {
                         <p><?= dl_t( 'ios_ok' ) ?></p>
                     </div>
 <?php else : ?>
-                    <form class="sp-form ios-form" method="post" action="<?= dl_lang_url( direktolog_lang() ) ?>#notify" data-ios-form data-support-form>
+                    <form class="sp-form ios-form" method="post" action="<?= dl_lang_url( direktolog_lang() ) ?>#notify" data-support-form>
 <?php if ( in_array( $status, array( 'invalid', 'fail', 'rate', 'expired' ), true ) ) :
     $alerts = array( 'invalid' => 'ios_err', 'fail' => 'ios_err_fail', 'rate' => 'sp_err_rate', 'expired' => 'ios_err_expired' ); ?>
                         <p class="sp-alert" role="alert" tabindex="-1"><?= dl_icon( 'alert', 18 ) ?><span><?= dl_t( $alerts[ $status ] ) ?></span></p>

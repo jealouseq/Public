@@ -2,7 +2,7 @@
 /**
  * /support — contact form ("анкета") handling.
  * The form is posted to /support/ itself. Messages are sent by e-mail to the support address
- * (PixelRedact → Компания → «Email для обращений», or the main e-mail, or the site admin e-mail).
+ * (Директолог → Компания → «Почта для анкет», or the main e-mail, or the site admin e-mail).
  * Nothing is stored in the database except a small per-visitor counter that limits spam.
  */
 if ( ! defined( 'ABSPATH' ) ) {
@@ -84,9 +84,8 @@ function direktolog_support_handle() {
         return;
     }
 
-    /* Honeypot: real visitors never see this field (its name is not a real address-book field, so browsers do not autofill it).
-       The old field name is still checked for forms that were open before the update. */
-    if ( '' !== $clean( 'dlhp_sp', 40 ) || '' !== $clean( 'sp_website', 40 ) ) {
+    /* Honeypot: real visitors never see this field (its name is not a real address-book field, so browsers do not autofill it). */
+    if ( '' !== $clean( 'dlhp_sp', 40 ) ) {
         direktolog_support_done();
         return;
     }

@@ -32,7 +32,7 @@ await svgToPng(resolve(root, 'tools/brand/apple-touch-icon.svg'), 512, 'icon-mas
 await svgToPng(resolve(out, 'logo-mark.svg'), 16, 'favicon-16.png');
 {
   const { writeFileSync, unlinkSync } = await import('node:fs');
-  const pngs = [16, 32, 48].map((n) => readFileSync(resolve(out, n === 16 ? 'favicon-16.png' : `favicon-${n}.png`)));
+  const pngs = [16, 32, 48].map((n) => readFileSync(resolve(out, `favicon-${n}.png`)));
   const head = Buffer.alloc(6 + 16 * pngs.length);
   head.writeUInt16LE(0, 0); head.writeUInt16LE(1, 2); head.writeUInt16LE(pngs.length, 4);
   let offset = head.length;
@@ -43,7 +43,7 @@ await svgToPng(resolve(out, 'logo-mark.svg'), 16, 'favicon-16.png');
     offset += png.length;
   });
   writeFileSync(resolve(out, 'favicon.ico'), Buffer.concat([head, ...pngs]));
-  unlinkSync(resolve(out, 'favicon-16.png'));
+  [16, 32, 48].forEach((n) => unlinkSync(resolve(out, `favicon-${n}.png`))); /* нужны только для сборки favicon.ico, в теме не используются */
 }
 
 const og = await browser.newPage({ viewport: { width: 1200, height: 630 } });
@@ -57,4 +57,4 @@ await shot.evaluate(() => document.querySelector('.og').setAttribute('style', '-
 await shot.waitForTimeout(600);
 await shot.locator('.og').screenshot({ path: resolve(root, 'direktolog-theme/screenshot.jpg'), type: 'jpeg', quality: 88 });
 await browser.close();
-console.log('Готово: favicon.ico, favicon-32/48, apple-touch-icon, icon-120/192/512, icon-maskable-512, og-image.jpg, screenshot.jpg');
+console.log('Готово: favicon.ico, apple-touch-icon, icon-120/192/512, icon-maskable-512, og-image.jpg, screenshot.jpg');

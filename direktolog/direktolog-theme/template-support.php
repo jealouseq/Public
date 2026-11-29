@@ -11,7 +11,6 @@ $sp_status = $sp_state['status'];
 $sp_err    = $sp_state['errors'];
 $sp_val    = wp_parse_args( $sp_state['values'], array( 'name' => '', 'email' => '', 'phone' => '', 'device' => '', 'android' => '', 'type' => '', 'desc' => '', 'consent' => '' ) );
 $sp_mail   = direktolog_option( 'support_email' ) ? direktolog_option( 'support_email' ) : direktolog_option( 'email' );
-$sp_fixes = array( 1 => 'phone', 2 => 'bell', 3 => 'gauge', 4 => 'download' );
 $sp_faq    = array();
 for ( $i = 1; $i <= 5; $i++ ) {
     if ( dl_on( 'show_spfaq' . $i ) && direktolog_has_text( 'sp_q' . $i ) && direktolog_has_text( 'sp_a' . $i ) ) {
@@ -46,7 +45,7 @@ $sp_msg  = function ( $field, $key ) use ( $sp_err ) { return isset( $sp_err[ $f
         <div class="wrap">
             <h2 class="section-title" data-reveal><?= dl_title( 'sp_fix_title' ) ?></h2>
             <ol class="sp-fixes">
-<?php foreach ( $sp_fixes as $n => $icon ) : ?>
+<?php foreach ( array( 1, 2, 3, 4 ) as $n ) : ?>
                 <li class="sp-fix" data-reveal style="--i:<?= (int) ( ( $n - 1 ) % 3 ) ?>">
                     <span class="sp-fix-n" aria-hidden="true"><?= (int) $n ?></span>
                     <h3><?= dl_t( 'sp_f' . $n . '_t' ) ?></h3>

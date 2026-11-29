@@ -68,7 +68,7 @@ function dl_ap_bar( $title, $right = '' ) {
 /** Нижняя навигация приложения. $on — номер активной вкладки. */
 function dl_ap_nav( $on = 0 ) {
     $tabs = array( array( 'feed', 'Лента' ), array( 'layers', 'Кампании' ), array( 'shield', 'Защита' ), array( 'chart', 'Отчёты' ) );
-    $h    = '<div class="ap-nav" data-ap-nav aria-hidden="true">';
+    $h    = '<div class="ap-nav" aria-hidden="true">';
     foreach ( $tabs as $i => $t ) {
         $h .= '<span class="ap-nav-i' . ( $i === $on ? ' is-on' : '' ) . '"><i>' . dl_icon( $t[0], 18 ) . '</i>' . $t[1] . '</span>';
     }
@@ -204,7 +204,7 @@ function dl_demo_phone() {
     $inner .= '<div class="ap-sec" aria-hidden="true">Требует решения <span class="ap-badge" data-dm-badge>3</span></div><div class="dm-slot"><div class="dm-stack" data-dm-stack>' . dl_demo_cards( true ) . '</div>';
     $inner .= '<div class="dm-done" data-dm-done hidden><span class="dm-done-ic">' . dl_icon( 'check', 22 ) . '</span><b>' . dl_t( 'demo_done_t' ) . '</b><p>' . dl_t( 'demo_done' ) . '</p></div></div>';
     $inner .= dl_ap_recent() . '<div class="dm-toast" data-dm-toast role="status" aria-live="polite"></div></div>' . dl_ap_nav( 0 );
-    return dl_phone( $inner, 'dm-phone', ' data-dm-phone role="group" aria-label="Пример уведомлений в приложении"' );
+    return dl_phone( $inner, 'dm-phone', ' role="group" aria-label="Пример уведомлений в приложении"' );
 }
 
 /* ---------- Главные возможности: полные экраны истории ---------- */

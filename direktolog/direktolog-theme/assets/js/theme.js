@@ -44,7 +44,7 @@
 
   /* Language menu: remember the choice, close on outside click. */
   function initLanguage() {
-    /* Opened through /az/, /hy/ or /ru/: remember it, so the legal pages and later visits stay in the same language. */
+    /* Opened through a language address (/ru/): remember it, so the legal pages and later visits stay in the same language. */
     if (document.body.classList.contains('lang-from-path') && ALLOWED_LANGS.indexOf(document.documentElement.lang) !== -1) setCookie('direktolog_lang', document.documentElement.lang, 365);
     var lang = document.querySelector('[data-lang]');
     if (!lang) return;
@@ -749,7 +749,6 @@
     function setStep(i) {
       if (i === cur || i < 0 || i >= n) return;
       cur = i;
-      root.setAttribute('data-step', String(i));
       slides.forEach(function (el, k) { el.classList.toggle('is-active', k === i); el.classList.toggle('is-past', k < i); });
       segs.forEach(function (sg, k) { if (k === i) sg.setAttribute('aria-current', 'step'); else sg.removeAttribute('aria-current'); });
       screens.forEach(function (el, k) { el.classList.toggle('is-active', k === i); el.classList.toggle('is-past', k < i); });
@@ -834,8 +833,9 @@
     if (LOW.addEventListener) { LOW.addEventListener('change', relayoutSoon); } else if (LOW.addListener) { LOW.addListener(relayoutSoon); }
   }
 
-  /* Первый экран: стопка уведомлений в телефоне, кнопки работают. Карточка рядом показывает сумму из первого уведомления:
-     «Утекает без заявок 1 840 ₽ за 7 дней»; после «Заблокировать» она становится мятной: «Больше не уходит». Счётчик сам не бежит. */
+  /* Первый экран: стопка уведомлений в телефоне, кнопки работают. После «Заблокировать» на первой карточке строка
+     «Окна — РСЯ» в окне кабинета рядом становится зелёной (.hero.is-stopped); когда всё разобрано, главная кнопка
+     на пару секунд привлекает внимание (.hero.is-done). */
   function initDemo() {
     var root = document.querySelector('[data-demo]');
     if (!root) return;
@@ -844,9 +844,8 @@
     var cards = Array.prototype.slice.call(stack.querySelectorAll('[data-demo-card]'));
     var toast = root.querySelector('[data-dm-toast]');
     var done = root.querySelector('[data-dm-done]');
-    var cntEl = root.querySelector('[data-dm-count]');
     var badge = root.querySelector('[data-dm-badge]');
-    var queue = [], handled = 0, toastTimer = 0, busy = false;
+    var queue = [], toastTimer = 0, busy = false;
 
     function layout() {
       queue.forEach(function (c, i) {
@@ -867,10 +866,8 @@
     function reset() {
       cards.forEach(function (c) { c.classList.remove('is-out-ok', 'is-out-skip'); c.hidden = false; });
       queue = cards.slice();
-      handled = 0;
       if (done) done.hidden = true;
       root.classList.remove('is-stopped', 'is-done');
-      if (cntEl) cntEl.textContent = '0';
       if (toast) toast.classList.remove('is-show');
       layout();
     }
@@ -897,8 +894,6 @@
       card.classList.remove('is-front');
       card.setAttribute('inert', '');
       queue.shift();
-      handled += 1;
-      if (cntEl) cntEl.textContent = String(handled);
       if (ok && card.hasAttribute('data-leak')) root.classList.add('is-stopped');
       layout();
       say(card.getAttribute(ok ? 'data-ok' : 'data-skip') || '');
@@ -933,7 +928,6 @@
       queue.forEach(function (c, i) {
         c.style.zIndex = String(10 - i);
         c.style.transform = i === 0 ? '' : 'translateY(' + (i * 0.6) + 'em) scale(' + (1 - i * 0.045) + ')';
-        c.classList.toggle('is-top', i === 0);
       });
       if (doneEl) doneEl.classList.toggle('is-show', !queue.length);
       /* Счётчик в шапке экрана — сколько карточек осталось; итог — сколько слов на самом деле ушло в минус */
@@ -975,7 +969,6 @@
         var n = chip(c.getAttribute('data-neg') || lastWord(c));
         if (n) n.classList.add('is-added');
       }
-      c.classList.remove('is-top');
       queue.shift();
       place();
     }
@@ -1348,7 +1341,6 @@
         noteEl = document.createElement('div');
         noteEl.className = 'dl-note';
         noteEl.setAttribute('role', 'status');
-        noteEl.setAttribute('data-inapp-note', '');
         document.body.appendChild(noteEl);
       }
       noteEl.textContent = text;
