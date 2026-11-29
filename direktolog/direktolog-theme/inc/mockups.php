@@ -176,7 +176,12 @@ function dl_demo_cards( $live = true ) {
         ),
     );
     $h = '';
-    foreach ( $cards as $c ) {
+    foreach ( $cards as $k => $c ) {
+        if ( $live ) {
+            /* Стопка разложена уже в разметке: без скрипта (или пока он грузится) видна первая карточка, а не пустая */
+            $c['cls']    = 0 === $k ? 'is-front' : '';
+            $c['attrs'] .= ' style="--i:' . (int) $k . '"' . ( $k ? ' inert' : '' );
+        }
         $h .= dl_ap_card( $c );
     }
     return $h;

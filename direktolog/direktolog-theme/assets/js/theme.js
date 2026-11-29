@@ -92,6 +92,7 @@
     var wide = window.matchMedia ? window.matchMedia('(min-width: 1024px)') : null;
     /* Открытое меню: страница под ним притемнена и не прокручивается */
     menu.addEventListener('toggle', function () { root.classList.toggle('menu-open', menu.hasAttribute('open')); });
+    window.addEventListener('pagehide', function () { menu.removeAttribute('open'); root.classList.remove('menu-open'); }); /* «Назад» не вернёт притемнённую страницу с открытым меню */
     if (wide) { var shut = function () { if (wide.matches) menu.removeAttribute('open'); }; if (wide.addEventListener) wide.addEventListener('change', shut); else if (wide.addListener) wide.addListener(shut); }
     menu.addEventListener('click', function (event) { if (event.target.closest && event.target.closest('a')) menu.removeAttribute('open'); });
     document.addEventListener('click', function (event) { if (menu.hasAttribute('open') && !menu.contains(event.target)) menu.removeAttribute('open'); });
@@ -202,6 +203,10 @@
         passAdTags(link);
         /* No download link set yet (the button only scrolls up): not a lead, nothing is counted. Same for an iPhone sent to /ios. */
         if ((link.getAttribute('href') || '').charAt(0) === '#' || link.hasAttribute('data-ios-on')) return;
+        /* Повторное нажатие в течение 4 секунд — то же самое скачивание: цель не считается второй раз, второй файл не качается */
+        var now = Date.now();
+        if (link._dlAt && now - link._dlAt < 4000) { if (link.hasAttribute('download')) event.preventDefault(); return; }
+        link._dlAt = now;
         var place = link.getAttribute('data-download');
         var hasFb = typeof window.fbq === 'function', hasG = typeof window.gtag === 'function';
         var hasYm = !!config.ym && typeof window.ym === 'function'; /* Яндекс.Метрика (запускается после согласия на cookies) */
@@ -399,17 +404,25 @@
       var msg = wrap.querySelector('.sp-msg');
       if (msg) msg.parentNode.removeChild(msg);
     }
+    /* Пустое поле заполняется само; значение, подставленное нами же раньше, можно заменить более точным */
     function fill(field, value) {
-      if (field && value && !field.value) { field.value = String(value).slice(0, 60); clearError(field); }
+      if (!field || !value) return;
+      if (field.value && field.value !== field.getAttribute('data-auto')) return; /* человек уже написал своё */
+      field.value = String(value).slice(0, 60);
+      field.setAttribute('data-auto', field.value);
+      clearError(field);
     }
     form.addEventListener('input', function (event) { clearError(event.target); });
     form.addEventListener('change', function (event) { clearError(event.target); });
     var ua = navigator.userAgent || '';
     if (/Android/i.test(ua)) {
       var m = ua.match(/Android\s([\d.]+);\s*([^)]+?)\)/);
-      if (m) {
+      /* Современный Chrome пишет в строке браузера «Android 10; K» для всех телефонов: это не настоящие версия и модель */
+      var frozen = m && /^K(;|$)/.test(m[2].trim());
+      if (m && !frozen) {
         fill(android, m[1].split('.')[0]);
-        if (m[2] && !/^K$/.test(m[2].trim())) fill(device, m[2].replace(/\sBuild\/.*$/, '').trim());
+        var model = m[2].replace(/\sBuild\/.*$/, '').replace(/;\s*wv\s*$/, '').trim();
+        if (model && model !== 'K') fill(device, model);
       }
       if (navigator.userAgentData && navigator.userAgentData.getHighEntropyValues) {
         navigator.userAgentData.getHighEntropyValues(['model', 'platformVersion']).then(function (v) {
@@ -489,16 +502,22 @@
     if (pauseBtn) pauseBtn.addEventListener('click', function () { setPaused(!paused); });
 
     /* Swipe on the phone. */
-    var startX = null;
-    /* Колода минус-слов внутри слайда смахивается сама: её жест карусель не листает */
-    phone.addEventListener('pointerdown', function (e) { startX = (e.target.closest && e.target.closest('.q-deck, .q-acts')) ? null : e.clientX; });
+    var startX = null, inDeck = false;
+    /* Колода минус-слов внутри слайда смахивается сама: её жест карусель не листает,
+       и пока человек разбирает карточки, слайд не сменяется сам (таймер начинается заново после касания) */
+    phone.addEventListener('pointerdown', function (e) {
+      inDeck = !!(e.target.closest && e.target.closest('.q-deck, .q-acts'));
+      if (inDeck) clearTimeout(timer);
+      startX = inDeck ? null : e.clientX;
+    });
     phone.addEventListener('pointerup', function (e) {
+      if (inDeck) { inDeck = false; schedule(); return; }
       if (startX === null) return;
       var dx = e.clientX - startX;
       startX = null;
       if (Math.abs(dx) > 40) show(index + (dx < 0 ? 1 : -1));
     });
-    phone.addEventListener('pointercancel', function () { startX = null; });
+    phone.addEventListener('pointercancel', function () { startX = null; if (inDeck) { inDeck = false; schedule(); } });
 
     /* Rotate only while the phone is on screen and the tab is visible. */
     if ('IntersectionObserver' in window) {
@@ -775,7 +794,7 @@
     var cntEl = root.querySelector('[data-dm-count]');
     var textLeak = stateEl ? stateEl.getAttribute('data-leak-text') || '' : '';
     var textStop = stateEl ? stateEl.getAttribute('data-stop-text') || '' : '';
-    var queue = [], handled = 0, toastTimer = 0;
+    var queue = [], handled = 0, toastTimer = 0, busy = false;
 
     function layout() {
       queue.forEach(function (c, i) {
@@ -817,6 +836,10 @@
       if (!btn) return;
       var card = btn.closest('[data-demo-card]');
       if (!card || card !== queue[0]) return;
+      /* Двойной щелчок не разбирает вторую карточку, которая встаёт на то же место: короткая пауза после каждого решения */
+      if (busy || event.detail > 1) return;
+      busy = true;
+      setTimeout(function () { busy = false; }, REDUCE ? 0 : 450);
       var ok = btn.getAttribute('data-demo-act') === 'ok';
       card.classList.add(ok ? 'is-out-ok' : 'is-out-skip');
       card.classList.remove('is-front');
@@ -885,36 +908,56 @@
         var n = screen.querySelector('.q-neg [data-word="' + c.getAttribute('data-neg') + '"]');
         if (n) n.classList.add('is-added');
       }
+      c.classList.remove('is-top');
       queue.shift();
       place();
     }
+    function restart() {
+      queue = cards.slice();
+      screen.querySelectorAll('.q-neg .is-new').forEach(function (n) { n.classList.remove('is-added'); });
+      cards.forEach(function (k) { k.style.transition = 'none'; k.style.opacity = ''; k.querySelectorAll('.q-stamp').forEach(function (st) { st.style.opacity = ''; }); });
+      place();
+    }
+    function snapBack(c) {
+      c.style.transition = 'transform .35s cubic-bezier(.22,1,.36,1)';
+      c.style.transform = '';
+      c.querySelectorAll('.q-stamp').forEach(function (st) { st.style.opacity = ''; });
+    }
+    /* Касание само по себе ничего не делает: колода «берётся» только когда палец пошёл вбок больше чем на 8px.
+       Вертикальная прокрутка страницы по колоде (pointercancel) карточку не трогает и показ не останавливает. */
     deck.addEventListener('pointerdown', function (event) {
-      start();
-      var c = queue[0];
-      if (!c) { /* колода пуста: заново */ queue = cards.slice(); screen.querySelectorAll('.q-neg .is-new').forEach(function (n) { n.classList.remove('is-added'); }); cards.forEach(function (k) { k.style.transition = 'none'; k.style.opacity = ''; k.querySelectorAll('.q-stamp').forEach(function (st) { st.style.opacity = ''; }); }); place(); return; }
-      drag = { x: event.clientX, card: c };
-      c.style.transition = 'none';
-      try { deck.setPointerCapture(event.pointerId); } catch (e) {}
+      drag = { x: event.clientX, last: event.clientX, card: null, id: event.pointerId };
     });
     deck.addEventListener('pointermove', function (event) {
       if (!drag) return;
       var dx = event.clientX - drag.x;
+      drag.last = event.clientX;
+      if (!drag.card) {
+        if (Math.abs(dx) < 8) return;
+        start();
+        if (!queue[0]) { drag = null; return; }
+        drag.card = queue[0];
+        drag.card.style.transition = 'none';
+        try { deck.setPointerCapture(drag.id); } catch (e) {}
+      }
       drag.card.style.transform = 'translateX(' + dx + 'px) rotate(' + (dx / 14) + 'deg)';
       var no = drag.card.querySelector('.q-stamp.is-no'), yes = drag.card.querySelector('.q-stamp.is-ok');
       if (no) no.style.opacity = dx < -12 ? Math.min(1, -dx / 80) : 0;
       if (yes) yes.style.opacity = dx > 12 ? Math.min(1, dx / 80) : 0;
     });
-    function end(event) {
+    deck.addEventListener('pointerup', function () {
       if (!drag) return;
-      var dx = event.clientX - drag.x, c = drag.card;
+      var d = drag;
       drag = null;
+      if (!d.card) { if (manual && !queue.length) restart(); return; } /* нажатие на разобранную колоду: заново */
+      var dx = d.last - d.x;
       if (Math.abs(dx) > 60) { fling(dx < 0 ? -1 : 1); return; }
-      c.style.transition = 'transform .35s cubic-bezier(.22,1,.36,1)';
-      c.style.transform = '';
-      c.querySelectorAll('.q-stamp').forEach(function (st) { st.style.opacity = ''; });
-    }
-    deck.addEventListener('pointerup', end);
-    deck.addEventListener('pointercancel', end);
+      snapBack(d.card);
+    });
+    deck.addEventListener('pointercancel', function () {
+      if (drag && drag.card) snapBack(drag.card);
+      drag = null;
+    });
     screen.querySelectorAll('.q-btn').forEach(function (b) {
       b.addEventListener('click', function () { start(); fling(b.classList.contains('q-x') ? -1 : 1); });
     });
@@ -1115,7 +1158,7 @@
       return !(mq('(pointer: coarse)') && !mq('(any-pointer: fine)'));
     }
     var canQr = !!config.qr && typeof window.HTMLDialogElement === 'function';
-    var state = 0, queue = [], bypass = false, dialog = null;
+    var state = 0, queue = [], bypass = false, dialog = null, pending = false;
 
     function withQr(ok, fail) {
       if (window.dlQr) { ok(); return; }
@@ -1149,9 +1192,13 @@
       x.setAttribute('aria-label', t.close || '');
       x.addEventListener('click', function () { dialog.close(); });
       dialog.addEventListener('close', function () { document.documentElement.classList.remove('is-qr-open'); });
-      /* Нажатие мимо карточки (на затемнённый фон) закрывает окно */
-      dialog.addEventListener('click', function (event) { if (event.target === dialog) dialog.close(); });
+      /* Нажатие мимо карточки (на затемнённый фон) закрывает окно; выделение текста, протянутое на фон, — нет */
+      var downOnBack = false;
+      dialog.addEventListener('pointerdown', function (event) { downOnBack = event.target === dialog; });
+      dialog.addEventListener('click', function (event) { if (event.target === dialog && downOnBack) dialog.close(); downOnBack = false; });
       document.body.appendChild(dialog);
+      /* Уход со страницы (ссылка «Версия для iPhone») — окно закрывается: кнопка «Назад» не вернёт его открытым */
+      window.addEventListener('pagehide', function () { if (dialog.open) dialog.close(); });
     }
     function openDialog(url) {
       var svg = window.dlQr.svg(url);
@@ -1173,7 +1220,10 @@
         var place = link.getAttribute('data-download') || '';
         var url = qrTarget(link);
         function fallback() { bypass = true; link.click(); bypass = false; }
-        withQr(function () { if (openDialog(url)) trackQr(place); else fallback(); }, fallback);
+        /* Окно уже открыто или генератор ещё грузится: повторные нажатия не открывают его снова и не считаются */
+        if (pending || (dialog && dialog.open)) return;
+        pending = true;
+        withQr(function () { pending = false; if (openDialog(url)) trackQr(place); else fallback(); }, function () { pending = false; fallback(); });
       });
     });
 
@@ -1245,17 +1295,21 @@
     if (!root) return;
     var toast = root.querySelector('[data-push-toast]');
     var row = root.querySelector('.pd-row.is-first .pd-st');
+    var card = root.querySelector('[data-push-card]');
     var timer = 0;
-    function show() { root.classList.add('is-in'); }
+    /* Пока уведомление не выехало (и после того, как ушло), его кнопки недоступны и с клавиатуры */
+    if (card) card.setAttribute('inert', '');
+    function show() { root.classList.add('is-in'); if (card && !root.classList.contains('is-gone')) card.removeAttribute('inert'); }
     if ('IntersectionObserver' in window) {
       var io = new IntersectionObserver(function (es) { if (es[es.length - 1].isIntersecting) { setTimeout(show, 500); io.disconnect(); } }, { threshold: 0.35 });
       io.observe(root);
     } else { show(); }
     root.addEventListener('click', function (e) {
       var b = e.target.closest && e.target.closest('[data-push-act]');
-      if (!b) return;
+      if (!b || root.classList.contains('is-gone')) return;
       var ok = b.getAttribute('data-push-act') === 'ok';
       root.classList.add('is-gone');
+      if (card) card.setAttribute('inert', '');
       if (ok) {
         root.classList.add('is-off');
         if (row) row.textContent = 'Площадка отключена';
