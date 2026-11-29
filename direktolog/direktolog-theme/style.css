@@ -1606,7 +1606,7 @@ main.page { padding: clamp(40px, 6vw, 80px) 0 48px; min-height: 60vh; } /* main:
     .biz-h { font-size: 1.55rem; }
     .tiles > .tile { flex-basis: 90%; }
     .tile h3 { font-size: 17px; }
-    .prose h1 { font-size: 1.45rem; }
+    .prose h1 { font-size: 1.4rem; } /* «конфиденциальности» целиком помещается в 240 px */
     .doc-toc { padding: 16px 14px; }
     .doc-toc ol { padding-left: 18px; }
 }

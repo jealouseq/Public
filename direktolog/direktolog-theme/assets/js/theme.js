@@ -3,6 +3,11 @@
 
   /* The header marks the page "js" at once; if this file is late (slow in-app browser, a cache plugin that delays scripts)
      a watchdog there removes the mark so nothing stays hidden. When the script does run, the mark is set (again). */
+  /* Скрипт пришёл позже сторожа (медленная сеть): блоки уже показаны, второй раз их не прячем, иначе сцена первого экрана
+     исчезает и появляется заново. Метка ставится до класса js, чтобы между ними не было кадра с невидимыми блоками. */
+  if (!document.documentElement.classList.contains('js')) {
+    Array.prototype.forEach.call(document.querySelectorAll('[data-reveal]'), function (el) { el.classList.add('is-in'); });
+  }
   document.documentElement.classList.add('js', 'dl-ready');
 
   var config = window.direktologConfig || {};
