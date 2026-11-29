@@ -16,6 +16,7 @@ function direktolog_core_uninstall_site() {
     delete_option( 'direktolog_setup_v' );
     delete_option( 'direktolog_setup_full' );
     delete_option( 'direktolog_consent_page_v' );
+    delete_option( 'direktolog_content_saved' ); /* время сохранения настроек для lastmod карты сайта (пишет тема) */
 
     /* Spam counters of the support and iPhone forms (global and per visitor) and of the login form, including their timeout rows. */
     delete_transient( 'direktolog_sp_all' );

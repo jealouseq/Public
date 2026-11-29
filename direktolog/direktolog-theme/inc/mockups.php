@@ -613,7 +613,7 @@ function dl_direct_phone() {
     $h .= '</div>';
     $h .= '<div class="pd-push" data-push-card role="group" aria-label="' . esc_attr( 'Уведомление Директолога' ) . '"><span class="pd-ic">' . dl_mark( 36 ) . '</span><div class="pd-txt">'
         . '<p class="pd-who"><b>Директолог</b><span>сейчас</span></p>'
-        . '<p>«Окна — РСЯ»: <em>4&nbsp;120&nbsp;₽</em> и&nbsp;0&nbsp;конверсий за&nbsp;7&nbsp;дней. Почти всё съела площадка pazly&#8209;dlya&#8209;vseh.app</p>'
+        . '<p>«Окна — РСЯ»: <em>4&nbsp;120&nbsp;₽</em> и&nbsp;0&nbsp;конверсий за&nbsp;7&nbsp;дней. Больше всего съела площадка pazly&#8209;dlya&#8209;vseh.app</p>'
         . '<div class="pd-acts"><button type="button" class="pd-btn is-ok" data-push-act="ok">Отключить</button><button type="button" class="pd-btn" data-push-act="later">Позже</button></div></div></div>';
     $h .= '<div class="pd-toast" data-push-toast role="status" aria-live="polite"></div>';
     return '<div class="scene-m" data-push><div class="pd-crop">' . dl_phone( '<div class="pd-scr">' . $h . '</div>', 'pd-phone' ) . '</div></div>';

@@ -266,6 +266,8 @@
       banner.hidden = true;
       if (typeof window.direktologStartTracking === 'function') window.direktologStartTracking();
       wasYes = true;
+      /* Согласие дали на странице «спасибо» после записи на iPhone: запись засчитывается сейчас, один раз (initIosForm сам это проверяет) */
+      try { initIosForm(); } catch (e) {}
     });
     if (reject) reject.addEventListener('click', function () {
       setCookie('direktolog_consent', 'no', 180);
@@ -518,6 +520,12 @@
       if (Math.abs(dx) > 40) show(index + (dx < 0 ? 1 : -1));
     });
     phone.addEventListener('pointercancel', function () { startX = null; if (inDeck) { inDeck = false; schedule(); } });
+    /* Кнопку мыши отпустили за телефоном (телефон этого не видит): жест забыт, показ слайдов идёт дальше */
+    window.addEventListener('pointerup', function (e) {
+      if (phone.contains(e.target)) return;
+      startX = null;
+      if (inDeck) { inDeck = false; schedule(); }
+    }, true);
 
     /* Rotate only while the phone is on screen and the tab is visible. */
     if ('IntersectionObserver' in window) {
@@ -581,9 +589,10 @@
   function countUp(el) {
     var end = parseInt(el.getAttribute('data-count'), 10);
     if (isNaN(end) || REDUCE) return;
-    var t0 = null, dur = 1100;
+    var t0 = null, dur = 1100, run = el._cu = (el._cu || 0) + 1; /* новый запуск останавливает прежний: при частой смене вкладок и шагов счётчики не копятся */
     el.textContent = fmtNum(0);
     function frame(t) {
+      if (el._cu !== run) return;
       if (t0 === null) t0 = t;
       var k = Math.min(1, (t - t0) / dur);
       el.textContent = fmtNum(end * (1 - Math.pow(1 - k, 3)));
@@ -925,11 +934,15 @@
     }
     /* Касание само по себе ничего не делает: колода «берётся» только когда палец пошёл вбок больше чем на 8px.
        Вертикальная прокрутка страницы по колоде (pointercancel) карточку не трогает и показ не останавливает. */
+    /* Второй палец не перехватывает карточку, которую уже тянет первый; движения и отпускание чужого указателя не считаются.
+       Кнопку мыши отпустили за колодой (отпускания колода не видит): мышь без нажатой кнопки карточку не тянет. */
     deck.addEventListener('pointerdown', function (event) {
+      if (drag && drag.card) return;
       drag = { x: event.clientX, last: event.clientX, card: null, id: event.pointerId };
     });
     deck.addEventListener('pointermove', function (event) {
-      if (!drag) return;
+      if (!drag || event.pointerId !== drag.id) return;
+      if (event.pointerType === 'mouse' && !(event.buttons & 1)) { if (drag.card) snapBack(drag.card); drag = null; return; }
       var dx = event.clientX - drag.x;
       drag.last = event.clientX;
       if (!drag.card) {
@@ -945,8 +958,8 @@
       if (no) no.style.opacity = dx < -12 ? Math.min(1, -dx / 80) : 0;
       if (yes) yes.style.opacity = dx > 12 ? Math.min(1, dx / 80) : 0;
     });
-    deck.addEventListener('pointerup', function () {
-      if (!drag) return;
+    deck.addEventListener('pointerup', function (event) {
+      if (!drag || event.pointerId !== drag.id) return;
       var d = drag;
       drag = null;
       if (!d.card) { if (manual && !queue.length) restart(); return; } /* нажатие на разобранную колоду: заново */
@@ -954,8 +967,9 @@
       if (Math.abs(dx) > 60) { fling(dx < 0 ? -1 : 1); return; }
       snapBack(d.card);
     });
-    deck.addEventListener('pointercancel', function () {
-      if (drag && drag.card) snapBack(drag.card);
+    deck.addEventListener('pointercancel', function (event) {
+      if (!drag || event.pointerId !== drag.id) return;
+      if (drag.card) snapBack(drag.card);
       drag = null;
     });
     screen.querySelectorAll('.q-btn').forEach(function (b) {

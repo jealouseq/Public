@@ -287,7 +287,8 @@ function direktolog_more_features() {
 
 /** URL of a photo in assets/photos (the «Кому подойдёт» cards). */
 function dl_photo( $file ) {
-    return esc_url( DIREKTOLOG_URI . '/assets/photos/' . ltrim( $file, '/' ) . '?v=' . DIREKTOLOG_VERSION );
+    $url = DIREKTOLOG_URI . '/assets/photos/' . ltrim( $file, '/' );
+    return esc_url( $url . '?v=' . direktolog_asset_ver( $url ) ); /* заменённое фото (FTP) не берётся из кэша браузера */
 }
 
 /** Copy as plain text (for attributes; escape on output). */
@@ -753,6 +754,10 @@ add_action(
         status_header( 200 );
         header( 'Content-Type: application/manifest+json; charset=utf-8' );
         header( 'Cache-Control: public, max-age=86400' );
+        header( 'X-Content-Type-Options: nosniff' );
+        if ( function_exists( 'header_remove' ) ) {
+            header_remove( 'X-Powered-By' ); /* ответ уходит до send_headers, где версию PHP убирают для остальных страниц */
+        }
         echo wp_json_encode( $data, JSON_UNESCAPED_UNICODE | JSON_UNESCAPED_SLASHES );
         exit;
     },
