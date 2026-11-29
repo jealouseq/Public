@@ -88,10 +88,13 @@ function direktolog_ios_handle() {
     $lines   = array(
         'Новая подписка: сообщить о выходе приложения на iPhone',
         '',
-        'Email: ' . $email,
-        'Язык сайта: ' . direktolog_lang(),
+        'Почта: ' . $email,
+        count( direktolog_languages() ) > 1 ? 'Язык сайта: ' . direktolog_lang() : null, /* при одном языке строка — лишний шум */
         'Дата: ' . wp_date( 'd.m.Y H:i T' ),
+        '',
+        'Сайт этот адрес не сохраняет: перенесите его в свой список, чтобы написать, когда выйдет версия для iPhone.',
     );
+    $lines   = array_filter( $lines, function ( $line ) { return null !== $line; } );
     $headers = array( 'Content-Type: text/plain; charset=UTF-8', 'Reply-To: ' . $email );
     $subject = '[' . direktolog_option( 'brand' ) . '] Подписка на выход для iPhone';
     $to      = direktolog_support_recipient();

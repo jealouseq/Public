@@ -391,6 +391,9 @@ function direktolog_nav_items( $location, $fallback ) {
         }
         if ( '#' === $url[0] ) {
             $id = sanitize_html_class( substr( $url, 1 ) );
+            if ( 'features' === $id && ! direktolog_section_on( 'features' ) && direktolog_section_on( 'more' ) ) {
+                $id = 'more'; /* истории нет, плитки есть: «Возможности» ведут к плиткам, как в наборе по умолчанию */
+            }
             if ( '' === $id || ! direktolog_section_on( $id ) ) {
                 continue;
             }
@@ -844,6 +847,10 @@ function direktolog_login_logo() {
 add_action( 'login_enqueue_scripts', 'direktolog_login_logo' );
 add_filter( 'login_headerurl', function () { return home_url( '/' ); } );
 add_filter( 'login_headertext', function () { return esc_html( direktolog_option( 'brand' ) ); } );
+add_filter( 'login_display_language_dropdown', '__return_false' ); /* сайт на одном языке: блок «Язык» на телефоне занимал треть экрана входа */
+add_filter( 'login_site_html_link', function () { return '<a href="' . esc_url( home_url( '/' ) ) . '">&larr; На сайт</a>'; } ); /* вместо «Перейти к Директолог» */
+/* Письма форм приходят от имени сайта, а не «WordPress» (имя, заданное SMTP-плагином, не трогаем) */
+add_filter( 'wp_mail_from_name', function ( $name ) { return 'WordPress' === $name ? wp_specialchars_decode( (string) direktolog_option( 'brand' ), ENT_QUOTES ) : $name; } );
 
 /* Консоль админки: вместо новостей WordPress и «Быстрого черновика» — карточка Директолога со ссылками на нужные экраны. */
 function direktolog_dashboard() {
@@ -867,7 +874,7 @@ function direktolog_dashboard() {
             $links = array(
                 array( 'admin.php?page=direktolog-core', 'Обзор: что ещё не заполнено' ),
                 array( 'admin.php?page=direktolog-setup', 'Настройка сайта и перенос настроек' ),
-                array( 'admin.php?page=direktolog-link', 'Ссылка на приложение' ),
+                array( 'admin.php?page=direktolog-link', 'Ссылка на скачивание' ),
                 array( 'admin.php?page=direktolog-home', 'Тексты и блоки главной страницы' ),
             );
             foreach ( $links as $l ) {
@@ -912,8 +919,19 @@ function direktolog_cleanup() {
     remove_action( 'wp_enqueue_scripts', 'wp_enqueue_global_styles' );
     remove_action( 'wp_footer', 'wp_enqueue_global_styles', 1 );
     remove_action( 'wp_body_open', 'wp_global_styles_render_svg_filters' );
+    remove_action( 'wp_head', 'wp_print_font_faces', 50 ); /* классическая тема без theme.json: шрифтов там нет, а запросы к базе есть */
 }
 add_action( 'init', 'direktolog_cleanup' );
+/* Документ, который владелец собрал блоками: цвета и размеры шрифта из редактора работают только с глобальными стилями блоков */
+add_action(
+    'wp',
+    function () {
+        if ( is_singular() && ! direktolog_is_home() && has_blocks( get_queried_object_id() ) ) {
+            add_action( 'wp_enqueue_scripts', 'wp_enqueue_global_styles' );
+            add_action( 'wp_footer', 'wp_enqueue_global_styles', 1 );
+        }
+    }
+);
 
 function direktolog_trim_styles() {
     if ( direktolog_is_home() || direktolog_hidden_page() ) {
@@ -1090,6 +1108,18 @@ add_action(
     10,
     2
 );
+/* Счётчики входа и форм (по две строки на адрес и имя): просроченные удаляются раз в час, а не раз в сутки, как у WordPress,
+   поэтому подбор пароля с тысяч адресов не раздувает таблицу настроек. С внешним кэшем объектов функция ничего не делает. */
+add_action( 'direktolog_rate_gc', 'delete_expired_transients' );
+add_action(
+    'init',
+    function () {
+        if ( ! wp_next_scheduled( 'direktolog_rate_gc' ) ) {
+            wp_schedule_event( time() + HOUR_IN_SECONDS, 'hourly', 'direktolog_rate_gc' );
+        }
+    }
+);
+add_action( 'switch_theme', function () { wp_clear_scheduled_hook( 'direktolog_rate_gc' ); } ); /* другая тема: задача не остаётся висеть */
 add_action(
     'wp_login_failed',
     function ( $username, $error = null ) {
@@ -1502,6 +1532,14 @@ function direktolog_page_description() {
         return;
     }
     $text = wp_html_excerpt( $text, 160, '…' );
+    if ( direktolog_seo_plugin() ) {
+        /* Документ — обычная страница WordPress: canonical, Open Graph и разметку ставит SEO-плагин (Yoast, Rank Math …), без дублей.
+           Тема добавляет только описание, если в плагине для этой страницы его нет. */
+        if ( '' === trim( get_post_meta( $post->ID, '_yoast_wpseo_metadesc', true ) . get_post_meta( $post->ID, 'rank_math_description', true ) ) ) {
+            echo '<meta name="description" content="' . esc_attr( $text ) . '">' . "\n";
+        }
+        return;
+    }
     echo '<meta name="description" content="' . esc_attr( $text ) . '">' . "\n";
     /* Ссылка на документ в мессенджере показывается карточкой с названием и картинкой сайта */
     $own   = (bool) direktolog_option( 'og_image' );
@@ -1524,7 +1562,35 @@ function direktolog_page_description() {
 add_action( 'wp_head', 'direktolog_page_description', 2 );
 
 /* WordPress prints a title returned from this filter as it is, so it is escaped here (the meta tags escape the plain value themselves). */
-add_filter( 'pre_get_document_title', function ( $title ) { return esc_html( direktolog_document_title( $title ) ); } );
+add_filter( 'pre_get_document_title', function ( $title ) { return esc_html( direktolog_document_title( $title ) ); }, 99 ); /* после SEO-плагинов (у Yoast и Rank Math 15) */
+
+/* SEO-плагины не знают виртуальных адресов темы (/, /ru/, /ios/, /download/, /support/): Yoast SEO и Rank Math печатали там второй
+   canonical на «/», заголовок «Директолог -» и свою разметку, Rank Math ещё и снимал noindex со скрытых страниц. Здесь теги ставит тема. */
+function direktolog_seo_plugin() {
+    return defined( 'WPSEO_VERSION' ) || defined( 'RANK_MATH_VERSION' ) || defined( 'AIOSEO_VERSION' ) || defined( 'SEOPRESS_VERSION' ) || defined( 'THE_SEO_FRAMEWORK_VERSION' );
+}
+add_action(
+    'wp_head',
+    function () {
+        if ( ! direktolog_is_home() && ! direktolog_is_ios() && ! direktolog_hidden_page() ) {
+            return;
+        }
+        if ( has_filter( 'wpseo_frontend_presenters' ) || defined( 'WPSEO_VERSION' ) ) { /* Yoast SEO: его теги убираются, <title> печатает ядро */
+            add_filter( 'wpseo_frontend_presenters', '__return_empty_array' );
+            if ( ! has_action( 'wp_head', '_wp_render_title_tag' ) ) {
+                add_action( 'wp_head', '_wp_render_title_tag', 1 );
+            }
+        }
+        if ( has_action( 'rank_math/head' ) ) { /* Rank Math: его блок убирается целиком, <title> остаётся, robots печатает ядро */
+            remove_all_actions( 'rank_math/head' );
+            add_action( 'rank_math/head', '_wp_render_title_tag', 1 );
+            add_filter( 'wp_robots', 'wp_robots_noindex' );
+            add_filter( 'wp_robots', 'wp_robots_max_image_preview_large' );
+            add_filter( 'wp_robots', 'direktolog_hidden_robots', PHP_INT_MAX );
+        }
+    },
+    0
+);
 
 function direktolog_head_meta() {
     $ios = direktolog_is_ios();
@@ -1850,9 +1916,11 @@ add_action( 'wp', 'direktolog_hidden_prepare' );
 
 function direktolog_hidden_robots( $robots ) {
     if ( is_404() ) {
+        unset( $robots['index'] );
         $robots['noindex'] = true;
     }
     if ( direktolog_hidden_page() ) {
+        unset( $robots['index'], $robots['follow'], $robots['max-snippet'], $robots['max-video-preview'] ); /* Yoast SEO ставит «index, follow» */
         $robots['noindex']   = true;
         $robots['nofollow']  = true;
         $robots['noarchive'] = true;
@@ -1860,7 +1928,7 @@ function direktolog_hidden_robots( $robots ) {
     }
     return $robots;
 }
-add_filter( 'wp_robots', 'direktolog_hidden_robots' );
+add_filter( 'wp_robots', 'direktolog_hidden_robots', PHP_INT_MAX ); /* последним: SEO-плагины (Yoast) переписывают robots на своём шаге */
 
 function direktolog_hidden_title( $title ) {
     $page = direktolog_hidden_page();

@@ -25,13 +25,10 @@ Text Domain: direktolog
    ========================================================================== */
 :root {
     --bg: #ffffff;
-    --bg-2: #f7f7f8;
     --surface: #f2f3f5;
-    --surface-2: #ffffff;
     --lilac: #f2f3f5;
     --lilac-2: #e7e9ed;
     --plum: #1f1f1f; /* основной тёмный: текст, тёмные кнопки и панели (как в Директе) */
-    --plum-2: #3a3a3a;
     --y: #ffdb4d; --y-2: #ffd21f; /* жёлтый Директа: главные кнопки, акценты */
     --link: #0d5bd8;
     /* Роли цветов: жёлтый --y — только действие (кнопки); тёплый оранжевый --acc — цвет Директолога (знак, маркер, свечения, финал);
@@ -42,7 +39,7 @@ Text Domain: direktolog
     --mint-soft: #fff4e8;
     /* Тёплые фоны: два персиковых и один кремовый на весь сайт */
     --peach: #ffe6d1; --peach-soft: #fff4e8; --cream: #fff2c7; --stage-n: #eeeff1;
-    --p-pink: var(--peach); --p-sky: var(--stage-n); --p-lilac: var(--stage-n); --p-mint: var(--stage-n); --p-cream: var(--cream); --p-violet: var(--stage-n);
+    --p-pink: var(--peach); --p-sky: var(--stage-n); --p-lilac: var(--stage-n); --p-cream: var(--cream); --p-violet: var(--stage-n);
         --mint-ink: #1f1f1f;
     --orange: #e8412f; /* потерянные деньги: красный, чтобы не путался с фирменным оранжевым */
     --line: rgba(0, 0, 0, .08);
@@ -56,13 +53,11 @@ Text Domain: direktolog
     --warn: #ffb340; --warn-bg: rgba(255, 179, 64, .16);
     --ok: #34d399; --ok-bg: rgba(52, 211, 153, .16);
     --info: #ffdb4d; --info-bg: rgba(255, 219, 77, .14);
-    --glass: #f2f3f5;
     --wrap: 1180px;
     --pane: clamp(8px, 1vw, 14px);
     --gap: clamp(56px, 7vw, 96px); /* один шаг между всеми блоками главной: панели и обычные разделы идут в одном ритме */
     --r-xl: clamp(26px, 3vw, 40px);
     --r-lg: 28px;
-    --grain: none;
     --ease: cubic-bezier(.22, 1, .36, 1);
     --font: "Golos Text", ui-sans-serif, system-ui, -apple-system, "Segoe UI", Roboto, "Helvetica Neue", Arial, sans-serif;
     --display: "Golos Text", ui-sans-serif, system-ui, -apple-system, "Segoe UI", Roboto, "Helvetica Neue", Arial, sans-serif;
@@ -75,8 +70,6 @@ Text Domain: direktolog
     --a-bg: #0f0f10; --a-card: #1c1c1e; --a-card-2: #2a2a2d; --a-mint: #ffdb4d; --a-mint-ink: #1f1f1f;
     --bad: #ff6a5e; --bad-bg: rgba(255, 106, 94, .14); --ok: #7fe0a8; --ok-bg: rgba(127, 224, 168, .13);
     --warn: #ffb340; --warn-bg: rgba(255, 179, 64, .14); --info: #c9cbd1; --info-bg: rgba(255, 255, 255, .08); /* приложение: жёлтый — кнопки, оранжевый — внимание и знак, красный — потери, зелёный — порядок, серый — справка */
-    --app-0: #0f0f10; --app-1: #1c1c1e; --app-2: #2a2a2d; --app-3: #343437;
-    --ok-ink: #7fe0a8; --bad-ink: #ff9b92;
     color-scheme: dark;
 }
 
@@ -97,7 +90,7 @@ button { font: inherit; color: inherit; }
 .ic { flex: none; }
 ::selection { background: var(--acc); color: var(--plum); }
 :focus-visible { outline: 2px solid var(--plum); outline-offset: 3px; border-radius: 6px; }
-.wrap { width: min(var(--wrap), calc(100% - 40px - env(safe-area-inset-left, 0px) - env(safe-area-inset-right, 0px))); margin-inline: auto; }
+.wrap { width: min(var(--wrap), calc(100% - 40px - env(safe-area-inset-left, 0px) - env(safe-area-inset-right, 0px))); margin-left: auto; margin-right: auto; } /* не margin-inline: в Chrome/WebView до 87 содержимое прилипало к левому краю */
 .wrap-mid { width: min(var(--wrap), calc(100% - 40px - env(safe-area-inset-left, 0px) - env(safe-area-inset-right, 0px))); }
 .wrap-narrow { width: min(800px, calc(100% - 40px - env(safe-area-inset-left, 0px) - env(safe-area-inset-right, 0px))); }
 .skip-link { position: absolute; left: 12px; top: -60px; z-index: 100; padding: 10px 14px; background: #fff; color: #000; border-radius: 8px; }
@@ -113,8 +106,6 @@ button { font: inherit; color: inherit; }
 .btn-primary:hover { background: var(--y-2); box-shadow: 0 16px 34px -14px rgba(150, 110, 0, .6); }
 .btn-ghost { color: var(--text); background: #fff; border-color: transparent; box-shadow: inset 0 0 0 1px var(--line-2); } /* на светлых панелях серая кнопка терялась */
 .btn-ghost:hover { background: #f7f7f8; }
-.btn-light { color: var(--text); background: #fff; box-shadow: 0 8px 24px -12px rgba(0, 0, 0, .35); }
-.btn-light:hover { background: #fafafa; }
 .btn-sm { min-height: 40px; padding: 0 18px; font-size: 14px; border-radius: 12px; }
 .btn-md { min-height: 48px; padding: 0 22px; font-size: 15px; }
 .btn-lg { min-height: 56px; padding: 0 30px; font-size: 17px; }
@@ -161,7 +152,7 @@ button { font: inherit; color: inherit; }
 .nav { display: flex; align-items: center; justify-content: center; gap: 4px; }
 .nav a { display: inline-flex; align-items: center; gap: 8px; min-height: 36px; padding: 0 16px; border-radius: 30px; font-size: 15px; font-weight: 500; color: var(--text); transition: color .15s, background-color .15s; }
 .nav a:hover { background: var(--lilac); }
-.nav a.is-current, .nav a[aria-current] { background: var(--acc-soft); }
+.nav a[aria-current] { background: var(--acc-soft); }
 .nav .nav-ios { color: var(--muted); }
 .header-end { display: flex; align-items: center; gap: 10px; justify-self: end; }
 /* Меню на телефоне и планшете: кнопка «Меню», под ней список разделов */
@@ -259,17 +250,17 @@ html.menu-open body::after { content: ""; position: fixed; inset: 0; z-index: 45
 /* Окно рекламного кабинета: три столбца, строки без заявок уже отмечены, внизу сумма */
 
 @media (min-width: 1024px) {
-    .hero-grid { grid-template-columns: minmax(0, .74fr) minmax(0, 1.26fr); align-items: center; column-gap: clamp(28px, 4vw, 64px); justify-items: stretch; padding-top: 0; text-align: left; min-height: clamp(560px, calc(100svh - var(--hh) - var(--pane) - 8px), 900px); }
+    .hero-grid { grid-template-columns: minmax(0, .74fr) minmax(0, 1.26fr); align-items: center; column-gap: clamp(28px, 4vw, 64px); justify-items: stretch; padding-top: 0; text-align: left; min-height: clamp(560px, calc(100vh - var(--hh) - var(--pane) - 8px), 900px); min-height: clamp(560px, calc(100svh - var(--hh) - var(--pane) - 8px), 900px); }
     .hero-in { align-items: flex-start; padding-block: 48px; }
     .hero h1 { font-size: clamp(2.2rem, 3.5vw, 3.25rem); }
     .h-sub { max-width: 31rem; }
     .cta-block { align-items: flex-start; margin-top: 32px; }
     .hero-scene-wrap { display: flex; align-items: center; align-self: stretch; margin: 0; }
-    .scene { --pw: min(232px, 34cqh); container-type: size; display: block; width: 100%; margin: 0; height: clamp(540px, calc(100svh - var(--hh) - var(--pane) - 40px), 820px); }
+    .scene { --pw: min(232px, 34cqh); container-type: size; display: block; width: 100%; margin: 0; height: clamp(540px, calc(100vh - var(--hh) - var(--pane) - 40px), 820px); height: clamp(540px, calc(100svh - var(--hh) - var(--pane) - 40px), 820px); }
     .scene-glow { top: 50%; left: auto; right: -10%; width: 90cqw; transform: translateY(-50%); }
     .scene-phone { position: absolute; right: -10px; bottom: 3%; top: auto; margin: 0; height: auto; overflow: visible; }
     .scene .scene-win { position: absolute; z-index: 2; left: 0; top: 50%; width: calc(100% - 16px); transform: translateY(-60%); }
-    .scene .scene-win .dr { --dfs: min(12px, calc((100cqw - var(--pw)) / 44)); box-shadow: 0 0 0 1px rgba(0, 0, 0, .07), 0 40px 80px -36px rgba(0, 0, 0, .5); }
+    .scene .scene-win .dr { --dfs: min(12px, calc((100cqw - var(--pw)) / 44), 1.95cqh); box-shadow: 0 0 0 1px rgba(0, 0, 0, .07), 0 40px 80px -36px rgba(0, 0, 0, .5); }
     .scene .dm-phone, .scene .stage-plain .phone { --w: var(--pw); }
     .scene .phone { transform: perspective(1400px) rotateY(calc(var(--px, 0) * 5deg)) rotateX(calc(var(--py, 0) * -3deg)); transition: transform .35s ease-out; }
 }
@@ -289,7 +280,7 @@ html.menu-open body::after { content: ""; position: fixed; inset: 0; z-index: 45
    Пропорции как у настоящего телефона: рамка 1,2% ширины, стекло 2%, островок 31% ширины экрана. */
 .phone {
     --r: calc(var(--w) * .16); --rim: calc(var(--w) * .012); --bez: calc(var(--w) * .02); --pad: calc(var(--rim) + var(--bez));
-    position: relative; z-index: 3; width: var(--w); aspect-ratio: 9 / 19; padding: var(--pad); border-radius: var(--r);
+    position: relative; z-index: 3; width: var(--w); height: calc(var(--w) * 19 / 9); aspect-ratio: 9 / 19; padding: var(--pad); border-radius: var(--r);
     background: linear-gradient(135deg, #6f6c68 0%, #3a3836 9%, #242325 28%, #1c1b1d 55%, #2a292b 80%, #57544f 100%);
     box-shadow: 0 0 0 1px rgba(0, 0, 0, .55), 0 1px 2px rgba(0, 0, 0, .3), 0 24px 48px -18px rgba(0, 0, 0, .42), 0 60px 110px -40px rgba(0, 0, 0, .38), inset 0 0 0 1px rgba(255, 255, 255, .1);
 }
@@ -505,11 +496,16 @@ button.ap-btn:focus-visible { outline: 2px solid #fff; outline-offset: 2px; }
 .mock p { margin: 0; }
 .mock .ap-card { margin: 0; }
 .lq { display: flex; align-items: center; gap: .55em; margin: .8em 0 0 !important; padding: .65em .8em; border-radius: .8em; background: var(--a-card-2); font-size: 1.05em; font-weight: 600; }
-.lq svg { flex: none; width: 1.05em; height: 1.05em; color: var(--a-mint); }
+.lq svg { flex: none; width: 1.05em; height: 1.05em; color: var(--muted); }
 .nt-bars { display: flex; align-items: flex-end; gap: .14em; height: 4.2em; margin-top: .9em; }
 .nt-bars i { flex: 1; height: var(--h); border-radius: .18em .18em .06em .06em; background: rgba(255, 255, 255, .26); transform-origin: bottom; } /* днём столбики нейтральные, красным только ночной расход без заявок */
 .nt-bars i.is-night { background: var(--bad); }
-.nt-axis { display: flex; justify-content: space-between; margin-top: .4em; font-size: .72em; color: var(--muted); }
+.nt-axis { display: grid; grid-template-columns: repeat(24, minmax(0, 1fr)); column-gap: calc(.14em / .72); margin-top: .4em; font-size: .72em; color: var(--muted); } /* 24 колонки, как столбики: подпись стоит под своим часом */
+.nt-axis span { grid-row: 1; justify-self: center; white-space: nowrap; }
+.nt-axis span:nth-child(2) { grid-column: 8; }
+.nt-axis span:nth-child(3) { grid-column: 13; }
+.nt-axis span:nth-child(4) { grid-column: 19; }
+.nt-axis span:nth-child(5) { grid-column: 24; }
 .nt-cap { margin-top: .6em !important; }
 .bl-track { display: block; height: .55em; margin-top: .8em; overflow: hidden; border-radius: 99px; background: var(--a-card-2); }
 .bl-track i { display: block; width: 22%; height: 100%; border-radius: inherit; background: var(--warn); }
@@ -535,6 +531,14 @@ button.ap-btn:focus-visible { outline: 2px solid #fff; outline-offset: 2px; }
 .wg-push > span:last-child { display: flex; flex-direction: column; min-width: 0; }
 .wg-push b { font-weight: 700; }
 .wg-push .wg-mark svg { width: 2em; height: 2em; border-radius: .55em; }
+/* Узкая картинка (лента на телефоне): значков на главном экране меньше, плашка «готово» переносится, а не вылезает */
+.tile-vis { container-type: inline-size; }
+@container (max-width: 20em) { .ap-card-h small { display: none; } } /* второстепенное («Окна — Москва», «30 дней», «10:42») уступает заголовку */
+@container (max-width: 18em) {
+    .wg-apps { grid-template-columns: 2.6em; }
+    .wg-apps i:nth-child(n+4) { display: none; }
+    .ap-done { white-space: normal; text-align: center; line-height: 1.2; }
+}
 
 /* ==========================================================================
    Секции: белая страница, крупный заголовок по центру
@@ -548,16 +552,7 @@ button.ap-btn:focus-visible { outline: 2px solid #fff; outline-offset: 2px; }
 /* ==========================================================================
    Возможности: закреплённая сцена. Слева шаги и кнопка, справа телефон; всё меняется, пока листаешь
    ========================================================================== */
-@property --tint { syntax: "<color>"; inherits: true; initial-value: rgba(255, 219, 77, .3); }
 .story-sec { padding-bottom: 0; }
-/* Цвет свечения за телефоном меняется только у самого свечения: раньше переход шёл по всей секции и на телефоне
-   каждый кадр пересчитывал сотни элементов */
-.st-glow { --tint: rgba(255, 214, 77, .45); transition: --tint .9s ease; }
-.story-sec[data-step="1"] .st-glow { --tint: rgba(255, 170, 90, .4); }
-.story-sec[data-step="2"] .st-glow { --tint: rgba(255, 214, 77, .45); }
-.story-sec[data-step="3"] .st-glow { --tint: rgba(255, 170, 90, .4); }
-/* На телефонах цвет свечения меняется сразу: плавный переход перерисовывал большое пятно 60 раз в секунду прямо во время прокрутки */
-@media (hover: none) { .st-glow { transition: none; } }
 .story { position: relative; }
 .story-stage { position: relative; display: flex; align-items: center; min-height: 100vh; min-height: 100svh; overflow: hidden; }
 .story-bg { position: absolute; inset: 0; pointer-events: none; background: radial-gradient(50% 60% at 78% 50%, rgba(255, 255, 255, .7), transparent 70%); }
@@ -578,11 +573,8 @@ button.ap-btn:focus-visible { outline: 2px solid #fff; outline-offset: 2px; }
 .st-slide p { max-width: 30rem; font-size: clamp(1.0625rem, 1.5vw, 1.25rem); line-height: 1.55; color: var(--muted); }
 .st-cta { margin-top: clamp(22px, 3.6vh, 34px); align-self: flex-start; }
 .story-vis { display: flex; justify-content: center; align-items: center; }
-.st-phone { --w: min(334px, calc((100svh - 170px) / 2.11)); position: relative; width: var(--w); height: calc(var(--w) * 2.111); }
-.st-phone::before, .st-phone::after { content: none; position: absolute; left: 50%; top: 50%; border-radius: 50%; pointer-events: none; transform: translate(-50%, -50%) rotate(calc(var(--p, 0) * 70deg)) scale(calc(.92 + var(--p, 0) * .16)); }
-.st-phone::before { width: calc(var(--w) * 1.95); aspect-ratio: 1; border: 1px solid rgba(0, 0, 0, .1); }
-.st-phone::after { width: calc(var(--w) * 2.5); aspect-ratio: 1; border: 1px dashed rgba(0, 0, 0, .08); transform: translate(-50%, -50%) rotate(calc(var(--p, 0) * -50deg)) scale(calc(1.02 - var(--p, 0) * .08)); }
-.st-glow { position: absolute; left: 50%; top: 50%; width: calc(var(--w) * 2.3); aspect-ratio: 1; border-radius: 50%; transform: translate(-50%, -50%); background: radial-gradient(circle, var(--tint), transparent 66%); pointer-events: none; } /* без filter: blur — градиент и так мягкий, а размытие дорого перерисовывать */
+.st-phone { --w: min(334px, calc((100vh - 170px) / 2.11)); position: relative; width: var(--w); height: calc(var(--w) * 2.111); }
+@supports (height: 1svh) { .st-phone { --w: min(334px, calc((100svh - 170px) / 2.11)); } } /* без svh (Chrome до 108, Samsung Internet до 21) переменная пустая и телефон истории исчезает */
 .st-device { position: absolute; left: 0; top: 0; transform: translateY(calc(var(--p, 0) * -10px)); }
 .st-feed { padding: 0; }
 .sc-slide { position: absolute; inset: 0; opacity: 0; visibility: hidden; will-change: opacity, transform; transform: translateY(18px) scale(.985); transition: opacity .22s ease, transform .3s ease, visibility 0s .22s; }
@@ -633,13 +625,9 @@ button.ap-btn:focus-visible { outline: 2px solid #fff; outline-offset: 2px; }
 .tiles > .tile:nth-child(1) .tile-vis, .tiles > .tile:nth-child(4) .tile-vis { flex: 0 0 54%; height: auto; min-height: 262px; }
 .tiles > .tile:nth-child(1) .tile-body, .tiles > .tile:nth-child(4) .tile-body { display: flex; flex-direction: column; justify-content: center; }
 .tiles > .tile:nth-child(4) { flex-direction: row-reverse; }
-.tile { --tg: 255, 90, 31; position: relative; display: flex; flex-direction: column; min-width: 0; overflow: hidden; border-radius: var(--r-lg); background: var(--surface); border: 0; padding: 10px; transition: box-shadow .35s, transform .35s var(--ease), background-color .3s; }
+.tile { position: relative; display: flex; flex-direction: column; min-width: 0; overflow: hidden; border-radius: var(--r-lg); background: var(--surface); border: 0; padding: 10px; transition: box-shadow .35s, transform .35s var(--ease), background-color .3s; }
 .tiles > .tile:nth-child(1) { background: var(--lilac); }
 .tiles > .tile:nth-child(4) { background: var(--mint-soft); }
-.tiles > .tile:nth-child(2) { --tg: 251, 191, 36; }
-.tiles > .tile:nth-child(3) { --tg: 193, 247, 155; }
-.tiles > .tile:nth-child(5) { --tg: 52, 211, 153; }
-.tiles > .tile:nth-child(6) { --tg: 251, 191, 36; }
 .tile:hover { transform: translateY(-4px); box-shadow: 0 30px 60px -34px rgba(0, 0, 0, .45); }
 .tile-vis { display: flex; align-items: center; justify-content: center; height: 250px; padding: 18px 16px; overflow: hidden; border-radius: 20px; font-size: 13px; border: 0; }
 .tile-body { flex: 1; }
@@ -697,10 +685,6 @@ button.ap-btn:focus-visible { outline: 2px solid #fff; outline-offset: 2px; }
 .btn-xl.btn-primary.is-done { box-shadow: inset 0 1px 0 rgba(255, 255, 255, .3), inset 0 -2px 0 rgba(0, 0, 0, .18), 0 0 0 9px rgba(16, 185, 129, .16), 0 20px 50px -12px rgba(16, 185, 129, .75); }
 /* На компьютере (мышь) кнопка открывает окно с QR-кодом, поэтому вместо стрелки скачивания значок QR; на телефоне наоборот */
 
-@media (hover: hover) and (pointer: fine) {
-    
-    .btn .ic-download { display: none; }
-}
 /* Окно с QR-кодом (рисует theme.js, только компьютер) */
 .qr-dialog { padding: 0; border: 0; background: transparent; color: var(--text); max-width: none; max-height: none; overflow: visible; }
 .qr-dialog::backdrop { -webkit-backdrop-filter: blur(6px); backdrop-filter: blur(6px); }
@@ -725,8 +709,6 @@ html.is-qr-open, html.is-qr-open body { overflow: hidden; } /* класс ста
 }
 @keyframes qr-in { from { opacity: 0; transform: translateY(14px) scale(.97); } }
 @keyframes qr-fade { from { opacity: 0; } }
-@media (prefers-reduced-motion: no-preference) { .btn.is-done .ic { animation: done-pop .5s var(--ease); } }
-@keyframes done-pop { 0% { transform: scale(.4); opacity: 0; } 60% { transform: scale(1.25); } 100% { transform: none; opacity: 1; } }
 
 /* Нижняя кнопка на телефоне */
 .dock { position: fixed; z-index: 80; left: 0; right: 0; bottom: 0; display: none; padding: 12px 14px calc(12px + env(safe-area-inset-bottom)); border-radius: 24px 24px 0 0; border-bottom: 0; transform: translateY(100%); visibility: hidden; opacity: 0; pointer-events: none; transition: transform .35s var(--ease), opacity .25s, visibility 0s .35s; }
@@ -762,6 +744,10 @@ html.is-qr-open, html.is-qr-open body { overflow: hidden; } /* класс ста
 .consent[hidden] { display: none; }
 .consent a { text-decoration: underline; text-underline-offset: 3px; }
 .consent-actions { display: flex; gap: 8px; flex: none; }
+/* Нижние плашки не закрывают элемент с фокусом (WCAG 2.4.11): прокрутка к нему оставляет над ними место, а низ страницы можно докрутить из-под баннера */
+html:has(body.has-dock) { scroll-padding-bottom: 100px; }
+html:has(.consent:not([hidden])) { scroll-padding-bottom: 110px; }
+body:has(> .consent:not([hidden])) { padding-bottom: 110px; }
 
 /* ==========================================================================
    Страницы: текст, 404
@@ -850,6 +836,7 @@ main.page { padding: clamp(40px, 6vw, 80px) 0 48px; min-height: 60vh; } /* main:
 .sp-alert .ic { margin-top: 2px; }
 .sp-hp { position: absolute; left: -9999px; width: 1px; height: 1px; overflow: hidden; }
 .sp-done { display: flex; flex-direction: column; align-items: center; justify-content: center; height: 100%; min-height: 320px; padding: 20px 0; text-align: center; }
+.sp-done:focus { outline: none; } /* фокус ставит theme.js, чтобы диктор прочитал «Спасибо»; это не элемент управления */
 .sp-done .ico { width: 64px; height: 64px; margin-bottom: 22px; border-radius: 20px; border-color: rgba(52, 211, 153, .35); }
 .sp-done h3 { margin-bottom: 10px; font-size: clamp(1.6rem, 3.4vw, 2.1rem); font-weight: 800; letter-spacing: -.035em; }
 .sp-done p { max-width: 26rem; color: var(--muted); font-size: 17px; line-height: 1.55; }
@@ -880,9 +867,9 @@ main.page { padding: clamp(40px, 6vw, 80px) 0 48px; min-height: 60vh; } /* main:
 .ios-dots i.is-active::after { content: ""; position: absolute; inset: 0; transform-origin: left; animation: ios-dotfill var(--dur, 5s) linear both; }
 .ios-ctrl.is-paused .ios-dots i.is-active::after { animation-play-state: paused; }
 @keyframes ios-dotfill { from { transform: scaleX(0); } to { transform: scaleX(1); } }
-.ios-steps { position: relative; display: grid; grid-template-columns: repeat(var(--n), 1fr); gap: 16px; margin: 0; padding: 0; list-style: none; }
+.ios-steps { position: relative; display: grid; grid-template-columns: repeat(var(--n), minmax(0, 1fr)); gap: 16px; margin: 0; padding: 0; list-style: none; }
 .ios-track { position: absolute; z-index: 0; top: 19px; left: calc(100% / var(--n) / 2); right: calc(100% / var(--n) / 2); height: 2px; border-radius: 1px; }
-.ios-fill { position: absolute; inset: 0 auto 0 0; width: 0; border-radius: inherit; transition: width 1.2s var(--ease) .2s; }
+.ios-fill { position: absolute; top: 0; bottom: 0; left: 0; width: 0; border-radius: inherit; transition: width 1.2s var(--ease) .2s; }
 .ios-dot { display: none; }
 .ios-steps.is-in .ios-fill { width: calc((var(--now) - 1) / (var(--n) - 1) * 100%); }
 .ios-step { position: relative; z-index: 1; display: flex; flex-direction: column; align-items: center; padding: 0 6px; text-align: center; }
@@ -893,7 +880,7 @@ main.page { padding: clamp(40px, 6vw, 80px) 0 48px; min-height: 60vh; } /* main:
 .ios-step.is-done .ios-num b { opacity: 0; }
 .ios-step.is-now .ios-num { border-color: transparent; }
 .ios-step h3 { margin-bottom: 4px; font-size: 17px; font-weight: 700; letter-spacing: -.01em; }
-.ios-step p { max-width: 15rem; margin: 0 0 12px; color: var(--muted); font-size: 14.5px; }
+.ios-step p { max-width: 15rem; overflow-wrap: break-word; margin: 0 0 12px; color: var(--muted); font-size: 14.5px; }
 .ios-step em { font-size: 14px; font-style: normal; font-weight: 600; color: var(--faint); }
 
 .is-ios .site-footer { margin-top: var(--gap); } /* как на остальных страницах */
@@ -904,11 +891,6 @@ main.page { padding: clamp(40px, 6vw, 80px) 0 48px; min-height: 60vh; } /* main:
 .screen-reader-text { position: absolute; width: 1px; height: 1px; margin: -1px; padding: 0; overflow: hidden; clip: rect(0 0 0 0); clip-path: inset(50%); white-space: nowrap; border: 0; }
 .js [data-reveal] { opacity: 0; transform: translateY(12px); transition: opacity .5s var(--ease) calc(var(--i, 0) * 60ms), transform .5s var(--ease) calc(var(--i, 0) * 60ms); }
 .js [data-reveal].is-in { opacity: 1; transform: none; }
-/* Слова в заголовках выезжают по одному */
-.js [data-split][data-reveal] { opacity: 1; transform: none; }
-.js [data-split] .w { display: inline-block; vertical-align: top; overflow: hidden; padding: 0 .04em .14em; margin: 0 -.04em -.14em; }
-.js [data-split][data-reveal] .w > span { display: inline-block; transform: translateY(115%); transition: transform .95s var(--ease) calc(var(--wi, 0) * 60ms + var(--i, 0) * 80ms); }
-.js [data-split][data-reveal].is-in .w > span { transform: none; }
 .is-paused, .is-paused *, .is-paused *::before, .is-paused *::after { animation-play-state: paused !important; }
 /* Экраны приложения оживают по одному действию. Время задано в разметке (--d, --t; см. inc/mockups.php).
    Класс is-live ставит скрипт: экран истории — когда шаг становится активным, плитка — когда видна. Без движения видно исходное состояние. */
@@ -985,7 +967,6 @@ main.page { padding: clamp(40px, 6vw, 80px) 0 48px; min-height: 60vh; } /* main:
     html { scroll-behavior: auto; }
     *, *::before, *::after { animation: none !important; transition: none !important; }
     .js [data-reveal] { opacity: 1; transform: none; }
-    .js [data-split][data-reveal] .w > span { transform: none; }
 }
 
 /* ==========================================================================
@@ -1019,7 +1000,6 @@ main.page { padding: clamp(40px, 6vw, 80px) 0 48px; min-height: 60vh; } /* main:
     .footer-col { flex: 1 1 150px; }
 }
 @media (max-width: 640px) {
-    .site-header.is-hidden { transform: none; }
     html { scroll-padding-top: 12px; }
     .site-header { position: relative; } /* на телефоне шапка уезжает вместе со страницей: ничего не прыгает, кнопка «Попробовать» внизу экрана */
     .site-header { background: rgba(255, 255, 255, .97); -webkit-backdrop-filter: none; backdrop-filter: none; } /* размытие под шапкой на телефоне дёргает прокрутку */
@@ -1064,7 +1044,11 @@ main.page { padding: clamp(40px, 6vw, 80px) 0 48px; min-height: 60vh; } /* main:
     .dock { display: block; }
     .consent { flex-direction: column; align-items: stretch; gap: 10px; padding: 12px 14px; width: calc(100% - 20px); line-height: 1.4; bottom: calc(10px + env(safe-area-inset-bottom, 0px)); } /* компактнее: вместе с нижней кнопкой не закрывает треть маленького экрана */
     .consent-actions .btn { min-height: 44px; }
-    body.has-dock .consent { bottom: calc(92px + env(safe-area-inset-bottom, 0px)); }
+    body.has-dock .consent { transform: translateY(-82px); } /* над нижней кнопкой; сдвиг через transform не даёт сдвига макета (CLS) */
+    .consent { transition: transform .25s var(--ease); }
+    html:has(.consent:not([hidden])) { scroll-padding-bottom: 140px; }
+    body:has(> .consent:not([hidden])) { padding-bottom: 140px; }
+    html:has(body.has-dock > .consent:not([hidden])) { scroll-padding-bottom: 230px; }
     .consent-actions .btn { flex: 1; }
     .site-footer { padding: 44px 0 calc(110px + env(safe-area-inset-bottom)); }
     .footer-grid { display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 1fr); align-items: start; gap: 26px 20px; }
@@ -1075,7 +1059,7 @@ main.page { padding: clamp(40px, 6vw, 80px) 0 48px; min-height: 60vh; } /* main:
     .footer-docs ul { flex-direction: row; flex-wrap: wrap; gap: 0 22px; }
     .ios-steps { grid-template-columns: minmax(0, 1fr); gap: 0; }
     .ios-track { top: 20px; bottom: 20px; left: 19px; right: auto; width: 2px; height: auto; }
-    .ios-fill { inset: 0 0 auto 0; width: 100%; height: 0; transition: height 1.2s var(--ease) .2s; }
+    .ios-fill { top: 0; right: 0; bottom: auto; left: 0; width: 100%; height: 0; transition: height 1.2s var(--ease) .2s; }
     .ios-steps.is-in .ios-fill { width: 100%; height: calc((var(--now) - 1) / (var(--n) - 1) * 100%); }
     .ios-step { position: relative; flex-direction: row; flex-wrap: wrap; align-items: flex-start; padding: 0 0 26px; text-align: left; }
     .ios-step:last-child { padding-bottom: 0; }
@@ -1112,12 +1096,16 @@ main.page { padding: clamp(40px, 6vw, 80px) 0 48px; min-height: 60vh; } /* main:
     .story-sec .story-vis, .story-sec .st-segs, .st-cta { display: none !important; }
     /* Экраны приложения: данные видны сразу, без анимации */
     .rv, .js .mock:not(.is-live) .rv, .js [data-live]:not(.is-live) .rv { opacity: 1 !important; transform: none !important; animation: none !important; }
-    .phone, .tile, .faq-item, .aud-card { break-inside: avoid; }
+    .phone, .tile, .acc-item, .aud { break-inside: avoid; }
+    .js .scene-m:not(.is-gone) .pd-push { transform: none !important; opacity: 1 !important; } /* первый экран на бумаге: уведомление на месте, если его не закрыли */
 }
 
 /* Телефон «на боку»: панель скачивания внизу занимала бы пятую часть экрана */
 @media (max-height: 520px) and (orientation: landscape) {
     .dock { display: none; }
+    body.has-dock .consent { transform: none; } /* нижней кнопки нет: баннер не поднимается над пустым местом */
+    html:has(body.has-dock) { scroll-padding-bottom: 0; }
+    html:has(body.has-dock > .consent:not([hidden])) { scroll-padding-bottom: 140px; }
     .hero-grid { padding-top: 24px; }
 }
 
@@ -1205,7 +1193,21 @@ main.page { padding: clamp(40px, 6vw, 80px) 0 48px; min-height: 60vh; } /* main:
 .tiles > .tile:nth-child(4) .tile-vis { --stage: var(--peach); } /* подложка виджета в тон персиковой плитки */
 .tiles > .tile:nth-child(5) .tile-vis { --stage: var(--p-cream); }
 .tiles > .tile:nth-child(6) .tile-vis { --stage: var(--p-violet); }
-.tiles > .tile:nth-child(1) .tile-vis, .tiles > .tile:nth-child(4) .tile-vis { flex-basis: 52%; }
+@media (min-width: 981px) { .tiles > .tile:nth-child(1) .tile-vis, .tiles > .tile:nth-child(4) .tile-vis { flex-basis: 52%; } } /* только у настоящих широких плиток: ниже 981 px это обычные карточки с картинкой 262 px */
+/* Часть плиток выключена в админке (нечётное число): последняя ложится во всю ширину ряда как широкая, пустых ячеек нет */
+@media (min-width: 981px) {
+    .tiles > .tile:only-child, .tiles > .tile:nth-child(3):last-child, .tiles > .tile:nth-child(5):last-child { grid-column: 1 / -1; flex-direction: row; }
+    .tiles > .tile:nth-child(3):last-child .tile-vis, .tiles > .tile:nth-child(5):last-child .tile-vis { flex: 0 0 52%; height: auto; min-height: 262px; }
+    .tiles > .tile:nth-child(3):last-child .tile-body, .tiles > .tile:nth-child(5):last-child .tile-body { display: flex; flex-direction: column; justify-content: center; padding-inline: clamp(20px, 2.6vw, 40px); }
+    .tiles > .tile:nth-child(3):last-child h3, .tiles > .tile:nth-child(5):last-child h3 { font-size: clamp(21px, 2.1vw, 28px); }
+    .tiles > .tile:nth-child(3):last-child .tile-body p, .tiles > .tile:nth-child(5):last-child .tile-body p { font-size: 18px; max-width: 24rem; }
+}
+@media (min-width: 1101px) { .tiles > .tile:nth-child(3):last-child .tile-vis, .tiles > .tile:nth-child(5):last-child .tile-vis { font-size: 17px; } }
+@media (min-width: 641px) and (max-width: 980px) {
+    .tiles > .tile:last-child:nth-child(odd) { grid-column: 1 / -1; flex-direction: row; }
+    .tiles > .tile:last-child:nth-child(odd) .tile-vis { flex: 0 0 50%; height: auto; min-height: 262px; border-bottom: 0; }
+    .tiles > .tile:last-child:nth-child(odd) .tile-body { display: flex; flex-direction: column; justify-content: center; }
+}
 .tile-body { padding: 22px 20px 20px; }
 .tile h3, .aud h3 { font-weight: 700; }
 @media (min-width: 861px) { .tile-vis { height: 268px; padding: 22px 20px; font-size: 14.5px; } }
@@ -1229,7 +1231,7 @@ main.page { padding: clamp(40px, 6vw, 80px) 0 48px; min-height: 60vh; } /* main:
 /* История: плотнее, ближе к заголовку; крупные плитки читаются лучше */
 .story-sec { padding-top: clamp(36px, 4.5vw, 60px); }
 .story-sec .section-title { margin-bottom: 0; }
-@media (min-width: 861px) {
+@media (min-width: 1101px) {
     .tiles > .tile:nth-child(1) .tile-vis, .tiles > .tile:nth-child(4) .tile-vis { font-size: 17px; }
 }
 
@@ -1277,10 +1279,6 @@ main.page { padding: clamp(40px, 6vw, 80px) 0 48px; min-height: 60vh; } /* main:
     .rail-dots i.is-on { width: 18px; border-radius: 3px; background: var(--plum); }
 }
 .final-note { margin-top: 14px !important; font-size: 15px !important; color: rgba(0, 0, 0, .75); }
-/* Телефоны без «растворения» снизу (серый ореол на светлом фоне): в истории телефон чисто обрезан краем панели,
-   в первом экране его низ уходит под карточку «Утекает без заявок». */
-@media (max-width: 1023px) {
-}
 
 .m-menu:not([open]) .m-menu-sheet { display: none; }
 @media (max-width: 1023px) {
@@ -1291,8 +1289,6 @@ main.page { padding: clamp(40px, 6vw, 80px) 0 48px; min-height: 60vh; } /* main:
 }
 .dl-hero, .sp-hero, .ios-hero { text-align: center; }
 /* Переносы: подпись под суммой отдельной строкой; короткие заголовки карточек не рвутся на узких экранах */
-.dm-per { margin-top: 4px; font-size: 15px; font-weight: 500; color: var(--muted); }
-.hero.is-stopped .dm-per { color: rgba(0, 0, 0, .7); }
 @media (max-width: 1100px) { .tile h3 { font-size: 20px; } }
 @media (max-width: 640px) {
     .aud-body { padding: 20px 18px; }
@@ -1410,6 +1406,12 @@ main.page { padding: clamp(40px, 6vw, 80px) 0 48px; min-height: 60vh; } /* main:
 @media (prefers-reduced-motion: reduce) {
     .lw-list .swap > .s-a { visibility: hidden; }
     .lw-list .swap > .s-b { opacity: 1; visibility: visible; }
+}
+/* Без движения: у «Все клиенты» видна красная строка, у виджета — уже засчитанная заявка из уведомления */
+@media (prefers-reduced-motion: reduce) {
+    .mock-f9 .swap > .s-a, .mock-f15 .swap > .s-a { visibility: hidden; }
+    .mock-f9 .swap > .s-b, .mock-f15 .swap > .s-b { opacity: 1; visibility: visible; }
+    .mock-f9 .swap-dot { background: var(--bad); }
 }
 /* Подписи под полосками шагов: пять подписей помещаются только на широком экране */
 @media (max-width: 1199px) { .st-seg-t { display: none; } .st-seg { min-height: 44px; padding-top: 0; } .st-seg i { top: 20px; } } /* область нажатия 44px, полоска по центру */
@@ -1536,7 +1538,8 @@ main.page { padding: clamp(40px, 6vw, 80px) 0 48px; min-height: 60vh; } /* main:
 .pd-txt > p:not(.pd-who) { margin-top: .2em; font-size: .9em; line-height: 1.35; color: rgba(255, 255, 255, .85); }
 .pd-txt em { font-style: normal; font-weight: 700; color: #ff6a5e; }
 .pd-acts { display: flex; gap: .5em; margin-top: .55em; }
-.pd-btn { flex: 1; min-height: 2.8em; padding: 0 .8em; border: 0; border-radius: .95em; background: rgba(255, 255, 255, .13); color: #fff; font: 600 .92em/1 var(--font, "Golos Text"), sans-serif; cursor: pointer; }
+.pd-btn { position: relative; flex: 1; min-height: 2.8em; padding: 0 .8em; border: 0; border-radius: .95em; background: rgba(255, 255, 255, .13); color: #fff; font: 600 .92em/1 var(--font, "Golos Text"), sans-serif; cursor: pointer; }
+.pd-btn::after { content: ""; position: absolute; top: min(0px, calc(50% - 22px)); bottom: min(0px, calc(50% - 22px)); left: 0; right: 0; } /* палец: область нажатия не меньше 44px, кнопка на вид прежняя */
 .pd-btn.is-ok { background: #ffdb4d; color: #1f1f1f; }
 .pd-btn:focus-visible { outline: 2px solid #ffdb4d; outline-offset: 2px; }
 .scene-m.is-gone .pd-push { transform: translateY(-140%); opacity: 0; pointer-events: none; }
@@ -1570,13 +1573,14 @@ main.page { padding: clamp(40px, 6vw, 80px) 0 48px; min-height: 60vh; } /* main:
 .dr .c-ctr, .dr .c-cpc { display: none; }
 .dr-main, .dr-tool { overflow: hidden; overflow: clip; }
 @container (max-width: 620px) {
-    .scene .scene-win .dr { --dfs: min(12px, calc((100cqw - var(--pw)) / 36)); }
+    .scene .scene-win .dr { --dfs: min(12px, calc((100cqw - var(--pw)) / 36), 1.95cqh); }
     .dr .c-st, .dr .dr-pay, .dr .dr-tool .dr-chip:nth-child(2) { display: none; }
 }
 
 /* Самые узкие телефоны (Galaxy Fold в сложенном виде, 280px): без прокрутки вбок */
 @media (max-width: 340px) {
     body:not(.is-landing):not(.error404):not(.page) .site-header:has(.header-end > .btn) .brand-name { display: none; } /* рядом с видимой кнопкой остаётся знак «Д»; где кнопки в шапке нет, название остаётся */
+    @supports not selector(:has(*)) { body.is-ios .site-header .brand-name { display: none; } } /* без :has (Samsung Internet до 20, Chrome до 105, Firefox до 121) кнопка «Узнать о выходе» уходила за край */
     .footer-grid { grid-template-columns: minmax(0, 1fr); }
     .footer-grid > .footer-col { grid-column: 1 / -1; }
     .acc-btn { gap: 12px; padding-inline: 16px; }
@@ -1593,6 +1597,11 @@ main.page { padding: clamp(40px, 6vw, 80px) 0 48px; min-height: 60vh; } /* main:
     .scene-glow { width: 60vw; }
     .scene .scene-win .dr { --dfs: 10px; }
     .scene-win .dr { --dfs: 8px; }
+    /* Как @container (max-width: 620px): на узком компьютере без «Статуса» и шрифт мельче, «Конверсии» и «Цена цели» не уходят под телефон */
+    @media (max-width: 1179px) {
+        .scene .scene-win .dr { --dfs: 9px; }
+        .dr .c-st, .dr .dr-pay, .dr .dr-tool .dr-chip:nth-child(2) { display: none; }
+    }
 }
 
 /* ==========================================================================
@@ -1641,5 +1650,5 @@ main.page { padding: clamp(40px, 6vw, 80px) 0 48px; min-height: 60vh; } /* main:
     .st-seg i, .m-menu-ic i, .acc-pm::before, .acc-pm::after { forced-color-adjust: none; background: CanvasText; }
     .st-seg i { background: GrayText; }
     .st-seg i::after { background: Highlight; }
-    .nav a.is-current, .nav a[aria-current], .m-menu-list a[aria-current] { text-decoration: underline; text-underline-offset: 6px; }
+    .nav a[aria-current], .m-menu-list a[aria-current] { text-decoration: underline; text-underline-offset: 6px; }
 }

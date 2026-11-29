@@ -22,7 +22,6 @@ for ( $i = 1; $i <= 4; $i++ ) {
         $faq[] = $i;
     }
 }
-$tools = array( 'ban', 'shield', 'trend', 'gauge', 'file' );
 ?>
 <main id="main" class="ios">
 
@@ -46,10 +45,10 @@ $tools = array( 'ban', 'shield', 'trend', 'gauge', 'file' );
     $ios_inner = dl_ap_status() . '<div class="ap-body ios-slides" aria-live="off">';
     foreach ( array( 'f1', 'f2', 'f3' ) as $ios_i => $ios_key ) {
         $ios_label  = ( $ios_i + 1 ) . ' / 3 · ' . dl_t_raw( $ios_key );
-        $ios_inner .= '<div class="ios-slide sc-slide' . ( 0 === $ios_i ? ' is-active is-live' : '' ) . '" data-slide role="group" aria-roledescription="slide" aria-label="' . esc_attr( $ios_label ) . '"><div aria-hidden="true">' . dl_screen( $ios_key ) . '</div></div>'; /* экран — рисунок: его смысл в подписи слайда */
+        $ios_inner .= '<div class="ios-slide sc-slide' . ( 0 === $ios_i ? ' is-active is-live' : '' ) . '" data-slide role="group" aria-roledescription="слайд" aria-label="' . esc_attr( $ios_label ) . '"><div aria-hidden="true">' . dl_screen( $ios_key ) . '</div></div>'; /* экран — рисунок: его смысл в подписи слайда */
     }
     $ios_inner .= '</div>' . dl_ap_nav( 0 );
-    echo dl_phone( $ios_inner, 'ios-phone', ' data-ios-carousel role="group" aria-roledescription="carousel" aria-label="' . esc_attr( dl_t_raw( 'ios_screens' ) ) . '"' ); // phpcs:ignore
+    echo dl_phone( $ios_inner, 'ios-phone', ' data-ios-carousel role="group" aria-roledescription="карусель" aria-label="' . esc_attr( dl_t_raw( 'ios_screens' ) ) . '"' ); // phpcs:ignore
 ?>
 
                 <div class="ios-ctrl" data-ios-ctrl>
@@ -111,7 +110,7 @@ $tools = array( 'ban', 'shield', 'trend', 'gauge', 'file' );
                 </div>
                 <div class="sp-main">
 <?php if ( 'sent' === $status ) : ?>
-                    <div class="sp-done" role="status" data-ios-done>
+                    <div class="sp-done" role="status" tabindex="-1" data-ios-done>
                         <span class="ico"><?= dl_icon( 'check', 22 ) ?></span>
                         <h3><?= dl_t( 'ios_ok_t' ) ?></h3>
                         <p><?= dl_t( 'ios_ok' ) ?></p>
@@ -126,14 +125,14 @@ $tools = array( 'ban', 'shield', 'trend', 'gauge', 'file' );
                         <div class="sp-hp" aria-hidden="true"><label>Оставьте это поле пустым<input type="text" name="dlhp_ios" value="" tabindex="-1" autocomplete="off"></label></div>
 
                         <label class="sp-field<?= isset( $err['email'] ) ? ' has-error' : '' ?>" for="ios_email"><span class="sp-label"><?= dl_t( 'ios_l_email' ) ?> <b>*</b></span>
-                            <input id="ios_email" name="ios_email" type="email" maxlength="120" required autocomplete="email" inputmode="email"<?= isset( $err['email'] ) ? ' aria-invalid="true"' : '' ?> placeholder="name@example.com" value="<?= esc_attr( $email ) ?>">
-                            <?php if ( isset( $err['email'] ) ) : ?><span class="sp-msg" role="alert"><?= dl_t( 'sp_err_email' ) ?></span><?php endif; ?>
+                            <input id="ios_email" name="ios_email" type="email" maxlength="120" required autocomplete="email" inputmode="email"<?= isset( $err['email'] ) ? ' aria-invalid="true" aria-describedby="ios_email-err"' : '' ?> placeholder="name@example.com" value="<?= esc_attr( $email ) ?>">
+                            <?php if ( isset( $err['email'] ) ) : ?><span class="sp-msg" id="ios_email-err" role="alert"><?= dl_t( 'sp_err_email' ) ?></span><?php endif; ?>
                         </label>
 
                         <label class="sp-consent<?= isset( $err['consent'] ) ? ' has-error' : '' ?>" for="ios_consent">
-                            <input id="ios_consent" name="ios_consent" type="checkbox" value="1" required<?= ! empty( $st['consent'] ) ? ' checked' : '' ?><?= isset( $err['consent'] ) ? ' aria-invalid="true"' : '' ?>>
+                            <input id="ios_consent" name="ios_consent" type="checkbox" value="1" required<?= ! empty( $st['consent'] ) ? ' checked' : '' ?><?= isset( $err['consent'] ) ? ' aria-invalid="true" aria-describedby="ios_consent-err"' : '' ?>>
                             <span><?= dl_t( 'ios_consent' ) ?><?php $dl_cdoc = direktolog_legal_url( 'consent' ); if ( $dl_cdoc ) : ?> <a href="<?= esc_url( $dl_cdoc ) ?>" target="_blank" rel="noopener"><?= dl_t( 'consent_doc' ) ?></a><?php endif; ?><?php if ( $privacy ) : ?><?= $dl_cdoc ? ' · ' : ' ' ?><a href="<?= esc_url( $privacy ) ?>" target="_blank" rel="noopener"><?= dl_t( 'privacy' ) ?></a><?php endif; ?>
-                            <?php if ( isset( $err['consent'] ) ) : ?><span class="sp-msg" role="alert"><?= dl_t( 'sp_err_consent' ) ?></span><?php endif; ?></span>
+                            <?php if ( isset( $err['consent'] ) ) : ?><span class="sp-msg" id="ios_consent-err" role="alert"><?= dl_t( 'sp_err_consent' ) ?></span><?php endif; ?></span>
                         </label>
 
                         <button type="submit" class="btn btn-primary btn-lg sp-submit"><span><?= dl_t( 'ios_submit' ) ?></span></button>

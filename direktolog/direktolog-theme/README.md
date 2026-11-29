@@ -8,4 +8,4 @@
 - Страницы: `front-page.php`, `template-download.php` (`/download/`), `template-support.php` (`/support/`), `template-ios.php` (`/ios/`), `page.php`/`index.php` (юридические страницы), `404.php`.
 - Формы: `inc/support.php`, `inc/ios.php`. Карта сайта: `inc/sitemap.php`.
 - Стили и скрипт: `style.css`, `assets/js/theme.js` (сжатые `style.min.css`, `theme.min.js` собираются `tools/build.mjs`).
-- Шрифт Inter хранится в `assets/fonts` (ничего не грузится с чужих серверов).
+- Шрифт Golos Text хранится в `assets/fonts` (ничего не грузится с чужих серверов).

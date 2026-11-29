@@ -127,17 +127,20 @@ function direktolog_support_handle() {
         '',
         'Тип проблемы: ' . $type_ru,
         'Имя: ' . ( '' !== $values['name'] ? $values['name'] : '—' ),
-        'Email: ' . $values['email'],
+        'Почта: ' . $values['email'],
         'Телефон: ' . ( '' !== $values['phone'] ? $values['phone'] : '—' ),
         'Модель телефона: ' . ( '' !== $values['device'] ? $values['device'] : '—' ),
         'Версия Android: ' . ( '' !== $values['android'] ? $values['android'] : '—' ),
-        'Язык сайта: ' . direktolog_lang(),
+        count( direktolog_languages() ) > 1 ? 'Язык сайта: ' . direktolog_lang() : null, /* при одном языке строка — лишний шум */
         '',
         'Описание:',
         $values['desc'],
         '',
         'Браузер: ' . $ua,
+        '',
+        'Чтобы ответить, нажмите «Ответить»: письмо уйдёт на ' . $values['email'] . '.',
     );
+    $lines   = array_filter( $lines, function ( $line ) { return null !== $line; } );
     $headers = array( 'Content-Type: text/plain; charset=UTF-8', 'Reply-To: ' . $values['email'] );
     $subject = '[' . direktolog_option( 'brand' ) . '] Обращение: ' . $type_ru;
 

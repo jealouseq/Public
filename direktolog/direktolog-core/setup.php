@@ -599,9 +599,7 @@ function direktolog_setup_screen() {
     $act = esc_url( admin_url( 'admin-post.php' ) );
     echo '<div class="wrap direktolog-admin"><h1>Директолог: настройка сайта</h1>';
     echo '<p class="direktolog-lead">Здесь WordPress настраивается под сайт приложения одной кнопкой, а все настройки Директолога переносятся одним файлом.</p>';
-    if ( 'direktolog-theme' !== get_template() ) {
-        echo '<div class="notice notice-warning"><p><strong>Включите тему «Директолог»</strong> (Внешний вид → Темы). Без неё не работают страницы /ru/, /download/, /support/, меню и кнопка «Попробовать»; плагин сам по себе показывает только документы.</p></div>';
-    }
+    /* Просьба включить тему выводит direktolog_core_notices() на всех экранах Директолога */
 
     // phpcs:disable WordPress.Security.NonceVerification
     if ( isset( $_GET['ran'] ) ) {

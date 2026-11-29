@@ -32,12 +32,12 @@ if ( ! defined( 'ABSPATH' ) ) { exit; }
         /* Пункты меню: разделы главной и в конце страница iPhone (или меню из админки). На компьютере строкой, на телефоне и планшете в «Меню». */
         $dl_menu = array();
         if ( ! direktolog_hidden_page() && ! direktolog_is_ios() ) {
-            if ( dl_on( 'show_sec_launch' ) && direktolog_has_text( 'nav_biz' ) ) {
+            if ( direktolog_section_on( 'business' ) && direktolog_has_text( 'nav_biz' ) ) {
                 $dl_menu[] = array( dl_anchor( 'business' ), dl_t( 'nav_biz' ), '' );
             }
-            if ( dl_on( 'show_sec_features' ) ) {
+            if ( direktolog_section_on( 'features' ) ) {
                 $dl_menu[] = array( dl_anchor( 'features' ), dl_t( 'nav_features' ), '' );
-            } elseif ( dl_on( 'show_sec_more' ) ) {
+            } elseif ( direktolog_section_on( 'more' ) ) {
                 $dl_menu[] = array( dl_anchor( 'more' ), dl_t( 'nav_features' ), '' );
             }
             if ( dl_on( 'show_sec_faq' ) && dl_faq_items() ) {

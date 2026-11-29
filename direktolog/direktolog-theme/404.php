@@ -12,9 +12,10 @@ get_header();
             <h1><?= dl_t( 'e404_t' ) ?></h1>
             <p class="notfound-text"><?= dl_t( 'e404' ) ?></p>
             <ul class="notfound-links">
-                <li><a href="<?= esc_url( home_url( '/' . direktolog_lang() . '/' ) . '#features' ) ?>"><?= dl_t( 'nav_features' ) ?></a></li>
-                <li><a href="<?= esc_url( home_url( '/' . direktolog_lang() . '/' ) . '#faq' ) ?>"><?= dl_t( 'nav_faq' ) ?></a></li>
-                <li><a href="<?= esc_url( home_url( '/' . direktolog_lang() . '/ios/' ) ) ?>"><?= dl_t( 'f_ios' ) ?></a></li>
+                <?php /* только разделы, которые есть на главной, и iPhone, если ссылка на неё не снята */ ?>
+                <?php if ( direktolog_section_on( 'features' ) || direktolog_section_on( 'more' ) ) : ?><li><a href="<?= esc_url( home_url( '/' . direktolog_lang() . '/' ) . ( direktolog_section_on( 'features' ) ? '#features' : '#more' ) ) ?>"><?= dl_t( 'nav_features' ) ?></a></li><?php endif; ?>
+                <?php if ( direktolog_section_on( 'faq' ) ) : ?><li><a href="<?= esc_url( home_url( '/' . direktolog_lang() . '/' ) . '#faq' ) ?>"><?= dl_t( 'nav_faq' ) ?></a></li><?php endif; ?>
+                <?php if ( dl_on( 'show_ios_link' ) && direktolog_has_text( 'f_ios' ) ) : ?><li><a href="<?= esc_url( home_url( '/' . direktolog_lang() . '/ios/' ) ) ?>"><?= dl_t( 'f_ios' ) ?></a></li><?php endif; ?>
             </ul>
             <a class="btn btn-primary btn-lg" href="<?= dl_home_url() ?>"><span><?= dl_t( 'e404_btn' ) ?></span></a>
         </article>

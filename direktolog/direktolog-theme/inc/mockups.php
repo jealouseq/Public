@@ -483,7 +483,7 @@ function dl_mock_card( $key ) {
                 <div class="nt-bars"><?= $b // phpcs:ignore ?></div>
                 <span class="nt-axis"><span>00</span><span>07</span><span>12</span><span>18</span><span>23</span></span>
                 <p class="ap-cap nt-cap swap" style="--t:2.6s"><span class="s-a">С 00 до 07 ушло <b class="is-bad">1&nbsp;900&nbsp;₽</b>, заявок 0</span><span class="s-b">Ночью реклама выключена</span></p>
-                <div class="ap-acts swap" style="--t:2.6s"><span class="s-a"><?= dl_ap_btn( 'Выключать ночью', 'primary', '', 'press" style="--t:2.2s' ) // phpcs:ignore ?></span><span class="s-b ap-done"><?= dl_icon( 'check', 16 ) // phpcs:ignore ?>Ночью не показываем</span></div>
+                <div class="ap-acts swap" style="--t:2.6s"><span class="s-a"><?= dl_ap_btn( 'Выключать ночью', 'primary', '', 'press" style="--t:2.2s' ) // phpcs:ignore ?></span><span class="s-b ap-done"><?= dl_icon( 'check', 16 ) // phpcs:ignore ?>Показы с 07:00 до 24:00</span></div>
             </div>
             <?php
             break;

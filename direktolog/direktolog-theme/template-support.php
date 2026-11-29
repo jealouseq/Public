@@ -22,8 +22,8 @@ $sp_privacy = direktolog_legal_url( 'privacy' );
 
 /* Small helpers keep the form markup readable. */
 $sp_cls  = function ( $field ) use ( $sp_err ) { return isset( $sp_err[ $field ] ) ? ' has-error' : ''; };
-$sp_inv  = function ( $field ) use ( $sp_err ) { return isset( $sp_err[ $field ] ) ? ' aria-invalid="true"' : ''; };
-$sp_msg  = function ( $field, $key ) use ( $sp_err ) { return isset( $sp_err[ $field ] ) ? '<span class="sp-msg" role="alert">' . dl_t( $key ) . '</span>' : ''; };
+$sp_inv  = function ( $field ) use ( $sp_err ) { return isset( $sp_err[ $field ] ) ? ' aria-invalid="true" aria-describedby="sp_' . $field . '-err"' : ''; }; /* причина ошибки читается вместе с полем */
+$sp_msg  = function ( $field, $key ) use ( $sp_err ) { return isset( $sp_err[ $field ] ) ? '<span class="sp-msg" id="sp_' . $field . '-err" role="alert">' . dl_t( $key ) . '</span>' : ''; };
 ?>
 <main id="main" class="sp">
 
@@ -95,7 +95,7 @@ $sp_msg  = function ( $field, $key ) use ( $sp_err ) { return isset( $sp_err[ $f
 
                 <div class="sp-main">
 <?php if ( 'sent' === $sp_status ) : ?>
-                    <div class="sp-done" role="status">
+                    <div class="sp-done" role="status" tabindex="-1">
                         <span class="ico"><?= dl_icon( 'check', 22 ) ?></span>
                         <h3><?= dl_t( 'sp_ok_t' ) ?></h3>
                         <p><?= dl_t( 'sp_ok' ) ?></p>
@@ -141,7 +141,7 @@ $sp_msg  = function ( $field, $key ) use ( $sp_err ) { return isset( $sp_err[ $f
                                 <option value="<?= esc_attr( $type ) ?>"<?= selected( $sp_val['type'], $type, false ) ?>><?= dl_t( 'sp_t_' . $type ) ?></option>
 <?php endforeach; ?>
                             </select>
-                            <?= $sp_msg( 'type', 'sp_err_req' ) ?>
+                            <?= $sp_msg( 'type', 'sp_choose' ) ?>
                         </label>
 
                         <label class="sp-field<?= $sp_cls( 'desc' ) ?>" for="sp_desc"><span class="sp-label"><?= dl_t( 'sp_l_desc' ) ?> <b>*</b></span>

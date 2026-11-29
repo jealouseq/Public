@@ -10,6 +10,7 @@ $email   = direktolog_option( 'email' );
 $phone   = direktolog_option( 'phone' );
 $hours   = direktolog_option( 'hours' );
 
+_prime_post_caches( array_filter( array_map( 'intval', array( direktolog_option( 'page_privacy' ), direktolog_option( 'page_terms' ), direktolog_option( 'page_cookies' ), direktolog_option( 'page_consent' ) ) ) ), false, false ); /* четыре документа одним запросом */
 $docs = array();
 foreach ( array( 'privacy', 'terms', 'cookies', 'consent' ) as $doc ) {
     $url = direktolog_legal_url( $doc );
@@ -70,8 +71,8 @@ $consent_on   = direktolog_consent_needed();
         /* Колонка «Приложение»: разделы главной и страница iPhone (на скрытых страницах её нет: там не продаём). */
         $app_links = array();
         if ( ! direktolog_hidden_page() ) {
-            if ( dl_on( 'show_sec_launch' ) && direktolog_has_text( 'nav_biz' ) ) { $app_links[] = array( dl_anchor( 'business' ), dl_t( 'nav_biz' ) ); }
-            if ( dl_on( 'show_sec_features' ) ) { $app_links[] = array( dl_anchor( 'features' ), dl_t( 'nav_features' ) ); }
+            if ( direktolog_section_on( 'business' ) && direktolog_has_text( 'nav_biz' ) ) { $app_links[] = array( dl_anchor( 'business' ), dl_t( 'nav_biz' ) ); }
+            if ( direktolog_section_on( 'features' ) ) { $app_links[] = array( dl_anchor( 'features' ), dl_t( 'nav_features' ) ); } elseif ( direktolog_section_on( 'more' ) ) { $app_links[] = array( dl_anchor( 'more' ), dl_t( 'nav_features' ) ); }
             if ( dl_on( 'show_sec_faq' ) && dl_faq_items() ) { $app_links[] = array( dl_anchor( 'faq' ), dl_t( 'nav_faq' ) ); }
             if ( ! direktolog_is_ios() && dl_on( 'show_ios_link' ) && direktolog_has_text( 'f_ios' ) ) { $app_links[] = array( esc_url( home_url( '/' . direktolog_lang() . '/ios/' ) ), dl_t( 'f_ios' ) ); }
             $app_links = direktolog_nav_items( 'footer', $app_links ); /* меню «Подвал» из админки, если назначено */
@@ -92,8 +93,8 @@ $consent_on   = direktolog_consent_needed();
             <ul>
                 <?php if ( $company ) : ?><li class="strong"><?= esc_html( $company ) ?></li><?php endif; ?>
                 <?php /* Если владелец уже написал «ОГРН …» или «ИНН …» в самом поле, подпись не повторяем */ ?>
-                <?php if ( $reg ) : ?><li><?php if ( ! preg_match( '/^\s*ОГРН/u', $reg ) ) : ?><span><?= dl_t('f_reg') ?></span> <?php endif; ?><?= esc_html( $reg ) ?></li><?php endif; ?>
-                <?php if ( $tax ) : ?><li><?php if ( ! preg_match( '/^\s*ИНН/u', $tax ) ) : ?><span><?= dl_t('f_tax') ?></span> <?php endif; ?><?= esc_html( $tax ) ?></li><?php endif; ?>
+                <?php if ( $reg ) : ?><li><?php if ( ! preg_match( '/^\s*ОГРН/iu', $reg ) ) : ?><span><?= preg_match( '/^\d{15}$/', preg_replace( '/[\s-]+/', '', $reg ) ) ? 'ОГРНИП' : dl_t('f_reg') /* 15 цифр — номер предпринимателя, как в документах */ ?></span> <?php endif; ?><?= esc_html( $reg ) ?></li><?php endif; ?>
+                <?php if ( $tax ) : ?><li><?php if ( ! preg_match( '/^\s*ИНН/iu', $tax ) ) : ?><span><?= dl_t('f_tax') ?></span> <?php endif; ?><?= esc_html( $tax ) ?></li><?php endif; ?>
                 <?php if ( $address ) : ?><li><?= nl2br( esc_html( $address ) ) ?></li><?php endif; ?>
                 <?php foreach ( $extras['company'] as $item ) : ?><li><?php if ( $is_url( $item['value'] ) ) : ?><a href="<?= esc_url( $item['value'] ) ?>"><?= esc_html( '' !== $item['label'] ? $item['label'] : $item['value'] ) ?></a><?php else : ?><?php if ( '' !== $item['label'] ) : ?><span><?= esc_html( $item['label'] ) ?></span> <?php endif; ?><?= esc_html( $item['value'] ) ?><?php endif; ?></li><?php endforeach; ?>
             </ul>

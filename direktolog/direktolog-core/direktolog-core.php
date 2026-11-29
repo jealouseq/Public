@@ -146,8 +146,8 @@ function direktolog_core_tabs_base() {
                     'title'  => 'Счётчики и теги (загружаются только после согласия на cookies)',
                     'fields' => array(
                         'metrika_id'    => array( 'Яндекс Метрика: номер счётчика', 'id_numeric', 'Только цифры (можно вставить код счётчика целиком: номер найдётся сам). Цель «app_download» срабатывает при нажатии кнопки скачивания, «ios_waitlist» — при записи в список iPhone. На компьютере кнопка открывает QR-код и отправляет цель «app_qr». Создайте в Метрике цели типа «JavaScript-событие» с этими идентификаторами.', '' ),
-                        'meta_pixel_id' => array( 'Meta Pixel ID', 'id_numeric', 'Необязательно, только цифры. Событие «Lead» срабатывает при каждом нажатии кнопки скачивания. На компьютере вместо него — событие «AppQr».', '' ),
-                        'google_tag_id' => array( 'Google tag ID', 'id_google', 'Формат G-XXXXXXXXXX или AW-XXXXXXXXX. Событие «app_download» срабатывает при нажатии кнопки скачивания. На компьютере — «app_qr».', '' ),
+                        'meta_pixel_id' => array( 'Meta Pixel ID', 'id_numeric', 'Необязательно, только цифры. Событие «Lead» срабатывает при каждом нажатии кнопки скачивания. На компьютере вместо него — событие «AppQr».', '', 'Meta признана в России экстремистской организацией, а с 01.07.2025 сбор данных россиян в зарубежные базы запрещён (ч. 5 ст. 18 152-ФЗ). Для российской аудитории рекомендуем только Метрику.' ),
+                        'google_tag_id' => array( 'Google tag ID', 'id_google', 'Формат G-XXXXXXXXXX или AW-XXXXXXXXX. Событие «app_download» срабатывает при нажатии кнопки скачивания. На компьютере — «app_qr».', '', 'Google tag передаёт данные в США, а с 01.07.2025 сбор данных россиян в зарубежные базы запрещён (ч. 5 ст. 18 152-ФЗ). Для российской аудитории рекомендуем только Метрику.' ),
                         'consent'       => array( 'Баннер согласия на cookies', 'checkbox', 'Пока баннер включён, счётчики не загружаются, пока человек не нажмёт «Принять»: Метрика увидит только часть переходов. Если вы уверены, что согласие не требуется, баннер можно отключить: тогда счётчики загружаются сразу. Пока не указан ни один счётчик или тег, баннер не показывается: спрашивать согласие не о чем.', '' ),
                     ),
                 ),
@@ -740,7 +740,21 @@ function direktolog_core_sanitize( $input ) {
         $raw = is_scalar( $raw ) ? trim( (string) $raw ) : '';
         switch ( $def[1] ) {
             case 'url':
-                $output[ $key ] = esc_url_raw( $raw );
+                $typed = $raw; /* для сообщения: как написал владелец */
+                /* Адрес без протокола получает https (http-ссылку на файл Chrome на https-сайте не скачивает); «@канал» в поле Telegram */
+                if ( '' !== $raw && ! preg_match( '#^[a-z][a-z0-9+.\-]*:#i', $raw ) && ! preg_match( '#^[/\#?]#', $raw ) ) {
+                    $raw = ( 'telegram_url' === $key && preg_match( '/^@?([a-z0-9_]{4,32})$/i', $raw, $m ) ) ? 'https://t.me/' . $m[1] : 'https://' . $raw;
+                }
+                $url  = esc_url_raw( $raw );
+                $host = (string) wp_parse_url( $url, PHP_URL_HOST );
+                /* «скачать тут», «@direktolog» (давало http://@direktolog), «htps://…» и javascript: не заменяют рабочую ссылку мусором */
+                if ( '' !== $raw && ( '' === $url || ( '/' !== $url[0] && '#' !== $url[0] && ( ( false === strpos( $host, '.' ) && 'localhost' !== $host ) || preg_match( '/%20|\s/', $host ) ) ) ) ) {
+                    $url = isset( $old[ $key ] ) ? (string) $old[ $key ] : '';
+                    if ( function_exists( 'add_settings_error' ) ) {
+                        add_settings_error( DIREKTOLOG_CORE_OPTION, 'bad_' . $key, sprintf( '«%s» не похоже на ссылку (поле «%s»). Сохранён прежний адрес — проверьте написание, например https://t.me/name.', esc_html( $typed ), esc_html( $def[0] ) ), 'error' );
+                    }
+                }
+                $output[ $key ] = $url;
                 break;
             case 'email':
                 $mail = sanitize_email( $raw );
@@ -748,7 +762,7 @@ function direktolog_core_sanitize( $input ) {
                     /* A typo ("info@pixelredact" without ".com") must not silently erase the address: the old one stays and the owner is told. */
                     $mail = isset( $old[ $key ] ) ? (string) $old[ $key ] : '';
                     if ( function_exists( 'add_settings_error' ) ) {
-                        add_settings_error( DIREKTOLOG_CORE_OPTION, 'bad_' . $key, sprintf( 'Адрес «%s» не похож на email (поле «%s»). Сохранён прежний адрес — проверьте написание.', esc_html( $raw ), esc_html( $def[0] ) ), 'error' );
+                        add_settings_error( DIREKTOLOG_CORE_OPTION, 'bad_' . $key, sprintf( 'Адрес «%s» не похож на адрес почты (поле «%s»). Сохранён прежний адрес — проверьте написание.', esc_html( $raw ), esc_html( $def[0] ) ), 'error' );
                     }
                 }
                 $output[ $key ] = $mail;
@@ -777,6 +791,17 @@ function direktolog_core_sanitize( $input ) {
                     $output[ $key ] = $m[0][0];
                 } else {
                     $output[ $key ] = '';
+                }
+                /* «0» или 40 цифр — не номер счётчика: тег не грузился, а баннер cookie считал счётчик заданным */
+                if ( '' === ltrim( $output[ $key ], '0' ) || strlen( $output[ $key ] ) > 20 ) {
+                    $output[ $key ] = '';
+                }
+                if ( '' !== $raw && '' === $output[ $key ] ) {
+                    /* Как с email и Google tag: текст без номера («мой счётчик», код GTM) не стирает рабочий номер */
+                    $output[ $key ] = isset( $old[ $key ] ) ? (string) $old[ $key ] : '';
+                    if ( function_exists( 'add_settings_error' ) ) {
+                        add_settings_error( DIREKTOLOG_CORE_OPTION, 'bad_' . $key, sprintf( 'В поле «%s» не найден номер: нужны только цифры.', esc_html( $def[0] ) ) . ( '' !== $output[ $key ] ? ' Сохранён прежний: ' . esc_html( $output[ $key ] ) . '.' : '' ), 'error' );
+                    }
                 }
                 break;
             case 'token':
@@ -881,10 +906,13 @@ function direktolog_core_field_text( $field ) {
         case 'reg_full': /* «ОГРН 1234…»: подпись не дублируется, если владелец уже написал её в поле */
         case 'tax_full':
             $v   = trim( (string) direktolog_core_value( 'reg_full' === $field ? 'reg_number' : 'tax_id' ) );
-            $lbl = 'reg_full' === $field ? ( preg_match( '/^\d{15}$/', $v ) ? 'ОГРНИП' : 'ОГРН' ) : 'ИНН'; /* 15 цифр — ОГРНИП предпринимателя */
+            $lbl = 'reg_full' === $field ? ( preg_match( '/^\d{15}$/', preg_replace( '/[\s-]+/', '', $v ) ) ? 'ОГРНИП' : 'ОГРН' ) : 'ИНН'; /* 15 цифр (и с пробелами) — ОГРНИП предпринимателя */
             return '' === $v ? '' : ( preg_match( '/^\s*(ОГРН|ИНН)/iu', $v ) ? $v : $lbl . ' ' . $v );
         case 'reqs_full': /* «ОГРН …, ИНН …»: только заполненные, без висящей запятой */
             return implode( ', ', array_filter( array( direktolog_core_field_text( 'reg_full' ), direktolog_core_field_text( 'tax_full' ) ), 'strlen' ) );
+        case 'contact_email': /* куда писать по вопросам данных и для отзыва согласия: почта для связи, без неё — почта анкет (она и так видна на /support/) */
+            $m = (string) direktolog_core_value( 'email' );
+            return '' !== $m ? $m : (string) direktolog_core_value( 'support_email' );
         case 'consent_on': /* баннер согласия на cookie показывается (включён и есть что спрашивать) */
         case 'consent_off':
             $ads = ( direktolog_core_value( 'metrika_id' ) || direktolog_core_value( 'meta_pixel_id' ) || direktolog_core_value( 'google_tag_id' ) );
@@ -907,7 +935,7 @@ function direktolog_core_sc_field( $atts ) {
     if ( '' === $v ) {
         $v = $a['default'];
     }
-    if ( in_array( $a['field'], array( 'domain', 'site', 'email' ), true ) ) {
+    if ( in_array( $a['field'], array( 'domain', 'site', 'email', 'contact_email' ), true ) ) {
         return '<span style="white-space:nowrap">' . esc_html( $v ) . '</span>'; /* адрес не рвётся по дефису */
     }
     return nl2br( esc_html( $v ) );
@@ -957,11 +985,16 @@ function direktolog_core_sc_legal( $atts ) {
     $texts = direktolog_core_legal_texts();
     $lang  = direktolog_core_current_lang();
     if ( isset( $texts[ $lang ][ $doc ] ) ) {
-        return do_shortcode( $texts[ $lang ][ $doc ]['content'] );
+        return direktolog_core_tidy_dots( do_shortcode( $texts[ $lang ][ $doc ]['content'] ) );
     }
-    return isset( $texts['ru'][ $doc ] ) ? do_shortcode( $texts['ru'][ $doc ]['content'] ) : '';
+    return isset( $texts['ru'][ $doc ] ) ? direktolog_core_tidy_dots( do_shortcode( $texts['ru'][ $doc ]['content'] ) ) : '';
 }
 add_shortcode( 'direktolog_legal', 'direktolog_core_sc_legal' );
+
+/** Поле кончается точкой («г. Москва, д. 1.», «ИП Иванов И. И.», «12 месяцев.»), и шаблон ставит свою: «..» сливается в одну (многоточие не трогаем). */
+function direktolog_core_tidy_dots( $html ) {
+    return preg_replace( '#(?<!\.)\.((?:</(?:strong|span|a|b|em)>)*)\.(?!\.)#u', '.$1', $html );
+}
 
 /* The page title follows the language too (heading, browser tab, menus). Admin screens keep the Russian title. */
 function direktolog_core_legal_title( $title, $post_id = 0 ) {
@@ -1039,7 +1072,8 @@ function direktolog_core_legal_old_urls() {
     }
     foreach ( direktolog_core_legal_templates() as $key => $tpl ) {
         /* Только адрес первого уровня (или /ru/…): /blog/cookies-12/ к документам отношения не имеет */
-        if ( ! preg_match( '#^(?:[a-z]{2}/)?' . preg_quote( $tpl['slug'], '#' ) . '-\d+$#', $path ) ) {
+        /* и сам исходный адрес (/privacy-policy/), если владелец сменил ярлык страницы: ссылки из объявлений, приложения и поиска не ведут в 404 */
+        if ( ! preg_match( '#^(?:[a-z]{2}/)?' . preg_quote( $tpl['slug'], '#' ) . '(?:-\d+)?$#', $path ) ) {
             continue;
         }
         /* Только своя страница: внешний адрес из настроек wp_safe_redirect заменил бы на вход в админку */
@@ -1088,11 +1122,19 @@ function direktolog_core_create_pages( $only = array(), $adopt_only = false ) {
         }
         $field = 'page_' . $key;
         $id    = isset( $settings[ $field ] ) ? (int) $settings[ $field ] : 0;
-        if ( ( $id && 'publish' === get_post_status( $id ) ) || ! empty( $settings[ $key . '_url' ] ) ) {
-            continue; /* своя страница есть или документ лежит по внешней ссылке */
+        $st    = $id ? get_post_status( $id ) : false;
+        if ( ( $st && 'trash' !== $st ) || ! empty( $settings[ $key . '_url' ] ) ) {
+            continue; /* своя страница есть (и скрытая владельцем: черновик, личная — копию «-2» не создаём) или документ лежит по внешней ссылке */
         }
         /* A page made by an earlier install (the plugin was removed and added again) is reused, so no "-2", "-3" copies appear. */
         global $wpdb;
+        /* Удаление плагина перевело документ в черновик (uninstall.php): новая установка возвращает его на прежний адрес */
+        $back = (int) $wpdb->get_var( $wpdb->prepare( "SELECT p.ID FROM {$wpdb->posts} p JOIN {$wpdb->postmeta} m ON m.post_id = p.ID AND m.meta_key = '_direktolog_uninstalled' WHERE p.post_type = 'page' AND p.post_status = 'draft' AND p.post_content LIKE %s ORDER BY p.ID ASC LIMIT 1", '%' . $wpdb->esc_like( '[direktolog_legal doc="' . $key . '"' ) . '%' ) ); // phpcs:ignore
+        if ( $back && ! is_wp_error( wp_update_post( array( 'ID' => $back, 'post_status' => 'publish' ), true ) ) ) {
+            delete_post_meta( $back, '_direktolog_uninstalled' );
+            $settings[ $field ] = $back;
+            continue;
+        }
         $found = (int) $wpdb->get_var( $wpdb->prepare( "SELECT ID FROM {$wpdb->posts} WHERE post_type = 'page' AND post_status = 'publish' AND post_content LIKE %s ORDER BY ID ASC LIMIT 1", '%' . $wpdb->esc_like( '[direktolog_legal doc="' . $key . '"' ) . '%' ) ); // phpcs:ignore
         if ( $found ) {
             $settings[ $field ] = $found;
@@ -1217,7 +1259,7 @@ function direktolog_core_checklist() {
             return true;
         }
         $id = isset( $s[ 'page_' . $key ] ) ? (int) $s[ 'page_' . $key ] : 0;
-        return $id && 'publish' === get_post_status( $id );
+        return $id && 'publish' === get_post_status( $id ) && '' === (string) get_post_field( 'post_password', $id ); /* под паролем документ никто не прочтёт */
     };
     $has_link = function ( $url ) {
         return '' !== (string) $url && 0 !== strpos( (string) $url, '#' );
@@ -1229,12 +1271,14 @@ function direktolog_core_checklist() {
         array( 'Версия, размер файла и нужная версия Android', $has( 'app_version' ) && $has( 'app_size' ) && $has( 'app_android' ), false, 'download' ),
         array( 'Юридическое название компании', $has( 'company' ), true, 'company' ),
         array( 'Юридический адрес', $has( 'address' ), true, 'company' ),
-        array( 'Email для связи', $has( 'email' ), true, 'company' ),
+        array( 'Почта для связи', $has( 'email' ), true, 'company' ),
         array( 'Политика конфиденциальности (страница или ссылка)', $page( 'privacy' ), true, 'legal' ),
         array( 'Условия использования', $page( 'terms' ), true, 'legal' ),
         array( 'Политика cookies', $page( 'cookies' ), true, 'legal' ),
         array( 'Согласие на обработку персональных данных (ссылка у галочек в формах)', $page( 'consent' ), true, 'legal' ),
-        array( 'Регистрационный номер', $has( 'reg_number' ), false, 'company' ),
+        array( 'ОГРН / ОГРНИП (Директ проверяет на сайте)', $has( 'reg_number' ), true, 'company' ),
+        array( 'ИНН (Директ проверяет на сайте)', $has( 'tax_id' ), true, 'company' ),
+        array( 'Телефон (Директ проверяет на сайте)', $has( 'phone' ), true, 'company' ),
         array( 'Описание обработки данных рекламного кабинета', $has( 'data_policy' ), true, 'legal' ),
         array( 'Дата обновления политик', $has( 'legal_updated' ), false, 'legal' ),
         array( 'Яндекс Метрика (номер счётчика)', $has( 'metrika_id' ), false, 'ads' ),
@@ -1273,6 +1317,12 @@ function direktolog_core_notices() {
     }
     /* Только в консоли и на экранах Директолога: на остальных экранах админки лишние запросы и шум не нужны */
     $screen = function_exists( 'get_current_screen' ) ? get_current_screen() : null;
+    /* Плагин без своей темы: главное, что нужно сделать, — включить тему (на консоли, в «Плагинах» сразу после включения и на экранах Директолога) */
+    if ( 'direktolog-theme' !== get_template() && ( ! $screen || in_array( $screen->id, array( 'dashboard', 'plugins' ), true ) || false !== strpos( (string) $screen->id, 'direktolog' ) ) ) {
+        $themes = wp_get_theme( 'direktolog-theme' )->exists() ? admin_url( 'themes.php?search=direktolog' ) : admin_url( 'theme-install.php?browse=upload' );
+        echo '<div class="notice notice-error"><p><b>Директолог:</b> включите тему «Директолог». Без неё на сайте нет главной страницы приложения, кнопки «Попробовать», страниц /download/, /support/ и /ios/. <a href="' . esc_url( $themes ) . '">Внешний вид → Темы</a></p></div>';
+        return; /* остальные предупреждения без темы не нужны */
+    }
     /* «Простые» адреса (?p=123): адреса темы /ru/, /ios/, /support/, /download/, /app/ отдают главную или 404, формы не отправляются.
        Предупреждаем и на экране «Постоянные ссылки», где их обычно и переключают. */
     if ( '' === (string) get_option( 'permalink_structure' ) && 'direktolog-theme' === get_template() && ( ! $screen || in_array( $screen->id, array( 'dashboard', 'options-permalink' ), true ) || false !== strpos( (string) $screen->id, 'direktolog' ) ) ) {
@@ -1284,7 +1334,7 @@ function direktolog_core_notices() {
     $s   = direktolog_core_settings();
     $url = isset( $s['apk_url'] ) ? (string) $s['apk_url'] : '';
     if ( '' === $url || 0 === strpos( $url, '#' ) ) {
-        echo '<div class="notice notice-error"><p><b>Директолог:</b> не задана ссылка на приложение. Все кнопки «Попробовать» на сайте сейчас никуда не ведут. <a href="' . esc_url( direktolog_core_admin_url( 'direktolog-link' ) ) . '">Указать ссылку</a></p></div>';
+        echo '<div class="notice notice-error"><p><b>Директолог:</b> не задана ссылка на приложение. На телефоне кнопки «Попробовать» сейчас никуда не ведут. <a href="' . esc_url( direktolog_core_admin_url( 'direktolog-link' ) ) . '">Указать ссылку</a></p></div>';
     }
     if ( empty( $s['company'] ) || empty( $s['address'] ) ) {
         echo '<div class="notice notice-warning"><p><b>Директолог:</b> не указаны юридическое название и адрес. Политика конфиденциальности сейчас называет оператором данных только бренд, а по закону о персональных данных нужен оператор с реквизитами. <a href="' . esc_url( direktolog_core_admin_url( 'direktolog-company' ) ) . '">Заполнить</a></p></div>';
@@ -1333,7 +1383,7 @@ function direktolog_core_render_field( $key, $def ) {
 
     echo '<div class="direktolog-field"><label for="' . esc_attr( $id ) . '"><strong>' . esc_html( $def[0] ) . '</strong></label>';
     if ( 'textarea' === $def[1] ) {
-        echo '<textarea id="' . esc_attr( $id ) . '" name="' . esc_attr( $name ) . '" rows="3" placeholder="' . esc_attr( $ph ) . '">' . esc_textarea( $value ) . '</textarea>';
+        echo '<textarea id="' . esc_attr( $id ) . '" name="' . esc_attr( $name ) . '" rows="3" placeholder="' . esc_attr( $ph ) . '">' . esc_textarea( wp_specialchars_decode( (string) $value, ENT_QUOTES ) ) . '</textarea>'; /* сохранённое уже в сущностях (&lt;): без двойного &amp;lt; */
     } elseif ( 'checkbox' === $def[1] ) {
         echo '<label class="direktolog-check"><input id="' . esc_attr( $id ) . '" name="' . esc_attr( $name ) . '" type="checkbox" value="1" ' . checked( $value, '1', false ) . '> Показывать</label>';
     } elseif ( 'select' === $def[1] ) {
@@ -1352,6 +1402,9 @@ function direktolog_core_render_field( $key, $def ) {
                 'selected'          => (int) $value,
                 'show_option_none'  => '— не выбрана —',
                 'option_none_value' => 0,
+                /* Скрытая владельцем страница (черновик) остаётся выбранной: иначе любое сохранение экрана ставило 0,
+                   а после публикации она считалась «лишней». Сайт всё равно ссылается только на опубликованную. */
+                'post_status'       => array( 'publish', 'draft', 'pending', 'private', 'future' ),
             )
         );
     } else {
@@ -1359,11 +1412,15 @@ function direktolog_core_render_field( $key, $def ) {
         echo '<input id="' . esc_attr( $id ) . '" name="' . esc_attr( $name ) . '" type="' . esc_attr( $type ) . '" value="' . esc_attr( $value ) . '" placeholder="' . esc_attr( $ph ) . '">';
         /* Ссылка на приложение: файл можно загрузить прямо сюда, адрес подставится сам */
         if ( 'url' === $def[1] && 0 === strpos( $key, 'apk_url' ) && current_user_can( 'upload_files' ) ) {
-            echo '<p class="direktolog-media-row"><button type="button" class="button direktolog-media" data-target="' . esc_attr( $id ) . '" data-title="Файл приложения (.apk)" data-use="Взять ссылку на этот файл">Загрузить или выбрать файл .apk</button></p>';
+            echo '<p class="direktolog-media-row"><button type="button" class="button direktolog-media" data-target="' . esc_attr( $id ) . '" data-title="Файл приложения (.apk)" data-use="Взять ссылку на этот файл">Загрузить или выбрать файл .apk</button>'
+                . ' <span class="description">Хостинг принимает файлы до ' . esc_html( size_format( wp_max_upload_size() ) ) . '. Если файл больше, загрузите его в файловом менеджере хостинга и вставьте ссылку в поле.</span></p>';
         }
     }
     if ( ! empty( $def[2] ) ) {
         echo '<p class="description">' . esc_html( $def[2] ) . '</p>';
+    }
+    if ( ! empty( $def[4] ) ) { /* предупреждение под полем (пятый элемент описания поля) */
+        echo '<p class="description direktolog-warn">' . esc_html( $def[4] ) . '</p>';
     }
     echo '</div>';
 }
@@ -1390,7 +1447,7 @@ function direktolog_core_render_extras() {
         $out .= '<button type="button" class="button direktolog-extra-del" title="Удалить пункт" aria-label="Удалить пункт">×</button></div>';
         return $out;
     };
-    echo '<p class="description">Добавляйте любые пункты: номер лицензии, WhatsApp, второй email, ссылку на правила возврата. Если значение — ссылка (https://, mailto:, tel:), пункт станет ссылкой. Для «Документов» и «Соцсетей» нужна ссылка. Чтобы удалить пункт, нажмите ×. Пустые строки на сайте не показываются.</p>';
+    echo '<p class="description">Добавляйте любые пункты: номер лицензии, WhatsApp, второй адрес почты, ссылку на правила возврата. Если значение — ссылка (https://, mailto:, tel:), пункт станет ссылкой. Для «Документов» и «Соцсетей» нужна ссылка. Чтобы удалить пункт, нажмите ×. Пустые строки на сайте не показываются.</p>';
     echo '<div id="direktolog-extras">';
     foreach ( $rows as $i => $row ) {
         echo $row_html( $i, is_array( $row ) ? $row : array() ); // phpcs:ignore WordPress.Security.EscapeOutput
@@ -1410,13 +1467,15 @@ function direktolog_core_render_texts( $group_names ) {
     $long     = array( 'consent', 'final_text', 'seo_desc' );
 
     echo '<div class="direktolog-box"><p><strong>Как это работает.</strong> Пустое поле — на сайте используется встроенный текст (он виден серым внутри поля). Впишите свой, и он заменит встроенный. Очистите поле — вернётся встроенный.</p></div>';
-    echo '<div class="direktolog-langs">';
-    $first = true;
-    foreach ( $langs as $code => $name ) {
-        echo '<button type="button" class="button' . ( $first ? ' button-primary' : '' ) . '" data-lang="' . esc_attr( $code ) . '">' . esc_html( $name ) . '</button> ';
-        $first = false;
+    if ( count( $langs ) > 1 ) { /* переключатель нужен, только когда языков больше одного */
+        echo '<div class="direktolog-langs">';
+        $first = true;
+        foreach ( $langs as $code => $name ) {
+            echo '<button type="button" class="button' . ( $first ? ' button-primary' : '' ) . '" data-lang="' . esc_attr( $code ) . '">' . esc_html( $name ) . '</button> ';
+            $first = false;
+        }
+        echo '</div>';
     }
-    echo '</div>';
     $first = true;
     foreach ( $langs as $code => $name ) {
         echo '<div class="direktolog-lang" data-lang-panel="' . esc_attr( $code ) . '"' . ( $first ? '' : ' hidden' ) . '>';
@@ -1435,7 +1494,7 @@ function direktolog_core_render_texts( $group_names ) {
                 $nm  = DIREKTOLOG_CORE_OPTION . '[texts][' . $code . '][' . $key . ']';
                 echo '<div class="direktolog-field"><label for="t-' . esc_attr( $code . '-' . $key ) . '"><strong>' . esc_html( $label ) . '</strong></label>';
                 if ( in_array( $key, $long, true ) || preg_match( '/^(a\d|f\d_t|dl_(a\d|s\d|w\d|sub|support)|sp_(a\d|f\d|sub|side_t|form_sub|p_desc|consent|note|ok|err\w*)|ios_(desc|sub|w\d|s\d|a\d|form_sub|note|consent|ok|err\w*|android))$/', $key ) ) {
-                    echo '<textarea id="t-' . esc_attr( $code . '-' . $key ) . '" name="' . esc_attr( $nm ) . '" rows="2" placeholder="' . esc_attr( $ph ) . '">' . esc_textarea( $val ) . '</textarea>';
+                    echo '<textarea id="t-' . esc_attr( $code . '-' . $key ) . '" name="' . esc_attr( $nm ) . '" rows="2" placeholder="' . esc_attr( $ph ) . '">' . esc_textarea( wp_specialchars_decode( (string) $val, ENT_QUOTES ) ) . '</textarea>';
                 } else {
                     echo '<input type="text" id="t-' . esc_attr( $code . '-' . $key ) . '" name="' . esc_attr( $nm ) . '" value="' . esc_attr( $val ) . '" placeholder="' . esc_attr( $ph ) . '">';
                 }
@@ -1459,7 +1518,7 @@ function direktolog_core_intro_download() {
 function direktolog_core_intro_support() {
     $sp = home_url( '/support/' );
     echo '<div class="direktolog-box"><p><strong>Адрес страницы:</strong> <a href="' . esc_url( $sp ) . '" target="_blank" rel="noopener">' . esc_html( $sp ) . '</a></p>'
-        . '<p class="description">Её тоже нет в меню, поиске и карте сайта, она закрыта от индексации и без кнопок скачивания. Анкета приходит на почту: «Email для анкет со страницы /support» на экране «Компания и контакты» (если пусто — «Email для связи», затем email администратора сайта). Если письма не доходят, проверьте отправку почты на сайте (например, плагином SMTP). Тот же адрес с языком: <code>' . esc_html( home_url( '/ru/support/' ) ) . '</code>.</p></div>';
+        . '<p class="description">Её тоже нет в меню, поиске и карте сайта, она закрыта от индексации и без кнопок скачивания. Анкета приходит на почту: «Почта для анкет со страницы /support» на экране «Компания и контакты» (если пусто — «Почта для связи», затем почта администратора сайта). Если письма не доходят, проверьте отправку почты на сайте (например, плагином SMTP). Тот же адрес с языком: <code>' . esc_html( home_url( '/ru/support/' ) ) . '</code>.</p></div>';
 }
 
 /** What a button does with the saved settings (the same rule the theme uses). Returns [ 'file' | 'page' | 'none', url ]. */
@@ -1489,13 +1548,11 @@ function direktolog_core_intro_link() {
         'none' => 'пока никуда не ведёт: вставьте ссылку ниже',
     );
     $now   = direktolog_core_download_behaviour();
-    $per = '';
     echo '<div class="direktolog-box"><p><strong>Сейчас кнопка ' . esc_html( $labels[ $now[0] ] ) . '.</strong></p>'
-        . ( $per ? '<ul style="list-style:disc;margin-left:20px">' . $per . '</ul><p class="description">Для своих ссылок языков режим «Скачать файл сразу» не навязывается: файл .apk скачивается, любая другая ссылка открывается как страница.</p>' : '' )
-        . '<p class="description"><strong>На компьютере</strong> кнопка ничего не скачивает: она открывает окно с QR-кодом на эту же ссылку, чтобы человек продолжил на телефоне. Поэтому ссылка лучше короткая (до 60–70 символов), тогда код читается легче.</p>'
+        . '<p class="description"><strong>На компьютере</strong> кнопка ничего не скачивает: она открывает окно с QR-кодом главной страницы сайта, чтобы человек продолжил на телефоне и там нажал «Попробовать». Длина ссылки на QR-код не влияет.</p>'
         . '<p class="description"><strong>Как настроить.</strong> Вставьте ссылку в первое поле и выберите, что должна делать кнопка.</p>'
         . '<ul class="description" style="list-style:disc;margin-left:20px">'
-        . '<li><strong>Файл лежит на этом сайте:</strong> загрузите .apk в «Медиафайлы», скопируйте адрес файла и вставьте сюда. Режим «Автоматически».</li>'
+        . '<li><strong>Файл лежит на этом сайте:</strong> нажмите «Загрузить или выбрать файл .apk» под полем ссылки — адрес подставится сам, останется сохранить. Режим «Автоматически».</li>'
         . '<li><strong>Файл лежит на другом хостинге или в облаке</strong> и ссылка заканчивается на .apk: вставьте её, режим «Автоматически».</li>'
         . '<li><strong>Кнопка должна вести на другую страницу</strong> (страница загрузки на другом сайте, редирект, трекер, ссылка вида Google Drive / Dropbox / Mediafire): вставьте адрес страницы, режим «Перейти на другую страницу». Можно открыть её в новой вкладке и передать рекламные метки.</li>'
         . '</ul>'
@@ -1505,13 +1562,13 @@ function direktolog_core_intro_link() {
 function direktolog_core_intro_ios() {
     $ios_url = home_url( '/ios/' );
     echo '<div class="direktolog-box"><p><strong>Адрес страницы:</strong> <a href="' . esc_url( $ios_url ) . '" target="_blank" rel="noopener">' . esc_html( $ios_url ) . '</a></p>'
-        . '<p class="description">Сообщает, что версия для iPhone в планах, и собирает email для письма о выходе. Эта страница открыта для поисковиков и ссылок. Тот же адрес с языком: <code>' . esc_html( home_url( '/ru/ios/' ) ) . '</code>. Адреса из формы приходят письмом на «Email для анкет со страницы /support» (экран «Компания и контакты»). Ссылку «Скоро на iPhone» в шапке сайта и внизу страницы можно убрать галочкой ниже, в блоке «Страница /ios — блоки». Текущий этап запуска («Планирование», «Разработка», «Проверка в App Store», «Релиз») выбирается на этом экране.</p></div>';
+        . '<p class="description">Сообщает, что версия для iPhone в планах, и собирает адреса почты для письма о выходе. Эта страница открыта для поисковиков и ссылок. Тот же адрес с языком: <code>' . esc_html( home_url( '/ru/ios/' ) ) . '</code>. Адреса из формы приходят письмом на «Почту для анкет со страницы /support» (экран «Компания и контакты»). Ссылку «Скоро на iPhone» в шапке сайта и внизу страницы можно убрать галочкой ниже, в блоке «Страница /ios — блоки». Текущий этап запуска («Планирование», «Разработка», «Проверка в App Store», «Релиз») выбирается на этом экране.</p></div>';
 }
 
 function direktolog_core_intro_legal() {
     $url   = wp_nonce_url( admin_url( 'admin-post.php?action=direktolog_create_pages' ), 'direktolog_create_pages' );
     $reset = wp_nonce_url( admin_url( 'admin-post.php?action=direktolog_reset_pages' ), 'direktolog_reset_pages' );
-    echo '<div class="direktolog-box"><p><strong>Не знаете, с чего начать?</strong> Нажмите — на сайте появятся четыре страницы с готовыми текстами: политика конфиденциальности, условия, cookies и согласие на обработку персональных данных. Название компании, адрес и email подставляются автоматически с экрана «Компания и контакты».</p>'
+    echo '<div class="direktolog-box"><p><strong>Не знаете, с чего начать?</strong> Нажмите — на сайте появятся четыре страницы с готовыми текстами: политика конфиденциальности, условия, cookies и согласие на обработку персональных данных. Название компании, адрес и почта подставляются автоматически с экрана «Компания и контакты».</p>'
         . '<p><a class="button button-primary" href="' . esc_url( $url ) . '">Создать страницы</a> '
         . '<a class="button" href="' . esc_url( $reset ) . '" onclick="return confirm(\'Тексты четырёх страниц будут заменены на шаблонные. Ваши правки на этих страницах пропадут. Продолжить?\');">Обновить тексты</a></p>'
         . '<p class="description">Это шаблоны общего вида, а не юридическая консультация: покажите их юристу вашей страны. «Обновить тексты» нужно, если страницы были созданы старой версией плагина. Чтобы написать страницу вручную, замените в ней строку <code>[direktolog_legal doc="privacy"]</code> своим текстом.</p></div>';
@@ -1644,7 +1701,7 @@ function direktolog_core_screen() {
 
     echo '<div class="direktolog-savebar">';
     submit_button( 'Сохранить изменения', 'primary large', 'submit', false );
-    echo '<span class="direktolog-saved-note">Изменения появятся на сайте сразу: кеш LiteSpeed (Hostinger), WP Rocket, W3 Total Cache и WP Super Cache очищается сам при сохранении. Если стоит другой кеш или CDN — очистите его вручную.</span></div>';
+    echo '<span class="direktolog-saved-note">Изменения появятся на сайте сразу после сохранения. Если на хостинге включён свой кеш страниц и правка не видна, очистите его.</span></div>';
     echo '</form></div>';
 
     ?>
@@ -1727,11 +1784,11 @@ function direktolog_core_admin_css() {
         . '.direktolog-check-box .ok{color:#1a7f37;font-weight:700}.direktolog-check-box .no{color:#d63638;font-weight:700}.direktolog-check-box .opt{color:#8c8f94}'
         . '.direktolog-cards{display:grid;grid-template-columns:repeat(auto-fill,minmax(270px,1fr));gap:12px}'
         . '.direktolog-card{display:flex;flex-direction:column;gap:6px;background:#fff;border:1px solid #dcdcde;border-radius:8px;padding:14px 16px;text-decoration:none;color:#1d2327;transition:border-color .15s,box-shadow .15s}'
-        . '.direktolog-card:hover,.direktolog-card:focus{border-color:#8b5cf6;box-shadow:0 2px 10px rgba(139,92,246,.18);color:#1d2327}'
-        . '.direktolog-card strong{font-size:14px;color:#6d28d9}.direktolog-card span{font-size:13px;line-height:1.45;color:#50575e}'
+        . '.direktolog-card:hover,.direktolog-card:focus{border-color:#1f1f1f;box-shadow:0 2px 10px rgba(0,0,0,.12);color:#1d2327}'
+        . '.direktolog-card strong{font-size:14px;color:#1f1f1f}.direktolog-card span{font-size:13px;line-height:1.45;color:#50575e}'
         . '.direktolog-tabs{margin-top:8px}'
         . '.direktolog-panel section{background:#fff;border:1px solid #dcdcde;border-radius:6px;padding:4px 20px 12px;margin:16px 0}'
-        . '.direktolog-box{background:#f6f0ff;border:1px solid #d9c8ff;border-radius:6px;padding:4px 20px;margin:16px 0}'
+        . '.direktolog-box{background:#fff8e6;border:1px solid #ffdb80;border-radius:6px;padding:4px 20px;margin:16px 0}'
         . '.direktolog-field{margin:0 0 18px}.direktolog-field label{display:block;margin-bottom:6px}'
         . '.direktolog-field input[type=text],.direktolog-field input[type=url],.direktolog-field input[type=email],.direktolog-field textarea,.direktolog-field select{width:100%;max-width:640px}'
         . '.direktolog-field .direktolog-check{display:inline-flex;gap:6px;align-items:center}'
@@ -1741,12 +1798,12 @@ function direktolog_core_admin_css() {
         . '.direktolog-group{background:#fff;border:1px solid #dcdcde;border-radius:6px;margin:12px 0}'
         . '.direktolog-group>summary{cursor:pointer;padding:12px 20px;font-size:15px;font-weight:600;list-style:none;display:flex;align-items:center;gap:10px}'
         . '.direktolog-group>summary::-webkit-details-marker{display:none}'
-        . '.direktolog-group>summary::before{content:"\25B8";color:#8b5cf6;transition:transform .15s}'
+        . '.direktolog-group>summary::before{content:"\25B8";color:#ffb340;transition:transform .15s}'
         . '.direktolog-group[open]>summary::before{transform:rotate(90deg)}'
         . '.direktolog-group>summary span{margin-left:auto;background:#f0f0f1;border-radius:99px;padding:1px 9px;font-size:12px;font-weight:500;color:#50575e}'
         . '.direktolog-group-body{padding:6px 20px 4px;border-top:1px solid #f0f0f1}'
-        . '.direktolog-savebar{position:sticky;bottom:0;z-index:5;display:flex;align-items:center;gap:14px;flex-wrap:wrap;margin:18px -10px 0;padding:12px 10px;background:rgba(240,240,241,.96);border-top:1px solid #dcdcde}'
-        . '.direktolog-saved-note{font-size:12.5px;color:#646970}'
+        . '.direktolog-savebar{position:sticky;bottom:0;z-index:5;display:flex;align-items:center;gap:14px;flex-wrap:wrap;margin:18px -10px 0;padding:12px 10px;background:#f0f0f1;border-top:1px solid #dcdcde}'
+        . '.direktolog-warn{color:#b32d2e}.direktolog-saved-note{font-size:12.5px;color:#646970}@media(max-width:782px){.direktolog-saved-note{display:none}}'
         . '.direktolog-media-row{margin:8px 0 0}'
         . '@media(max-width:800px){.direktolog-check-box ul{columns:1}.direktolog-extra{grid-template-columns:1fr}}'
     );
@@ -1765,13 +1822,17 @@ add_filter( 'upload_mimes', 'direktolog_core_allow_apk' );
 /* An .apk is a zip archive inside, so the server's file check sees "application/zip" and WordPress refuses the upload
    ("this file type is not permitted"). For an administrator, a file named .apk that really starts like a zip archive is accepted as an app. */
 function direktolog_core_apk_filetype( $data, $file, $filename ) {
-    if ( ! current_user_can( 'manage_options' ) || '.apk' !== strtolower( substr( (string) $filename, -4 ) ) || ( ! empty( $data['ext'] ) && 'apk' === $data['ext'] ) ) {
+    if ( ! current_user_can( 'manage_options' ) || '.apk' !== strtolower( substr( (string) $filename, -4 ) ) ) {
         return $data;
     }
     $head = is_readable( $file ) ? (string) file_get_contents( $file, false, null, 0, 4 ) : ''; // phpcs:ignore WordPress.WP.AlternativeFunctions
     if ( "PK\x03\x04" === $head ) {
         $data['ext']  = 'apk';
         $data['type'] = 'application/vnd.android.package-archive';
+    } else {
+        /* Не zip: WordPress сам пропускал любой двоичный файл (finfo: application/octet-stream), посетители скачали бы мусор */
+        $data['ext']  = false;
+        $data['type'] = false;
     }
     return $data;
 }
@@ -1790,8 +1851,9 @@ function direktolog_core_media_picker( $hook ) {
         'direktolog-core-media',
         '(function(){document.addEventListener("click",function(e){var b=e.target.closest&&e.target.closest(".direktolog-media");'
         . 'if(!b||!window.wp||!wp.media)return;e.preventDefault();var input=document.getElementById(b.getAttribute("data-target"));if(!input)return;'
-        . 'var frame=wp.media({title:b.getAttribute("data-title"),button:{text:b.getAttribute("data-use")},multiple:false});'
-        . 'frame.on("select",function(){var a=frame.state().get("selection").first().toJSON();if(!a||!a.url)return;input.value=a.url;'
+        . 'var frame=wp.media({title:b.getAttribute("data-title"),button:{text:b.getAttribute("data-use")},library:{type:"application/vnd.android.package-archive"},multiple:false});'
+        . 'frame.on("select",function(){var a=frame.state().get("selection").first().toJSON();if(!a||!a.url)return;'
+        . 'if(!/\\.apk$/i.test(String(a.filename||a.url).split("?")[0])){window.alert("Это не файл приложения .apk. Выберите или загрузите файл с окончанием .apk.");return;}input.value=a.url;'
         . 'input.dispatchEvent(new Event("input",{bubbles:true}));input.dispatchEvent(new Event("change",{bubbles:true}));input.focus();});frame.open();});})();'
     );
 }

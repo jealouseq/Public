@@ -10,7 +10,7 @@ import { createHash } from 'node:crypto';
 const esbuild = createRequire(import.meta.url)('esbuild');
 const theme = resolve(dirname(fileURLToPath(import.meta.url)), '../direktolog-theme');
 const tag = (file, kind) => ({ [kind]: '/*src:' + createHash('md5').update(readFileSync(resolve(theme, file))).digest('hex') + '*/' });
-esbuild.buildSync({ entryPoints: [resolve(theme, 'style.css')], outfile: resolve(theme, 'style.min.css'), banner: tag('style.css', 'css'), minify: true, bundle: false, legalComments: 'none' });
+esbuild.buildSync({ entryPoints: [resolve(theme, 'style.css')], outfile: resolve(theme, 'style.min.css'), banner: tag('style.css', 'css'), minify: true, bundle: false, target: ['chrome80', 'safari15', 'firefox78'], legalComments: 'none' }); // inset → top/right/bottom/left для Chrome/WebView до 87
 esbuild.buildSync({ entryPoints: [resolve(theme, 'assets/js/theme.js')], outfile: resolve(theme, 'assets/js/theme.min.js'), banner: tag('assets/js/theme.js', 'js'), minify: true, bundle: false, target: 'es2018', legalComments: 'none' });
 // QR-генератор: оставляем в сжатом файле строку с лицензией (комментарий вида /*! ... */)
 esbuild.buildSync({ entryPoints: [resolve(theme, 'assets/js/qr.js')], outfile: resolve(theme, 'assets/js/qr.min.js'), banner: tag('assets/js/qr.js', 'js'), minify: true, bundle: false, target: 'es2018', legalComments: 'inline' });

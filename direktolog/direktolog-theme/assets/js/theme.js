@@ -727,7 +727,8 @@
     if (!track || !stage || !n || screens.length !== n) return;
     var cur = -1, started = false, queued = false, pin = -1, listK = -1;
     /* Телефон «на боку» (низкий экран): закреплённая сцена не помещается, шаги идут просто подряд, как без скрипта. */
-    var LOW = window.matchMedia ? window.matchMedia('(max-height: 520px) and (orientation: landscape)') : { matches: false };
+    /* Сюда же низкое горизонтальное окно 641–980 (планшет на боку, ноутбук с масштабом 150–200%): телефон под текстом почти не виден, шаги идут списком */
+    var LOW = window.matchMedia ? window.matchMedia('(max-height: 520px) and (orientation: landscape), (max-width: 980px) and (max-height: 640px) and (orientation: landscape)') : { matches: false };
     var on = !LOW.matches;
     slides.concat(screens).forEach(function (el) { el.classList.remove('is-active'); });
     /* Браузер мог уже вернуть прокрутку (перезагрузка, «Назад») по короткой странице без закреплённой сцены. Пока история
@@ -968,16 +969,38 @@
       c.style.opacity = '0';
       var stamp = c.querySelector(dir < 0 ? '.q-stamp.is-no' : '.q-stamp.is-ok');
       if (stamp) stamp.style.opacity = '1';
-      if (dir < 0 && c.getAttribute('data-neg')) {
-        var n = screen.querySelector('.q-neg [data-word="' + c.getAttribute('data-neg') + '"]');
+      if (dir < 0) {
+        /* «В минус» на любой карточке добавляет слово: у мусорных запросов оно задано (data-neg), у остальных это последнее слово
+           запроса. Человек нажал — приложение сделало, даже если запрос приносил заявки. */
+        var n = chip(c.getAttribute('data-neg') || lastWord(c));
         if (n) n.classList.add('is-added');
       }
       c.classList.remove('is-top');
       queue.shift();
       place();
     }
+    function lastWord(c) {
+      var p = c.querySelector('.q-phrase'), w = p ? p.textContent.trim().split(/\s+/) : [];
+      return w[w.length - 1] || '';
+    }
+    /* Чип минус-слова: свой в разметке или новый (он убирается, когда колоду начинают заново) */
+    function chip(word) {
+      if (!word) return null;
+      var row = screen.querySelector('.q-neg');
+      var n = row ? row.querySelector('[data-word="' + word.replace(/["\\]/g, '') + '"]') : null;
+      if (n || !row) return n;
+      n = document.createElement('span');
+      n.className = 'neg is-new';
+      n.setAttribute('data-word', word);
+      n.setAttribute('data-extra', '');
+      n.textContent = word;
+      row.appendChild(n);
+      if (!REDUCE && n.animate) { try { n.animate([{ opacity: 0, transform: 'scale(.85)' }, { opacity: 1, transform: 'none' }], { duration: 350, easing: 'cubic-bezier(.22,1,.36,1)' }); } catch (e) {} }
+      return n;
+    }
     function restart() {
       queue = cards.slice();
+      screen.querySelectorAll('.q-neg [data-extra]').forEach(function (n) { n.parentNode.removeChild(n); });
       screen.querySelectorAll('.q-neg .is-new').forEach(function (n) { n.classList.remove('is-added'); });
       cards.forEach(function (k) { k.style.transition = 'none'; k.style.opacity = ''; k.querySelectorAll('.q-stamp').forEach(function (st) { st.style.opacity = ''; }); });
       place();
@@ -1139,30 +1162,39 @@
     gl.enableVertexAttribArray(loc);
     gl.vertexAttribPointer(loc, 2, gl.FLOAT, false, 0, 0);
     var uRes = gl.getUniformLocation(pr, 'uRes'), uT = gl.getUniformLocation(pr, 'uT');
-    var t0 = performance.now(), raf = 0, visible = true, W = 0, H = 0;
+    var raf = 0, visible = true, W = 0, H = 0;
     function size() {
       var k = Math.min(window.devicePixelRatio || 1, 1) * 0.5;
       var w = Math.max(2, Math.round(canvas.clientWidth * k)), hh = Math.max(2, Math.round(canvas.clientHeight * k));
       if (w !== W || hh !== H) { W = w; H = hh; canvas.width = W; canvas.height = H; gl.viewport(0, 0, W, H); }
     }
-    function draw(now) {
+    /* Пятна плывут 12 с показа (время за экраном и в скрытой вкладке не считается), потом замирают: последний кадр остаётся
+       неподвижным фоном (WCAG 2.2.2, без бесконечных анимаций). Перерисовка при смене размера берёт то же время, без скачка. */
+    var LIFE = 12000, played = 0, prev = 0;
+    function draw() {
       size();
       gl.uniform2f(uRes, W, H);
-      gl.uniform1f(uT, REDUCE ? 12 : (now - t0) / 1000 + 12);
+      gl.uniform1f(uT, REDUCE ? 12 : played / 1000 + 12);
       gl.drawArrays(gl.TRIANGLES, 0, 3);
     }
     /* Пятна плывут медленно: 20 кадров в секунду хватает, а процессор занят втрое меньше. */
     var last = 0;
-    function loop(now) { if (now - last >= 50) { last = now; draw(now); } raf = (visible && !document.hidden) ? requestAnimationFrame(loop) : 0; }
-    draw(t0);
+    function loop(now) {
+      if (prev) played = Math.min(LIFE, played + Math.min(now - prev, 100));
+      prev = now;
+      if (now - last >= 50 || played >= LIFE) { last = now; draw(); }
+      raf = (visible && !document.hidden && played < LIFE) ? requestAnimationFrame(loop) : 0;
+      if (!raf) prev = 0;
+    }
+    draw();
     bg.classList.add('has-gl');
     if (REDUCE) return;
-    function kick() { if (!raf && visible && !document.hidden) raf = requestAnimationFrame(loop); }
+    function kick() { if (!raf && visible && !document.hidden && played < LIFE) raf = requestAnimationFrame(loop); }
     if ('IntersectionObserver' in window) {
       new IntersectionObserver(function (entries) { visible = entries[entries.length - 1].isIntersecting; kick(); }).observe(bg);
     }
     document.addEventListener('visibilitychange', kick);
-    window.addEventListener('resize', function () { if (!raf) draw(performance.now()); });
+    window.addEventListener('resize', function () { if (!raf) draw(); });
     kick();
   }
 
