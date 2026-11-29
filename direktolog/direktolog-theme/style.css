@@ -66,7 +66,7 @@ Text Domain: direktolog
     --ease: cubic-bezier(.22, 1, .36, 1);
     --font: "Golos Text", ui-sans-serif, system-ui, -apple-system, "Segoe UI", Roboto, "Helvetica Neue", Arial, sans-serif;
     --display: "Golos Text", ui-sans-serif, system-ui, -apple-system, "Segoe UI", Roboto, "Helvetica Neue", Arial, sans-serif;
-    color-scheme: light;
+    color-scheme: only light; /* «only»: автоматическая тёмная тема Chrome на Android и Samsung Internet не перекрашивает сайт (жёлтая кнопка становилась бурой, телефоны белыми) */
 }
 /* Всё, что нарисовано как экран приложения (телефон, мини-экраны в карточках), остаётся тёмным */
 .phone-screen, .tile-vis {
@@ -84,7 +84,7 @@ Text Domain: direktolog
    Base
    ========================================================================== */
 *, *::before, *::after { box-sizing: border-box; }
-html { color-scheme: light; scroll-behavior: smooth; scroll-padding-top: 84px; -webkit-text-size-adjust: 100%; background: var(--bg); }
+html { color-scheme: only light; scroll-behavior: smooth; scroll-padding-top: 84px; -webkit-text-size-adjust: 100%; background: var(--bg); }
 body { margin: 0; background: var(--bg); color: var(--body); font-family: var(--font); font-size: 16px; line-height: 1.6; -webkit-font-smoothing: antialiased; overflow-x: hidden; }
 img { display: block; max-width: 100%; height: auto; }
 a { color: inherit; text-decoration: none; }
@@ -765,7 +765,7 @@ html.is-qr-open, html.is-qr-open body { overflow: hidden; } /* класс ста
 /* ==========================================================================
    Страницы: текст, 404
    ========================================================================== */
-.page { padding: clamp(40px, 6vw, 80px) 0 48px; min-height: 60vh; }
+main.page { padding: clamp(40px, 6vw, 80px) 0 48px; min-height: 60vh; } /* main: класс «page» WordPress ставит и на body документов — там он давал пустую полосу над шапкой и под подвалом */
 .prose { color: var(--body); overflow-wrap: break-word; }
 .prose h1 { margin-bottom: 24px; font-size: clamp(1.6rem, 3.6vw, 2.4rem); font-weight: 800; letter-spacing: -.03em; line-height: 1.12; }
 .prose h2, .prose h3 { margin: 38px 0 10px; font-weight: 700; letter-spacing: -.02em; }
@@ -1390,7 +1390,7 @@ html.is-qr-open, html.is-qr-open body { overflow: hidden; } /* класс ста
 @keyframes lw-spin { to { transform: rotate(360deg); } }
 @media (prefers-reduced-motion: no-preference) {
     .js [data-live]:not(.is-live) .rv { opacity: 0; }
-    .is-live .lw-spin { animation: lw-spin .8s linear infinite; }
+    .is-live .lw-spin { animation: lw-spin .8s linear 5; } /* 4 с: последняя строка готова к 3,2 с, бесконечно крутиться незачем */
 }
 /* Без движения видно готовую кампанию, а не вечное «подбираем» */
 @media (prefers-reduced-motion: reduce) {
@@ -1579,4 +1579,53 @@ html.is-qr-open, html.is-qr-open body { overflow: hidden; } /* класс ста
     .scene-glow { width: 60vw; }
     .scene .scene-win .dr { --dfs: 10px; }
     .scene-win .dr { --dfs: 8px; }
+}
+
+/* ==========================================================================
+   Аудит 4.16: фокус на тёмном, форма пароля, самые узкие экраны, области нажатия, режим высокой контрастности
+   ========================================================================== */
+/* Окно QR и баннер cookie тёмные: тёмная рамка фокуса на них не видна, поэтому белая */
+.qr-in :focus-visible, .consent :focus-visible { outline-color: #fff; }
+
+/* Страница с паролем: поле и кнопка как в форме поддержки, а не системные 20 px */
+.post-password-form { max-width: 34rem; }
+.post-password-form p:empty { display: none; }
+.post-password-form p:last-child { display: flex; flex-wrap: wrap; align-items: flex-end; gap: 12px; }
+.post-password-form label { display: flex; flex: 1 1 220px; flex-direction: column; gap: 8px; font-size: 14.5px; font-weight: 600; color: var(--text); }
+.post-password-form input[type="password"] { width: 100%; min-height: 54px; padding: 13px 16px; border: 1px solid var(--line-2); border-radius: 14px; background: #fff; color: var(--text); font: inherit; font-size: 16px; font-weight: 400; transition: border-color .2s, box-shadow .2s; }
+.post-password-form input[type="password"]:hover { border-color: rgba(0, 0, 0, .4); }
+.post-password-form input[type="password"]:focus { outline: none; border-color: var(--plum); box-shadow: 0 0 0 4px rgba(0, 0, 0, .12); }
+.post-password-form input[type="submit"] { flex: none; min-height: 54px; padding: 0 28px; border: 0; border-radius: 14px; background: var(--y); color: var(--text); font: inherit; font-size: 16px; font-weight: 600; cursor: pointer; transition: background-color .2s; }
+.post-password-form input[type="submit"]:hover { background: var(--y-2); }
+@media (max-width: 640px) { .post-password-form input[type="submit"] { flex: 1 1 100%; } }
+
+/* Самые узкие телефоны: типограф склеивает «Для своего бизнеса», «приносит реклама», «на экране телефона» и т. п. в одну
+   неразрывную строку — на 280–320 px она вылезала за панель или резалась, а длинные слова документов рвались посреди слова */
+@media (max-width: 380px) { .section-title { font-size: min(1.9rem, 8.4vw); } }
+@media (max-width: 340px) {
+    .biz-h { font-size: 1.55rem; }
+    .tiles > .tile { flex-basis: 90%; }
+    .tile h3 { font-size: 17px; }
+    .prose h1 { font-size: 1.45rem; }
+    .doc-toc { padding: 16px 14px; }
+    .doc-toc ol { padding-left: 18px; }
+}
+
+/* Сенсорные экраны: оглавление документа, кнопка в шапке планшета — области нажатия не меньше 44 px */
+@media (max-width: 640px), (pointer: coarse) {
+    .doc-toc li { margin: 0; }
+    .doc-toc a { display: inline-block; padding: 11px 0; }
+}
+@media (pointer: coarse) { .site-header .btn-sm { min-height: 44px; } }
+
+/* Windows «Высокая контрастность» (forced-colors): фоны заменяются системными, поэтому
+   - телефоны, окно кабинета и мини-экраны — это картинки приложения: остаются в своих цветах (иначе пропадают рамка, столбики, кнопки);
+   - выбранная вкладка, полоски шагов, значки «меню» и «+/−» нарисованы фоном — даём им системные цвета, чтобы не исчезали */
+@media (forced-colors: active) {
+    .phone, .tile-vis, .scene-win { forced-color-adjust: none; }
+    .biz-tab[aria-selected="true"] { forced-color-adjust: none; background: Highlight; color: HighlightText; }
+    .st-seg i, .m-menu-ic i, .acc-pm::before, .acc-pm::after { forced-color-adjust: none; background: CanvasText; }
+    .st-seg i { background: GrayText; }
+    .st-seg i::after { background: Highlight; }
+    .nav a.is-current, .nav a[aria-current], .m-menu-list a[aria-current] { text-decoration: underline; text-underline-offset: 6px; }
 }

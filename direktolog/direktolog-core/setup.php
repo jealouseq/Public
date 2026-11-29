@@ -223,7 +223,7 @@ function direktolog_setup_steps() {
     $hello         = file_exists( WP_PLUGIN_DIR . '/hello.php' );
     $ico_ok        = ! direktolog_setup_theme_file( 'assets/brand/favicon.ico' ) || file_exists( ABSPATH . 'favicon.ico' );
     $locales       = 0;
-    foreach ( get_users( array( 'role__in' => array( 'administrator', 'editor' ), 'fields' => 'ID' ) ) as $uid ) {
+    foreach ( is_multisite() ? array() : get_users( array( 'role__in' => array( 'administrator', 'editor' ), 'fields' => 'ID' ) ) as $uid ) { /* в сети сайтов язык профиля не наш (см. direktolog_setup_run) */
         $l        = (string) get_user_meta( $uid, 'locale', true );
         $locales += ( '' !== $l && 'ru_RU' !== $l ) ? 1 : 0;
     }
@@ -275,7 +275,8 @@ function direktolog_setup_run( $full = true ) {
             ++$done;
         }
     }
-    if ( $full && 'ru_RU' === get_option( 'WPLANG' ) ) {
+    /* В сети сайтов язык профиля общий для всех сайтов сети: сбросив его здесь, мы поменяли бы человеку язык и на чужих сайтах */
+    if ( $full && ! is_multisite() && 'ru_RU' === get_option( 'WPLANG' ) ) {
         foreach ( get_users( array( 'role__in' => array( 'administrator', 'editor' ), 'fields' => 'ID' ) ) as $uid ) {
             $l = (string) get_user_meta( $uid, 'locale', true );
             if ( '' !== $l && 'ru_RU' !== $l ) {

@@ -1254,6 +1254,11 @@ function direktolog_core_notices() {
     }
     /* Только в консоли и на экранах Директолога: на остальных экранах админки лишние запросы и шум не нужны */
     $screen = function_exists( 'get_current_screen' ) ? get_current_screen() : null;
+    /* «Простые» адреса (?p=123): адреса темы /ru/, /ios/, /support/, /download/, /app/ отдают главную или 404, формы не отправляются.
+       Предупреждаем и на экране «Постоянные ссылки», где их обычно и переключают. */
+    if ( '' === (string) get_option( 'permalink_structure' ) && 'direktolog-theme' === get_template() && ( ! $screen || in_array( $screen->id, array( 'dashboard', 'options-permalink' ), true ) || false !== strpos( (string) $screen->id, 'direktolog' ) ) ) {
+        echo '<div class="notice notice-error"><p><b>Директолог:</b> выбраны простые адреса (?p=123). Страницы /ru/, /ios/, /download/, /support/ и переход по QR-коду (/app/) сейчас не работают, формы не отправляются. Выберите «Название записи» в <a href="' . esc_url( admin_url( 'options-permalink.php' ) ) . '">Настройки → Постоянные ссылки</a> и сохраните.</p></div>';
+    }
     if ( $screen && 'dashboard' !== $screen->id && false === strpos( (string) $screen->id, 'direktolog' ) ) {
         return;
     }

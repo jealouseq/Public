@@ -240,9 +240,9 @@ function direktolog_rate_hit( $key ) {
     if ( wp_using_ext_object_cache() ) {
         wp_cache_add( $key, 0, 'direktolog_rate', HOUR_IN_SECONDS ); /* уже идущее окно не трогается */
         $count = wp_cache_incr( $key, 1, 'direktolog_rate' );
-        if ( false === $count ) { /* ключ вытеснен из кэша между двумя вызовами */
-            wp_cache_set( $key, 1, 'direktolog_rate', HOUR_IN_SECONDS );
-            $count = 1;
+        if ( false === $count ) { /* ключ вытеснен из кэша между вызовами или кэш не умеет incr: считаем по-старому, не атомарно */
+            $count = (int) wp_cache_get( $key, 'direktolog_rate', true ) + 1;
+            wp_cache_set( $key, $count, 'direktolog_rate', HOUR_IN_SECONDS );
         }
         return (int) $count;
     }

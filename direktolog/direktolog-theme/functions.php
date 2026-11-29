@@ -689,16 +689,13 @@ function direktolog_site_icons() {
 }
 add_action( 'wp_head', 'direktolog_site_icons', 3 );
 
-/* Основной шрифт запрашивается заранее: заголовок первого экрана рисуется сразу нужным шрифтом, без подмены.
-   Нужны оба файла: в «латинице» лежат пробел, цифры и знаки препинания (U+20–7E, U+A0), то есть она есть в каждой строке
-   русского текста. Без предзагрузки браузер находил её только после стилей, и заголовок первого экрана перерисовывался
-   (3G: шрифт приходил на 0,8–1 с позже). Адреса совпадают с @font-face в style.css байт в байт, иначе файл скачается дважды. */
+/* Основной шрифт (кириллица) запрашивается заранее: заголовок первого экрана рисуется сразу нужным шрифтом, без подмены.
+   «Латиницу» (пробелы, цифры, знаки) заранее не запрашиваем: на 3G она отнимает канал у стилей и первый экран появляется
+   на 0,5–0,6 с позже, а подмена пробелов почти незаметна (ширина заголовка меняется на 1 px). Проверено замером A/B. */
 add_action(
     'wp_head',
     function () {
-        foreach ( array( 'golos-cyrillic.woff2?v=2', 'golos-latin.woff2?v=2' ) as $font ) {
-            echo '<link rel="preload" href="' . esc_url( DIREKTOLOG_URI . '/assets/fonts/' . $font ) . '" as="font" type="font/woff2" crossorigin>' . "\n";
-        }
+        echo '<link rel="preload" href="' . esc_url( DIREKTOLOG_URI . '/assets/fonts/golos-cyrillic.woff2?v=2' ) . '" as="font" type="font/woff2" crossorigin>' . "\n";
     },
     1
 );
@@ -943,7 +940,9 @@ function direktolog_cache_headers() {
         return; /* hidden pages and the iPhone page (it has a form with a nonce) send their own no-store headers */
     }
     if ( ! $per_visitor ) {
-        header( 'Cache-Control: public, max-age=0, s-maxage=600, must-revalidate' );
+        /* 404 общий кэш (CDN) держит минуту, а не десять: адрес, который был недоступен во время смены темы или до сброса правил
+           адресов (/ru/ из рекламы), не должен ещё 10 минут отдавать «не найдено» */
+        header( 'Cache-Control: public, max-age=0, s-maxage=' . ( is_404() ? 60 : 600 ) . ', must-revalidate' );
     } else {
         header( 'Cache-Control: private, no-cache, max-age=0, must-revalidate' );
         header( 'Vary: Cookie, Accept-Language', false );
@@ -965,6 +964,30 @@ function direktolog_redirect_archives() {
     }
 }
 add_action( 'template_redirect', 'direktolog_redirect_archives', 1 );
+
+/* /RU/, /Support/, /IOS/: адреса темы заданы правилами, а они различают регистр, и такой адрес (набран вручную, исправлен
+   клавиатурой телефона) давал 404. Ведём на тот же адрес в нижнем регистре со слешем в конце, метки сохраняются. */
+function direktolog_lowercase_redirect() {
+    if ( ! is_404() ) {
+        return;
+    }
+    $uri  = isset( $_SERVER['REQUEST_URI'] ) ? (string) wp_unslash( $_SERVER['REQUEST_URI'] ) : ''; // phpcs:ignore WordPress.Security.ValidatedSanitizedInput
+    $path = rawurldecode( (string) wp_parse_url( $uri, PHP_URL_PATH ) );
+    $home = rtrim( (string) wp_parse_url( home_url( '/' ), PHP_URL_PATH ), '/' ); /* сайт в подпапке */
+    if ( '' !== $home && 0 !== stripos( $path . '/', $home . '/' ) ) {
+        return;
+    }
+    $rel   = '/' . trim( substr( $path, strlen( $home ) ), '/' );
+    $low   = strtolower( $rel );
+    $langs = implode( '|', array_map( 'preg_quote', array_keys( direktolog_languages() ) ) );
+    if ( $low === $rel || ! preg_match( '#^/(?:(?:' . $langs . ')|(?:(?:' . $langs . ')/)?(?:ios|download|support|app))$#', $low ) ) {
+        return;
+    }
+    $query = (string) wp_parse_url( $uri, PHP_URL_QUERY );
+    wp_safe_redirect( home_url( $low . '/' ) . ( '' !== $query ? '?' . $query : '' ), 301 );
+    exit;
+}
+add_action( 'template_redirect', 'direktolog_lowercase_redirect', 1 );
 
 /* No blog, so no RSS: /feed/ and its variants lead to the home page. */
 function direktolog_no_feeds() {
@@ -1160,6 +1183,22 @@ add_filter(
     }
 );
 
+/* robots.txt: рекламные метки — не новые страницы. Реклама в Директе ведёт на /ru/?utm_…&yclid=…, а Яндекс узнаёт адреса
+   и из визитов по счётчику Метрики, поэтому без Clean-param он обходит сотни копий главной (дубли, лишний обход).
+   Директива межсекционная, Google её пропускает. Список совпадает с метками, которые кнопка передаёт дальше (theme.js / /app/). */
+add_filter(
+    'robots_txt',
+    function ( $output, $public ) {
+        if ( ! $public || false !== stripos( (string) $output, 'Clean-param:' ) ) {
+            return $output;
+        }
+        $tags = array( 'utm_source', 'utm_medium', 'utm_campaign', 'utm_content', 'utm_term', 'utm_id', 'yclid', 'ysclid', 'gclid', 'gbraid', 'wbraid', 'fbclid', 'ttclid', 'msclkid', '_openstat', 'ad_id', 'adset_id', 'campaign_id', 'placement', 'site_source_name' );
+        return rtrim( (string) $output ) . "\n\nClean-param: " . implode( '&', $tags ) . "\n";
+    },
+    20,
+    2
+);
+
 /* The sitemap lists only the landing pages and legal pages: no blog posts, categories or user pages. */
 add_filter(
     'wp_sitemaps_post_types',
@@ -1269,6 +1308,12 @@ function direktolog_sitemap_register() {
     wp_register_sitemap_provider( 'direktolog', new Direktolog_Sitemap_Provider() );
 }
 add_action( 'init', 'direktolog_sitemap_register', 20 );
+/* Когда владелец сохранил настройки (тексты, блоки, ссылку): дата изменения /ru/ и /ru/ios/ в карте сайта (lastmod). */
+function direktolog_content_saved() {
+    update_option( 'direktolog_content_saved', time(), false );
+}
+add_action( 'update_option_direktolog_core_settings', 'direktolog_content_saved' );
+add_action( 'add_option_direktolog_core_settings', 'direktolog_content_saved' );
 
 /* -------------------------------------------------------------------------
  * First-run setup (when the theme is activated)
@@ -1441,15 +1486,22 @@ function direktolog_page_description() {
     $text = wp_html_excerpt( $text, 160, '…' );
     echo '<meta name="description" content="' . esc_attr( $text ) . '">' . "\n";
     /* Ссылка на документ в мессенджере показывается карточкой с названием и картинкой сайта */
-    $image = direktolog_option( 'og_image' ) ? direktolog_option( 'og_image' ) : DIREKTOLOG_URI . '/assets/brand/og-image.jpg';
+    $own   = (bool) direktolog_option( 'og_image' );
+    $image = $own ? direktolog_option( 'og_image' ) : DIREKTOLOG_URI . '/assets/brand/og-image.jpg';
     $title = wp_strip_all_tags( get_the_title( $post ) );
     echo '<meta property="og:site_name" content="' . esc_attr( direktolog_option( 'brand' ) ) . '">' . "\n";
+    $locales = array( 'ru' => 'ru_RU', 'en' => 'en_US', 'kk' => 'kk_KZ' );
+    echo '<meta property="og:locale" content="' . esc_attr( isset( $locales[ direktolog_lang() ] ) ? $locales[ direktolog_lang() ] : 'ru_RU' ) . '">' . "\n";
     echo '<meta property="og:type" content="article">' . "\n";
     echo '<meta property="og:title" content="' . esc_attr( $title ) . '">' . "\n";
     echo '<meta property="og:description" content="' . esc_attr( $text ) . '">' . "\n";
     echo '<meta property="og:url" content="' . esc_url( get_permalink( $post ) ) . '">' . "\n";
     echo '<meta property="og:image" content="' . esc_url( $image ) . '">' . "\n";
+    if ( ! $own ) {
+        echo '<meta property="og:image:width" content="1200">' . "\n" . '<meta property="og:image:height" content="630">' . "\n";
+    }
     echo '<meta name="twitter:card" content="summary_large_image">' . "\n";
+    direktolog_ld( direktolog_ld_breadcrumbs( $title, get_permalink( $post ) ) );
 }
 add_action( 'wp_head', 'direktolog_page_description', 2 );
 
@@ -1494,16 +1546,64 @@ function direktolog_head_meta() {
     echo '<meta name="twitter:image" content="' . esc_url( $image ) . '">' . "\n";
 
     if ( $ios ) {
-        return; /* no app structured data: the iPhone app is not released yet */
+        /* no app structured data: the iPhone app is not released yet; only the place of the page on the site */
+        direktolog_ld( direktolog_ld_breadcrumbs( $title, $canonical ) );
+        return;
     }
 
+    /* Разметка главной одним графом: компания (Organization), сайт (WebSite: название сайта в выдаче вместо домена),
+       приложение (MobileApplication) и вопросы (FAQPage) — ровно те, что видны на странице. Рейтингов и отзывов нет и не будет. */
+    $home   = home_url( '/' );
+    $logo   = DIREKTOLOG_URI . '/assets/brand/icon-512.png';
+    $org    = array(
+        '@type' => 'Organization',
+        '@id'   => $home . '#organization',
+        'name'  => direktolog_option( 'brand' ),
+        'url'   => $home,
+        'logo'  => $logo,
+    );
+    $company = trim( wp_strip_all_tags( (string) direktolog_option( 'company' ) ) );
+    if ( '' !== $company ) {
+        $org['legalName'] = $company;
+    }
+    if ( is_email( (string) direktolog_option( 'email' ) ) ) {
+        $org['email'] = (string) direktolog_option( 'email' );
+    }
+    if ( '' !== trim( (string) direktolog_option( 'phone' ) ) ) {
+        $org['telephone'] = trim( wp_strip_all_tags( (string) direktolog_option( 'phone' ) ) );
+    }
+    $same = array();
+    foreach ( array( 'telegram_url', 'youtube_url', 'instagram_url', 'facebook_url', 'tiktok_url' ) as $k ) {
+        $u = esc_url_raw( trim( (string) direktolog_option( $k ) ), array( 'https', 'http' ) );
+        if ( $u ) {
+            $same[] = $u;
+        }
+    }
+    if ( $same ) {
+        $org['sameAs'] = $same;
+    }
+    $graph = array(
+        $org,
+        array(
+            '@type'      => 'WebSite',
+            '@id'        => $home . '#website',
+            'url'        => $home,
+            'name'       => direktolog_option( 'brand' ),
+            'inLanguage' => direktolog_lang(),
+            'publisher'  => array( '@id' => $home . '#organization' ),
+        ),
+    );
     $schema = array(
-        '@context'            => 'https://schema.org',
         '@type'               => 'MobileApplication',
+        '@id'                 => $canonical . '#app',
         'name'                => direktolog_option( 'brand' ),
+        'url'                 => $canonical,
+        'image'               => $logo,
         'operatingSystem'     => 'ANDROID',
         'applicationCategory' => 'BusinessApplication',
         'description'         => $desc,
+        'inLanguage'          => direktolog_lang(),
+        'publisher'           => array( '@id' => $home . '#organization' ),
     );
     $target = direktolog_download_target();
     if ( 'file' === $target['mode'] ) {
@@ -1519,15 +1619,66 @@ function direktolog_head_meta() {
     if ( $facts['android'] ) {
         $schema['operatingSystem'] = 'Android ' . $facts['android'];
     }
-    if ( $facts['updated'] ) {
-        $schema['dateModified'] = $facts['updated'];
+    /* «Дата обновления» — обычное поле: «20.11.2026» или «ноябрь» в dateModified валидатор считает ошибкой, такая дата не выводится */
+    $updated = direktolog_iso_date( $facts['updated'] );
+    if ( '' !== $updated ) {
+        $schema['dateModified'] = $updated;
     }
     if ( '' !== $facts['price_value'] ) {
         $schema['offers'] = array( '@type' => 'Offer', 'price' => $facts['price_value'], 'priceCurrency' => 'RUB' );
     }
-    echo '<script type="application/ld+json">' . wp_json_encode( $schema, JSON_UNESCAPED_SLASHES | JSON_UNESCAPED_UNICODE | JSON_HEX_TAG ) . '</script>' . "\n";
+    $graph[] = $schema;
+    /* Вопросы — из того же источника, что и блок «Вопросы» (dl_faq_items), и только когда блок показан */
+    if ( dl_on( 'show_sec_faq' ) && dl_faq_items() ) {
+        $faq = array();
+        foreach ( dl_faq_items() as $i ) {
+            $faq[] = array(
+                '@type'          => 'Question',
+                'name'           => wp_strip_all_tags( direktolog_copy_value( 'q' . $i ) ),
+                'acceptedAnswer' => array( '@type' => 'Answer', 'text' => wp_strip_all_tags( direktolog_copy_value( 'a' . $i ) ) ),
+            );
+        }
+        $graph[] = array( '@type' => 'FAQPage', '@id' => $canonical . '#faq', 'url' => $canonical, 'mainEntity' => $faq );
+    }
+    direktolog_ld( array( '@context' => 'https://schema.org', '@graph' => $graph ) );
 }
 add_action( 'wp_head', 'direktolog_head_meta', 2 );
+
+/** Structured data block; JSON_HEX_TAG keeps a typed «</script>» from closing it. */
+function direktolog_ld( $data ) {
+    if ( empty( $data ) ) {
+        return;
+    }
+    if ( ! isset( $data['@context'] ) ) {
+        $data = array( '@context' => 'https://schema.org' ) + $data;
+    }
+    echo '<script type="application/ld+json">' . wp_json_encode( $data, JSON_UNESCAPED_SLASHES | JSON_UNESCAPED_UNICODE | JSON_HEX_TAG ) . '</script>' . "\n";
+}
+
+/** «Директолог › страница» для документов и страницы iPhone: в выдаче вместо адреса показывается путь по сайту. */
+function direktolog_ld_breadcrumbs( $name, $url ) {
+    $main = direktolog_option( 'canonical' ) ? direktolog_option( 'canonical' ) : home_url( '/' . direktolog_lang() . '/' );
+    return array(
+        '@type'           => 'BreadcrumbList',
+        'itemListElement' => array(
+            array( '@type' => 'ListItem', 'position' => 1, 'name' => direktolog_option( 'brand' ), 'item' => esc_url_raw( $main ) ),
+            array( '@type' => 'ListItem', 'position' => 2, 'name' => wp_strip_all_tags( (string) $name ), 'item' => esc_url_raw( $url ) ),
+        ),
+    );
+}
+
+/** A date typed by hand («2026-11-20», «20.11.2026», «20/11/2026») as ISO 8601, or '' when it is not a real date. */
+function direktolog_iso_date( $text ) {
+    $text = trim( (string) $text );
+    if ( preg_match( '/^(\d{4})-(\d{1,2})-(\d{1,2})$/', $text, $m ) ) {
+        list( , $y, $mo, $d ) = $m;
+    } elseif ( preg_match( '#^(\d{1,2})[./](\d{1,2})[./](\d{4})$#', $text, $m ) ) {
+        list( , $d, $mo, $y ) = $m;
+    } else {
+        return '';
+    }
+    return checkdate( (int) $mo, (int) $d, (int) $y ) ? sprintf( '%04d-%02d-%02d', $y, $mo, $d ) : '';
+}
 
 function direktolog_body_classes( $classes ) {
     $classes[] = 'lang-' . sanitize_html_class( direktolog_lang() );
