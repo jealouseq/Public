@@ -577,7 +577,7 @@ function dl_direct_window() {
     $h .= '<div class="dr-app"><div class="dr-nav"><span class="on">' . $svg( 'camp' ) . '</span><span>' . $svg( 'stat' ) . '</span><span>' . $svg( 'tool' ) . '</span><span>' . $svg( 'help' ) . '</span></div><div class="dr-main">';
     $h .= '<div class="dr-head"><b class="dr-h">Кампании</b><span class="dr-btn">+ Создать</span></div>';
     $h .= '<div class="dr-tabs"><span class="on">Кампании</span><span>Группы</span><span>Объявления</span><span>Ключевые фразы</span></div>';
-    $h .= '<div class="dr-tool"><span class="dr-in">' . $svg( 'search' ) . 'Поиск по&nbsp;названию или&nbsp;№</span><span class="dr-chip">Статус: все</span><span class="dr-chip dr-date">' . $svg( 'cal' ) . '22–28 ноя</span><span class="dr-chip">' . $svg( 'filter' ) . 'Фильтр</span></div>';
+    $h .= '<div class="dr-tool"><span class="dr-in">' . $svg( 'search' ) . 'Поиск по&nbsp;названию или&nbsp;№</span><span class="dr-chip">Статус: все</span><span class="dr-chip dr-date">' . $svg( 'cal' ) . '19–25 ноя</span><span class="dr-chip">' . $svg( 'filter' ) . 'Фильтр</span></div>';
     $h .= '<table class="dr-t"><thead><tr><th scope="col" class="c-chk"><i></i></th><th scope="col" class="c-name">Кампания</th><th scope="col" class="c-st">Статус</th>'
         . '<th scope="col" class="c-sp">Расход,&nbsp;₽</th><th scope="col" class="c-conv">Конверсии</th><th scope="col" class="c-cpa">Цена цели,&nbsp;₽</th>'
         . '<th scope="col" class="c-clk">Клики</th><th scope="col" class="c-ctr">CTR,&nbsp;%</th><th scope="col" class="c-cpc">Цена клика,&nbsp;₽</th></tr></thead><tbody>';
@@ -604,7 +604,7 @@ function dl_direct_phone() {
     );
     $h  = dl_ap_status();
     $h .= '<div class="pd-top" aria-hidden="true"><span class="pd-acc">okna-nord ▾</span></div>';
-    $h .= '<div class="pd-h" aria-hidden="true"><b>Кампании</b><span>22–28 ноя</span></div>';
+    $h .= '<div class="pd-h" aria-hidden="true"><b>Кампании</b><span>19–25 ноя</span></div>';
     $h .= '<div class="pd-list" aria-hidden="true"><div class="pd-th"><span>Кампания</span><span>Статус</span><span>Конв.</span></div>';
     foreach ( $rows as $r ) {
         $h .= '<div class="pd-row ' . $r[3] . '"><span class="pd-n"><b>' . $r[0] . '</b><small>№&nbsp;' . $r[1] . '</small></span>'

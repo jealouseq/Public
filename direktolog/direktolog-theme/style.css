@@ -100,6 +100,8 @@ button { font: inherit; color: inherit; }
    Buttons: плоские, тёмно-фиолетовые, крупные скругления (как у Яндекс Пэй)
    ========================================================================== */
 .btn { display: inline-flex; align-items: center; justify-content: center; gap: 10px; border: 1px solid transparent; border-radius: 16px; cursor: pointer; white-space: nowrap; font-weight: 600; letter-spacing: -.01em; line-height: 1.15; text-align: center; transition: transform .2s var(--ease), box-shadow .25s, background-color .2s, border-color .2s, color .2s; }
+.btn { max-width: 100%; }
+.btn-primary > span { white-space: normal; } /* свой длинный текст кнопки из админки переносится, а не обрезается краем экрана */
 .btn:hover { transform: translateY(-2px); }
 .btn:active { transform: translateY(0) scale(.99); }
 .btn-primary { color: var(--text); background: var(--y); box-shadow: 0 10px 26px -14px rgba(150, 110, 0, .55); }
@@ -1108,6 +1110,14 @@ main.page { padding: clamp(40px, 6vw, 80px) 0 48px; min-height: 60vh; } /* main:
     html:has(body.has-dock > .consent:not([hidden])) { scroll-padding-bottom: 140px; }
     .hero-grid { padding-top: 24px; }
 }
+/* Очень низкое окно (масштаб 400%: 341×192): баннер cookie плотнее и не занимает большую часть экрана */
+@media (max-height: 300px) {
+    .consent { gap: 8px; padding: 8px 12px; font-size: 13px; line-height: 1.35; bottom: calc(6px + env(safe-area-inset-bottom, 0px)); }
+    .consent-actions .btn { min-height: 34px; }
+    html:has(.consent:not([hidden])), html:has(body.has-dock > .consent:not([hidden])) { scroll-padding-bottom: 96px; }
+    body:has(> .consent:not([hidden])) { padding-bottom: 96px; }
+}
+@media (max-height: 300px) and (min-width: 520px) { .consent { flex-direction: row; align-items: center; } .consent-actions .btn { flex: none; } }
 
 /* ==========================================================================
    Светлая тема: поправки для блоков, которые написаны под тёмный фон (подвал, окна, внутренние страницы)
