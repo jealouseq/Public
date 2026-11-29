@@ -100,6 +100,8 @@
     window.addEventListener('pagehide', function () { menu.removeAttribute('open'); root.classList.remove('menu-open'); }); /* «Назад» не вернёт притемнённую страницу с открытым меню */
     if (wide) { var shut = function () { if (wide.matches) menu.removeAttribute('open'); }; if (wide.addEventListener) wide.addEventListener('change', shut); else if (wide.addListener) wide.addListener(shut); }
     menu.addEventListener('click', function (event) { if (event.target.closest && event.target.closest('a')) menu.removeAttribute('open'); });
+    /* Клавиатура: Tab увёл фокус из открытого меню на притемнённую страницу — меню закрывается, страница снова прокручивается */
+    menu.addEventListener('focusout', function (event) { if (menu.hasAttribute('open') && event.relatedTarget && !menu.contains(event.relatedTarget)) menu.removeAttribute('open'); });
     document.addEventListener('click', function (event) { if (menu.hasAttribute('open') && !menu.contains(event.target)) menu.removeAttribute('open'); });
     document.addEventListener('keydown', function (event) { if (event.key === 'Escape' && menu.hasAttribute('open')) { menu.removeAttribute('open'); var s = menu.querySelector('summary'); if (s) s.focus(); } });
   }
@@ -293,10 +295,14 @@
     var x = from, v = 0, last = performance.now(), id = 0, cancelled = false;
     function frame(now) {
       if (cancelled) return;
-      var dt = Math.min((now - last) / 1000, 0.032);
+      var dt = Math.min(Math.max((now - last) / 1000, 0), 0.064);
       last = now;
-      v += (-cfg.stiffness * (x - to) - cfg.damping * v) / cfg.mass * dt;
-      x += v * dt;
+      /* Шаг расчёта не больше 1/125 с: при 30 кадрах в секунду и реже (слабый телефон, занятый браузер) один крупный шаг
+         с таким затуханием раскачивал пружину — панель вопроса вырастала до десятков тысяч пикселей и не останавливалась */
+      for (var steps = Math.max(1, Math.ceil(dt / 0.008)), h = dt / steps, s = 0; s < steps; s++) {
+        v += (-cfg.stiffness * (x - to) - cfg.damping * v) / cfg.mass * h;
+        x += v * h;
+      }
       if (Math.abs(v) < 0.5 && Math.abs(x - to) < 0.5) { onUpdate(to); onDone && onDone(); return; }
       onUpdate(x);
       id = requestAnimationFrame(frame);
