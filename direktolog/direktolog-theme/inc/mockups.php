@@ -82,17 +82,16 @@ function dl_phone( $inner, $class = '', $attrs = '' ) {
 
 /**
  * Карточка-событие ленты: значок, заголовок, время; одно крупное значение с подписью; кнопки.
- * Ключи: icon, tone (bad|warn|ok|info), title, time, big, big_tone, cap, chip, extra, actions [[текст, тон, действие?]], attrs, cls.
+ * Ключи: icon, tone (bad|warn|ok|info), title, time, big, big_tone, cap, extra, actions [[текст, тон, действие?]], attrs, cls.
  */
 function dl_ap_card( $o ) {
-    $o  = array_merge( array( 'tone' => 'info', 'time' => '', 'big' => '', 'big_tone' => '', 'cap' => '', 'chip' => '', 'extra' => '', 'actions' => array(), 'attrs' => '', 'cls' => '' ), $o );
+    $o  = array_merge( array( 'tone' => 'info', 'time' => '', 'big' => '', 'big_tone' => '', 'cap' => '', 'extra' => '', 'actions' => array(), 'attrs' => '', 'cls' => '' ), $o );
     $h  = '<div class="ap-card' . ( $o['cls'] ? ' ' . $o['cls'] : '' ) . '"' . $o['attrs'] . '>';
     $h .= '<div class="ap-card-h">' . dl_ap_ic( $o['icon'], $o['tone'] ) . '<b>' . $o['title'] . '</b>' . ( $o['time'] ? '<small>' . $o['time'] . '</small>' : '' ) . '</div>';
     if ( $o['big'] ) {
         $h .= '<p class="ap-big' . ( $o['big_tone'] ? ' is-' . $o['big_tone'] : '' ) . '">' . $o['big'] . '</p>';
     }
     $h .= $o['cap'] ? '<p class="ap-cap">' . $o['cap'] . '</p>' : '';
-    $h .= $o['chip'] ? '<p class="ap-chip">' . $o['chip'] . '</p>' : '';
     $h .= $o['extra'];
     if ( $o['actions'] ) {
         $h .= '<div class="ap-acts">';
