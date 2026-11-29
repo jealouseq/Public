@@ -567,8 +567,8 @@ function dl_direct_window() {
         array( 'Бренд', 'ЕПК', '105220090', '2&nbsp;980', '18', '166', '612', '12,8', '4,9', '' ),
         array( 'Конкуренты', 'ЕПК', '106004311', '2&nbsp;020', '0', '—', '377', '1,7', '5,4', 'is-mark' ),
     );
-    $h  = '<div class="dr"><div class="dr-chrome"><i></i><i></i><i></i><span class="dr-url">' . $svg( 'lock' ) . 'direct.yandex.ru</span></div>';
-    $h .= '<div class="dr-bar"><span class="dr-logo"><b>Д</b>Директ</span><span class="dr-acc">okna-nord <em>▾</em></span>'
+    $h  = '<div class="dr"><div class="dr-chrome"><i></i><i></i><i></i></div>';
+    $h .= '<div class="dr-bar"><span class="dr-acc">okna-nord <em>▾</em></span>'
         . '<span class="dr-bal"><small>Общий счёт</small>45&nbsp;900&nbsp;₽</span><span class="dr-pay">Пополнить</span><span class="dr-ic">' . $svg( 'bell' ) . '</span><span class="dr-ava">ОН</span></div>';
     $h .= '<div class="dr-app"><div class="dr-nav"><span class="on">' . $svg( 'camp' ) . '</span><span>' . $svg( 'stat' ) . '</span><span>' . $svg( 'tool' ) . '</span><span>' . $svg( 'help' ) . '</span></div><div class="dr-main">';
     $h .= '<div class="dr-head"><b class="dr-h">Кампании</b><span class="dr-btn">+ Создать</span></div>';
@@ -599,8 +599,7 @@ function dl_direct_phone() {
         array( 'Бренд', '105220090', '18', '' ),
     );
     $h  = dl_ap_status();
-    $h .= '<div class="pd-url">' . dl_icon( 'lock', 10 ) . 'direct.yandex.ru</div>';
-    $h .= '<div class="pd-top"><span class="pd-logo"><b>Д</b>Директ</span><span class="pd-acc">okna-nord ▾</span></div>';
+    $h .= '<div class="pd-top"><span class="pd-acc">okna-nord ▾</span></div>';
     $h .= '<div class="pd-h"><b>Кампании</b><span>22–28 ноя</span></div>';
     $h .= '<div class="pd-list"><div class="pd-th"><span>Кампания</span><span>Статус</span><span>Конв.</span></div>';
     foreach ( $rows as $r ) {

@@ -2,7 +2,7 @@
 Theme Name: Директолог
 Author: Директолог
 Description: Лендинг приложения для контроля рекламы в Яндекс Директе: приложение для Android, которое скачивают с сайта. Скрытые страницы /download и /support, публичная /ios. Работает вместе с плагином «Директолог — ядро».
-Version: 4.13.1
+Version: 4.14.0
 License: GPL-2.0-or-later
 License URI: https://www.gnu.org/licenses/gpl-2.0.html
 Tags: one-column, custom-logo, light, landing-page
@@ -1411,11 +1411,7 @@ html.is-qr-open, html.is-qr-open body { overflow: hidden; } /* класс ста
 .dr-chrome > i { width: .78em; height: .78em; border-radius: 50%; background: #d6d6da; } /* кнопки окна нейтральные: цвет на сцене только у смысла */
 .dr-chrome > i:nth-child(2) { background: #d6d6da; }
 .dr-chrome > i:nth-child(3) { background: #d6d6da; }
-.dr-url { display: inline-flex; align-items: center; gap: .4em; margin: 0 auto; padding: .28em 1.6em; border-radius: .6em; background: #fff; color: #555; font-size: .92em; }
-.dr-url svg { width: 1em; height: 1em; stroke: none; }
 .dr-bar { display: flex; align-items: center; gap: 1em; height: 3.3em; padding: 0 1.1em; border-bottom: 1px solid #ededf0; white-space: nowrap; }
-.dr-logo { display: inline-flex; align-items: center; gap: .45em; font-size: 1.15em; font-weight: 700; }
-.dr-logo b { display: grid; place-items: center; width: 1.6em; height: 1.6em; border-radius: .45em; background: var(--y); font-size: .85em; }
 .dr-acc { padding: .3em .7em; border-radius: .6em; background: #f4f4f5; color: #444; }
 .dr-acc em { font-style: normal; font-size: .8em; color: #999; }
 .dr-bal { display: flex; flex-direction: column; align-items: flex-end; margin-left: auto; line-height: 1.1; font-weight: 600; }
@@ -1476,11 +1472,7 @@ html.is-qr-open, html.is-qr-open body { overflow: hidden; } /* класс ста
 }
 .pd-phone .phone-screen { background: #f2f2f5; color: #141414; }
 .pd-scr { position: relative; display: flex; flex-direction: column; height: 100%; font-family: "Helvetica Neue", Helvetica, Arial, sans-serif; }
-.pd-url { display: flex; align-items: center; justify-content: center; gap: .35em; height: 2.3em; margin: .2em 1em .85em; border-radius: .8em; background: #e2e2e7; font-size: .86em; color: #4b4b52; }
-.pd-url svg { width: .9em; height: .9em; }
-.pd-top { display: flex; align-items: center; justify-content: space-between; padding: 0 1.15em .55em; }
-.pd-logo { display: inline-flex; align-items: center; gap: .45em; font-size: 1.12em; font-weight: 700; }
-.pd-logo b { display: grid; place-items: center; width: 1.55em; height: 1.55em; border-radius: .42em; background: #ffdb4d; font-size: .82em; }
+.pd-top { display: flex; align-items: center; justify-content: space-between; padding: 1.3em 1.15em .55em; } /* сверху место под уведомление: оно не закрывает строки кампаний */
 .pd-acc { padding: .3em .7em; border-radius: .6em; background: #e7e7ec; font-size: .85em; color: #444; }
 .pd-h { display: flex; align-items: baseline; justify-content: space-between; padding: 0 1.15em 1.55em; }
 .pd-h b { font-size: 1.75em; font-weight: 700; letter-spacing: -.01em; }
@@ -1500,7 +1492,7 @@ html.is-qr-open, html.is-qr-open body { overflow: hidden; } /* класс ста
 .scene-m.is-off .pd-row.is-first { background: #effbe6; box-shadow: inset 3px 0 0 #2fb344; }
 .scene-m.is-off .pd-row.is-first .pd-c { color: #141414; font-weight: 600; }
 /* Уведомление: тёмная плашка поверх шапки Директа, как баннер iOS */
-.pd-push { position: absolute; z-index: 6; left: .6em; right: .6em; top: 2.6em; display: flex; gap: .75em; padding: .72em .85em .75em; border-radius: 1.55em; background: #1c1c1e; color: #fff; font-family: var(--font, "Golos Text"), sans-serif; text-align: left; box-shadow: 0 1.4em 2.4em -1em rgba(0, 0, 0, .55); transition: transform .5s cubic-bezier(.2, .8, .2, 1), opacity .35s; }
+.pd-push { position: absolute; z-index: 6; left: .6em; right: .6em; top: 2.2em; display: flex; gap: .75em; padding: .72em .85em .75em; border-radius: 1.55em; background: #1c1c1e; color: #fff; font-family: var(--font, "Golos Text"), sans-serif; text-align: left; box-shadow: 0 1.4em 2.4em -1em rgba(0, 0, 0, .55); transition: transform .5s cubic-bezier(.2, .8, .2, 1), opacity .35s; }
 .pd-ic { flex: none; width: 2.5em; height: 2.5em; }
 .pd-ic svg { display: block; width: 100%; height: 100%; }
 .pd-txt { flex: 1; min-width: 0; }
@@ -1520,8 +1512,8 @@ html.is-qr-open, html.is-qr-open body { overflow: hidden; } /* класс ста
 }
 .pd-scr .ap-status { color: #141414; }
 /* Пока уведомление на месте, шапка Директа под ним не нужна (не просвечивает и не мешает чтению с экрана) */
-.scene-m .pd-url, .scene-m .pd-top, .scene-m .pd-h { transition: visibility 0s; }
-.js .scene-m.is-in:not(.is-gone) .pd-url, .js .scene-m.is-in:not(.is-gone) .pd-top, .js .scene-m.is-in:not(.is-gone) .pd-h { visibility: hidden; transition-delay: .45s; }
+.scene-m .pd-top, .scene-m .pd-h, .scene-m .pd-th { transition: visibility 0s; }
+.js .scene-m.is-in:not(.is-gone) .pd-top, .js .scene-m.is-in:not(.is-gone) .pd-h, .js .scene-m.is-in:not(.is-gone) .pd-th { visibility: hidden; transition-delay: .45s; }
 
 /* Окно Директа на компьютере: как в кабинете — шапка со счётом, «Кампании» и «Создать» рядом, вкладки, фильтры, таблица.
    Главные столбцы слева (статус, расход, конверсии, цена цели); под телефоном справа только клики, CTR и цена клика. */
