@@ -148,8 +148,9 @@
     var finalIn = false;
     var demoIn = false;
     var footerIn = false;
+    var ctaIn = 0;
     function render() {
-      var show = heroOut && !finalIn && !demoIn && !footerIn;
+      var show = heroOut && !finalIn && !demoIn && !footerIn && !ctaIn;
       dock.classList.toggle('is-visible', show);
       dock.setAttribute('aria-hidden', show ? 'false' : 'true');
       dock.querySelector('a').tabIndex = show ? 0 : -1;
@@ -174,6 +175,22 @@
         demoIn = latest(entries).isIntersecting;
         render();
       }, { threshold: 0.25 }).observe(demo);
+    }
+    /* Такая же кнопка уже видна в самом блоке («Для своего бизнеса», «Что ещё внутри»): нижняя уступает, две одинаковые
+       кнопки на одном экране не показываем. Низ экрана, который закрывает сама панель (90px), видимым не считается. */
+    var inline = Array.prototype.filter.call(document.querySelectorAll('main [data-download]'), function (a) { return a !== hero && !a.closest('[data-dock], [data-final]'); });
+    if (inline.length) {
+      var seen = [];
+      var cio = new IntersectionObserver(function (entries) {
+        entries.forEach(function (e) {
+          var k = seen.indexOf(e.target);
+          if (e.isIntersecting && k < 0) seen.push(e.target);
+          if (!e.isIntersecting && k >= 0) seen.splice(k, 1);
+        });
+        ctaIn = seen.length;
+        render();
+      }, { rootMargin: '0px 0px -90px 0px', threshold: 0.5 });
+      inline.forEach(function (a) { cio.observe(a); });
     }
     /* The footer has nothing to download: the bar steps aside so it never sits on the iPhone button. */
     if (footer) {
@@ -930,6 +947,7 @@
         c.style.transform = i === 0 ? '' : 'translateY(' + (i * 0.6) + 'em) scale(' + (1 - i * 0.045) + ')';
       });
       if (doneEl) doneEl.classList.toggle('is-show', !queue.length);
+      screen.classList.toggle('is-empty', !queue.length); /* колода разобрана: кнопки под ней гаснут */
       /* Счётчик в шапке экрана — сколько карточек осталось; итог — сколько слов на самом деле ушло в минус */
       if (cnt) { cnt.textContent = String(queue.length); cnt.style.opacity = queue.length ? '1' : '0'; }
       if (doneNote && !queue.length) doneNote.textContent = words(screen.querySelectorAll('.q-neg .is-new.is-added').length);
@@ -1413,7 +1431,10 @@
       if (ok) {
         root.classList.add('is-off');
         if (row) row.textContent = 'Площадка отключена';
-        if (toast) { toast.textContent = '✓ Площадка исключена из показов'; toast.classList.add('is-show'); clearTimeout(timer); timer = setTimeout(function () { toast.classList.remove('is-show'); }, 2600); }
+        if (toast) {
+          toast.textContent = '✓ Площадка исключена из показов'; toast.classList.add('is-show'); root.classList.add('is-toast');
+          clearTimeout(timer); timer = setTimeout(function () { toast.classList.remove('is-show'); root.classList.remove('is-toast'); }, 2600);
+        }
       }
       heroCta(); /* кнопки уведомления исчезли: фокус на главную кнопку первого экрана */
     });

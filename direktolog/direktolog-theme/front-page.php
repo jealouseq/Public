@@ -202,7 +202,7 @@ get_header();
                 <div class="final-phone" aria-hidden="true">
                     <?= dl_phone( '<div class="fp-scr"><div class="fp-date">Среда, 25&nbsp;ноября</div><div class="fp-time">15:20</div>'
                         . '<div class="fp-n">' . dl_mark( 30 ) . '<span><b>Площадка без&nbsp;заявок</b><small>1&nbsp;840&nbsp;₽ за&nbsp;7&nbsp;дней. Заблокировать?</small></span><i>15:02</i></div>'
-                        . '<div class="fp-n">' . dl_mark( 30 ) . '<span><b>Бюджет вернули</b><small>«Окна&nbsp;— Поиск»: 6&nbsp;000&nbsp;→ 1&nbsp;500&nbsp;₽</small></span><i>11:24</i></div></div>', 'fp-phone' ) // phpcs:ignore ?>
+                        . '<div class="fp-n">' . dl_mark( 30 ) . '<span><b>Бюджет вернули</b><small>«Окна&nbsp;— Поиск»: 6&nbsp;000&nbsp;→&nbsp;1&nbsp;500&nbsp;₽</small></span><i>11:24</i></div></div>', 'fp-phone' ) // phpcs:ignore ?>
                 </div>
             </div>
         </div>

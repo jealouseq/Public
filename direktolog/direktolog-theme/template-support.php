@@ -80,7 +80,9 @@ $sp_msg  = function ( $field, $key ) use ( $sp_err ) { return isset( $sp_err[ $f
             <div class="sp-card" data-reveal>
                 <div class="sp-side">
                     <h2><?= dl_t( 'sp_form_title' ) ?></h2>
+<?php if ( 'sent' !== $sp_status ) : /* анкета уже отправлена: совет «чем подробнее» и про звёздочки больше не нужен */ ?>
                     <p><?= dl_t( 'sp_form_sub' ) ?></p>
+<?php endif; ?>
                     <p class="screen-reader-text" id="sp-steps-t"><?= dl_t( 'sp_side_t' ) ?></p>
                     <ol class="sp-steps" aria-labelledby="sp-steps-t">
                         <li><span><?= dl_icon( 'mail', 18 ) ?></span><?= dl_t( 'sp_side_1' ) ?></li>
@@ -150,7 +152,7 @@ $sp_msg  = function ( $field, $key ) use ( $sp_err ) { return isset( $sp_err[ $f
 
                         <label class="sp-consent<?= $sp_cls( 'consent' ) ?>" for="sp_consent">
                             <input id="sp_consent" name="sp_consent" type="checkbox" value="1" required<?= $sp_val['consent'] ? ' checked' : '' ?><?= $sp_inv( 'consent' ) ?>>
-                            <span><?= dl_t( 'sp_consent' ) ?><?php $dl_cdoc = direktolog_legal_url( 'consent' ); if ( $dl_cdoc ) : ?> <a href="<?= esc_url( $dl_cdoc ) ?>" target="_blank" rel="noopener"><?= dl_t( 'consent_doc' ) ?></a><?php endif; ?><?php if ( $sp_privacy ) : ?><?= $dl_cdoc ? ' · ' : ' ' ?><a href="<?= esc_url( $sp_privacy ) ?>" target="_blank" rel="noopener"><?= dl_t( 'privacy' ) ?></a><?php endif; ?>
+                            <span><?= dl_t( 'sp_consent' ) ?><?php $dl_cdoc = direktolog_legal_url( 'consent' ); if ( $dl_cdoc || $sp_privacy ) : ?><span class="sp-consent-links"><?php if ( $dl_cdoc ) : ?><a href="<?= esc_url( $dl_cdoc ) ?>" target="_blank" rel="noopener"><?= dl_t( 'consent_doc' ) ?></a><?php endif; ?><?php if ( $sp_privacy ) : ?><a href="<?= esc_url( $sp_privacy ) ?>" target="_blank" rel="noopener"><?= dl_t( 'privacy' ) ?></a><?php endif; ?></span><?php endif; ?>
                             <?= $sp_msg( 'consent', 'sp_err_consent' ) ?></span>
                         </label>
 

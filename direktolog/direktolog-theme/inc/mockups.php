@@ -133,7 +133,7 @@ function dl_ap_head() {
 /** Недавние события — низ ленты. */
 function dl_ap_recent() {
     return '<div class="ap-sec" aria-hidden="true">Недавно</div><div class="ap-list ap-recent" aria-hidden="true">'
-        . dl_ap_row( 'undo', 'ok', 'Бюджет вернули', '6&nbsp;000 → 1&nbsp;500&nbsp;₽', '<span class="tm">Вчера</span>' )
+        . dl_ap_row( 'moon', 'ok', 'Ночные показы убраны', 'с&nbsp;00:00 до&nbsp;07:00', '<span class="tm">Вчера</span>' )
         . dl_ap_row( 'globe', 'warn', 'Сайт не открывался', 'Реклама стояла 40&nbsp;минут', '<span class="tm">Пн</span>' )
         . '</div>';
 }
@@ -309,7 +309,7 @@ function dl_scr_undo() {
         <div class="ap-sec rv" style="--d:.6s">Ещё за сегодня</div>
         <div class="ap-list rv" style="--d:.6s">
             <?= dl_ap_row( 'sliders', 'info', 'Ставка', '38 → 95&nbsp;₽ · 10:05', '<span class="u-undo">' . dl_icon( 'undo', 15 ) . '</span>', ' class="rv" style="--d:.75s"' ) // phpcs:ignore ?>
-            <?= dl_ap_row( 'power', 'info', 'Кампания выключена', 'Кофейня · 09:30', '<span class="u-undo">' . dl_icon( 'undo', 15 ) . '</span>', ' class="rv" style="--d:.9s"' ) // phpcs:ignore ?>
+            <?= dl_ap_row( 'power', 'info', 'Кампания выключена', 'Ретаргетинг · 09:30', '<span class="u-undo">' . dl_icon( 'undo', 15 ) . '</span>', ' class="rv" style="--d:.9s"' ) // phpcs:ignore ?>
             <?= dl_ap_row( 'minus', 'info', 'Минус-слово', '«отзывы» · 08:15', '<span class="u-undo">' . dl_icon( 'undo', 15 ) . '</span>', ' class="rv" style="--d:1.05s"' ) // phpcs:ignore ?>
         </div>
     </div>
@@ -585,7 +585,7 @@ function dl_direct_window() {
             . '<td class="c-st"><span class="dst">Идут показы</span></td><td class="c-sp">' . $r[3] . '</td><td class="c-conv">' . $r[4] . '</td><td class="c-cpa">' . $r[5] . '</td>'
             . '<td class="c-clk">' . $r[6] . '</td><td class="c-ctr">' . $r[7] . '</td><td class="c-cpc">' . $r[8] . '</td></tr>';
     }
-    $h .= '</tbody><tfoot><tr><td class="c-chk"></td><td class="c-name">Итого</td><td class="c-st"></td><td class="c-sp">35&nbsp;660</td><td class="c-conv">77</td><td class="c-cpa">463</td><td class="c-clk">4&nbsp;867</td><td class="c-ctr">3,9</td><td class="c-cpc">7,3</td></tr></tfoot></table>';
+    $h .= '</tbody><tfoot><tr><td class="c-chk"></td><td class="c-name">Итого</td><td class="c-st"></td><td class="c-sp">35&nbsp;660</td><td class="c-conv">77</td><td class="c-cpa">463</td><td class="c-clk">4&nbsp;867</td><td class="c-ctr">1,8</td><td class="c-cpc">7,3</td></tr></tfoot></table>';
     return $h . '</div></div></div>';
 }
 

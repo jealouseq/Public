@@ -2,7 +2,7 @@
 Theme Name: Директолог
 Author: Директолог
 Description: Лендинг приложения для контроля рекламы в Яндекс Директе: приложение для Android, которое скачивают с сайта. Скрытые страницы /download и /support, публичная /ios. Работает вместе с плагином «Директолог — ядро».
-Version: 4.18.2
+Version: 4.18.3
 License: GPL-2.0-or-later
 License URI: https://www.gnu.org/licenses/gpl-2.0.html
 Tags: one-column, custom-logo, light, landing-page
@@ -102,12 +102,14 @@ button { font: inherit; color: inherit; }
 .btn { display: inline-flex; align-items: center; justify-content: center; gap: 10px; border: 1px solid transparent; border-radius: 16px; cursor: pointer; white-space: nowrap; font-weight: 600; letter-spacing: -.01em; line-height: 1.15; text-align: center; transition: transform .2s var(--ease), box-shadow .25s, background-color .2s, border-color .2s, color .2s; }
 .btn { max-width: 100%; }
 .btn-primary[data-download] > span { white-space: normal; } /* свой длинный текст главной кнопки из админки переносится, а не обрезается краем экрана (кнопки форм не трогаем) */
-.btn:hover { transform: translateY(-2px); }
+/* Эффекты наведения — только там, где есть курсор. На сенсорном экране «наведение» прилипает к тому, чего коснулись, до следующего
+   касания: кнопка оставалась приподнятой и темнее, плитка в ленте висела с тенью, вопрос и полоска шага — подсвеченными. */
+@media (hover: hover) { .btn:hover { transform: translateY(-2px); } }
 .btn:active { transform: translateY(0) scale(.99); }
 .btn-primary { color: var(--text); background: var(--y); box-shadow: 0 10px 26px -14px rgba(150, 110, 0, .55); }
-.btn-primary:hover { background: var(--y-2); box-shadow: 0 16px 34px -14px rgba(150, 110, 0, .6); }
+@media (hover: hover) { .btn-primary:hover { background: var(--y-2); box-shadow: 0 16px 34px -14px rgba(150, 110, 0, .6); } }
 .btn-ghost { color: var(--text); background: #fff; border-color: transparent; box-shadow: inset 0 0 0 1px var(--line-2); } /* на светлых панелях серая кнопка терялась */
-.btn-ghost:hover { background: #f7f7f8; }
+@media (hover: hover) { .btn-ghost:hover { background: #f7f7f8; } }
 .btn-sm { min-height: 40px; padding: 0 18px; font-size: 14px; border-radius: 12px; }
 .btn-md { min-height: 48px; padding: 0 22px; font-size: 15px; }
 .btn-lg { min-height: 56px; padding: 0 30px; font-size: 17px; }
@@ -447,7 +449,7 @@ button.ap-btn:focus-visible { outline: 2px solid #fff; outline-offset: 2px; }
 .q-stamp { position: absolute; top: 1.1em; right: 1em; padding: .2em .6em; border: .13em solid currentColor; border-radius: .45em; font-size: .78em; font-weight: 800; letter-spacing: .04em; text-transform: uppercase; opacity: 0; transform: rotate(-8deg); }
 .q-stamp.is-no { color: var(--bad); }
 .q-stamp.is-ok { color: var(--ok); transform: rotate(8deg); }
-.q-done { position: absolute; left: 0; right: 0; top: 0; z-index: 0; display: flex; flex-direction: column; align-items: center; justify-content: center; gap: .35em; height: 15.5em; border-radius: 1.4em; background: var(--a-card); opacity: 0; }
+.q-done { position: absolute; left: 0; right: 0; top: 0; bottom: 1.2em; z-index: 0; display: flex; flex-direction: column; align-items: center; justify-content: center; gap: .35em; border-radius: 1.4em; background: var(--a-card); opacity: 0; }
 .q-done-ic { display: grid; place-items: center; width: 3em; height: 3em; margin-bottom: .35em; border-radius: 50%; background: var(--ok-bg); color: var(--ok); }
 .q-done-ic svg { width: 1.45em; height: 1.45em; }
 .q-done b { font-size: 1.1em; }
@@ -472,6 +474,8 @@ button.ap-btn:focus-visible { outline: 2px solid #fff; outline-offset: 2px; }
 .is-manual .q-card > .q-stamp { opacity: 0; }
 .is-manual .q-done { opacity: 0; transition: opacity .4s; }
 .is-manual .q-done.is-show { opacity: 1; }
+.is-manual .q-acts { animation: none !important; transition: opacity .3s; }
+.is-manual.is-empty .q-acts { opacity: .4; } /* колода разобрана: решать больше нечего */
 .is-manual .q-neg .is-new { opacity: 0; transform: scale(.85); transition: opacity .3s, transform .4s var(--ease); }
 .is-manual .q-neg .is-new.is-added { opacity: 1; transform: none; }
 
@@ -562,7 +566,7 @@ button.ap-btn:focus-visible { outline: 2px solid #fff; outline-offset: 2px; }
 .st-seg-t { display: block; font-size: 13.5px; font-weight: 600; line-height: 1.3; color: var(--muted); transition: color .25s; }
 .st-seg[aria-current] .st-seg-t { color: var(--plum); }
 .st-seg i::after { content: ""; position: absolute; inset: 0; transform-origin: left; transform: scaleX(var(--k, 0)); background: var(--plum); }
-.st-seg:hover i { background: rgba(0, 0, 0, .26); }
+@media (hover: hover) { .st-seg:hover i { background: rgba(0, 0, 0, .26); } }
 .st-slides { display: grid; }
 .st-slide { grid-area: 1 / 1; display: flex; flex-direction: column; align-items: flex-start; pointer-events: none; }
 .st-slide.is-active { pointer-events: auto; }
@@ -577,6 +581,9 @@ button.ap-btn:focus-visible { outline: 2px solid #fff; outline-offset: 2px; }
 .sc-slide { position: absolute; inset: 0; opacity: 0; visibility: hidden; will-change: opacity, transform; transform: translateY(18px) scale(.985); transition: opacity .22s ease, transform .3s ease, visibility 0s .22s; }
 .sc-slide.is-active { opacity: 1; visibility: visible; transform: none; transition: opacity .4s ease .12s, transform .7s var(--ease) .12s, visibility 0s; }
 .sc-slide.is-past { transform: translateY(-18px) scale(.985); }
+/* Сыгравший экран остаётся в стопке невидимым, но его появившиеся части (a-in ставит visibility: visible) перехватывали касания:
+   после возврата к «Минус-словам» карточку местами нельзя было смахнуть. Неактивный экран касаний не получает. */
+.sc-slide:not(.is-active) { pointer-events: none; }
 .sc-slide .sc-screen { position: absolute; inset: 0; height: auto; }
 /* Без скрипта: все шаги подряд, телефон не нужен */
 .story-sec:not(.is-ready) .st-slides { display: flex; flex-direction: column; gap: 56px; }
@@ -623,7 +630,7 @@ button.ap-btn:focus-visible { outline: 2px solid #fff; outline-offset: 2px; }
 .tile { position: relative; display: flex; flex-direction: column; min-width: 0; overflow: hidden; border-radius: var(--r-lg); background: var(--surface); border: 0; padding: 10px; transition: box-shadow .35s, transform .35s var(--ease), background-color .3s; }
 .tiles > .tile:nth-child(1) { background: var(--lilac); }
 .tiles > .tile:nth-child(4) { background: var(--mint-soft); }
-.tile:hover { transform: translateY(-4px); box-shadow: 0 30px 60px -34px rgba(0, 0, 0, .45); }
+@media (hover: hover) { .tile:hover { transform: translateY(-4px); box-shadow: 0 30px 60px -34px rgba(0, 0, 0, .45); } }
 .tile-vis { display: flex; align-items: center; justify-content: center; height: 250px; padding: 18px 16px; overflow: hidden; border-radius: 20px; font-size: 13px; border: 0; }
 .tile-body { flex: 1; }
 .tile h3 { margin-bottom: 8px; font-size: 22px; font-weight: 700; letter-spacing: -.03em; line-height: 1.2; }
@@ -649,7 +656,7 @@ button.ap-btn:focus-visible { outline: 2px solid #fff; outline-offset: 2px; }
 .acc-item { transition: background .3s; }
 .acc-h { margin: 0; font-size: inherit; font-weight: inherit; }
 .acc-btn { display: flex; align-items: center; justify-content: space-between; gap: 24px; width: 100%; min-height: 76px; padding: 22px 30px; border: 0; background: none; cursor: pointer; text-align: left; font-size: 19px; font-weight: 600; line-height: 1.35; letter-spacing: -.01em; color: var(--text); transition: background .2s; }
-.acc-btn:hover { background: rgba(0, 0, 0, .035); }
+@media (hover: hover) { .acc-btn:hover { background: rgba(0, 0, 0, .035); } }
 .acc-btn:focus-visible { outline-offset: -3px; }
 .acc-pm { position: relative; width: 32px; height: 32px; flex: none; border-radius: 50%; background: #fff; color: var(--text); transition: background .25s, color .25s; }
 .acc-pm::before, .acc-pm::after { content: ""; position: absolute; left: 9px; right: 9px; top: 15px; height: 2px; border-radius: 1px; background: currentColor; transition: transform .3s var(--ease); }
@@ -665,14 +672,14 @@ button.ap-btn:focus-visible { outline: 2px solid #fff; outline-offset: 2px; }
 /* Финальный блок: мятная панель, как первый экран Яндекс Сплита; кнопка тёмно-зелёная */
 .final { padding-bottom: calc(var(--pane) + 12px); }
 .final .wrap { width: auto; margin-inline: var(--pane); }
-.final-card { position: relative; overflow: hidden; isolation: isolate; display: grid; grid-template-columns: minmax(0, 1.05fr) minmax(0, .95fr); gap: clamp(28px, 5vw, 72px); padding: clamp(32px, 5vw, 72px) max(clamp(24px, 5vw, 72px), calc((100% - 1180px) / 2)); border-radius: var(--r-xl); border: 0; color: var(--mint-ink); background: linear-gradient(115deg, var(--peach) 0%, var(--cream) 100%); } /* тёплая панель: из нашего оранжевого в жёлтый */
+.final-card { position: relative; overflow: hidden; overflow: clip; isolation: isolate; display: grid; grid-template-columns: minmax(0, 1.05fr) minmax(0, .95fr); gap: clamp(28px, 5vw, 72px); padding: clamp(32px, 5vw, 72px) max(clamp(24px, 5vw, 72px), calc((100% - 1180px) / 2)); border-radius: var(--r-xl); border: 0; color: var(--mint-ink); background: linear-gradient(115deg, var(--peach) 0%, var(--cream) 100%); } /* тёплая панель: из нашего оранжевого в жёлтый */
 .final-card::before { content: ""; position: absolute; z-index: -1; left: -10%; bottom: -40%; width: 60%; aspect-ratio: 1; border-radius: 50%; background: radial-gradient(circle, rgba(255, 255, 255, .55), transparent 66%); filter: blur(30px); pointer-events: none; }
 .final-card::after { display: none; }
 .final-card h2 { color: var(--mint-ink); font-size: clamp(2rem, 4.2vw, 3.4rem); line-height: 1.04; }
 .final-card p { margin-top: 16px; font-size: 19px; color: rgba(0, 0, 0, .72); }
 .final-act { margin-top: 34px; }
 .final-card .btn-primary { color: #fff; background: var(--plum); box-shadow: 0 18px 40px -18px rgba(0, 0, 0, .55); } /* на тёплой панели жёлтая кнопка терялась бы: тёмная, как чёрные кнопки на жёлтом у Яндекса */
-.final-card .btn-primary:hover { background: #3a3a3a; }
+@media (hover: hover) { .final-card .btn-primary:hover { background: #3a3a3a; } }
 .final-card .btn-primary::after { background: radial-gradient(closest-side, rgba(255, 179, 64, .45), rgba(255, 179, 64, 0)); }
 .final-card .btn-primary.is-done { background: #188a49; color: #fff; }
 /* Кнопка «Попробовать» на телефоне после нажатия: на пару секунд зелёная, с галочкой («Загрузка началась») */
@@ -820,6 +827,8 @@ main.page { padding: clamp(40px, 6vw, 80px) 0 48px; min-height: 60vh; } /* main:
 .sp-consent { display: flex; align-items: flex-start; gap: 14px; color: var(--body); font-size: 15px; line-height: 1.5; cursor: pointer; }
 .sp-consent input { flex: none; width: 22px; height: 22px; margin: 1px 0 0; cursor: pointer; }
 .sp-consent a { text-decoration: underline; text-underline-offset: 3px; }
+.sp-consent-links { display: flex; flex-wrap: wrap; gap: 0 22px; margin-top: 4px; } /* ссылки на документы: своей строкой, каждая не рвётся посередине */
+.sp-consent-links a { white-space: nowrap; padding: 4px 0; }
 .sp-submit { width: 100%; margin-top: 4px; }
 .sp-note { color: var(--muted); font-size: 14px; line-height: 1.5; }
 .sp-alert { display: flex; align-items: flex-start; gap: 12px; margin: 0; padding: 14px 16px; border: 1px solid rgba(251, 113, 133, .4); border-radius: 14px; font-size: 15px; line-height: 1.45; }
@@ -847,7 +856,7 @@ main.page { padding: clamp(40px, 6vw, 80px) 0 48px; min-height: 60vh; } /* main:
 .ios-slide.is-active { pointer-events: auto; }
 .ios-ctrl { position: relative; z-index: 3; display: flex; align-items: center; gap: 12px; margin-top: 30px; }
 .ios-ctrl-btn { display: grid; place-items: center; width: 46px; height: 46px; padding: 0; border: 1px solid var(--line-2); border-radius: 14px; cursor: pointer; backdrop-filter: blur(10px); -webkit-backdrop-filter: blur(10px); transition: background .2s, border-color .2s; }
-.ios-ctrl-btn:hover { border-color: rgba(255, 255, 255, .3); }
+@media (hover: hover) { .ios-ctrl-btn:hover { border-color: rgba(255, 255, 255, .3); } }
 .ios-ctrl-btn .i-play { display: none; }
 .ios-ctrl.is-paused .i-play { display: block; }
 .ios-ctrl.is-paused .i-pause { display: none; }
@@ -903,6 +912,7 @@ main.page { padding: clamp(40px, 6vw, 80px) 0 48px; min-height: 60vh; } /* main:
 @keyframes q-st2 { 0%, 38% { opacity: 0; } 44%, 50% { opacity: 1; } 52%, 100% { opacity: 0; } }
 @keyframes q-st3 { 0%, 62% { opacity: 0; } 68%, 74% { opacity: 1; } 76%, 100% { opacity: 0; } }
 @keyframes q-cnt { 0%, 72% { opacity: 1; } 78%, 100% { opacity: 0; } }
+@keyframes q-acts-off { 0%, 70% { opacity: 1; } 79%, 100% { opacity: .4; } } /* кнопки гаснут вместе с появлением «Всё проверено» */
 @keyframes q-done { 0%, 70% { opacity: 0; transform: scale(.96); } 79%, 100% { opacity: 1; transform: none; } } /* «Всё проверено» проявляется, пока уходит последняя карточка: колода не бывает пустой */
 @keyframes q-bx { 0%, 12% { transform: none; } 15% { transform: scale(.95); } 19%, 62% { transform: none; } 65% { transform: scale(.95); } 69%, 100% { transform: none; } }
 @keyframes q-bo { 0%, 36% { transform: none; } 39% { transform: scale(.95); } 43%, 100% { transform: none; } }
@@ -929,6 +939,7 @@ main.page { padding: clamp(40px, 6vw, 80px) 0 48px; min-height: 60vh; } /* main:
     .is-live .q-c2 .q-stamp.is-auto { animation: q-st2 5.6s linear .4s both; }
     .is-live .q-c3 .q-stamp.is-auto { animation: q-st3 5.6s linear .4s both; }
     .is-live .q-done { animation: q-done 5.6s ease .4s both; }
+    .is-live .q-acts { animation: q-acts-off 5.6s ease .4s both; }
     .is-live .q-cnt { animation: q-cnt 5.6s linear .4s both; } /* счётчик карточек гаснет, когда колода разобрана */
     .is-live .q-x { animation: q-bx 5.6s ease .4s both; }
     .is-live .q-ok { animation: q-bo 5.6s ease .4s both; }
@@ -985,6 +996,10 @@ main.page { padding: clamp(40px, 6vw, 80px) 0 48px; min-height: 60vh; } /* main:
     .dl-split .stage-plain { margin-top: 24px; }
     .sp-card { grid-template-columns: minmax(0, 1fr); }
     .sp-side { border-bottom: 1px solid var(--line); }
+    /* Анкета отправлена: «Обращение отправлено» стоит первым, а не под колонкой «что будет дальше» (на телефоне его иначе не видно без прокрутки) */
+    .sp-card:has(.sp-done) .sp-main { order: -1; }
+    .sp-card:has(.sp-done) .sp-side { border-bottom: 0; border-top: 1px solid var(--line); }
+    .sp-card:has(.sp-done) .sp-done { min-height: 0; padding: 12px 0 8px; }
     .footer-brand { flex-basis: 100%; }
     .footer-col { flex: 1 1 150px; }
 }
@@ -1002,14 +1017,15 @@ main.page { padding: clamp(40px, 6vw, 80px) 0 48px; min-height: 60vh; } /* main:
     .header-in { min-height: 62px; column-gap: 12px; }
     .is-landing .site-header .header-end > .btn, .error404 .site-header .header-end > .btn { display: none; }
     /* Документы и страница iPhone: кнопка остаётся в шапке, у «Меню» остаётся только значок, чтобы всё влезло в строку */
-    body:not(.is-landing):not(.error404) .header-end > .btn ~ .m-menu .m-menu-t { display: none; }
-    body:not(.is-landing):not(.error404) .header-end > .btn ~ .m-menu summary { width: 44px; padding: 0; justify-content: center; }
+    body:not(.is-landing):not(.error404):not(.is-ios) .header-end > .btn ~ .m-menu .m-menu-t { display: none; }
+    body:not(.is-landing):not(.error404):not(.is-ios) .header-end > .btn ~ .m-menu summary { width: 44px; padding: 0; justify-content: center; }
+    .is-ios .site-header .header-end > .btn { display: none; } /* страница iPhone: та же кнопка «Узнать о выходе» стоит под заголовком, две подряд на одном экране не нужны */
     .site-header .btn-sm { min-height: 44px; }
     .hero-grid { padding-top: 30px; }
     .hero h1 { font-size: clamp(1.8rem, 8.4vw, 2.5rem); }
     .cta-block { width: 100%; }
     .cta-block .btn { width: 100%; }
-    .stage { --w: clamp(204px, 56vw, 250px); }
+    .stage { --w: clamp(230px, 72vw, 290px); } /* как телефон истории: экран читается, а не выглядит миниатюрой */
     .dm-slot { height: 14.9em; }
     .dm-stack .ap-card { height: 13.8em; }
     .footer-col a, .footer-col .footer-link { padding: 11px 0; }
@@ -1056,7 +1072,7 @@ main.page { padding: clamp(40px, 6vw, 80px) 0 48px; min-height: 60vh; } /* main:
     .ios-step p { margin-bottom: 6px; }
 }
 /* Второй язык добавляет в шапку переключатель: где рядом с ним ещё и кнопка (страница iPhone), и на самых узких экранах от логотипа остаётся знак «Д» */
-@media (max-width: 430px) { body:not(.is-landing):not(.error404):not(.page) .site-header:has(.lang):has(.header-end > .btn) .brand-name { display: none; } }
+@media (max-width: 430px) { body:not(.is-landing):not(.error404):not(.page):not(.is-ios) .site-header:has(.lang):has(.header-end > .btn) .brand-name { display: none; } }
 @media (max-width: 340px) { .site-header:has(.lang) .brand-name { display: none; } }
 /* На самых узких экранах логотип и кнопка страницы iPhone должны поместиться в одну строку */
 @media (max-width: 360px) {
@@ -1114,6 +1130,25 @@ main.page { padding: clamp(40px, 6vw, 80px) 0 48px; min-height: 60vh; } /* main:
 .story-sec { margin-inline: var(--pane); margin-top: var(--gap); border-radius: var(--r-xl); background: var(--lilac); overflow: visible; } /* без обрезки у предка: Safari ведёт закреплённую сцену проще и ровнее; лишнее и так режет сама сцена */
 .story-stage { padding-top: 24px; }
 @media (min-width: 641px) and (max-width: 980px) { .story-stage { padding-top: 86px; } } /* липкая шапка (641–980) не закрывает полоски шагов */
+/* Невысокий экран телефона (360×640, iPhone SE с панелями браузера — видно около 550–600px): текст шага и отступы сжимаются
+   по высоте окна, иначе от телефона остаётся верхушка, а нажатие и плашка «готово» уходят под нижнюю кнопку.
+   Считаем в svh: эта высота не меняется, когда прячется адресная строка, поэтому при прокрутке ничего не прыгает. */
+@media (max-width: 640px) {
+    @supports (height: 1svh) {
+        .story-stage { padding-top: clamp(8px, calc((100svh - 520px) * .14), 24px); }
+        .story-copy { gap: clamp(6px, calc((100svh - 520px) * .07), 12px); padding-top: clamp(4px, calc((100svh - 520px) * .08), 14px); }
+        .st-slide h3 { margin-bottom: clamp(6px, 1.5svh, 10px); font-size: clamp(1.25rem, min(6.2vw, 3.6svh), 2rem); }
+        .st-slide p { font-size: clamp(15px, 2.6svh, 17px); }
+        .story-vis { padding-top: clamp(10px, calc((100svh - 520px) * .12), 22px); }
+    }
+}
+/* Телефон на боку (высота до 520px): закреплённая шапка занимала пятую часть экрана и закрывала заголовки разделов.
+   Она уезжает вместе со страницей, как в портретном виде; кнопка «Попробовать» есть в каждом блоке. */
+@media (max-height: 520px) and (orientation: landscape) and (max-width: 1023px) {
+    html { scroll-padding-top: 12px; }
+    .site-header { position: relative; }
+    .site-header.is-scrolled .header-in { transform: none; }
+}
 .st-slide h3 { font-weight: 700; letter-spacing: -.035em; }
 
 /* Нижняя кнопка на телефоне */
@@ -1165,7 +1200,7 @@ main.page { padding: clamp(40px, 6vw, 80px) 0 48px; min-height: 60vh; } /* main:
 .sp-alert { border-color: rgba(229, 72, 77, .35); background: #fff1f1; color: #8a1c20; }
 .sp-done .ico { background: var(--mint); color: var(--mint-ink); }
 .ios-ctrl-btn { color: var(--text); background: var(--surface); border-color: transparent; }
-.ios-ctrl-btn:hover { background: #e9ecf0; }
+@media (hover: hover) { .ios-ctrl-btn:hover { background: #e9ecf0; } }
 .ios-dots i { background: rgba(0, 0, 0, .18); }
 .ios-dots i.is-active::after { background: var(--plum); }
 .ios-track { background: rgba(0, 0, 0, .12); }
@@ -1242,7 +1277,7 @@ main.page { padding: clamp(40px, 6vw, 80px) 0 48px; min-height: 60vh; } /* main:
 .dl-support-acts .dl-mail { margin-top: 0; }
 .notfound-links { display: flex; flex-wrap: wrap; justify-content: center; gap: 8px; margin: 0 0 28px; padding: 0; list-style: none; }
 .notfound-links a { display: inline-flex; align-items: center; min-height: 44px; padding: 0 16px; border-radius: 12px; background: var(--surface); font-weight: 500; color: var(--text); }
-.notfound-links a:hover { background: var(--lilac); }
+@media (hover: hover) { .notfound-links a:hover { background: var(--lilac); } }
 .notfound-code { color: var(--text); -webkit-text-fill-color: currentColor; }
 .doc-toc { margin: 8px 0 28px; padding: 18px 22px; border-radius: 20px; background: var(--surface); }
 .doc-toc b { display: block; margin-bottom: 8px; font-size: 15px; color: var(--text); }
@@ -1266,6 +1301,7 @@ main.page { padding: clamp(40px, 6vw, 80px) 0 48px; min-height: 60vh; } /* main:
     .footer-docs a, .footer-col a, .footer-col .footer-link { display: inline-flex; align-items: center; min-height: 44px; }
     .sp-consent input { width: 24px; height: 24px; }
 }
+@media (pointer: coarse) { .sp-consent-links { margin-top: 0; } .sp-consent-links a { display: inline-flex; align-items: center; min-height: 38px; padding: 0; } } /* две ссылки встают столбиком: 38px на строку дают место пальцу и не растягивают подпись */
 /* Точки под лентами, которые листаются вбок (только телефон; рисует theme.js: initRails) */
 .rail-dots { display: none; }
 @media (max-width: 640px) {
@@ -1539,6 +1575,7 @@ main.page { padding: clamp(40px, 6vw, 80px) 0 48px; min-height: 60vh; } /* main:
 .scene-m.is-gone .pd-push { transform: translateY(-140%); opacity: 0; pointer-events: none; }
 .pd-toast { position: absolute; z-index: 5; left: 50%; top: 3.2em; padding: .55em .95em; border-radius: 99px; background: #fff; color: #0a5c34; font: 600 .85em/1.2 var(--font, "Golos Text"), sans-serif; white-space: nowrap; box-shadow: 0 .8em 1.6em -.6em rgba(0, 0, 0, .35); transform: translate(-50%, -.6em); opacity: 0; transition: opacity .3s, transform .4s; pointer-events: none; }
 .pd-toast.is-show { opacity: 1; transform: translate(-50%, 0); }
+.scene-m.is-toast .pd-top { visibility: hidden; } /* подтверждение ложится ровно на кнопку кабинета: пока оно видно, кнопка не выглядывает из-под края */
 @media (prefers-reduced-motion: no-preference) {
     .js .scene-m:not(.is-in) .pd-push { transform: translateY(-140%); opacity: 0; }
 }
@@ -1573,10 +1610,11 @@ main.page { padding: clamp(40px, 6vw, 80px) 0 48px; min-height: 60vh; } /* main:
 
 /* Самые узкие телефоны (Galaxy Fold в сложенном виде, 280px): без прокрутки вбок */
 @media (max-width: 340px) {
-    body:not(.is-landing):not(.error404):not(.page) .site-header:has(.header-end > .btn) .brand-name { display: none; } /* рядом с видимой кнопкой остаётся знак «Д»; где кнопки в шапке нет, название остаётся */
-    @supports not selector(:has(*)) { body.is-ios .site-header .brand-name { display: none; } } /* без :has (Samsung Internet до 20, Chrome до 105, Firefox до 121) кнопка «Узнать о выходе» уходила за край */
+    body:not(.is-landing):not(.error404):not(.page):not(.is-ios) .site-header:has(.header-end > .btn) .brand-name { display: none; } /* рядом с видимой кнопкой остаётся знак «Д»; где кнопки в шапке нет, название остаётся */
     .footer-grid { grid-template-columns: minmax(0, 1fr); }
     .footer-grid > .footer-col { grid-column: 1 / -1; }
+    .launch-steps li { gap: 12px; }
+    .launch-steps h4 { font-size: 16.5px; } /* «Запустить рекламу» в кавычках не переносится: на 280px упиралось в край панели */
     .acc-btn { gap: 12px; padding-inline: 16px; }
     .acc-btn > span { min-width: 0; overflow-wrap: anywhere; }
 }
@@ -1631,7 +1669,7 @@ main.page { padding: clamp(40px, 6vw, 80px) 0 48px; min-height: 60vh; } /* main:
 /* Сенсорные экраны любой ширины (в т. ч. планшеты): оглавление документа, кнопка в шапке, переключатель языка, ссылки подвала и соцсетей, кнопки баннера cookie — области нажатия не меньше 44 px */
 @media (max-width: 640px), (pointer: coarse) {
     .doc-toc li { margin: 0; }
-    .doc-toc a { display: inline-block; padding: 11px 0; }
+    .doc-toc a { display: block; padding: 11px 0; } /* block, не inline-block: у пункта в две строки номер стоит у первой строки, а не у последней */
 }
 @media (pointer: coarse) {
     .site-header .btn-sm { min-height: 44px; }
