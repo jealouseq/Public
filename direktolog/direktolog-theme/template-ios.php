@@ -118,7 +118,7 @@ for ( $i = 1; $i <= 4; $i++ ) {
 <?php else : ?>
                     <form class="sp-form ios-form" method="post" action="<?= dl_lang_url( direktolog_lang() ) ?>#notify" data-support-form>
 <?php if ( in_array( $status, array( 'invalid', 'fail', 'rate', 'expired' ), true ) ) :
-    $alerts = array( 'invalid' => 'ios_err', 'fail' => 'ios_err_fail', 'rate' => 'sp_err_rate', 'expired' => 'ios_err_expired' ); ?>
+    $alerts = array( 'invalid' => 'ios_err', 'fail' => 'ios_err_fail', 'rate' => 'ios_err_rate', 'expired' => 'ios_err_expired' ); ?>
                         <p class="sp-alert" role="alert" tabindex="-1"><?= dl_icon( 'alert', 18 ) ?><span><?= dl_t( $alerts[ $status ] ) ?></span></p>
 <?php endif; ?>
                         <?= wp_nonce_field( 'direktolog_ios', 'direktolog_ios_nonce', true, false ) ?>
@@ -169,6 +169,9 @@ for ( $i = 1; $i <= 4; $i++ ) {
                 <h2><?= dl_t( 'ios_android_t' ) ?></h2>
                 <p><?= dl_t( 'ios_android' ) ?></p>
                 <?= dl_cta( 'ios-android', 'btn-primary btn-md', '', 'ios_android_btn' ) ?>
+<?php if ( direktolog_has_text( 'ios_android_ios' ) ) : /* на самом iPhone кнопка вела бы на эту же страницу: вместо неё подсказка (initIosLinks) */ ?>
+                <p class="ios-android-hint" data-ios-hint hidden><?= dl_t( 'ios_android_ios' ) ?></p>
+<?php endif; ?>
             </div>
         </div>
     </section>

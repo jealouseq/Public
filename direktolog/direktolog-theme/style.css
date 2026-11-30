@@ -1,8 +1,8 @@
 /*
 Theme Name: Директолог
 Author: Директолог
-Description: Лендинг приложения для контроля рекламы в Яндекс Директе: приложение для Android, которое скачивают с сайта. Скрытые страницы /download и /support, публичная /ios. Работает вместе с плагином «Директолог — ядро».
-Version: 4.18.3
+Description: Лендинг приложения для контроля рекламы в Директе: приложение для Android, которое скачивают с сайта. Скрытые страницы /download и /support, публичная /ios. Работает вместе с плагином «Директолог — ядро».
+Version: 4.18.4
 License: GPL-2.0-or-later
 License URI: https://www.gnu.org/licenses/gpl-2.0.html
 Tags: one-column, custom-logo, light, landing-page
@@ -147,7 +147,7 @@ button { font: inherit; color: inherit; }
 .site-header.is-scrolled { border-bottom-color: var(--line); }
 :root { --hh: 71px; }
 .header-in { display: grid; grid-template-columns: auto 1fr auto; align-items: center; column-gap: 32px; min-height: 70px; }
-.brand { display: inline-flex; align-items: center; gap: 11px; min-height: 44px; font-weight: 800; font-size: 19px; letter-spacing: -.03em; color: var(--text); }
+.brand { display: inline-flex; justify-self: start; align-items: center; gap: 11px; min-height: 44px; font-weight: 800; font-size: 19px; letter-spacing: -.03em; color: var(--text); }
 .brand-mark { display: grid; place-items: center; width: 34px; height: 34px; flex: none; border-radius: 50%; background: var(--plum); color: var(--mint); }
 .brand-mark svg { width: 18px; height: 18px; }
 .custom-logo { max-height: 36px; width: auto; }
@@ -166,7 +166,12 @@ button { font: inherit; color: inherit; }
 .m-menu[open] .m-menu-ic i:first-child { transform: translateY(3px) rotate(45deg); }
 .m-menu[open] .m-menu-ic i:last-child { transform: translateY(-3px) rotate(-45deg); }
 /* Меню на телефоне и планшете: белая панель во всю ширину под шапкой, страница под ней притемнена и не прокручивается */
-.m-menu-sheet { position: absolute; z-index: 60; left: calc(50% - 50vw + var(--pane)); right: calc(50% - 50vw + var(--pane)); top: calc(100% + 6px); max-height: calc(100vh - var(--hh) - 24px); max-height: calc(100dvh - var(--hh) - 24px); overflow-y: auto; overscroll-behavior: contain; padding: 8px; border-radius: 26px; background: #fff; box-shadow: 0 0 0 1px rgba(0, 0, 0, .04), 0 32px 80px -24px rgba(0, 0, 0, .45); }
+.m-menu-sheet { position: absolute; z-index: 60; left: calc(50% - 50vw + var(--pane)); right: calc(50% - 50vw + var(--pane)); top: calc(100% + 6px); max-height: calc(100vh - var(--hh) - 24px); overflow-y: auto; overscroll-behavior: contain; padding: 8px; border-radius: 26px; background: #fff; box-shadow: 0 0 0 1px rgba(0, 0, 0, .04), 0 32px 80px -24px rgba(0, 0, 0, .45); }
+/* Границы экранов пишутся как 640.98px / 1023.98px: при масштабе Windows 125–150 % ширина окна бывает дробной (640.8px),
+   и между «до 640px» и «от 641px» оставалась щель, где не действовало ни одно из правил. */
+/* Новые единицы (dvh, svh) рядом с var() — только через @supports: объявление с var() браузер не отбрасывает при разборе,
+   и в браузере без этих единиц (Safari до 15.4, Chrome до 108) оно затирало запасное значение в vh, оставляя «auto». */
+@supports (height: 1dvh) { .m-menu-sheet { max-height: calc(100dvh - var(--hh) - 24px); } }
 .m-menu-list { display: flex; flex-direction: column; }
 .m-menu-list a { position: relative; display: flex; align-items: center; justify-content: space-between; gap: 16px; min-height: 60px; padding: 0 18px; border-radius: 18px; font-size: 20px; font-weight: 600; letter-spacing: -.015em; color: var(--text); transition: background-color .2s; }
 .m-menu-list a + a::before { content: ""; position: absolute; left: 18px; right: 18px; top: 0; height: 1px; background: var(--line); }
@@ -176,8 +181,8 @@ button { font: inherit; color: inherit; }
 .m-menu-list a[aria-current] { background: var(--acc-soft); }
 .m-menu-list .nav-ios { color: var(--muted); font-weight: 500; }
 .m-menu-cta { display: none; padding: 8px 2px 2px; } /* кнопка в меню — только когда её нет в шапке */
-@media (max-width: 640px) { .is-landing .m-menu-cta, .error404 .m-menu-cta { display: block; } }
-@media (max-width: 380px) { body.page .m-menu-cta { display: block; } }
+@media (max-width: 640.98px) { .is-landing .m-menu-cta, .error404 .m-menu-cta { display: block; } }
+@media (max-width: 380.98px) { body.page .m-menu-cta { display: block; } }
 .m-menu-cta .btn { width: 100%; }
 html.menu-open body { overflow: hidden; } /* через body: он передаёт прокрутку окну, и липкая шапка не ломается */
 html.menu-open .dock { visibility: hidden; opacity: 0; pointer-events: none; } /* нижняя кнопка не висит поверх притемнения: «Попробовать» есть в самом меню */
@@ -189,7 +194,7 @@ html.menu-open body::after { content: ""; position: fixed; inset: 0; z-index: 45
 @media (min-width: 641px) { .m-menu-sheet { left: auto; right: 0; width: min(420px, calc(100vw - 2 * var(--pane))); } } /* на планшете панель под кнопкой, не во всю ширину */
 @keyframes dl-menu-in { from { opacity: 0; transform: translateY(-10px) scale(.985); } }
 @keyframes dl-fade-in { from { opacity: 0; } }
-@media (max-width: 1023px) {
+@media (max-width: 1023.98px) {
     .nav { display: none; }
     .m-menu { display: block; position: static; } /* панель меню считается от строки шапки, а не от кнопки */
     .header-in { position: relative; }
@@ -235,7 +240,7 @@ html.menu-open body::after { content: ""; position: fixed; inset: 0; z-index: 45
 .hero .accent > span { margin-left: -.06em; } /* поле маркера не сдвигает строку вправо */
 .hero .accent > span, .dl-hero .accent, .sp-hero .accent, .ios-hero .accent { color: inherit; background: var(--acc-mark) no-repeat 0 88% / 100% 34%; -webkit-box-decoration-break: clone; box-decoration-break: clone; padding-inline: .06em; }
 /* Пояснение под заголовком только на компьютере: на телефоне и планшете под заголовком сразу кнопка */
-@media (max-width: 1023px) { .h-sub { display: none; } }
+@media (max-width: 1023.98px) { .h-sub { display: none; } }
 .h-sub { margin-top: 16px; max-width: 36rem; font-size: clamp(1.0625rem, 1.5vw, 1.2rem); line-height: 1.5; font-weight: 500; color: var(--body); text-wrap: pretty; }
 .cta-block { display: flex; flex-direction: column; align-items: center; margin-top: 26px; }
 .dl-intro > h1:first-child, .sp-hero-in > h1:first-child, .ios-copy-main > h1:first-child { margin-top: 0; }
@@ -252,13 +257,17 @@ html.menu-open body::after { content: ""; position: fixed; inset: 0; z-index: 45
 /* Окно рекламного кабинета: три столбца, строки без заявок уже отмечены, внизу сумма */
 
 @media (min-width: 1024px) {
-    .hero-grid { grid-template-columns: minmax(0, .74fr) minmax(0, 1.26fr); align-items: center; column-gap: clamp(28px, 4vw, 64px); justify-items: stretch; padding-top: 0; text-align: left; min-height: clamp(560px, calc(100vh - var(--hh) - var(--pane) - 8px), 900px); min-height: clamp(560px, calc(100svh - var(--hh) - var(--pane) - 8px), 900px); }
+    .hero-grid { grid-template-columns: minmax(0, .74fr) minmax(0, 1.26fr); align-items: center; column-gap: clamp(28px, 4vw, 64px); justify-items: stretch; padding-top: 0; text-align: left; min-height: clamp(560px, calc(100vh - var(--hh) - var(--pane) - 8px), 900px); }
     .hero-in { align-items: flex-start; padding-block: 48px; }
     .hero h1 { font-size: clamp(2.2rem, 3.5vw, 3.25rem); }
     .h-sub { max-width: 31rem; }
     .cta-block { align-items: flex-start; margin-top: 32px; }
     .hero-scene-wrap { display: flex; align-items: center; align-self: stretch; margin: 0; }
-    .scene { --pw: min(232px, 34cqh); container-type: size; display: block; width: 100%; margin: 0; height: clamp(540px, calc(100vh - var(--hh) - var(--pane) - 40px), 820px); height: clamp(540px, calc(100svh - var(--hh) - var(--pane) - 40px), 820px); }
+    .scene { --pw: min(232px, 34cqh); container-type: size; display: block; width: 100%; margin: 0; height: clamp(540px, calc(100vh - var(--hh) - var(--pane) - 40px), 820px); }
+    @supports (height: 1svh) {
+        .hero-grid { min-height: clamp(560px, calc(100svh - var(--hh) - var(--pane) - 8px), 900px); }
+        .scene { height: clamp(540px, calc(100svh - var(--hh) - var(--pane) - 40px), 820px); }
+    }
     .scene-glow { top: 50%; left: auto; right: -10%; width: 90cqw; transform: translateY(-50%); }
     .scene-phone { position: absolute; right: -10px; bottom: 3%; top: auto; margin: 0; height: auto; overflow: visible; }
     .scene .scene-win { position: absolute; z-index: 2; left: 0; top: 50%; width: calc(100% - 16px); transform: translateY(-60%); }
@@ -466,7 +475,7 @@ button.ap-btn:focus-visible { outline: 2px solid #fff; outline-offset: 2px; }
 /* Колоду можно смахнуть пальцем или мышью (theme.js: initSwipe): тогда сама колода больше не играет */
 .q-deck { touch-action: pan-y; cursor: grab; user-select: none; -webkit-user-select: none; }
 /* Экраны на странице iPhone листаются пальцем вбок, страница при этом прокручивается вверх-вниз */
-[data-ios-carousel] { touch-action: pan-y; }
+[data-ios-carousel] { touch-action: pan-y; -webkit-user-select: none; user-select: none; }
 .q-deck:active { cursor: grabbing; }
 .is-manual .q-card, .is-manual .q-card > *, .is-manual .q-done, .is-manual .q-cnt, .is-manual .q-x, .is-manual .q-ok, .is-manual .q-neg .is-new { animation: none !important; }
 .is-manual .q-card { opacity: 1; transform: none; transition: transform .35s var(--ease), opacity .3s; }
@@ -600,7 +609,7 @@ button.ap-btn:focus-visible { outline: 2px solid #fff; outline-offset: 2px; }
     .story-sec { --st: 80svh; }
     .story-sec.is-ready .story { height: calc(100svh + (var(--n) + .4) * var(--st)); }
 }
-@media (max-width: 980px) { .story-sec { --st: 75vh; } @supports (height: 1svh) { .story-sec { --st: 75svh; } } }
+@media (max-width: 980.98px) { .story-sec { --st: 75vh; } @supports (height: 1svh) { .story-sec { --st: 75svh; } } }
 .story-sec.is-ready .story-stage { position: sticky; top: 0; height: 100vh; height: 100svh; -webkit-transform: translateZ(0); transform: translateZ(0); will-change: transform; }
 /* translateZ(0) выносит закреплённую сцену в отдельный слой видеокарты: Safari на iPhone двигает её вместе с прокруткой
    сам, без основного потока, и сцена больше не дрожит на пиксель-два при каждом движении пальца */
@@ -701,9 +710,10 @@ button.ap-btn:focus-visible { outline: 2px solid #fff; outline-offset: 2px; }
 
 /* Пока открыт QR, страница за окном не прокручивается; место полосы прокрутки остаётся, чтобы страница не прыгала */
 html { scrollbar-gutter: stable; }
-html.is-qr-open, html.is-qr-open body { overflow: hidden; } /* класс ставит theme.js: :has() на html пересчитывал стили всей страницы при каждом изменении */
+html.is-qr-open body { overflow: hidden; } /* класс ставит theme.js: :has() на html пересчитывал стили всей страницы при каждом изменении */
+html.menu-open .consent { visibility: hidden; } /* открытое меню: баннер cookie не закрывает его нижние пункты (телефон на боку) */
 /* Низкое окно (ноутбук с увеличением 200%): код и подписи плотнее, всё помещается без прокрутки */
-@media (max-height: 520px) {
+@media (max-height: 520.98px) {
     .qr-in { padding: 26px 28px 22px; border-radius: 22px; }
     .qr-in h2 { margin-top: 14px; }
     .qr-in p { margin-top: 6px; }
@@ -726,7 +736,7 @@ html.is-qr-open, html.is-qr-open body { overflow: hidden; } /* класс ста
 .footer-brand { flex: 1 1 220px; min-width: 200px; max-width: 300px; }
 .footer-col { flex: 0 1 auto; min-width: 150px; max-width: 300px; }
 /* Ноутбуки и планшеты: описание бренда сверху во всю ширину, четыре колонки ссылок одной строкой под ним */
-@media (min-width: 641px) and (max-width: 1180px) { .footer-brand { flex: 0 0 100%; max-width: none; } .footer-brand .footer-about { max-width: 34rem; } .footer-grid { justify-content: flex-start; column-gap: clamp(28px, 5vw, 64px); } }
+@media (min-width: 641px) and (max-width: 1180.98px) { .footer-brand { flex: 0 0 100%; max-width: none; } .footer-brand .footer-about { max-width: 34rem; } .footer-grid { justify-content: flex-start; column-gap: clamp(28px, 5vw, 64px); } }
 .footer-brand .brand { margin-bottom: 14px; }
 .footer-about { max-width: 30ch; margin: 0 0 16px; font-size: 14px; color: var(--muted); }
 .footer-social { display: flex; flex-wrap: wrap; gap: 0 18px; margin: 0; padding: 0; list-style: none; font-size: 14px; color: var(--muted); }
@@ -972,7 +982,7 @@ main.page { padding: clamp(40px, 6vw, 80px) 0 48px; min-height: 60vh; } /* main:
 /* ==========================================================================
    Адаптив
    ========================================================================== */
-@media (max-width: 980px) {
+@media (max-width: 980.98px) {
     .story-stage { align-items: stretch; padding-top: 86px; }
     .story-in { display: flex; flex-direction: column; gap: 0; height: 100%; }
     .story-copy { flex: none; gap: 14px; max-width: none; padding-top: 18px; }
@@ -1003,7 +1013,7 @@ main.page { padding: clamp(40px, 6vw, 80px) 0 48px; min-height: 60vh; } /* main:
     .footer-brand { flex-basis: 100%; }
     .footer-col { flex: 1 1 150px; }
 }
-@media (max-width: 640px) {
+@media (max-width: 640.98px) {
     html { scroll-padding-top: 12px; }
     .site-header { position: relative; } /* на телефоне шапка уезжает вместе со страницей: ничего не прыгает, кнопка «Попробовать» внизу экрана */
     .site-header { background: rgba(255, 255, 255, .97); -webkit-backdrop-filter: none; backdrop-filter: none; } /* размытие под шапкой на телефоне дёргает прокрутку */
@@ -1072,20 +1082,20 @@ main.page { padding: clamp(40px, 6vw, 80px) 0 48px; min-height: 60vh; } /* main:
     .ios-step p { margin-bottom: 6px; }
 }
 /* Второй язык добавляет в шапку переключатель: где рядом с ним ещё и кнопка (страница iPhone), и на самых узких экранах от логотипа остаётся знак «Д» */
-@media (max-width: 430px) { body:not(.is-landing):not(.error404):not(.page):not(.is-ios) .site-header:has(.lang):has(.header-end > .btn) .brand-name { display: none; } }
-@media (max-width: 340px) { .site-header:has(.lang) .brand-name { display: none; } }
+@media (max-width: 430.98px) { body:not(.is-landing):not(.error404):not(.page):not(.is-ios) .site-header:has(.lang):has(.header-end > .btn) .brand-name { display: none; } }
+@media (max-width: 340.98px) { .site-header:has(.lang) .brand-name { display: none; } }
 /* На самых узких экранах логотип и кнопка страницы iPhone должны поместиться в одну строку */
-@media (max-width: 360px) {
+@media (max-width: 360.98px) {
     .header-in { column-gap: 8px; }
     .brand { gap: 8px; font-size: 16px; }
     .brand-mark { width: 30px; height: 30px; }
     .site-header .btn-sm { padding-inline: 12px; font-size: 14px; }
 }
 /* Документы на узких телефонах: в шапке логотип и меню, кнопка не влезает с отступом от края */
-@media (max-width: 380px) {
+@media (max-width: 380.98px) {
     body.page:not(.is-landing) .site-header .header-end > .btn { display: none; }
 }
-@media (max-width: 400px) {
+@media (max-width: 400.98px) {
     .btn-xl, .btn-lg { padding-inline: 18px; font-size: 17px; }
 }
 @media print {
@@ -1103,11 +1113,17 @@ main.page { padding: clamp(40px, 6vw, 80px) 0 48px; min-height: 60vh; } /* main:
     /* Экраны приложения: данные видны сразу, без анимации */
     .rv, .js .mock:not(.is-live) .rv, .js [data-live]:not(.is-live) .rv { opacity: 1 !important; transform: none !important; animation: none !important; }
     .phone, .tile, .acc-item, .aud { break-inside: avoid; }
+    /* закрытые ответы и вторая вкладка «Для своего бизнеса» на бумаге тоже есть */
+    .js .acc-panel { height: auto !important; }
+    .js .acc-panel .acc-inner { opacity: 1 !important; }
+    .biz-panel[hidden] { display: grid !important; }
+    .biz-panel + .biz-panel { margin-top: 48px !important; }
+    .js .biz-tabs { display: none !important; }
     .js .scene-m:not(.is-gone) .pd-push { transform: none !important; opacity: 1 !important; } /* первый экран на бумаге: уведомление на месте, если его не закрыли */
 }
 
 /* Телефон «на боку»: панель скачивания внизу занимала бы пятую часть экрана */
-@media (max-height: 520px) and (orientation: landscape) {
+@media (max-height: 520.98px) and (orientation: landscape) {
     .dock { display: none; }
     body.has-dock .consent { transform: none; } /* нижней кнопки нет: баннер не поднимается над пустым местом */
     html:has(body.has-dock) { scroll-padding-bottom: 0; }
@@ -1115,13 +1131,13 @@ main.page { padding: clamp(40px, 6vw, 80px) 0 48px; min-height: 60vh; } /* main:
     .hero-grid { padding-top: 24px; }
 }
 /* Очень низкое окно (масштаб 400%: 341×192): баннер cookie плотнее и не занимает большую часть экрана */
-@media (max-height: 300px) {
+@media (max-height: 300.98px) {
     .consent { gap: 8px; padding: 8px 12px; font-size: 13px; line-height: 1.35; bottom: calc(6px + env(safe-area-inset-bottom, 0px)); }
     .consent-actions .btn { min-height: 34px; }
     html:has(.consent:not([hidden])), html:has(body.has-dock > .consent:not([hidden])) { scroll-padding-bottom: 96px; }
     body:has(> .consent:not([hidden])) { padding-bottom: 96px; }
 }
-@media (max-height: 300px) and (min-width: 520px) { .consent { flex-direction: row; align-items: center; } .consent-actions .btn { flex: none; } }
+@media (max-height: 300.98px) and (min-width: 520px) { .consent { flex-direction: row; align-items: center; } .consent-actions .btn { flex: none; } }
 
 /* ==========================================================================
    Светлая тема: поправки для блоков, которые написаны под тёмный фон (подвал, окна, внутренние страницы)
@@ -1129,11 +1145,11 @@ main.page { padding: clamp(40px, 6vw, 80px) 0 48px; min-height: 60vh; } /* main:
 /* История «Возможности» живёт на лиловой панели */
 .story-sec { margin-inline: var(--pane); margin-top: var(--gap); border-radius: var(--r-xl); background: var(--lilac); overflow: visible; } /* без обрезки у предка: Safari ведёт закреплённую сцену проще и ровнее; лишнее и так режет сама сцена */
 .story-stage { padding-top: 24px; }
-@media (min-width: 641px) and (max-width: 980px) { .story-stage { padding-top: 86px; } } /* липкая шапка (641–980) не закрывает полоски шагов */
+@media (min-width: 641px) and (max-width: 980.98px) { .story-stage { padding-top: 86px; } } /* липкая шапка (641–980) не закрывает полоски шагов */
 /* Невысокий экран телефона (360×640, iPhone SE с панелями браузера — видно около 550–600px): текст шага и отступы сжимаются
    по высоте окна, иначе от телефона остаётся верхушка, а нажатие и плашка «готово» уходят под нижнюю кнопку.
    Считаем в svh: эта высота не меняется, когда прячется адресная строка, поэтому при прокрутке ничего не прыгает. */
-@media (max-width: 640px) {
+@media (max-width: 640.98px) {
     @supports (height: 1svh) {
         .story-stage { padding-top: clamp(8px, calc((100svh - 520px) * .14), 24px); }
         .story-copy { gap: clamp(6px, calc((100svh - 520px) * .07), 12px); padding-top: clamp(4px, calc((100svh - 520px) * .08), 14px); }
@@ -1144,7 +1160,7 @@ main.page { padding: clamp(40px, 6vw, 80px) 0 48px; min-height: 60vh; } /* main:
 }
 /* Телефон на боку (высота до 520px): закреплённая шапка занимала пятую часть экрана и закрывала заголовки разделов.
    Она уезжает вместе со страницей, как в портретном виде; кнопка «Попробовать» есть в каждом блоке. */
-@media (max-height: 520px) and (orientation: landscape) and (max-width: 1023px) {
+@media (max-height: 520.98px) and (orientation: landscape) and (max-width: 1023.98px) {
     html { scroll-padding-top: 12px; }
     .site-header { position: relative; }
     .site-header.is-scrolled .header-in { transform: none; }
@@ -1234,7 +1250,7 @@ main.page { padding: clamp(40px, 6vw, 80px) 0 48px; min-height: 60vh; } /* main:
     .tiles > .tile:nth-child(3):last-child .tile-body p, .tiles > .tile:nth-child(5):last-child .tile-body p { font-size: 18px; max-width: 24rem; }
 }
 @media (min-width: 1101px) { .tiles > .tile:nth-child(3):last-child .tile-vis, .tiles > .tile:nth-child(5):last-child .tile-vis { font-size: 17px; } }
-@media (min-width: 641px) and (max-width: 980px) {
+@media (min-width: 641px) and (max-width: 980.98px) {
     .tiles > .tile:last-child:nth-child(odd) { grid-column: 1 / -1; flex-direction: row; }
     .tiles > .tile:last-child:nth-child(odd) .tile-vis { flex: 0 0 50%; height: auto; min-height: 262px; border-bottom: 0; }
     .tiles > .tile:last-child:nth-child(odd) .tile-body { display: flex; flex-direction: column; justify-content: center; }
@@ -1249,7 +1265,7 @@ main.page { padding: clamp(40px, 6vw, 80px) 0 48px; min-height: 60vh; } /* main:
 /* Кому подойдёт: три цветные карточки со сценой из жизни, без картинок */
 /* «Кому подойдёт»: фотография на всю карточку, текст белым поверх затемнения снизу */
 .aud-grid { align-items: stretch; }
-.aud { position: relative; isolation: isolate; display: flex; flex-direction: column; justify-content: flex-end; min-width: 0; aspect-ratio: 3 / 4; overflow: hidden; border-radius: var(--r-lg); background: #262626; }
+.aud { position: relative; isolation: isolate; display: flex; flex-direction: column; justify-content: flex-end; min-width: 0; aspect-ratio: 3 / 4; overflow: hidden; overflow: clip; border-radius: var(--r-lg); background: #262626; } /* clip, а не hidden: с длинным текстом владельца карточка растёт, а не срезает заголовок */
 .aud img { position: absolute; inset: 0; z-index: -2; width: 100%; height: 100%; object-fit: cover; }
 .aud::after { content: ""; position: absolute; inset: 0; z-index: -1; background: linear-gradient(180deg, rgba(0, 0, 0, 0) 30%, rgba(0, 0, 0, .5) 55%, rgba(0, 0, 0, .86) 100%); }
 .aud-body { padding: clamp(20px, 2.4vw, 28px); }
@@ -1296,7 +1312,7 @@ main.page { padding: clamp(40px, 6vw, 80px) 0 48px; min-height: 60vh; } /* main:
     .tiles > .tile:nth-child(1) .tile-body p, .tiles > .tile:nth-child(4) .tile-body p { font-size: 18px; max-width: 24rem; }
 }
 /* Касание пальцем: кнопки в телефоне первого экрана и ссылки подвала не меньше 44px */
-@media (max-width: 640px) {
+@media (max-width: 640.98px) {
     .dm-stack .ap-btn { min-height: 44px; }
     .footer-docs a, .footer-col a, .footer-col .footer-link { display: inline-flex; align-items: center; min-height: 44px; }
     .sp-consent input { width: 24px; height: 24px; }
@@ -1304,7 +1320,7 @@ main.page { padding: clamp(40px, 6vw, 80px) 0 48px; min-height: 60vh; } /* main:
 @media (pointer: coarse) { .sp-consent-links { margin-top: 0; } .sp-consent-links a { display: inline-flex; align-items: center; min-height: 38px; padding: 0; } } /* две ссылки встают столбиком: 38px на строку дают место пальцу и не растягивают подпись */
 /* Точки под лентами, которые листаются вбок (только телефон; рисует theme.js: initRails) */
 .rail-dots { display: none; }
-@media (max-width: 640px) {
+@media (max-width: 640.98px) {
     .rail-dots { display: flex; justify-content: center; gap: 6px; margin-top: -4px; }
     .rail-dots i { width: 6px; height: 6px; border-radius: 50%; background: rgba(0, 0, 0, .18); transition: width .3s var(--ease), background-color .3s; }
     .rail-dots i.is-on { width: 18px; border-radius: 3px; background: var(--plum); }
@@ -1312,7 +1328,7 @@ main.page { padding: clamp(40px, 6vw, 80px) 0 48px; min-height: 60vh; } /* main:
 .final-note { margin-top: 14px !important; font-size: 15px !important; color: rgba(0, 0, 0, .75); }
 
 .m-menu:not([open]) .m-menu-sheet { display: none; }
-@media (max-width: 1023px) {
+@media (max-width: 1023.98px) {
     .scene .ap-recent, .scene .ap-nav, .scene .ap-gesture { visibility: hidden; }
     /* Низ телефона здесь обрезан и закрыт карточкой: сообщение выезжает сверху, под строкой состояния */
     .scene .dm-toast { top: 3em; bottom: auto; z-index: 5; transform: translateY(-.8em); box-shadow: 0 .6em 1.6em -.4em rgba(0, 0, 0, .5); }
@@ -1320,38 +1336,38 @@ main.page { padding: clamp(40px, 6vw, 80px) 0 48px; min-height: 60vh; } /* main:
 }
 .dl-hero, .sp-hero, .ios-hero { text-align: center; }
 /* Переносы: подпись под суммой отдельной строкой; короткие заголовки карточек не рвутся на узких экранах */
-@media (max-width: 1100px) { .tile h3 { font-size: 20px; } }
-@media (max-width: 640px) {
+@media (max-width: 1100.98px) { .tile h3 { font-size: 20px; } }
+@media (max-width: 640.98px) {
     .aud-body { padding: 20px 18px; }
     .aud p { font-size: 15px; }
     .aud h3, .tile h3 { font-size: 19px; }
 }
 /* Планшет: в три узкие колонки текст закрывал фото, поэтому карточки выше и шрифт чуть меньше */
-@media (min-width: 641px) and (max-width: 1023px) {
+@media (min-width: 641px) and (max-width: 1023.98px) {
     .aud-grid { gap: 12px; }
     .aud { aspect-ratio: 3 / 4.6; }
     .aud-body { padding: 18px 16px; }
     .aud h3 { font-size: 18px; }
     .aud p { font-size: 14.5px; }
 }
-@media (max-width: 400px) {
+@media (max-width: 400.98px) {
     .tile-body { padding: 18px 12px 16px; }
     .aud h3, .tile h3 { font-size: 18px; }
 }
 
-@media (max-width: 360px) { .aud-grid > .aud, .tiles > .tile { flex-basis: 86%; } }
-@media (max-width: 980px) { .story-vis .ap-nav, .story-vis .ap-gesture { visibility: hidden; } }
+@media (max-width: 360.98px) { .aud-grid > .aud, .tiles > .tile { flex-basis: 86%; } }
+@media (max-width: 980.98px) { .story-vis .ap-nav, .story-vis .ap-gesture { visibility: hidden; } }
 /* Телефон и планшет: экран в телефоне обрезан снизу (до 640px ещё и нижней кнопкой). Кнопка аудита и скликивания
    стоит сразу под главной карточкой, а не у нижнего края: нажатие и плашка «готово» видны на любой высоте */
-@media (max-width: 980px) {
+@media (max-width: 980.98px) {
     .st-phone .ap-bar, .st-phone .au-hero, .st-phone .bt-card, .st-phone .ap-cta { order: -1; }
     .st-phone .ap-cta { margin-top: 0; padding: .9em 0 0; }
     .st-phone .au-hero { padding-bottom: 0; }
     .st-phone .au-list { margin-top: 1.15em; }
 }
 /* Компьютер с масштабом 150–200% попадает в ширину планшета при малой высоте: телефон уменьшается по высоте окна */
-@media (min-width: 641px) and (max-width: 980px) {
-    .st-phone { --w: min(330px, 46vw, calc((100svh - 300px) * .85)); }
+@media (min-width: 641px) and (max-width: 980.98px) {
+    @supports (height: 1svh) { .st-phone { --w: min(330px, 46vw, calc((100svh - 300px) * .85)); } }
 }
 /* ==========================================================================
    Для своего бизнеса: развилка сразу после первого экрана. Голубая панель, вверху переключатель
@@ -1386,21 +1402,21 @@ main.page { padding: clamp(40px, 6vw, 80px) 0 48px; min-height: 60vh; } /* main:
 .launch-cta { margin-top: 32px; }
 .launch-vis { display: flex; justify-content: center; }
 .lw-phone .phone { --w: clamp(270px, 24vw, 320px); }
-@media (max-width: 980px) {
+@media (max-width: 980.98px) {
     .biz-panel { grid-template-columns: minmax(0, 1fr); }
     .biz-h, .launch-lead { margin-inline: auto; text-align: center; }
     .launch-steps { max-width: 34rem; margin-inline: auto; }
     .launch-cta { display: flex; justify-content: center; }
     .lw-phone .phone { --w: min(300px, 76vw); }
 }
-@media (max-width: 640px) {
+@media (max-width: 640.98px) {
     .section.biz { padding: 48px 0 44px; } /* сверху как у панели «Что умеет Директолог» */
     .biz-tabs { width: 100%; }
     .biz-tab { flex: 1 1 0; min-width: 0; min-height: 46px; padding: 6px 10px; font-size: 15px; line-height: 1.15; white-space: normal; } /* при крупном шрифте в телефоне подпись переносится, а не раздвигает блок */
     .launch-steps { gap: 16px; margin-top: 26px; }
     .launch-steps h4 { font-size: 18px; }
 }
-@media (max-width: 360px) { .biz-tab { font-size: 14px; padding: 0 6px; } }
+@media (max-width: 360.98px) { .biz-tab { font-size: 14px; padding: 0 6px; } }
 /* Экран «Окупаемость» */
 .roi-hero { flex: none; display: flex; flex-direction: column; padding: .1em 0 .2em; text-align: left; }
 .roi-l, .roi-c { font-size: .85em; color: var(--muted); }
@@ -1444,7 +1460,7 @@ main.page { padding: clamp(40px, 6vw, 80px) 0 48px; min-height: 60vh; } /* main:
     .mock-f9 .swap-dot { background: var(--bad); }
 }
 /* Подписи под полосками шагов: пять подписей помещаются только на широком экране */
-@media (max-width: 1199px) { .st-seg-t { display: none; } .st-seg { min-height: 44px; padding-top: 0; } .st-seg i { top: 20px; } } /* область нажатия 44px, полоска по центру */
+@media (max-width: 1199.98px) { .st-seg-t { display: none; } .st-seg { min-height: 44px; padding-top: 0; } .st-seg i { top: 20px; } } /* область нажатия 44px, полоска по центру */
 
 /* Финал: текст и кнопка слева, справа телефон с экраном блокировки и уведомлениями; низ телефона обрезан краем панели */
 .final-card { align-items: end; padding-bottom: 0; }
@@ -1463,10 +1479,10 @@ main.page { padding: clamp(40px, 6vw, 80px) 0 48px; min-height: 60vh; } /* main:
 .fp-n b { display: block; font-size: 1em; line-height: 1.3; }
 .fp-n small { display: block; font-size: .93em; line-height: 1.3; opacity: .8; }
 .fp-n i { flex: none; font-style: normal; font-size: .85em; opacity: .6; }
-@media (max-width: 1023px) { .final-copy { padding-bottom: 0; } .final-phone { margin-top: -20px; } }
-@media (max-width: 640px) { .final-card { padding-bottom: 0; } }
+@media (max-width: 1023.98px) { .final-copy { padding-bottom: 0; } .final-phone { margin-top: -20px; } }
+@media (max-width: 640.98px) { .final-card { padding-bottom: 0; } }
 @media print { .final-phone { display: none; } .final-card { padding-bottom: 32px; } }
-@media (max-width: 380px) { .final-card h2 { font-size: 1.8rem; } }
+@media (max-width: 380.98px) { .final-card h2 { font-size: 1.8rem; } }
 
 /* ==========================================================================
    Первый экран: окно кабинета Директа (dl_direct_window) рядом с телефоном
@@ -1517,7 +1533,7 @@ main.page { padding: clamp(40px, 6vw, 80px) 0 48px; min-height: 60vh; } /* main:
 .hero.is-stopped .dr-t tr.is-first .c-chk { box-shadow: inset 3px 0 0 #2fb344; }
 .hero.is-stopped .dr-t tr.is-first .c-conv { color: #1f1f1f; font-weight: 400; }
 /* Телефон и планшет: окно компактное — только кампании, расход и конверсии */
-@media (max-width: 1023px) {
+@media (max-width: 1023.98px) {
     .scene-win .dr { --dfs: min(9px, calc(100cqw / 27)); }
     .scene-win .dr-nav, .scene-win .dr-tool, .scene-win .dr-acc, .scene-win .dr-bal, .scene-win .dr-ic, .scene-win .dr-ava, .scene-win .dr-btn,
     .scene-win .c-st, .scene-win .c-clk, .scene-win .c-cpa, .scene-win .c-chk, .scene-win tfoot,
@@ -1531,7 +1547,7 @@ main.page { padding: clamp(40px, 6vw, 80px) 0 48px; min-height: 60vh; } /* main:
 
 /* Первый экран на телефоне (до 1023px): в телефоне открыт Директ, сверху уведомление Директолога (dl_direct_phone, initPush) */
 .scene-m { display: none; }
-@media (max-width: 1023px) {
+@media (max-width: 1023.98px) {
     .scene .scene-win, .scene .scene-phone { display: none !important; }
     .scene-m { --w: min(320px, 84vw); display: flex; flex-direction: column; align-items: center; width: 100%; }
     .scene-m .phone { --w: min(320px, 84vw); flex: none; }
@@ -1572,7 +1588,7 @@ main.page { padding: clamp(40px, 6vw, 80px) 0 48px; min-height: 60vh; } /* main:
 .pd-btn::after { content: ""; position: absolute; top: max(-4px, min(0px, calc(100% - 44px))); bottom: min(0px, calc(100% - 40px)); left: 0; right: 0; } /* палец: область нажатия не меньше 44px, кнопка на вид прежняя; вверх не больше 4px (там текст уведомления), остальное вниз */
 .pd-btn.is-ok { background: #ffdb4d; color: #1f1f1f; }
 .pd-btn:focus-visible { outline: 2px solid #ffdb4d; outline-offset: 2px; }
-.scene-m.is-gone .pd-push { transform: translateY(-140%); opacity: 0; pointer-events: none; }
+.scene-m.is-gone .pd-push { transform: translateY(-140%); opacity: 0; pointer-events: none; visibility: hidden; transition: transform .5s cubic-bezier(.2, .8, .2, 1), opacity .35s, visibility 0s .5s; } /* visibility: в браузерах без inert кнопки ушедшего уведомления не ловят фокус */
 .pd-toast { position: absolute; z-index: 5; left: 50%; top: 3.2em; padding: .55em .95em; border-radius: 99px; background: #fff; color: #0a5c34; font: 600 .85em/1.2 var(--font, "Golos Text"), sans-serif; white-space: nowrap; box-shadow: 0 .8em 1.6em -.6em rgba(0, 0, 0, .35); transform: translate(-50%, -.6em); opacity: 0; transition: opacity .3s, transform .4s; pointer-events: none; }
 .pd-toast.is-show { opacity: 1; transform: translate(-50%, 0); }
 .scene-m.is-toast .pd-top { visibility: hidden; } /* подтверждение ложится ровно на кнопку кабинета: пока оно видно, кнопка не выглядывает из-под края */
@@ -1603,13 +1619,13 @@ main.page { padding: clamp(40px, 6vw, 80px) 0 48px; min-height: 60vh; } /* main:
 .dr-t { width: auto; min-width: 0; }
 .dr .c-ctr, .dr .c-cpc { display: none; }
 .dr-main, .dr-tool { overflow: hidden; overflow: clip; }
-@container (max-width: 620px) {
+@container (max-width: 620.98px) {
     .scene .scene-win .dr { --dfs: min(12px, calc((100cqw - var(--pw)) / 36), 1.95cqh); }
     .dr .c-st, .dr .dr-pay, .dr .dr-tool .dr-chip:nth-child(2) { display: none; }
 }
 
 /* Самые узкие телефоны (Galaxy Fold в сложенном виде, 280px): без прокрутки вбок */
-@media (max-width: 340px) {
+@media (max-width: 340.98px) {
     body:not(.is-landing):not(.error404):not(.page):not(.is-ios) .site-header:has(.header-end > .btn) .brand-name { display: none; } /* рядом с видимой кнопкой остаётся знак «Д»; где кнопки в шапке нет, название остаётся */
     .footer-grid { grid-template-columns: minmax(0, 1fr); }
     .footer-grid > .footer-col { grid-column: 1 / -1; }
@@ -1620,7 +1636,7 @@ main.page { padding: clamp(40px, 6vw, 80px) 0 48px; min-height: 60vh; } /* main:
 }
 
 /* Подсказка во встроенном браузере приложения: если файл не скачался — открыть сайт в обычном браузере */
-.dl-note { position: fixed; z-index: 90; left: 50%; bottom: calc(96px + env(safe-area-inset-bottom, 0px)); width: max-content; max-width: min(92vw, 420px); padding: 12px 16px; border-radius: 14px; background: #1f1f1f; color: #fff; font-size: 15px; line-height: 1.4; text-align: center; box-shadow: 0 18px 40px -16px rgba(0, 0, 0, .55); transform: translate(-50%, 12px); opacity: 0; transition: opacity .25s, transform .25s; pointer-events: none; }
+.dl-note { position: fixed; z-index: 96; left: 50%; bottom: calc(96px + env(safe-area-inset-bottom, 0px)); width: max-content; max-width: min(92vw, 420px); padding: 12px 16px; border-radius: 14px; background: #1f1f1f; color: #fff; font-size: 15px; line-height: 1.4; text-align: center; box-shadow: 0 18px 40px -16px rgba(0, 0, 0, .55); transform: translate(-50%, 12px); opacity: 0; transition: opacity .25s, transform .25s; pointer-events: none; }
 .dl-note.is-show { opacity: 1; transform: translate(-50%, 0); }
 
 /* Браузеры без контейнерных единиц (Safari 15 и старше): сцена первого экрана получает обычные размеры вместо cqw/cqh */
@@ -1629,8 +1645,8 @@ main.page { padding: clamp(40px, 6vw, 80px) 0 48px; min-height: 60vh; } /* main:
     .scene-glow { width: 60vw; }
     .scene .scene-win .dr { --dfs: 10px; }
     .scene-win .dr { --dfs: 8px; }
-    /* Как @container (max-width: 620px): на узком компьютере без «Статуса» и шрифт мельче, «Конверсии» и «Цена цели» не уходят под телефон */
-    @media (max-width: 1179px) {
+    /* Как @container (max-width: 620.98px): на узком компьютере без «Статуса» и шрифт мельче, «Конверсии» и «Цена цели» не уходят под телефон */
+    @media (max-width: 1179.98px) {
         .scene .scene-win .dr { --dfs: 9px; }
         .dr .c-st, .dr .dr-pay, .dr .dr-tool .dr-chip:nth-child(2) { display: none; }
     }
@@ -1652,12 +1668,12 @@ main.page { padding: clamp(40px, 6vw, 80px) 0 48px; min-height: 60vh; } /* main:
 .post-password-form input[type="password"]:focus { outline: none; border-color: var(--plum); box-shadow: 0 0 0 4px rgba(0, 0, 0, .12); }
 .post-password-form input[type="submit"] { flex: none; min-height: 54px; padding: 0 28px; border: 0; border-radius: 14px; background: var(--y); color: var(--text); font: inherit; font-size: 16px; font-weight: 600; cursor: pointer; transition: background-color .2s; }
 .post-password-form input[type="submit"]:hover { background: var(--y-2); }
-@media (max-width: 640px) { .post-password-form input[type="submit"] { flex: 1 1 100%; } }
+@media (max-width: 640.98px) { .post-password-form input[type="submit"] { flex: 1 1 100%; } }
 
 /* Самые узкие телефоны: типограф склеивает «Для своего бизнеса», «приносит реклама», «на экране телефона» и т. п. в одну
    неразрывную строку — на 280–320 px она вылезала за панель или резалась, а длинные слова документов рвались посреди слова */
-@media (max-width: 380px) { .section-title { font-size: min(1.9rem, 8.4vw); } }
-@media (max-width: 340px) {
+@media (max-width: 380.98px) { .section-title { font-size: min(1.9rem, 8.4vw); } }
+@media (max-width: 340.98px) {
     .biz-h { font-size: 1.55rem; }
     .tiles > .tile { flex-basis: 90%; }
     .tile h3 { font-size: 17px; }
@@ -1667,7 +1683,7 @@ main.page { padding: clamp(40px, 6vw, 80px) 0 48px; min-height: 60vh; } /* main:
 }
 
 /* Сенсорные экраны любой ширины (в т. ч. планшеты): оглавление документа, кнопка в шапке, переключатель языка, ссылки подвала и соцсетей, кнопки баннера cookie — области нажатия не меньше 44 px */
-@media (max-width: 640px), (pointer: coarse) {
+@media (max-width: 640.98px), (pointer: coarse) {
     .doc-toc li { margin: 0; }
     .doc-toc a { display: block; padding: 11px 0; } /* block, не inline-block: у пункта в две строки номер стоит у первой строки, а не у последней */
 }
@@ -1688,4 +1704,7 @@ main.page { padding: clamp(40px, 6vw, 80px) 0 48px; min-height: 60vh; } /* main:
     .st-seg i { background: GrayText; }
     .st-seg i::after { background: Highlight; }
     .nav a[aria-current], .m-menu-list a[aria-current] { text-decoration: underline; text-underline-offset: 6px; }
+    /* тени система убирает: панели поверх страницы получают рамку, поля в фокусе — обводку */
+    .consent, .m-menu-sheet, .qr-in, .dl-note, .dock { border: 1px solid CanvasText; }
+    .sp-field input:focus, .sp-field select:focus, .sp-field textarea:focus, .post-password-form input[type="password"]:focus { outline: 2px solid Highlight; outline-offset: 1px; }
 }

@@ -92,9 +92,23 @@ $consent_on   = direktolog_consent_needed();
             <h2 class="footer-title"><?= dl_t('f_company') ?></h2>
             <ul>
                 <?php if ( $company ) : ?><li class="strong"><?= esc_html( $company ) ?></li><?php endif; ?>
-                <?php /* Если владелец уже написал «ОГРН …» или «ИНН …» в самом поле, подпись не повторяем */ ?>
-                <?php if ( $reg ) : ?><li><?php if ( ! preg_match( '/^\s*ОГРН/iu', $reg ) ) : ?><span><?= preg_match( '/^\d{15}$/', preg_replace( '/[\s-]+/', '', $reg ) ) ? 'ОГРНИП' : dl_t('f_reg') /* 15 цифр — номер предпринимателя, как в документах */ ?></span> <?php endif; ?><?= esc_html( $reg ) ?></li><?php endif; ?>
-                <?php if ( $tax ) : ?><li><?php if ( ! preg_match( '/^\s*ИНН/iu', $tax ) ) : ?><span><?= dl_t('f_tax') ?></span> <?php endif; ?><?= esc_html( $tax ) ?></li><?php endif; ?>
+                <?php
+                /* Если владелец уже написал «ОГРН …» или «ИНН …» в самом поле, подпись не повторяем, а берём из поля: обе строки выглядят одинаково */
+                $dl_req = function ( $value, $re, $label ) {
+                    if ( preg_match( $re, $value, $m ) && '' !== trim( $m[2] ) ) {
+                        $label = function_exists( 'mb_strtoupper' ) ? mb_strtoupper( $m[1] ) : $m[1];
+                        $value = trim( $m[2] );
+                    }
+                    return '<li><span>' . esc_html( $label ) . '</span> ' . esc_html( $value ) . '</li>';
+                };
+                if ( $reg ) {
+                    /* 15 цифр — номер предпринимателя, как в документах */
+                    echo $dl_req( $reg, '/^\s*(ОГРНИП|ОГРН)[\s:№]*(.*)$/iu', preg_match( '/^\d{15}$/', preg_replace( '/[\s-]+/', '', $reg ) ) ? 'ОГРНИП' : direktolog_copy_value( 'f_reg' ) ); // phpcs:ignore
+                }
+                if ( $tax ) {
+                    echo $dl_req( $tax, '/^\s*(ИНН)[\s:№]*(.*)$/iu', direktolog_copy_value( 'f_tax' ) ); // phpcs:ignore
+                }
+                ?>
                 <?php if ( $address ) : ?><li><?= nl2br( esc_html( $address ) ) ?></li><?php endif; ?>
                 <?php foreach ( $extras['company'] as $item ) : ?><li><?php if ( $is_url( $item['value'] ) ) : ?><a href="<?= esc_url( $item['value'] ) ?>"><?= esc_html( '' !== $item['label'] ? $item['label'] : $item['value'] ) ?></a><?php else : ?><?php if ( '' !== $item['label'] ) : ?><span><?= esc_html( $item['label'] ) ?></span> <?php endif; ?><?= esc_html( $item['value'] ) ?><?php endif; ?></li><?php endforeach; ?>
             </ul>

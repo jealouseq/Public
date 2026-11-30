@@ -6,7 +6,7 @@
  * Цифры в макетах — пример интерфейса, не статистика. Макеты декоративны: смысл дублируют заголовки, поэтому aria-hidden.
  * Строки здесь статичные и доверенные, поэтому выводятся без экранирования.
  *
- * Один стиль на все экраны: тёмный фон, карточки без рамок и градиентов, одно крупное число на экран, мятная кнопка действия,
+ * Один стиль на все экраны: тёмный фон, карточки без рамок и градиентов, одно крупное число на экран, жёлтая кнопка действия,
  * оранжевый только для потерянных денег. Анимация каждого экрана — одно действие: данные появляются, кнопка нажимается,
  * карточка меняет состояние. Время задаётся прямо в разметке: --d (когда появиться), --t (когда сработать).
  *   .rv          появляется снизу в момент --d;
@@ -210,7 +210,7 @@ function dl_demo_phone() {
 
 /**
  * Аудит: сколько уходит впустую за 30 дней, из чего складывается (полоса из трёх частей и список).
- * Действие: «Закрыть самую дорогую» — площадки закрыты, сумма уменьшается до 2 020 ₽.
+ * Действие: «Заблокировать 5 площадок» — площадки закрыты, сумма уменьшается до 2 020 ₽.
  */
 function dl_scr_audit() {
     ob_start();
@@ -228,7 +228,7 @@ function dl_scr_audit() {
             <?= dl_ap_row( 'copy', 'warn', 'Пересечения ключей', '12 пар фраз', '<b>640&nbsp;₽</b>', ' class="rv" style="--d:.85s"' ) // phpcs:ignore ?>
             <?= dl_ap_row( 'sliders', 'info', 'Ошибки в настройках', 'регион, расписание, цели', '<b>3</b>', ' class="rv" style="--d:1s"' ) // phpcs:ignore ?>
         </div>
-        <div class="ap-cta rv" style="--d:1.2s"><span class="swap" style="--t:3.1s"><span class="s-a"><?= dl_ap_btn( 'Закрыть самую дорогую', 'primary', '', 'press" style="--t:2.7s' ) // phpcs:ignore ?></span><span class="s-b ap-done"><?= dl_icon( 'check', 16 ) // phpcs:ignore ?>Закрыли 5 площадок</span></span></div>
+        <div class="ap-cta rv" style="--d:1.2s"><span class="swap" style="--t:3.1s"><span class="s-a"><?= dl_ap_btn( 'Заблокировать 5 площадок', 'primary', '', 'press" style="--t:2.7s' ) // phpcs:ignore ?></span><span class="s-b ap-done"><?= dl_icon( 'check', 16 ) // phpcs:ignore ?>Заблокировали 5 площадок</span></span></div>
     </div>
     <?php
     return ob_get_clean();
@@ -361,7 +361,7 @@ function dl_scr_launch() {
         array( 'search', 'Запросы', 'по словам «окна пвх»', '86 запросов', '1.4s', '.6s' ),
         array( 'minus', 'Минус-слова', 'бесплатно, вакансии', '42 слова', '1.9s', '.75s' ),
         array( 'file', 'Объявления', 'заголовки и тексты', '6 объявлений', '2.4s', '.9s' ),
-        array( 'clock', 'Регион и время', 'когда приходят заявки', 'СПб, 9–21', '2.9s', '1.05s' ),
+        array( 'clock', 'Регион и время', 'город и часы работы', 'СПб, 9–21', '2.9s', '1.05s' ),
     );
     ob_start();
     ?>
@@ -402,7 +402,7 @@ function dl_scr_roi() {
             <span class="roi-c">потратили 48&nbsp;200&nbsp;₽ · 6 продаж из 131 заявки</span>
         </div>
         <div class="roi-chart rv" style="--d:.35s">
-            <div class="roi-ws"><span class="roi-w"><span class="roi-bars"><i class="is-sp" style="--h:18%;--k:0"></i><i class="is-rv" style="--h:50%;--k:1"></i></span><small>1–7</small></span><span class="roi-w"><span class="roi-bars"><i class="is-sp" style="--h:20%;--k:2"></i><i class="is-rv" style="--h:70%;--k:3"></i></span><small>8–14</small></span><span class="roi-w"><span class="roi-bars"><i class="is-sp" style="--h:21%;--k:4"></i><i class="is-rv" style="--h:80%;--k:5"></i></span><small>15–21</small></span><span class="roi-w"><span class="roi-bars"><i class="is-sp" style="--h:21%;--k:6"></i><i class="is-rv" style="--h:100%;--k:7"></i></span><small>22–30</small></span></div>
+            <div class="roi-ws"><span class="roi-w"><span class="roi-bars"><i class="is-sp" style="--h:18%;--k:0"></i><i class="is-rv" style="--h:50%;--k:1"></i></span><small>1–7</small></span><span class="roi-w"><span class="roi-bars"><i class="is-sp" style="--h:20%;--k:2"></i><i class="is-rv" style="--h:70%;--k:3"></i></span><small>8–14</small></span><span class="roi-w"><span class="roi-bars"><i class="is-sp" style="--h:21%;--k:4"></i><i class="is-rv" style="--h:80%;--k:5"></i></span><small>15–21</small></span><span class="roi-w"><span class="roi-bars"><i class="is-sp" style="--h:21%;--k:6"></i><i class="is-rv" style="--h:100%;--k:7"></i></span><small>22–25</small></span></div>
             <span class="roi-leg"><i class="is-sp"></i>расход<i class="is-rv"></i>выручка</span>
         </div>
         <div class="ap-sec rv" style="--d:.5s">По кампаниям</div>
@@ -464,7 +464,7 @@ function dl_mock_card( $key ) {
             ?>
             <div class="ap-card rv" style="--d:.1s">
                 <div class="ap-card-h"><?= dl_ap_ic( 'check', 'ok' ) // phpcs:ignore ?><b>Новая заявка</b><small>10:42</small></div>
-                <p class="lq rv" style="--d:.5s"><?= dl_icon( 'search', 14 ) // phpcs:ignore ?>купить окна пвх спб</p>
+                <p class="lq rv" style="--d:.5s"><?= dl_icon( 'search', 14 ) // phpcs:ignore ?>работа монтажник окон</p>
                 <p class="ap-cap rv" style="--d:.7s">Окна — Поиск · заявка за 312&nbsp;₽</p>
                 <div class="ap-acts swap" style="--t:2.1s"><span class="s-a"><?= dl_ap_btn( 'Целевая', 'primary' ) . dl_ap_btn( 'Спам', '', '', 'press" style="--t:1.7s' ) // phpcs:ignore ?></span><span class="s-b ap-done"><?= dl_icon( 'check', 16 ) // phpcs:ignore ?>Отмечено как спам</span></div>
             </div>
@@ -513,7 +513,7 @@ function dl_mock_card( $key ) {
         case 'f14': // Отчёт клиенту: числа набегают, нажимается «Отправить в Telegram»
             ?>
             <div class="ap-card rv" style="--d:.1s">
-                <div class="ap-card-h"><?= dl_ap_ic( 'file', 'info' ) // phpcs:ignore ?><b>Отчёт за ноябрь</b><small>Окна — Москва</small></div>
+                <div class="ap-card-h"><?= dl_ap_ic( 'file', 'info' ) // phpcs:ignore ?><b>Отчёт клиенту</b><small>1–25 ноября</small></div>
                 <div class="rp-stats">
                     <span><small>Расход</small><b><?= dl_n( 48200, '&nbsp;₽' ) // phpcs:ignore ?></b></span>
                     <span><small>Заявки</small><b><?= dl_n( 131 ) // phpcs:ignore ?></b></span>
@@ -566,7 +566,7 @@ function dl_direct_window() {
     $rows = array(
         array( 'Окна — Поиск', 'ЕПК', '104873211', '15&nbsp;240', '38', '401', '1&nbsp;128', '6,4', '13,5', '' ),
         array( 'Окна — РСЯ', 'ЕПК', '104873212', '4&nbsp;120', '0', '—', '1&nbsp;904', '0,9', '2,2', 'is-mark is-first' ),
-        array( 'Ремонт квартир', 'Мастер', '105220087', '11&nbsp;300', '21', '538', '846', '4,1', '13,4', '' ),
+        array( 'Балконы', 'Мастер', '105220087', '11&nbsp;300', '21', '538', '846', '4,1', '13,4', '' ),
         array( 'Бренд', 'ЕПК', '105220090', '2&nbsp;980', '18', '166', '612', '12,8', '4,9', '' ),
         array( 'Конкуренты', 'ЕПК', '106004311', '2&nbsp;020', '0', '—', '377', '1,7', '5,4', 'is-mark' ),
     );
@@ -591,13 +591,13 @@ function dl_direct_window() {
 
 /**
  * Первый экран на телефоне: в телефоне открыт Директ (светлый список кампаний), сверху приходит уведомление Директолога.
- * Кнопки работают (theme.js: initPush): «Отключить» — уведомление уезжает, строка «Окна — РСЯ» становится зелёной.
+ * Кнопки работают (theme.js: initPush): «Заблокировать» — уведомление уезжает, строка «Окна — РСЯ» становится зелёной.
  */
 function dl_direct_phone() {
     $rows = array(
         array( 'Окна — Поиск', '104873211', '38', '' ),
         array( 'Окна — РСЯ', '104873212', '0', 'is-mark is-first' ),
-        array( 'Ремонт квартир', '105220087', '21', '' ),
+        array( 'Балконы', '105220087', '21', '' ),
         array( 'Конкуренты', '106004311', '0', 'is-mark' ),
         array( 'Бренд', '105220090', '18', '' ),
     );
@@ -612,8 +612,8 @@ function dl_direct_phone() {
     $h .= '</div>';
     $h .= '<div class="pd-push" data-push-card role="group" aria-label="' . esc_attr( 'Уведомление Директолога' ) . '"><span class="pd-ic">' . dl_mark( 36 ) . '</span><div class="pd-txt">'
         . '<p class="pd-who"><b>Директолог</b><span>сейчас</span></p>'
-        . '<p>«Окна — РСЯ»: <em>4&nbsp;120&nbsp;₽</em> и&nbsp;0&nbsp;конверсий за&nbsp;7&nbsp;дней. Больше всего съела площадка pazly&#8209;dlya&#8209;vseh.app</p>'
-        . '<div class="pd-acts"><button type="button" class="pd-btn is-ok" data-push-act="ok">Отключить</button><button type="button" class="pd-btn" data-push-act="later">Позже</button></div></div></div>';
+        . '<p>«Окна — РСЯ»: <em>4&nbsp;120&nbsp;₽</em> и&nbsp;0&nbsp;заявок за&nbsp;7&nbsp;дней. Больше всего съела площадка pazly&#8209;dlya&#8209;vseh.app</p>'
+        . '<div class="pd-acts"><button type="button" class="pd-btn is-ok" data-push-act="ok">Заблокировать</button><button type="button" class="pd-btn" data-push-act="later">Позже</button></div></div></div>';
     $h .= '<div class="pd-toast" data-push-toast role="status" aria-live="polite"></div>';
     return '<div class="scene-m" data-push><div class="pd-crop">' . dl_phone( '<div class="pd-scr">' . $h . '</div>', 'pd-phone' ) . '</div></div>';
 }

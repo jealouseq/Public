@@ -24,7 +24,7 @@ function direktolog_core_legal_texts() {
 <p>Эта политика объясняет, какие данные обрабатываются, когда вы пользуетесь сайтом <strong>[direktolog field="domain"]</strong> и приложением [direktolog field="brand"] для Директа. Она действует для всех, кто пользуется сайтом и приложением.</p>
 
 <h2>Кто обрабатывает данные</h2>
-<p>Оператор данных: <strong>[direktolog field="operator"]</strong></p>
+<p>Оператор данных: <strong>[direktolog field="operator"]</strong>.</p>
 [direktolog_if field="reqs_full"]<p>[direktolog field="reqs_full"].</p>[/direktolog_if]
 [direktolog_if field="address"]<p>Адрес: [direktolog field="address"].</p>[/direktolog_if]
 [direktolog_if field="contact_email"]<p>Связаться с нами по вопросам данных: [direktolog field="contact_email"].</p>[/direktolog_if]
@@ -36,7 +36,7 @@ function direktolog_core_legal_texts() {
 <li>данные cookies (см. «Политику cookies»);</li>
 <li>данные, которые вы сами указываете в анкете поддержки: имя, адрес электронной почты, телефон, модель телефона, версия Android, описание проблемы; вместе с анкетой мы получаем технические данные браузера: они помогают найти причину;</li>
 <li>адрес электронной почты, который вы оставляете в форме уведомления о выходе на странице приложения для iPhone;</li>
-<li>для защиты форм от спама мы храним обезличенный (хешированный) идентификатор вашего <span style="white-space:nowrap">IP-адреса:</span> он нужен в течение часа и удаляется при ежедневной очистке сайта;</li>
+<li>хеш вашего <span style="white-space:nowrap">IP-адреса</span> для защиты форм от спама (сам адрес не сохраняется): он нужен в течение часа и удаляется при очередной очистке сайта;</li>
 <li>сообщения, которые вы отправляете нам по электронной почте;</li>
 <li>при использовании приложения: аккаунт Яндекса, к которому вы разрешили доступ; статистика и настройки ваших рекламных кампаний (расходы, показы, клики, площадки, поисковые запросы, цели); данные Метрики, если вы дали к ним доступ; заявки, которые приходят в ваш кабинет, вместе с контактами ваших клиентов (их мы обрабатываем по вашему поручению и только для показа вам); суммы продаж, которые вы отмечаете; ответы о бизнесе, по которым приложение собирает кампанию (сфера, город, сайт, бюджет); идентификатор устройства для уведомлений. Пароль от Яндекса или рекламного кабинета мы не получаем и не храним.</li>
 </ul>
@@ -64,7 +64,7 @@ function direktolog_core_legal_texts() {
 <p>[direktolog_if2 field="consent_on"]После того как вы нажмёте «Принять» в окне о файлах cookie, на сайте загружаются:[/direktolog_if2][direktolog_if2 field="consent_off"]На сайте загружаются:[/direktolog_if2]</p>
 <ul>
 [direktolog_if2 field="metrika_id"]<li>Яндекс Метрика (ООО «Яндекс»): статистика посещений и действий на сайте (просмотры страниц, нажатия и переходы по ссылкам, время на странице, нажатие кнопки скачивания, отправка формы). Подробнее: <a href="https://yandex.ru/legal/confidential/" target="_blank" rel="noopener">политика Яндекса</a>.</li>[/direktolog_if2]
-[direktolog_if2 field="meta_pixel_id"]<li>Meta Pixel (Meta Platforms): передаёт в Meta данные о вашем посещении и действиях на сайте (просмотр страницы, нажатие кнопки скачивания). Подробнее: <a href="https://www.facebook.com/privacy/policy/" target="_blank" rel="noopener">политика Meta</a>.</li>[/direktolog_if2]
+[direktolog_if2 field="meta_pixel_id"]<li>Meta Pixel (компания Meta Platforms Inc. признана в России экстремистской организацией, её деятельность запрещена): передаёт в Meta данные о вашем посещении и действиях на сайте (просмотр страницы, нажатие кнопки скачивания). Подробнее: <a href="https://www.facebook.com/privacy/policy/" target="_blank" rel="noopener">политика Meta</a>.</li>[/direktolog_if2]
 [direktolog_if2 field="google_tag_id"]<li>Google tag (Google): статистика и измерение рекламы; данные обрабатывает Google в соответствии со своей <a href="https://policies.google.com/privacy" target="_blank" rel="noopener">политикой конфиденциальности</a>.</li>[/direktolog_if2]
 </ul>
 [direktolog_if2 field="consent_on"]<p>Пока вы не нажали «Принять», эти сервисы не загружаются. Согласие можно отозвать в любой момент: ссылка «Настройки cookie» внизу сайта.</p>[/direktolog_if2][direktolog_if2 field="consent_off"]<p>Отключить эти файлы cookie можно в настройках браузера.</p>[/direktolog_if2][/direktolog_if]
@@ -83,7 +83,7 @@ function direktolog_core_legal_texts() {
 
 <h2>Ваши права</h2>
 <p>Вы можете запросить доступ к своим данным, их исправление или удаление, ограничить обработку, возразить против неё, отозвать согласие и подать жалобу в Роскомнадзор (уполномоченный орган по защите прав субъектов персональных данных) или в суд.</p>
-<p>Чтобы удалить свои данные, напишите нам и укажите адрес почты, с которого вы нам писали или который оставили в форме.[direktolog_if field="contact_email"] Адрес: [direktolog field="contact_email"].[/direktolog_if] Мы ответим в течение 10 рабочих дней.</p>
+<p>Чтобы удалить свои данные, напишите нам и укажите адрес почты, с которого вы нам писали или который оставили в форме.[direktolog_if field="contact_email"] Пишите на [direktolog field="contact_email"].[/direktolog_if] Мы ответим в течение 10 рабочих дней.</p>
 
 <h2>Дети</h2>
 <p>Сайт и приложение не предназначены для детей, и мы сознательно не собираем их данные. Если вы считаете, что ребёнок передал нам данные, напишите нам, и мы их удалим.</p>
@@ -99,7 +99,7 @@ HTML,
 <p>Эти условия регулируют использование сайта <strong>[direktolog field="domain"]</strong> и приложения [direktolog field="brand"] (далее&nbsp;— «приложение»). Начиная пользоваться приложением, вы принимаете эти условия.</p>
 
 <h2>Правообладатель</h2>
-<p><strong>[direktolog field="operator"]</strong>[direktolog_if field="address"]<br>[direktolog field="address"][/direktolog_if][direktolog_if field="email"]<br>Контакт: [direktolog field="email"][/direktolog_if]</p>
+<p><strong>[direktolog field="operator"]</strong>[direktolog_if field="reqs_full"]<br>[direktolog field="reqs_full"][/direktolog_if][direktolog_if field="address"]<br>[direktolog field="address"][/direktolog_if][direktolog_if field="contact_email"]<br>Контакт: [direktolog field="contact_email"][/direktolog_if]</p>
 
 <h2>Что такое приложение</h2>
 <p>Приложение работает с вашим рекламным кабинетом в Директе: анализирует показатели кампаний, присылает уведомления, подсказки и отчёты, а по вашей команде собирает и запускает новые кампании.</p>
@@ -114,6 +114,7 @@ HTML,
 
 <h2>Доступ к кабинету</h2>
 <p>Вы подтверждаете, что вправе предоставлять доступ к рекламному кабинету: вы его владелец или действуете по поручению владельца. Доступ можно отозвать в любой момент.</p>
+<p>Заявки из кабинета могут содержать контакты ваших клиентов. Вы поручаете нам обрабатывать их только для того, чтобы показывать вам в приложении, и подтверждаете, что вправе передавать нам эти данные. Мы сохраняем их конфиденциальность и защищаем так, как требует статья 19 Федерального закона «О персональных данных».</p>
 
 <h2>Что нельзя делать</h2>
 <ul>
@@ -146,7 +147,7 @@ HTML,
 
 <h2>Какие данные</h2>
 <ul>
-<li>в анкете поддержки: имя, адрес электронной почты, телефон (если я его указал), модель телефона и версия Android, описание проблемы, а также технические данные браузера, которые передаются вместе с анкетой (тип устройства и браузера, язык, страница);</li>
+<li>в анкете поддержки: имя, адрес электронной почты, телефон (если я его указал), модель телефона и версия Android, описание проблемы, а также технические данные браузера, которые передаются вместе с анкетой (тип устройства и версия браузера);</li>
 <li>в форме «Скоро на iPhone»: адрес электронной почты.</li>
 </ul>
 
@@ -163,7 +164,7 @@ HTML,
 <p>Согласие действует до достижения цели: для обращения&nbsp;— до ответа и закрытия вопроса, для формы «Скоро на iPhone»&nbsp;— до отправки письма о выходе версии. После этого данные удаляются. Если я отзову согласие раньше, обработка прекращается.</p>
 
 <h2>Как отозвать согласие</h2>
-<p>Напишите нам[direktolog_if field="contact_email"] на [direktolog field="contact_email"][/direktolog_if]: укажите адрес почты, который вы оставляли в форме, и попросите прекратить обработку. Мы прекратим обработку и удалим данные в срок не более 30 дней с момента получения отзыва.</p>
+<p>Чтобы отозвать согласие, я пишу оператору[direktolog_if field="contact_email"] на [direktolog field="contact_email"][/direktolog_if] с адреса почты, который оставлял в форме, и прошу прекратить обработку. Оператор прекращает обработку и удаляет данные в срок не более 30 дней с момента получения отзыва.</p>
 
 <p>Подробнее о том, как мы обращаемся с данными: [direktolog_link page="privacy" text="Политика конфиденциальности"].[direktolog_if field="legal_updated"] Последнее обновление: [direktolog field="legal_updated"].[/direktolog_if]</p>
 HTML,
@@ -177,16 +178,16 @@ HTML,
 <h2>Необходимые cookies (без согласия)</h2>
 <ul>
 <li><strong>direktolog_lang</strong>: запоминает выбранный язык сайта, хранится 12 месяцев;</li>
-[direktolog_if field="consent_on"]<li><strong>direktolog_consent</strong>: запоминает ваш выбор на баннере cookies, хранится 6 месяцев;</li>
+[direktolog_if field="consent_on"]<li><strong>direktolog_consent</strong>: запоминает ваш выбор в окне о файлах cookie, хранится 6 месяцев;</li>
 <li><strong>direktolog_y</strong> (хранилище сессии браузера, не cookie): после «Отклонить» запоминает место на странице, чтобы вернуть вас туда после перезагрузки, и сразу удаляется;</li>[/direktolog_if]
-<li><strong>direktolog_ios_done</strong>: ставится на 10 минут после записи в список ожидания версии для iPhone, чтобы запись учлась один раз;</li>
+<li><strong>direktolog_ios_done</strong>: ставится на 10 минут после записи в список ожидания версии для iPhone, чтобы запись была учтена один раз;</li>
 <li><strong>direktolog_ios_lead</strong> (хранилище сессии браузера, не cookie): отмечает, что запись в список ожидания версии для iPhone уже учтена; удаляется при закрытии вкладки.</li>
 </ul>
 
 [direktolog_if field="ads_enabled"]<h2>Аналитические и рекламные cookies[direktolog_if2 field="consent_on"] (только с вашего согласия)[/direktolog_if2]</h2>
 <ul>
 [direktolog_if2 field="metrika_id"]<li><strong>Яндекс Метрика</strong> (ООО «Яндекс»): считает посещения и действия на сайте. Основные cookies: _ym_uid, _ym_d, _ym_isad, _ym_visorc и другие _ym_* (как правило, до 1 года); идентификатор посетителя Метрика хранит и в хранилище браузера (localStorage: _ym_uid и другие _ym*). Яндекс также ставит cookies на своих доменах (например, yandexuid, _yasc, bh) по своей политике.</li>[/direktolog_if2]
-[direktolog_if2 field="meta_pixel_id"]<li><strong>Meta Pixel</strong> (Meta Platforms): измеряет действия на сайте и помогает показывать рекламу. Основные cookies: _fbp и _fbc (как правило, до 3 месяцев).</li>[/direktolog_if2]
+[direktolog_if2 field="meta_pixel_id"]<li><strong>Meta Pixel</strong> (компания Meta Platforms Inc. признана в России экстремистской организацией, её деятельность запрещена): измеряет действия на сайте и помогает показывать рекламу. Основные cookies: _fbp и _fbc (как правило, до 3 месяцев).</li>[/direktolog_if2]
 [direktolog_if2 field="google_tag_id"]<li><strong>Google tag</strong> (Google): статистика и измерение рекламы. Основные cookies: _ga, _ga_* и _gcl_* (как правило, до 2 лет).</li>[/direktolog_if2]
 </ul>
 [direktolog_if2 field="consent_on"]<p>Эти сервисы не загружаются, пока вы не нажмёте «Принять» в окне о файлах cookie.</p>[/direktolog_if2][direktolog_if2 field="consent_off"]<p>Эти сервисы загружаются при открытии сайта. Отключить их можно в настройках браузера.</p>[/direktolog_if2]
@@ -195,7 +196,7 @@ HTML,
 <p>Нажмите «Настройки cookie» внизу сайта и выберите «Отклонить»: мы удалим cookies аналитики и рекламы этого сайта и записи Метрики в хранилище браузера и перестанем загружать эти сервисы. Cookies, которые сервисы ставят на своих доменах (например, Яндекс), удаляются в настройках браузера.</p>[/direktolog_if2][/direktolog_if]
 
 <h2>Контакты</h2>
-<p>Оператор: <strong>[direktolog field="operator"]</strong>.[direktolog_if field="email"] Вопросы о cookies: [direktolog field="email"].[/direktolog_if] Подробнее об обработке данных: [direktolog_link page="privacy" text="Политика конфиденциальности"].[direktolog_if field="legal_updated"] Последнее обновление: [direktolog field="legal_updated"].[/direktolog_if]</p>
+<p>Оператор: <strong>[direktolog field="operator"]</strong>.[direktolog_if field="contact_email"] Вопросы о cookies: [direktolog field="contact_email"].[/direktolog_if] Подробнее об обработке данных: [direktolog_link page="privacy" text="Политика конфиденциальности"].[direktolog_if field="legal_updated"] Последнее обновление: [direktolog field="legal_updated"].[/direktolog_if]</p>
 HTML,
     );
 

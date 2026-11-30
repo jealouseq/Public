@@ -10,7 +10,7 @@ if ( ! defined( 'ABSPATH' ) ) {
     exit;
 }
 
-define( 'DIREKTOLOG_VERSION', '4.18.3' );
+define( 'DIREKTOLOG_VERSION', '4.18.4' );
 define( 'DIREKTOLOG_DIR', get_template_directory() );
 define( 'DIREKTOLOG_URI', get_template_directory_uri() );
 
@@ -730,7 +730,7 @@ add_action(
             'scope'            => home_url( '/' ),
             'display'          => 'browser',
             'background_color' => '#ffffff',
-            'theme_color'      => '#1f1f1f',
+            'theme_color'      => '#ffffff',
             'icons'            => array(
                 array( 'src' => $base . 'icon-192.png', 'sizes' => '192x192', 'type' => 'image/png', 'purpose' => 'any' ),
                 array( 'src' => $base . 'icon-512.png', 'sizes' => '512x512', 'type' => 'image/png', 'purpose' => 'any' ),
@@ -958,6 +958,11 @@ function direktolog_redirect_archives() {
     if ( is_user_logged_in() ) {
         return;
     }
+    /* /author/<имя>/ и ?author=N отвечают одинаково, есть такой пользователь или нет: иначе по ответу (301 или 404) подбирали логин */
+    if ( '' !== (string) get_query_var( 'author_name' ) || get_query_var( 'author' ) ) {
+        wp_safe_redirect( home_url( '/' ), 301 );
+        exit;
+    }
     if ( is_author() || is_date() || is_category() || is_tag() || is_tax() || is_search() || is_attachment() ) {
         wp_safe_redirect( home_url( '/' ), 301 );
         exit;
@@ -1039,7 +1044,15 @@ function direktolog_login_key() {
 /* Счётчик и по имени пользователя (30 неудач за час): подбор с разных адресов тоже упирается в предел */
 function direktolog_login_user_key( $username ) {
     $u = strtolower( trim( (string) $username ) );
-    return '' === $u ? '' : 'direktolog_login_u_' . md5( $u );
+    if ( '' === $u ) {
+        return '';
+    }
+    /* Логин и почта одного пользователя считаются вместе: иначе, чередуя их, получали два предела по 30 */
+    $user = get_user_by( 'login', $u );
+    if ( ! $user && is_email( $u ) ) {
+        $user = get_user_by( 'email', $u );
+    }
+    return 'direktolog_login_u_' . md5( $user ? 'id:' . (int) $user->ID : $u );
 }
 /**
  * Браузер, из которого этот пользователь уже входил: подписанная cookie (номер пользователя и HMAC с солью сайта, подделать нельзя).
@@ -1047,7 +1060,10 @@ function direktolog_login_user_key( $username ) {
  * иначе кто угодно с трёх адресов (30 неверных паролей) закрывал владельцу вход на час. Возвращает ключ счётчика или ''.
  */
 function direktolog_login_device_sig( $uid ) {
-    return hash_hmac( 'sha256', 'direktolog-known|' . (int) $uid, wp_salt( 'secure_auth' ) );
+    /* В подпись входит кусок хеша пароля (как у cookie входа WordPress): после смены пароля старая отметка перестаёт действовать */
+    $user = get_userdata( (int) $uid );
+    $frag = $user ? substr( (string) $user->user_pass, 8, 4 ) : '';
+    return hash_hmac( 'sha256', 'direktolog-known|' . (int) $uid . '|' . $frag, wp_salt( 'secure_auth' ) );
 }
 function direktolog_login_device_key( $username ) {
     $raw = ( isset( $_COOKIE['direktolog_known'] ) && is_string( $_COOKIE['direktolog_known'] ) ) ? wp_unslash( $_COOKIE['direktolog_known'] ) : ''; // phpcs:ignore WordPress.Security.ValidatedSanitizedInput
@@ -1144,6 +1160,18 @@ add_filter(
     25,
     3
 );
+/* Неизвестное имя и неверный пароль дают одну и ту же ошибку и для самого WordPress: иначе страница входа оставляла имя
+   в поле только для настоящего пользователя, и по ответу было видно, существует ли он. */
+add_filter(
+    'authenticate',
+    function ( $user ) {
+        if ( is_wp_error( $user ) && array_intersect( $user->get_error_codes(), array( 'invalid_username', 'invalid_email' ) ) ) {
+            return new WP_Error( 'incorrect_password', '<strong>Ошибка:</strong> неверное имя пользователя или пароль.' );
+        }
+        return $user;
+    },
+    100
+);
 /* «Попробуйте через час или восстановите пароль»: после восстановления пароля (почта владельца) счётчики входа обнуляются */
 add_action(
     'after_password_reset',
@@ -1151,7 +1179,9 @@ add_action(
         if ( ! ( $user instanceof WP_User ) ) {
             return;
         }
-        foreach ( array( direktolog_login_key(), direktolog_login_user_key( $user->user_login ), direktolog_login_user_key( $user->user_email ) ) as $key ) {
+        /* и счётчик доверенного браузера: иначе владелец, сбросив пароль, оставался заблокированным в своём же браузере */
+        $dkey = 'direktolog_login_d_' . md5( $user->ID . '.' . direktolog_login_device_sig( $user->ID ) );
+        foreach ( array( direktolog_login_key(), direktolog_login_user_key( $user->user_login ), direktolog_login_user_key( $user->user_email ), $dkey ) as $key ) {
             if ( $key ) {
                 direktolog_rate_clear( $key );
             }
@@ -1171,7 +1201,8 @@ add_action(
             return;
         }
         /* Такого пользователя нет: тот же ответ, что и для настоящего, письмо не отправляется */
-        if ( ! $user_data && ! $errors->has_errors() ) {
+        /* (для адреса почты WordPress к этому моменту уже добавил свою ошибку «нет такого адреса»: её тоже не показываем) */
+        if ( ! $user_data && ! array_diff( $errors->get_error_codes(), array( 'invalid_email', 'invalidcombo', 'invalid_username' ) ) ) {
             wp_safe_redirect( add_query_arg( 'checkemail', 'confirm', wp_login_url() ) );
             exit;
         }
@@ -1185,6 +1216,9 @@ add_filter( 'xmlrpc_enabled', '__return_false' );
 add_action(
     'init',
     function () {
+        if ( ! headers_sent() ) {
+            header_remove( 'X-Powered-By' ); /* и на странице входа, в REST и admin-ajax: send_headers там не срабатывает */
+        }
         if ( defined( 'XMLRPC_REQUEST' ) && XMLRPC_REQUEST ) {
             status_header( 403 );
             exit;

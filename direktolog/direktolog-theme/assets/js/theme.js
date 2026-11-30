@@ -78,6 +78,9 @@
   function initIosLinks() {
     if (!IOS) return;
     document.querySelectorAll('a[data-download][data-ios]').forEach(function (link) {
+      /* Страница iPhone: кнопка «Скачать для Android» вела бы на эту же страницу, вместо неё подсказка */
+      var box = link.closest('.ios-android'), hint = box && box.querySelector('[data-ios-hint]');
+      if (box) { link.hidden = true; if (hint) hint.hidden = false; return; }
       link.setAttribute('href', link.getAttribute('data-ios'));
       ['download', 'data-done', 'target', 'data-pass-utm'].forEach(function (a) { link.removeAttribute(a); });
       link.setAttribute('data-ios-on', '');
@@ -97,14 +100,17 @@
     menu.addEventListener('click', function (event) { if (event.target.closest && event.target.closest('a')) menu.removeAttribute('open'); });
     /* Клавиатура: Tab увёл фокус из открытого меню на притемнённую страницу — меню закрывается, страница снова прокручивается */
     menu.addEventListener('focusout', function (event) { if (menu.hasAttribute('open') && event.relatedTarget && !menu.contains(event.relatedTarget)) menu.removeAttribute('open'); });
-    document.addEventListener('click', function (event) { if (menu.hasAttribute('open') && !menu.contains(event.target)) menu.removeAttribute('open'); });
+    /* и pointerdown: Safari на iPhone не присылает click по нажатию на пустое место страницы (как у выбора языка выше) */
+    ['click', 'pointerdown'].forEach(function (type) {
+      document.addEventListener(type, function (event) { if (menu.hasAttribute('open') && !menu.contains(event.target)) menu.removeAttribute('open'); }, { passive: true });
+    });
     document.addEventListener('keydown', function (event) { if (event.key === 'Escape' && menu.hasAttribute('open')) { menu.removeAttribute('open'); var s = menu.querySelector('summary'); if (s) s.focus(); } });
   }
 
   /* На телефоне плитки, «Кому подойдёт» и шаги листаются вбок: под лентой точки (сколько карточек и где вы),
      ленту можно прокрутить стрелками с клавиатуры. */
   function initRails() {
-    var mq = window.matchMedia ? window.matchMedia('(max-width: 640px)') : { matches: false };
+    var mq = window.matchMedia ? window.matchMedia('(max-width: 640.98px)') : { matches: false };
     document.querySelectorAll('.tiles, .aud-grid').forEach(function (rail) {
       var items = Array.prototype.slice.call(rail.children);
       if (items.length < 2) return;
@@ -118,6 +124,8 @@
       function mark() {
         var x = rail.scrollLeft, best = 0, d = Infinity;
         items.forEach(function (it, k) { var dd = Math.abs(it.offsetLeft - rail.offsetLeft - x); if (dd < d) { d = dd; best = k; } });
+        /* лента докручена до конца: горит последняя точка (когда видно больше одной карточки, последняя до левого края не доезжает) */
+        if (x > 2 && x >= rail.scrollWidth - rail.clientWidth - 2) best = items.length - 1;
         Array.prototype.forEach.call(dots.children, function (dot, k) { dot.classList.toggle('is-on', k === best); });
       }
       function setup() {
@@ -283,12 +291,15 @@
     var accept = banner.querySelector('[data-consent-accept]');
     var reject = banner.querySelector('[data-consent-reject]');
     var wasYes = getCookie('direktolog_consent') === 'yes';
+    var opener = null; /* «Настройки cookie» в подвале: после выбора фокус возвращается на эту кнопку */
+    function back() { if (opener && document.contains(opener)) { try { opener.focus(); } catch (e) {} } opener = null; }
     if (!getCookie('direktolog_consent')) banner.hidden = false;
     if (accept) accept.addEventListener('click', function () {
       setCookie('direktolog_consent', 'yes', 180);
       banner.hidden = true;
       if (typeof window.direktologStartTracking === 'function') window.direktologStartTracking();
       wasYes = true;
+      back();
       /* Согласие дали на странице «спасибо» после записи на iPhone: запись засчитывается сейчас, один раз (initIosForm сам это проверяет) */
       try { initIosForm(); } catch (e) {}
     });
@@ -296,6 +307,7 @@
       setCookie('direktolog_consent', 'no', 180);
       banner.hidden = true;
       dropTrackerCookies();
+      if (!wasYes) back();
       /* unload trackers that were already running; a GET of the same address, never a re-sent form */
       if (wasYes) {
         try { window.sessionStorage.setItem('direktolog_y', String(Math.round(window.scrollY || 0))); } catch (e) {} /* после перезагрузки вернёмся на то же место */
@@ -303,7 +315,7 @@
       }
     });
     document.querySelectorAll('[data-consent-open]').forEach(function (btn) {
-      btn.addEventListener('click', function () { banner.hidden = false; });
+      btn.addEventListener('click', function () { banner.hidden = false; opener = btn; var first = accept || reject; if (first) { try { first.focus(); } catch (e) {} } });
     });
   }
   /* Spring integrator (same feel as motion's spring: stiffness, damping, mass). */
@@ -535,7 +547,7 @@
     /* Колода минус-слов внутри слайда смахивается сама: её жест карусель не листает,
        и пока человек разбирает карточки, слайд не сменяется сам (таймер начинается заново после касания) */
     phone.addEventListener('pointerdown', function (e) {
-      inDeck = !!(e.target.closest && e.target.closest('.q-deck, .q-acts'));
+      inDeck = !!(e.target.closest && e.target.closest('.q-deck, .q-acts') && !e.target.closest('.is-empty')); /* разобранная колода жест не забирает */
       if (inDeck) clearTimeout(timer);
       startX = inDeck ? null : e.clientX;
     });
@@ -745,7 +757,7 @@
     var cur = -1, started = false, queued = false, pin = -1, listK = -1;
     /* Телефон «на боку» (низкий экран): закреплённая сцена не помещается, шаги идут просто подряд, как без скрипта. */
     /* Сюда же низкое горизонтальное окно 641–980 (планшет на боку, ноутбук с масштабом 150–200%): телефон под текстом почти не виден, шаги идут списком */
-    var LOW = window.matchMedia ? window.matchMedia('(max-height: 520px) and (orientation: landscape), (max-width: 980px) and (max-height: 640px) and (orientation: landscape)') : { matches: false };
+    var LOW = window.matchMedia ? window.matchMedia('(max-height: 520.98px) and (orientation: landscape), (max-width: 980.98px) and (max-height: 640.98px) and (orientation: landscape)') : { matches: false };
     var on = !LOW.matches;
     slides.concat(screens).forEach(function (el) { el.classList.remove('is-active'); });
     /* Браузер мог уже вернуть прокрутку (перезагрузка, «Назад») по короткой странице без закреплённой сцены. Пока история
@@ -1301,19 +1313,32 @@
       x.addEventListener('click', function () { dialog.close(); });
       dialog.addEventListener('close', function () { document.documentElement.classList.remove('is-qr-open'); });
       /* Нажатие мимо карточки (на затемнённый фон) закрывает окно; выделение текста, протянутое на фон, — нет */
+      /* Двойной щелчок по «Попробовать»: второй щелчок попадал уже на фон и закрывал только что открытое окно — первые 0,5 с фон не закрывает */
       var downOnBack = false;
-      dialog.addEventListener('pointerdown', function (event) { downOnBack = event.target === dialog; });
+      dialog.addEventListener('pointerdown', function (event) { downOnBack = event.target === dialog && Date.now() - openedAt > 500; });
       dialog.addEventListener('click', function (event) { if (event.target === dialog && downOnBack) dialog.close(); downOnBack = false; });
       document.body.appendChild(dialog);
       /* Уход со страницы (ссылка «Версия для iPhone») — окно закрывается: кнопка «Назад» не вернёт его открытым */
       window.addEventListener('pagehide', function () { if (dialog.open) dialog.close(); });
     }
+    var openedAt = 0;
     function openDialog(url) {
       var svg = window.dlQr.svg(url);
-      if (!svg) return false; /* ссылка длиннее, чем помещается в код */
+      /* Адрес с длинными рекламными метками в код не помещается (в нём до 213 знаков): метки убираются по одной, с наименее
+         важных, пока код не соберётся. Раньше в таком случае окно с QR не открывалось вовсе. */
+      if (!svg && window.URL) {
+        try {
+          var u = new URL(url), keys = [], rank = function (k) { var i = ['utm_source', 'utm_medium', 'utm_campaign'].indexOf(k); return i < 0 ? (/^utm_/.test(k) ? 0 : 1) : 4 - i; };
+          u.searchParams.forEach(function (v, k) { if (keys.indexOf(k) < 0) keys.push(k); });
+          keys.sort(function (x, y) { return rank(x) - rank(y); });
+          for (var k = 0; k < keys.length && !svg; k++) { u.searchParams.delete(keys[k]); svg = window.dlQr.svg(u.href); }
+        } catch (e) {}
+      }
+      if (!svg) return false; /* сам адрес длиннее, чем помещается в код */
       if (!dialog) buildDialog();
       dialog.querySelector('.qr-img').innerHTML = svg;
       try { dialog.showModal(); } catch (e) { return false; }
+      openedAt = Date.now();
       document.documentElement.classList.add('is-qr-open');
       return true;
     }
@@ -1407,7 +1432,7 @@
 
 
   /* Первый экран на телефоне: уведомление Директолога поверх Директа. Выезжает, когда сцена появилась на экране;
-     «Отключить» — строка «Окна — РСЯ» в Директе становится зелёной, «Позже» — уведомление просто уходит. */
+     «Заблокировать» — строка «Окна — РСЯ» в Директе становится зелёной, «Позже» — уведомление просто уходит. */
   function initPush() {
     var root = document.querySelector('[data-push]');
     if (!root) return;
@@ -1430,9 +1455,9 @@
       if (card) card.setAttribute('inert', '');
       if (ok) {
         root.classList.add('is-off');
-        if (row) row.textContent = 'Площадка отключена';
+        if (row) row.textContent = 'Площадка заблокирована';
         if (toast) {
-          toast.textContent = '✓ Площадка исключена из показов'; toast.classList.add('is-show'); root.classList.add('is-toast');
+          toast.textContent = '✓ Площадка заблокирована'; toast.classList.add('is-show'); root.classList.add('is-toast');
           clearTimeout(timer); timer = setTimeout(function () { toast.classList.remove('is-show'); root.classList.remove('is-toast'); }, 2600);
         }
       }
