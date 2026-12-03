@@ -86,6 +86,14 @@ for (const [dpi, size] of [['mdpi', 48], ['hdpi', 72], ['xhdpi', 96], ['xxhdpi',
 const store = `<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24"><rect width="24" height="24" fill="${INK}"/><path d="${D}" fill="${GOLD}"/></svg>`;
 await png(store, 512, 'store/icon-512.png', false);
 
+/* Telegram (канал, бот, чат): квадрат 1024×1024 без прозрачности, Telegram сам обрезает его в круг.
+   Буква чуть меньше, чем в значке магазина, и стоит по центру круга: её углы не доходят до края. */
+const TG = 0.92;
+const telegram = (bg, fg) => `<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24"><rect width="24" height="24" fill="${bg}"/><path transform="translate(${(12 - 12 * TG).toFixed(3)} ${(12 - 12.2 * TG).toFixed(3)}) scale(${TG})" d="${D}" fill="${fg}"/></svg>`;
+await png(telegram(INK, GOLD), 1024, 'telegram/avatar-1024.png', false);
+/* Второй вариант, наоборот: в тёмной теме Telegram тёмный круг сливается со списком чатов, оранжевый виден в обеих темах */
+await png(telegram(GOLD, INK), 1024, 'telegram/avatar-orange-1024.png', false);
+
 /* Лист предпросмотра: как значок выглядит под разными формами, в «тематическом» виде и в строке уведомлений */
 const full = (bg, fg) => `<svg xmlns="http://www.w3.org/2000/svg" viewBox="18 18 72 72"><rect x="0" y="0" width="108" height="108" fill="${bg}"/><path transform="translate(18 18) scale(3)" d="${D}" fill="${fg}"/></svg>`;
 const stat = (c) => `<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" width="18" height="18"><path transform="translate(-4.8 -5.08) scale(1.4)" d="${D}" fill="${c}"/></svg>`;
@@ -150,6 +158,8 @@ put('README.md', `# Значки Android-приложения «Директол
 - \`res/mipmap-mdpi … xxxhdpi/\` — PNG 48, 72, 96, 144, 192 px для Android 7 и старше (обычный и круглый).
 - \`res/drawable/ic_stat_direktolog.xml\` — белый значок уведомления для строки состояния.
 - \`store/icon-512.png\` — значок для RuStore и Google Play.
+- \`telegram/avatar-1024.png\` — картинка профиля для Telegram (канал, бот или чат): квадрат 1024×1024, Telegram сам обрезает его в круг. Как значок приложения: тёмный фон, оранжевая буква.
+- \`telegram/avatar-orange-1024.png\` — то же наоборот (оранжевый фон, тёмная буква): заметнее в тёмной теме Telegram.
 
 Пересборка: \`node tools/make-app-icons.mjs\`.
 `);
