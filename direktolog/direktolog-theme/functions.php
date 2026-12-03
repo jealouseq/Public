@@ -10,7 +10,7 @@ if ( ! defined( 'ABSPATH' ) ) {
     exit;
 }
 
-define( 'DIREKTOLOG_VERSION', '4.18.4' );
+define( 'DIREKTOLOG_VERSION', '4.18.5' );
 define( 'DIREKTOLOG_DIR', get_template_directory() );
 define( 'DIREKTOLOG_URI', get_template_directory_uri() );
 

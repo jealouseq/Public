@@ -6,7 +6,7 @@
  * Цифры в макетах — пример интерфейса, не статистика. Макеты декоративны: смысл дублируют заголовки, поэтому aria-hidden.
  * Строки здесь статичные и доверенные, поэтому выводятся без экранирования.
  *
- * Один стиль на все экраны: тёмный фон, карточки без рамок и градиентов, одно крупное число на экран, жёлтая кнопка действия,
+ * Один стиль на все экраны: тёмный фон, карточки без рамок со сдержанным объёмом, одно крупное число на экран, жёлтая кнопка действия,
  * оранжевый только для потерянных денег. Анимация каждого экрана — одно действие: данные появляются, кнопка нажимается,
  * карточка меняет состояние. Время задаётся прямо в разметке: --d (когда появиться), --t (когда сработать).
  *   .rv          появляется снизу в момент --d;
@@ -133,7 +133,7 @@ function dl_ap_head() {
 /** Недавние события — низ ленты. */
 function dl_ap_recent() {
     return '<div class="ap-sec" aria-hidden="true">Недавно</div><div class="ap-list ap-recent" aria-hidden="true">'
-        . dl_ap_row( 'moon', 'ok', 'Ночные показы убраны', 'с&nbsp;00:00 до&nbsp;07:00', '<span class="tm">Вчера</span>' )
+        . dl_ap_row( 'moon', 'ok', 'Ночью без показов', 'с&nbsp;00:00 до&nbsp;07:00', '<span class="tm">Вчера</span>' )
         . dl_ap_row( 'globe', 'warn', 'Сайт не открывался', 'Реклама стояла 40&nbsp;минут', '<span class="tm">Пн</span>' )
         . '</div>';
 }
@@ -155,12 +155,12 @@ function dl_demo_cards( $live = true ) {
         array(
             'icon'    => 'wallet',
             'tone'    => 'warn',
-            'title'   => 'Бюджет подняли вчетверо',
+            'title'   => 'Подняли бюджет',
             'time'    => '11:21',
             'big'     => '<s>1&nbsp;500</s> 6&nbsp;000&nbsp;₽',
             'cap'     => 'Окна — Поиск, подняли в 11:20',
             'actions' => array( array( 'Вернуть 1&nbsp;500&nbsp;₽', 'primary', $live ? 'ok' : '' ), array( 'Оставить', '', $live ? 'skip' : '' ) ),
-            'attrs'   => $live ? ' data-demo-card data-ok="Бюджет вернули" data-skip="Оставили как есть" role="group" aria-label="Бюджет подняли вчетверо"' : '',
+            'attrs'   => $live ? ' data-demo-card data-ok="Бюджет вернули" data-skip="Оставили как есть" role="group" aria-label="Подняли бюджет"' : '',
         ),
         array(
             'icon'     => 'trend',
@@ -223,7 +223,7 @@ function dl_scr_audit() {
             <span class="au-bar"><i class="au-s1" style="--g:4120"></i><i class="au-s2" style="--g:1380"></i><i class="au-s3" style="--g:640"></i></span>
         </div>
         <div class="ap-list au-list rv" style="--d:.55s">
-            <?= dl_ap_row( 'ban', 'bad', 'Площадки без заявок', '5 площадок в РСЯ', '<span class="swap" style="--t:3.2s"><b class="s-a is-bad">4&nbsp;120&nbsp;₽</b><b class="s-b is-ok">' . dl_icon( 'check', 14 ) . 'Закрыто</b></span>', ' class="rv" style="--d:.55s"' ) // phpcs:ignore ?>
+            <?= dl_ap_row( 'ban', 'bad', 'Площадки РСЯ', '5 без заявок', '<span class="swap" style="--t:3.2s"><b class="s-a is-bad">4&nbsp;120&nbsp;₽</b><b class="s-b is-ok">' . dl_icon( 'check', 14 ) . 'Закрыто</b></span>', ' class="rv" style="--d:.55s"' ) // phpcs:ignore ?>
             <?= dl_ap_row( 'search', 'warn', 'Мусорные запросы', '37 запросов', '<b>1&nbsp;380&nbsp;₽</b>', ' class="rv" style="--d:.7s"' ) // phpcs:ignore ?>
             <?= dl_ap_row( 'copy', 'warn', 'Пересечения ключей', '12 пар фраз', '<b>640&nbsp;₽</b>', ' class="rv" style="--d:.85s"' ) // phpcs:ignore ?>
             <?= dl_ap_row( 'sliders', 'info', 'Ошибки в настройках', 'регион, расписание, цели', '<b>3</b>', ' class="rv" style="--d:1s"' ) // phpcs:ignore ?>
