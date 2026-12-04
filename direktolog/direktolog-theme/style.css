@@ -2,7 +2,7 @@
 Theme Name: Директолог
 Author: Директолог
 Description: Лендинг приложения для контроля рекламы в Директе: приложение для Android, которое скачивают с сайта. Скрытые страницы /download и /support, публичная /ios. Работает вместе с плагином «Директолог — ядро».
-Version: 4.22.2
+Version: 4.23.0
 License: GPL-2.0-or-later
 License URI: https://www.gnu.org/licenses/gpl-2.0.html
 Tags: one-column, custom-logo, light, landing-page
@@ -110,8 +110,8 @@ button { font: inherit; color: inherit; }
    касания: кнопка оставалась приподнятой и темнее, плитка в ленте висела с тенью, вопрос и полоска шага — подсвеченными. */
 @media (hover: hover) { .btn:hover { transform: translateY(-2px); } }
 .btn:active { transform: translateY(0) scale(.99); }
-.btn-primary { color: var(--text); background: var(--y); box-shadow: 0 10px 26px -14px rgba(150, 110, 0, .55); }
-@media (hover: hover) { .btn-primary:hover { background: var(--y-2); box-shadow: 0 16px 34px -14px rgba(150, 110, 0, .6); } }
+.btn-primary { color: var(--text); background: var(--y); box-shadow: 0 8px 20px -10px rgba(150, 110, 0, .45); }
+@media (hover: hover) { .btn-primary:hover { background: var(--y-2); box-shadow: 0 12px 26px -12px rgba(150, 110, 0, .55); } }
 .btn-ghost { color: var(--text); background: #fff; border-color: transparent; box-shadow: inset 0 0 0 1px var(--line-2); } /* на светлых панелях серая кнопка терялась */
 @media (hover: hover) { .btn-ghost:hover { background: var(--surface); } }
 .btn-sm { min-height: 40px; padding: 0 18px; font-size: 15px; border-radius: 12px; }
@@ -669,8 +669,6 @@ button.ap-btn:focus-visible { outline: 2px solid #fff; outline-offset: 2px; }
 .tiles > .tile:nth-child(1) .tile-body, .tiles > .tile:nth-child(4) .tile-body { display: flex; flex-direction: column; justify-content: center; }
 .tiles > .tile:nth-child(4) { flex-direction: row-reverse; }
 .tile { position: relative; display: flex; flex-direction: column; min-width: 0; overflow: hidden; border-radius: var(--r-lg); background: var(--surface); border: 0; padding: 10px; transition: box-shadow .35s, transform .35s var(--ease), background-color .3s; }
-.tiles > .tile:nth-child(1) { background: var(--surface); }
-.tiles > .tile:nth-child(4) { background: var(--y-soft); }
 @media (hover: hover) { .tile:hover { transform: translateY(-4px); box-shadow: 0 30px 60px -34px rgba(0, 0, 0, .45); } }
 .tile-vis { display: flex; align-items: center; justify-content: center; height: 250px; padding: 18px 16px; overflow: hidden; border-radius: 20px; font-size: 13px; border: 0; }
 .tile-body { flex: 1; }
@@ -686,7 +684,7 @@ button.ap-btn:focus-visible { outline: 2px solid #fff; outline-offset: 2px; }
 @media (prefers-reduced-motion: no-preference) {
     .hero.is-done .btn-xl.btn-primary { animation: cta-call 1.1s ease-out 3; }
 }
-@keyframes cta-call { 0% { box-shadow: 0 0 0 0 rgba(255, 210, 31, .7), 0 16px 36px -12px rgba(150, 110, 0, .55); } 100% { box-shadow: 0 0 0 26px rgba(255, 210, 31, 0), 0 16px 36px -12px rgba(150, 110, 0, .55); } }
+@keyframes cta-call { 0% { box-shadow: 0 0 0 0 rgba(255, 210, 31, .7), 0 8px 20px -10px rgba(150, 110, 0, .45); } 100% { box-shadow: 0 0 0 26px rgba(255, 210, 31, 0), 0 8px 20px -10px rgba(150, 110, 0, .45); } }
 
 @keyframes dm-hint { 0% { box-shadow: 0 0 0 0 rgba(255, 255, 255, .45); } 70%, 100% { box-shadow: 0 0 0 .7em rgba(255, 255, 255, 0); } }
 @keyframes dm-pop { from { opacity: 0; transform: scale(.94) translateY(.6em); } }
@@ -719,7 +717,7 @@ button.ap-btn:focus-visible { outline: 2px solid #fff; outline-offset: 2px; }
 .final-card h2 { color: var(--ink); font-size: clamp(2rem, 4.2vw, 3.4rem); line-height: 1.04; }
 .final-card p { margin-top: 16px; font-size: var(--t-lead); color: var(--body); }
 .final-act { margin-top: 34px; }
-.final-card .btn-primary { color: #fff; background: var(--ink); box-shadow: 0 18px 40px -18px rgba(0, 0, 0, .55); } /* на жёлтой панели жёлтая кнопка потерялась бы: тёмная, как чёрные кнопки на жёлтом у Яндекса */
+.final-card .btn-primary { color: #fff; background: var(--ink); box-shadow: 0 10px 24px -12px rgba(0, 0, 0, .5); } /* на жёлтой панели жёлтая кнопка потерялась бы: тёмная, как чёрные кнопки на жёлтом у Яндекса */
 @media (hover: hover) { .final-card .btn-primary:hover { background: #3a3a3a; } }
 .final-card .btn-primary::after { background: radial-gradient(closest-side, rgba(255, 255, 255, .6), rgba(255, 255, 255, 0)); }
 /* Кнопка «Попробовать» на телефоне после нажатия: на пару секунд чёрная, с галочкой («Загрузка началась») */
@@ -1066,7 +1064,7 @@ main.page { padding: clamp(40px, 6vw, 80px) 0 48px; min-height: 60vh; } /* main:
     .story-sec:not(.is-ready) .story-in { display: grid; }
     .tiles { grid-template-columns: repeat(2, minmax(0, 1fr)); }
     .tiles > .tile, .tiles > .tile:nth-child(n) { grid-column: auto; flex-direction: column; }
-    .tiles > .tile:nth-child(n) .tile-vis { flex: none; height: 262px; min-height: 0; border: 0; border-bottom: 1px solid var(--line); }
+    .tiles > .tile:nth-child(n) .tile-vis { flex: none; height: 262px; min-height: 0; border: 0; }
     .tiles > .tile:nth-child(n) .tile-body { display: block; }
     .final-card { grid-template-columns: minmax(0, 1fr); text-align: center; }
     .final-card .btn { margin-inline: auto; }
@@ -1131,12 +1129,10 @@ main.page { padding: clamp(40px, 6vw, 80px) 0 48px; min-height: 60vh; } /* main:
     body:has(> .consent:not([hidden])) { padding-bottom: 140px; }
     html:has(body.has-dock > .consent:not([hidden])) { scroll-padding-bottom: 230px; }
     .consent-actions .btn { flex: 1; }
-    .footer-grid { display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 1fr); align-items: start; gap: 26px 20px; }
-    .footer-brand, .footer-grid > .footer-col:not(.footer-app):not(.footer-contacts) { grid-column: 1 / -1; } /* «Приложение» и «Контакты» рядом, остальное во всю ширину */
+    .footer-grid { display: grid; grid-template-columns: minmax(0, 1fr); align-items: start; gap: 26px 20px; } /* все колонки во всю ширину: в половине экрана почта рвалась на две строки */
     .footer-app { order: 1; } .footer-contacts { order: 2; } .footer-company { order: 3; } .footer-docs { order: 4; }
-    .footer-grid:not(:has(.footer-app)) .footer-contacts { grid-column: 1 / -1; } /* на внутренних страницах колонки «Приложение» нет */
     .footer-brand, .footer-col { flex: none; max-width: none; }
-    .footer-docs ul { flex-direction: row; flex-wrap: wrap; gap: 0 22px; }
+    .footer-docs ul, .footer-app ul { flex-direction: row; flex-wrap: wrap; gap: 0 22px; } /* ссылки строкой с переносом; контакты остаются столбиком: там бывают часы работы и подписи */
     .ios-steps { grid-template-columns: minmax(0, 1fr); gap: 0; }
     .ios-track { top: 20px; bottom: 20px; left: 19px; right: auto; width: 2px; height: auto; }
     .ios-fill { top: 0; right: 0; bottom: auto; left: 0; width: 100%; height: 0; transition: height 1.2s var(--ease) .2s; }
@@ -1299,14 +1295,8 @@ main.page { padding: clamp(40px, 6vw, 80px) 0 48px; min-height: 60vh; } /* main:
 /* ==========================================================================
    Доработка: «сцены» в плитках, как у Яндекс Пэй: цветная пастельная панель, на ней тёмная карточка приложения с тенью
    ========================================================================== */
-.tile-vis { position: relative; background: radial-gradient(70% 80% at 50% 0%, rgba(255, 255, 255, .7), transparent 72%), var(--stage); }
-.tile-vis > * { filter: drop-shadow(0 22px 22px rgba(0, 0, 0, .32)); }
-.tiles > .tile:nth-child(1) .tile-vis { --stage: var(--surface-2); }
-.tiles > .tile:nth-child(2) .tile-vis { --stage: var(--y-light); }
-.tiles > .tile:nth-child(3) .tile-vis { --stage: var(--surface-2); }
-.tiles > .tile:nth-child(4) .tile-vis { --stage: var(--y-light); } /* подложка виджета в тон светло-жёлтой плитки */
-.tiles > .tile:nth-child(5) .tile-vis { --stage: var(--y-light); }
-.tiles > .tile:nth-child(6) .tile-vis { --stage: var(--surface-2); }
+.tile-vis { position: relative; background: #fff; } /* у всех плиток одна белая подложка: серая на серой плитке сливалась, жёлтые и серые чередовались без смысла */
+.tile-vis > * { filter: drop-shadow(0 14px 18px rgba(0, 0, 0, .18)) drop-shadow(0 2px 3px rgba(0, 0, 0, .08)); } /* мягкая тень и короткая у края: карточка лежит на подложке, а не висит в дыму */
 @media (min-width: 981px) { .tiles > .tile:nth-child(1) .tile-vis, .tiles > .tile:nth-child(4) .tile-vis { flex-basis: 52%; } } /* только у настоящих широких плиток: ниже 981 px это обычные карточки с картинкой 262 px */
 /* Часть плиток выключена в админке (нечётное число): последняя ложится во всю ширину ряда как широкая, пустых ячеек нет */
 @media (min-width: 981px) {
@@ -1335,9 +1325,9 @@ main.page { padding: clamp(40px, 6vw, 80px) 0 48px; min-height: 60vh; } /* main:
 /* Карточка как плитка «Что ещё внутри»: сверху сцена в цвете подложки, человек стоит на её нижнем крае, снизу текст.
    Картинка квадратная (800×800), человек обрезан краем по середине груди; цвет сцены у каждой карточки свой, из палитры сайта */
 .aud { display: flex; flex-direction: column; min-width: 0; padding: 10px; overflow: hidden; overflow: clip; border-radius: var(--r-lg); background: var(--surface); }
-.aud-vis { --stage: var(--y-light); position: relative; aspect-ratio: 1; overflow: hidden; border-radius: 20px; background: radial-gradient(70% 80% at 50% 0%, rgba(255, 255, 255, .7), transparent 72%), var(--stage); }
-.aud-1 .aud-vis, .aud-3 .aud-vis { --stage: var(--surface-2); } /* серый, жёлтый, серый: в середине директолог, свитер первого героя не сливается с жёлтым */
-.aud-vis img { position: absolute; left: 0; bottom: 0; width: 100%; height: 100%; max-width: none; user-select: none; pointer-events: none; }
+.aud-vis { position: relative; aspect-ratio: 1; overflow: hidden; border-radius: 20px; background: #fff; }
+.aud-vis::before { content: ""; position: absolute; left: 13%; top: 12%; width: 74%; aspect-ratio: 1; border-radius: 50%; background: var(--disc); } /* жёлтый круг за человеком, как на первом экране, в финале и на странице установки */
+.aud-vis img { position: absolute; z-index: 1; left: 0; bottom: 0; width: 100%; height: 100%; max-width: none; user-select: none; pointer-events: none; }
 .aud-body { flex: 1; padding: 22px 20px 20px; }
 .aud h3 { margin-bottom: 8px; font-size: 22px; font-weight: 700; letter-spacing: -.03em; line-height: 1.2; }
 .aud p { font-size: var(--t-card); line-height: 1.5; color: var(--body); }
@@ -1484,7 +1474,7 @@ main.page { padding: clamp(40px, 6vw, 80px) 0 48px; min-height: 60vh; } /* main:
 @media (max-width: 640.98px) {
     .section.biz { padding: 48px 0 44px; } /* сверху как у панели «Что умеет Директолог» */
     .biz-tabs { width: 100%; }
-    .biz-tab { flex: 1 1 0; min-width: 0; min-height: 46px; padding: 6px 10px; font-size: 15px; line-height: 1.15; white-space: normal; } /* при крупном шрифте в телефоне подпись переносится, а не раздвигает блок */
+    .biz-tab { flex: 1 1 auto; min-width: 0; min-height: 46px; padding: 6px 8px; font-size: 15px; line-height: 1.15; white-space: normal; } /* при крупном шрифте в телефоне подпись переносится, а не раздвигает блок */
     .launch-steps { gap: 16px; margin-top: 26px; }
     .launch-steps h4 { font-size: 18px; }
 }
