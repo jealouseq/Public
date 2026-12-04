@@ -10,7 +10,7 @@ if ( ! defined( 'ABSPATH' ) ) {
     exit;
 }
 
-define( 'DIREKTOLOG_VERSION', '4.23.5' );
+define( 'DIREKTOLOG_VERSION', '4.23.6' );
 define( 'DIREKTOLOG_DIR', get_template_directory() );
 define( 'DIREKTOLOG_URI', get_template_directory_uri() );
 
@@ -233,7 +233,7 @@ function dl_faq_items() {
  * Russian typography for escaped text: numbers never break inside («1 200 ₽» stays on one line), a short preposition or
  * conjunction stays with the next word («за сайтом», «в Директе»), «→» never starts a line.
  */
-function dl_typo( $text ) {
+function dl_typo( $text, $max = 22 ) {
     $nb   = "\u{00A0}";
     $text = preg_replace( '/(\d) (?=\d{3}(?!\d))/u', '$1' . $nb, $text );
     $text = preg_replace( '/(\d) (?=₽|%|руб)/u', '$1' . $nb, $text );
@@ -256,19 +256,60 @@ function dl_typo( $text ) {
         },
         $text
     );
-    return $text;
+    return dl_nb_limit( $text, $max );
+}
+
+/**
+ * Неразрывная цепочка (слова через неразрывный пробел) не длиннее предела: заголовки — 16 знаков, текст — 22. Длиннее не помещается
+ * в узкую колонку на 280 px, и браузер рвёт слово посередине («к·рекламному·кабинет|у», «Основания·обработ|ки»). Длинная цепочка
+ * делится там, где обе части укладываются в предел (ближе к концу: предлог остаётся со своим словом), иначе пополам по длине.
+ */
+function dl_nb_limit( $text, $max = 16 ) {
+    $nb = "\u{00A0}";
+    return preg_replace_callback(
+        '/[^\s\x{00A0}]+(?:(?:\x{00A0}|&nbsp;)[^\s\x{00A0}]+)+/u',
+        function ( $m ) use ( $nb, $max ) {
+            $parts = preg_split( '/\x{00A0}|&nbsp;/u', $m[0] );
+            return dl_nb_split( $parts, $max, $nb );
+        },
+        $text
+    );
+}
+function dl_nb_split( $parts, $max, $nb ) {
+    $len = function ( $a ) { return preg_match_all( '/./us', html_entity_decode( implode( ' ', $a ), ENT_QUOTES, 'UTF-8' ) ); };
+    $n   = count( $parts );
+    if ( $n < 2 || $len( $parts ) <= $max ) {
+        return implode( $nb, $parts );
+    }
+    $best = 1;
+    $cost = PHP_INT_MAX;
+    for ( $k = $n - 1; $k >= 1; $k-- ) {
+        $l = $len( array_slice( $parts, 0, $k ) );
+        $r = $len( array_slice( $parts, $k ) );
+        if ( $l <= $max && $r <= $max ) {
+            $best = $k;
+            break;
+        }
+        if ( max( $l, $r ) < $cost ) {
+            $cost = max( $l, $r );
+            $best = $k;
+        }
+    }
+    return dl_nb_split( array_slice( $parts, 0, $best ), $max, $nb ) . ' ' . dl_nb_split( array_slice( $parts, $best ), $max, $nb );
 }
 
 /** Escaped copy. The last two words are glued with a no-break space (when both are short), so a block rarely ends with one lonely word. */
 function dl_t( $key ) {
-    $text = dl_typo( esc_html( direktolog_copy_value( $key ) ) );
+    $raw  = esc_html( direktolog_copy_value( $key ) );
+    $nbmx = preg_match_all( '/./us', html_entity_decode( $raw, ENT_QUOTES, 'UTF-8' ) ) > 22 ? 22 : 16; /* заголовок крупнее текста: цепочка короче */
+    $text = dl_typo( $raw, $nbmx );
     /* Only when the pair is short: two long words glued together would overflow a headline. */
     /* Короткая строка (заголовок): склеиваем пару до 14 знаков; абзац или вопрос подлиннее: до 20, иначе на узком телефоне
        последнее слово повисает одно («клиент.», «выключен.»). */
     $plain = preg_match_all( '/./us', html_entity_decode( $text, ENT_QUOTES, 'UTF-8' ) );
     $limit = $plain > 22 ? 20 : 14;
     if ( preg_match( '/(?<!\S)(\S{1,12}) (\S{1,12})$/u', $text, $pair ) && preg_match_all( '/./us', $pair[1] . $pair[2] ) <= $limit && substr_count( $text, ' ' ) >= 2 ) {
-        $text = preg_replace( '/ (\S{1,10})$/u', '&nbsp;$1', $text );
+        $text = dl_nb_limit( preg_replace( '/ (\S{1,10})$/u', '&nbsp;$1', $text ), $nbmx );
     }
     /* A brand or Latin word with a suffix ("Директолог-nı", "Android-ի") must not break at its hyphen: use a non-breaking hyphen. */
     $text = preg_replace( '/([A-Za-z]{3,})-(?=\p{L})/u', '$1&#8209;', $text );
@@ -1505,9 +1546,9 @@ add_filter(
         return preg_replace_callback(
             '#<h2([^>]*)>([^<]+)</h2>#u',
             function ( $m ) {
-                $text = dl_typo( $m[2] );
+                $text = dl_typo( $m[2], 16 );
                 if ( preg_match( '/(?<!\S)(\S{1,12}) (\S{1,12})$/u', $text, $pair ) && substr_count( $text, ' ' ) >= 1 && preg_match_all( '/./us', $pair[1] . $pair[2] ) <= 20 ) {
-                    $text = preg_replace( '/ (\S{1,12})$/u', '&nbsp;$1', $text );
+                    $text = dl_nb_limit( preg_replace( '/ (\S{1,12})$/u', '&nbsp;$1', $text ), 16 );
                 }
                 return '<h2' . $m[1] . '>' . $text . '</h2>';
             },

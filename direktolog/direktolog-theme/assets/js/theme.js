@@ -185,20 +185,33 @@
       }, { threshold: 0.25 }).observe(demo);
     }
     /* Такая же кнопка уже видна в самом блоке («Для своего бизнеса», «Что ещё внутри»): нижняя уступает, две одинаковые
-       кнопки на одном экране не показываем. Низ экрана, который закрывает сама панель (90px), видимым не считается. */
+       кнопки на одном экране не показываем. Низ экрана, который закрывает сама панель (90px), видимым не считается,
+       а пока открыт баннер cookie — и высота баннера: кнопка под ним не видна, и без нижней панели на экране не было ни одной. */
     var inline = Array.prototype.filter.call(document.querySelectorAll('main [data-download]'), function (a) { return a !== hero && !a.closest('[data-dock], [data-final]'); });
     if (inline.length) {
-      var seen = [];
-      var cio = new IntersectionObserver(function (entries) {
-        entries.forEach(function (e) {
-          var k = seen.indexOf(e.target);
-          if (e.isIntersecting && k < 0) seen.push(e.target);
-          if (!e.isIntersecting && k >= 0) seen.splice(k, 1);
-        });
-        ctaIn = seen.length;
-        render();
-      }, { rootMargin: '0px 0px -90px 0px', threshold: 0.5 });
-      inline.forEach(function (a) { cio.observe(a); });
+      var seen = [], cio = null, cover = -1, rt = 0;
+      var consent = document.querySelector('[data-consent]');
+      var watch = function () {
+        var m = 90;
+        if (consent && !consent.hidden) m = Math.max(m, Math.round(consent.offsetHeight + (parseFloat(getComputedStyle(consent).bottom) || 0) + 8));
+        if (m === cover) return;
+        cover = m;
+        if (cio) cio.disconnect();
+        seen = [];
+        cio = new IntersectionObserver(function (entries) {
+          entries.forEach(function (e) {
+            var k = seen.indexOf(e.target);
+            if (e.isIntersecting && k < 0) seen.push(e.target);
+            if (!e.isIntersecting && k >= 0) seen.splice(k, 1);
+          });
+          ctaIn = seen.length;
+          render();
+        }, { rootMargin: '0px 0px -' + m + 'px 0px', threshold: 0.5 });
+        inline.forEach(function (a) { cio.observe(a); });
+      };
+      watch();
+      if (consent && 'MutationObserver' in window) new MutationObserver(watch).observe(consent, { attributes: true, attributeFilter: ['hidden'] });
+      window.addEventListener('resize', function () { clearTimeout(rt); rt = setTimeout(watch, 200); }, { passive: true });
     }
     /* The footer has nothing to download: the bar steps aside so it never sits on the iPhone button. */
     if (footer) {

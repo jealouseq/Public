@@ -48,12 +48,16 @@ function dl_ap_ic( $icon, $tone = 'info' ) {
     return '<span class="ap-ic is-' . $tone . '">' . dl_icon( $icon, 16 ) . '</span>';
 }
 
-/** Строка состояния телефона: время слева; Wi-Fi, сеть и батарея справа. */
+/**
+ * Строка состояния телефона, как у iPhone с «островком» (393 pt по ширине): время слева, справа по порядку сеть, Wi-Fi, батарея.
+ * Значки в настоящих размерах (pt): сеть 19,2×12,2, Wi-Fi 17,1×12,3, батарея 27,3×13. Wi-Fi — веер из клина и двух дуг
+ * со скруглёнными углами (обводка той же заливкой), у батареи полупрозрачный контур и «пипка», заряд полный.
+ */
 function dl_ap_status() {
     return '<div class="ap-status" aria-hidden="true"><span class="ap-time">15:20</span><span class="ap-sys">'
-        . '<svg class="sy-wifi" viewBox="0 0 16 12" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round"><path d="M1.1 4.3a10 10 0 0 1 13.8 0M3.6 6.9a6.4 6.4 0 0 1 8.8 0M6.1 9.4a2.8 2.8 0 0 1 3.8 0"/></svg>'
-        . '<svg class="sy-sig" viewBox="0 0 16 12" fill="currentColor"><rect x="0" y="8" width="3" height="4" rx=".8"/><rect x="4.3" y="5.4" width="3" height="6.6" rx=".8"/><rect x="8.6" y="2.7" width="3" height="9.3" rx=".8"/><rect x="12.9" y="0" width="3" height="12" rx=".8"/></svg>'
-        . '<svg class="sy-bat" viewBox="0 0 26 12" fill="none"><rect x=".6" y=".6" width="22" height="10.8" rx="3.4" stroke="currentColor" stroke-opacity=".55" stroke-width="1.2"/><rect x="2.2" y="2.2" width="14.4" height="7.6" rx="2" fill="currentColor"/><rect x="24" y="3.8" width="1.6" height="4.4" rx=".8" fill="currentColor" fill-opacity=".55"/></svg>'
+        . '<svg class="sy-sig" viewBox="0 0 19.2 12.23" fill="currentColor"><rect y="8.23" width="3.2" height="4" rx="1.1"/><rect x="5.33" y="5.49" width="3.2" height="6.74" rx="1.1"/><rect x="10.67" y="2.74" width="3.2" height="9.49" rx="1.1"/><rect x="16" width="3.2" height="12.23" rx="1.1"/></svg>'
+        . '<svg class="sy-wifi" viewBox="0 0 17.14 12.33" fill="currentColor" stroke="currentColor" stroke-width="1" stroke-linejoin="round"><path d="M8.57 11.83 6 9.26a3.63 3.63 0 0 1 5.14 0zM3.28 6.54a7.48 7.48 0 0 1 10.58 0l-1.03 1.03a6.03 6.03 0 0 0-8.52 0zM.56 3.82a11.33 11.33 0 0 1 16.02 0l-1.03 1.02a9.88 9.88 0 0 0-13.97 0z"/></svg>'
+        . '<svg class="sy-bat" viewBox="0 0 27.33 13" fill="currentColor"><rect x=".5" y=".5" width="24" height="12" rx="3.8" fill="none" stroke="currentColor" stroke-opacity=".35"/><rect x="2" y="2" width="21" height="9" rx="2.3"/><path d="M26 4.5a1.33 2 0 0 1 0 4z" fill-opacity=".4"/></svg>'
         . '</span></div>';
 }
 
