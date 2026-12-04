@@ -503,7 +503,7 @@ function dl_mock_card( $key ) {
                 <div class="wg">
                     <div class="wg-h"><span class="wg-mark"><?= dl_mark( 22 ) // phpcs:ignore ?></span>Сегодня<i class="wg-live"></i></div>
                     <b class="wg-n"><?= dl_n( 2480, '&nbsp;₽' ) // phpcs:ignore ?></b>
-                    <span class="wg-c">заявок <b class="swap" style="--t:2.2s"><span class="s-a">5</span><span class="s-b is-ok">6</span></b>&nbsp;· цена <b class="swap" style="--t:2.2s"><span class="s-a">496&nbsp;₽</span><span class="s-b">413&nbsp;₽</span></b></span>
+                    <span class="wg-c"><b class="swap" style="--t:2.2s"><span class="s-a">5</span><span class="s-b is-ok">6</span></b>&nbsp;заявок по&nbsp;<b class="swap" style="--t:2.2s"><span class="s-a">496&nbsp;₽</span><span class="s-b">413&nbsp;₽</span></b></span>
                 </div>
                 <div class="wg-apps"><i style="--c:#55565b"></i><i style="--c:#3f4044"></i><i style="--c:#4a4b50"></i><i style="--c:#36373b"></i><i style="--c:#45464a"></i><i style="--c:#5c5d62"></i></div>
                 <div class="wg-push rv" style="--d:2s"><span class="wg-mark"><?= dl_mark( 18 ) // phpcs:ignore ?></span><span><b>Новая заявка</b>купить окна пвх москва</span></div>

@@ -2,7 +2,7 @@
 Theme Name: Директолог
 Author: Директолог
 Description: Лендинг приложения для контроля рекламы в Директе: приложение для Android, которое скачивают с сайта. Скрытые страницы /download и /support, публичная /ios. Работает вместе с плагином «Директолог — ядро».
-Version: 4.23.4
+Version: 4.23.5
 License: GPL-2.0-or-later
 License URI: https://www.gnu.org/licenses/gpl-2.0.html
 Tags: one-column, custom-logo, light, landing-page
@@ -563,7 +563,7 @@ button.ap-btn:focus-visible { outline: 2px solid #fff; outline-offset: 2px; }
 .wg-mark svg { display: block; width: 1.6em; height: 1.6em; border-radius: .45em; }
 .wg-live { width: .45em; height: .45em; margin-left: auto; border-radius: 50%; background: var(--ok); }
 .wg-n { margin-top: .35em; font-size: 1.9em; font-weight: 700; letter-spacing: -.03em; white-space: nowrap; font-variant-numeric: tabular-nums; }
-.wg-c { font-size: .82em; color: var(--body); } /* переносится, если плитка узкая: иконки рядом не вылезают за виджет */
+.wg-c { font-size: .82em; color: var(--body); } /* переносится, если плитка узкая: иконки рядом не вылезают за виджет; «по 413 ₽» держится вместе (неразрывный пробел) */
 .wg-c b { font-weight: 700; }
 .wg-apps { display: grid; grid-template-columns: repeat(2, 2.6em); gap: .7em; align-content: center; }
 .wg-apps i { width: 2.6em; height: 2.6em; border-radius: .8em; background: var(--c); opacity: .9; }
@@ -737,6 +737,8 @@ button.ap-btn:focus-visible { outline: 2px solid #fff; outline-offset: 2px; }
 /* Пока открыт QR, страница за окном не прокручивается; место полосы прокрутки остаётся, чтобы страница не прыгала */
 html { scrollbar-gutter: stable; }
 html.is-qr-open body { overflow: hidden; } /* класс ставит theme.js: :has() на html пересчитывал стили всей страницы при каждом изменении */
+html.is-qr-open { background: color-mix(in srgb, rgb(15 15 16) 60%, var(--bg)); } /* место полосы прокрутки красит фон html: без этого справа от притемнения оставалась белая полоса (Windows, мышь) */
+html.menu-open { background: color-mix(in srgb, rgb(15 15 16) 38%, var(--bg)); }
 html.menu-open .consent { visibility: hidden; } /* открытое меню: баннер cookie не закрывает его нижние пункты (телефон на боку) */
 /* Низкое окно (ноутбук с увеличением 200%): код и подписи плотнее, всё помещается без прокрутки */
 @media (max-height: 520.98px) {
@@ -757,11 +759,11 @@ html.menu-open .consent { visibility: hidden; } /* открытое меню: б
    Footer, cookies
    ========================================================================== */
 .site-footer { position: relative; }
-.footer-grid { display: flex; flex-wrap: wrap; justify-content: space-between; align-items: flex-start; gap: 36px clamp(28px, 3.4vw, 56px); }
+.footer-grid { display: flex; flex-wrap: wrap; justify-content: space-between; align-items: flex-start; gap: 36px clamp(28px, 3.4vw, 44px); } /* зазор не растёт за 44px: подвал шириной не больше сетки, и на 1920 текст бренда сжимался до трёх строк */
 .footer-brand { flex: 1 1 220px; min-width: 200px; max-width: 300px; }
 .footer-col { flex: 0 1 auto; min-width: 150px; max-width: 300px; }
 /* Ноутбуки и планшеты: описание бренда сверху во всю ширину, четыре колонки ссылок одной строкой под ним */
-@media (min-width: 641px) and (max-width: 1180.98px) { .footer-brand { flex: 0 0 100%; max-width: none; } .footer-brand .footer-about { max-width: 34rem; } .footer-grid { justify-content: flex-start; column-gap: clamp(28px, 5vw, 64px); } }
+@media (min-width: 641px) and (max-width: 1259.98px) { .footer-brand { flex: 0 0 100%; max-width: none; } .footer-brand .footer-about { max-width: 34rem; } .footer-grid { justify-content: flex-start; column-gap: clamp(28px, 5vw, 64px); } } /* до 1260 бренд с колонками в один ряд не помещается: на 1181–1190 «Документы» падали одни во второй ряд, до 1250 текст бренда шёл в три строки */
 .footer-brand .brand { margin-bottom: 14px; }
 .footer-about { max-width: 30ch; margin: 0 0 16px; font-size: 16px; color: var(--muted); }
 .footer-social { display: flex; flex-wrap: wrap; gap: 0 18px; margin: 0; padding: 0; list-style: none; font-size: 15px; color: var(--muted); }
@@ -1132,7 +1134,7 @@ main.page { padding: clamp(40px, 6vw, 80px) 0 48px; min-height: 60vh; } /* main:
     .footer-grid { display: grid; grid-template-columns: minmax(0, 1fr); align-items: start; gap: 26px 20px; } /* все колонки во всю ширину: в половине экрана почта рвалась на две строки */
     .footer-app { order: 1; } .footer-contacts { order: 2; } .footer-company { order: 3; } .footer-docs { order: 4; }
     .footer-brand, .footer-col { flex: none; max-width: none; }
-    .footer-docs ul, .footer-app ul { flex-direction: row; flex-wrap: wrap; gap: 0 22px; } /* ссылки строкой с переносом; контакты остаются столбиком: там бывают часы работы и подписи */
+    .footer-docs ul, .footer-app ul { gap: 0; } /* все списки подвала столбиком, как контакты: строкой с переносом на 390 выходило «Конфиденциальность Условия», а остальные по одной */
     .ios-steps { grid-template-columns: minmax(0, 1fr); gap: 0; }
     .ios-track { top: 20px; bottom: 20px; left: 19px; right: auto; width: 2px; height: auto; }
     .ios-fill { top: 0; right: 0; bottom: auto; left: 0; width: 100%; height: 0; transition: height 1.2s var(--ease) .2s; }
@@ -1358,7 +1360,7 @@ main.page { padding: clamp(40px, 6vw, 80px) 0 48px; min-height: 60vh; } /* main:
 .doc-toc ol { margin: 0; padding-left: 20px; columns: 2 16rem; column-gap: 28px; }
 .doc-toc li { margin: 0 0 6px; break-inside: avoid; line-height: 1.4; }
 .doc-toc a { color: var(--link); text-decoration: none; }
-.doc-toc a:hover { text-decoration: underline; }
+@media (hover: hover) { .doc-toc a:hover { text-decoration: underline; } } /* на телефоне подчёркивание залипало на пункте, который оказался под пальцем после закрытия плашки cookie */
 .prose h2[id] { scroll-margin-top: 90px; }
 .owner-warn { position: relative; z-index: 60; padding: 10px 20px; background: var(--bad); color: #fff; font-size: 14.5px; font-weight: 600; text-align: center; }
 .owner-warn a { color: #fff; text-decoration: underline; }
@@ -1555,7 +1557,9 @@ main.page { padding: clamp(40px, 6vw, 80px) 0 48px; min-height: 60vh; } /* main:
     .final-card { grid-template-columns: minmax(0, 1fr) auto; }
     .final-art { --fh: clamp(360px, 33vw, 480px); --nw: 300px; justify-self: end; margin-top: clamp(0px, 4vw - 34px, 24px); }
 }
-@media (max-width: 980.98px) { .final-copy { padding-bottom: 0; } .final-copy p { text-wrap: balance; } /* текст по центру: строки ровные, без короткой второй */ .final-art { margin-top: 8px; } }
+@media (max-width: 980.98px) { .final-copy { padding-bottom: 0; } .final-art { margin-top: 8px; } }
+.final-copy p { text-wrap: balance; } /* строки ровные, без короткой последней: по центру на телефоне и в узкой колонке на 981–1199 */
+@media (min-width: 981px) and (max-width: 1099.98px) { .final-act .btn-xl { padding-inline: 24px; } } /* колонка текста 265–330px: «Попробовать бесплатно» в одну строку */
 /* Телефон: места сбоку нет, поэтому уведомления стоят над человеком, а он ниже, обрезан краем панели */
 @media (max-width: 640.98px) {
     .final-card { padding-bottom: 0; }
@@ -1617,6 +1621,7 @@ main.page { padding: clamp(40px, 6vw, 80px) 0 48px; min-height: 60vh; } /* main:
 @media (max-width: 380.98px) { .section-title { font-size: min(1.9rem, 8.4vw); } }
 @media (max-width: 340.98px) {
     .biz-h { font-size: 1.55rem; }
+    .st-slide p, .launch-lead { text-wrap: balance; } /* 4–6 строк в узкой колонке: без одинокого «значение» / «заработала» посреди абзаца */
     .tiles > .tile { flex-basis: 90%; }
     .tile h3 { font-size: 17px; }
     .prose h1 { font-size: 1.4rem; } /* «конфиденциальности» целиком помещается в 240 px */
