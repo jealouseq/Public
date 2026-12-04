@@ -2,7 +2,7 @@
 /**
  * Plugin Name: Директолог — ядро
  * Description: Настройки лендинга «Директолог»: ссылка на скачивание приложения, данные компании, юридические страницы (политика, условия, cookies), Яндекс Метрика / Meta Pixel / Google tag с согласием на cookies, SEO.
- * Version: 1.6.3
+ * Version: 1.6.4
  * Author: Директолог
  * Requires at least: 6.2
  * Requires PHP: 7.4
@@ -1905,7 +1905,8 @@ function direktolog_core_head_tracking() {
     $js .= $need_consent ? 'if(/(?:^|;\s*)direktolog_consent=yes(?:;|$)/.test(document.cookie))start();' : 'start();';
     $js .= '})();';
     echo '<script>' . $js . '</script>' . "\n";
-}add_action( 'wp_head', 'direktolog_core_head_tracking', 5 );
+}
+add_action( 'wp_head', 'direktolog_core_head_tracking', 5 );
 
 /**
  * Settings saved → the page cache is emptied, so a new download link or text reaches the ad visitors at once

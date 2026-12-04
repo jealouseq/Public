@@ -2,7 +2,7 @@
 Theme Name: Директолог
 Author: Директолог
 Description: Лендинг приложения для контроля рекламы в Директе: приложение для Android, которое скачивают с сайта. Скрытые страницы /download и /support, публичная /ios. Работает вместе с плагином «Директолог — ядро».
-Version: 4.23.1
+Version: 4.23.2
 License: GPL-2.0-or-later
 License URI: https://www.gnu.org/licenses/gpl-2.0.html
 Tags: one-column, custom-logo, light, landing-page
@@ -101,7 +101,7 @@ button { font: inherit; color: inherit; }
 .skip-link:focus { top: 12px; }
 
 /* ==========================================================================
-   Buttons: плоские, тёмно-фиолетовые, крупные скругления (как у Яндекс Пэй)
+   Buttons: плоские, главная жёлтая с чёрным текстом, крупные скругления
    ========================================================================== */
 .btn { display: inline-flex; align-items: center; justify-content: center; gap: 10px; border: 1px solid transparent; border-radius: 16px; cursor: pointer; white-space: nowrap; font-weight: 600; letter-spacing: -.01em; line-height: 1.15; text-align: center; transition: transform .2s var(--ease), box-shadow .25s, background-color .2s, border-color .2s, color .2s; }
 .btn { max-width: 100%; }
@@ -120,7 +120,7 @@ button { font: inherit; color: inherit; }
 .btn-xl { min-height: 64px; padding: 0 44px; font-size: 18px; border-radius: 18px; }
 .btn.is-busy { opacity: .6; pointer-events: none; }
 .btn-xl.btn-primary, .btn-lg.btn-primary { position: relative; overflow: hidden; }
-/* Главная кнопка живая, но спокойная. Компьютер: за курсором идёт мягкий фиолетовый отсвет, при наведении по кнопке один раз
+/* Главная кнопка живая, но спокойная. Компьютер: за курсором идёт мягкий светлый отсвет, при наведении по кнопке один раз
    пробегает блик, она чуть приподнимается, при нажатии упруго проседает. Телефон: от пальца расходится волна, кнопка пружинит.
    Когда кнопка впервые видна на экране, блик пробегает один раз (theme.js: initCtaFx). Бесконечных пульсаций нет. */
 .btn-primary { position: relative; overflow: hidden; isolation: isolate; transition: transform .45s cubic-bezier(.34, 1.56, .64, 1), background-color .3s, box-shadow .3s, color .3s; }
@@ -145,7 +145,7 @@ button { font: inherit; color: inherit; }
 @keyframes btn-ripple { from { opacity: 1; transform: scale(.15); } to { opacity: 0; transform: scale(1.7); } }
 
 /* ==========================================================================
-   Header: белая полоса, меню по центру, активный пункт — лиловая «таблетка»
+   Header: белая полоса, меню по центру, активный пункт — бледно-жёлтая «таблетка»
    ========================================================================== */
 .site-header { position: sticky; top: 0; z-index: 50; background: rgba(255, 255, 255, .88); -webkit-backdrop-filter: saturate(180%) blur(16px); backdrop-filter: saturate(180%) blur(16px); border-bottom: 1px solid transparent; transition: border-color .25s, transform .3s var(--ease), background-color .25s; }
 .site-header.is-scrolled { border-bottom-color: var(--line); }
@@ -247,7 +247,6 @@ html.menu-open body::after { content: ""; position: fixed; inset: 0; z-index: 45
 @media (max-width: 1023.98px) { .h-sub { display: none; } }
 .h-sub { margin-top: 16px; max-width: 36rem; font-size: var(--t-lead); line-height: 1.5; font-weight: 500; color: var(--body); text-wrap: pretty; }
 .cta-block { display: flex; flex-direction: column; align-items: center; margin-top: 26px; }
-.dl-intro > h1:first-child, .sp-hero-in > h1:first-child, .ios-copy-main > h1:first-child { margin-top: 0; }
 
 /* Сцена: телефон с примером и герой, который стоит перед ним и кончиком пальца показывает на уведомление.
    Герой всегда впереди телефона (палец лежит на краю экрана справа от карточки, тело рядом с телефоном и экран не закрывает)
@@ -368,9 +367,9 @@ html.menu-open body::after { content: ""; position: fixed; inset: 0; z-index: 45
 /* Значок в круге, цвет по смыслу */
 .ap-ic { flex: none; display: grid; place-items: center; width: 2.2em; height: 2.2em; border-radius: 50%; background: var(--info-bg); color: var(--info); }
 .ap-ic svg { width: 1.1em; height: 1.1em; }
-.ap-ic.is-bad { background: var(--bad-bg); color: var(--bad); }
+.ap-ic.is-bad { background: var(--bad-bg); }
 .ap-ic.is-warn { background: var(--warn-bg); color: var(--warn); }
-.ap-ic.is-ok { background: var(--ok-bg); color: var(--ok); }
+.ap-ic.is-ok { background: var(--ok-bg); }
 
 /* Карточка-событие */
 .ap-card { position: relative; margin: 0; padding: 1em 1em 1.05em; border-radius: 1.25em; background: var(--a-sheen), var(--a-card); box-shadow: var(--a-edge), var(--a-lift); text-align: left; line-height: 1.35; color: var(--text); }
@@ -583,7 +582,6 @@ button.ap-btn:focus-visible { outline: 2px solid #fff; outline-offset: 2px; }
 /* ==========================================================================
    Секции: белая страница, крупный заголовок по центру
    ========================================================================== */
-.story-sec::before, .story-sec::after, .final::before, .final::after { display: none; }
 .section { isolation: isolate; position: relative; padding: var(--gap) 0 0; overflow-x: clip; }
 .section-title { margin-bottom: clamp(32px, 5vw, 60px); text-align: center; font-size: clamp(1.9rem, 3.6vw, 2.9rem); font-weight: 700; line-height: 1.05; letter-spacing: -.035em; text-wrap: balance; }
 
@@ -712,7 +710,6 @@ button.ap-btn:focus-visible { outline: 2px solid #fff; outline-offset: 2px; }
 .final .wrap { width: auto; margin-inline: var(--pane); }
 .final-card { position: relative; overflow: hidden; overflow: clip; isolation: isolate; display: grid; grid-template-columns: minmax(0, 1.05fr) minmax(0, .95fr); gap: clamp(28px, 5vw, 72px); padding: clamp(32px, 5vw, 72px) max(clamp(24px, 5vw, 72px), calc((100% - 1180px) / 2)); border-radius: var(--r-xl); border: 0; color: var(--ink); background: var(--y); } /* жёлтая панель с тёмной кнопкой: последний призыв, как промо-блоки Яндекса */
 .final-card::before { content: ""; position: absolute; z-index: -1; left: -10%; bottom: -40%; width: 60%; aspect-ratio: 1; border-radius: 50%; background: radial-gradient(circle, rgba(255, 255, 255, .55), transparent 66%); filter: blur(30px); pointer-events: none; }
-.final-card::after { display: none; }
 .final-card h2 { color: var(--ink); font-size: clamp(2rem, 4.2vw, 3.4rem); line-height: 1.04; }
 .final-card p { margin-top: 16px; font-size: var(--t-lead); color: var(--body); }
 .final-act { margin-top: 34px; }
@@ -796,7 +793,7 @@ main.page { padding: clamp(40px, 6vw, 80px) 0 48px; min-height: 60vh; } /* main:
 .prose p, .prose ul, .prose ol { margin: 0 0 18px; line-height: 1.65; }
 .prose ul, .prose ol { padding-left: 22px; }
 .prose a, .text-link { text-decoration: underline; text-underline-offset: 3px; }
-.notfound { padding: 48px 0; text-align: center; }
+.notfound { padding: 48px 0; }
 .notfound-code { font-family: var(--display); font-size: clamp(4rem, 14vw, 8rem); letter-spacing: -.04em; line-height: 1; }
 .notfound h1 { margin: 12px 0 10px; font-size: clamp(1.4rem, 3.2vw, 2rem); font-weight: 800; letter-spacing: -.03em; }
 .notfound-text { margin-bottom: 28px; color: var(--body); font-size: var(--t-text); }
@@ -823,7 +820,7 @@ main.page { padding: clamp(40px, 6vw, 80px) 0 48px; min-height: 60vh; } /* main:
    ========================================================================== */
 .dl-hero, .sp-hero, .ios-hero { padding-top: clamp(36px, 5vw, 64px); padding-bottom: clamp(32px, 5vw, 56px); }
 .dl-intro { max-width: 46rem; margin-inline: auto; display: flex; flex-direction: column; align-items: center; }
-.dl-hero h1, .sp-hero h1, .ios-hero h1 { margin-top: 24px; font-size: clamp(1.8rem, 4.2vw, 3.25rem); /* не крупнее главного заголовка на главной */ line-height: 1.08; letter-spacing: -.035em; }
+.dl-hero h1, .sp-hero h1, .ios-hero h1 { font-size: clamp(1.8rem, 4.2vw, 3.25rem); /* не крупнее главного заголовка на главной */ line-height: 1.08; letter-spacing: -.035em; }
 .dl-sub { margin-top: 20px; max-width: 34rem; font-size: var(--t-lead); line-height: 1.5; color: var(--body); }
 .dl-split { display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, .9fr); gap: clamp(32px, 6vw, 88px); align-items: center; }
 .dl-split .section-title { text-align: left; }
@@ -844,7 +841,7 @@ main.page { padding: clamp(40px, 6vw, 80px) 0 48px; min-height: 60vh; } /* main:
 .dl-support { display: flex; flex-direction: column; align-items: center; gap: 8px; padding: clamp(28px, 4vw, 48px); border-radius: 28px; text-align: center; }
 .dl-support h2 { font-size: 1.4rem; font-weight: 800; letter-spacing: -.02em; }
 .dl-support p { color: var(--body); font-size: var(--t-text); }
-.dl-mail { display: inline-flex; align-items: center; gap: 8px; min-height: 44px; margin-top: 4px; font-weight: 600; text-decoration: underline; text-underline-offset: 4px; overflow-wrap: anywhere; }
+.dl-mail { display: inline-flex; align-items: center; gap: 8px; min-height: 44px; font-weight: 600; text-decoration: underline; text-underline-offset: 4px; overflow-wrap: anywhere; }
 .dl-end { padding-top: clamp(48px, 7vw, 80px); }
 /* Установка: человек показывает телефон с нашим значком на экране. Стоит в светло-жёлтом круге, как герой первого экрана;
    ниже центра круга картинка обрезана дугой (маска: круг + всё, что выше его центра; 76,44% — ширина в долях высоты). */
@@ -928,8 +925,6 @@ main.page { padding: clamp(40px, 6vw, 80px) 0 48px; min-height: 60vh; } /* main:
 /* Телефон на странице /ios — тот же компонент, что на главной; экраны сменяют друг друга */
 .ios-phone { --w: clamp(250px, 24vw, 300px); }
 .ios-slides { padding: 0; }
-.ios-slide { pointer-events: none; }
-.ios-slide.is-active { pointer-events: auto; }
 .ios-ctrl { position: relative; z-index: 3; display: flex; align-items: center; gap: 12px; margin-top: 30px; }
 .ios-ctrl-btn { display: grid; place-items: center; width: 46px; height: 46px; padding: 0; border: 1px solid var(--line-2); border-radius: 14px; cursor: pointer; backdrop-filter: blur(10px); -webkit-backdrop-filter: blur(10px); transition: background .2s, border-color .2s; }
 @media (hover: hover) { .ios-ctrl-btn:hover { border-color: rgba(255, 255, 255, .3); } }
@@ -1049,15 +1044,12 @@ main.page { padding: clamp(40px, 6vw, 80px) 0 48px; min-height: 60vh; } /* main:
    Адаптив
    ========================================================================== */
 @media (max-width: 980.98px) {
-    .story-stage { align-items: stretch; padding-top: 86px; }
+    .story-stage { align-items: stretch; }
     .story-in { display: flex; flex-direction: column; gap: 0; height: 100%; }
     .story-copy { flex: none; gap: 14px; max-width: none; padding-top: 18px; }
     .st-slide h3 { margin-bottom: 10px; font-size: clamp(1.4rem, 6.2vw, 2rem); }
     .st-slide p { font-size: 17px; }
     .st-cta { margin-top: 20px; }
-    .st-seg-t { display: none; }
-    .st-seg { min-height: 44px; padding-top: 0; }
-    .st-seg i { top: 20px; }
     .story-vis { flex: 1; min-height: 0; align-items: flex-start; padding-top: 22px; overflow: hidden; overflow: clip; }
     .st-phone { --w: min(330px, 46vw); }
     .story-sec:not(.is-ready) .story-in { display: grid; }
@@ -1111,7 +1103,7 @@ main.page { padding: clamp(40px, 6vw, 80px) 0 48px; min-height: 60vh; } /* main:
     .aud-grid > .aud { flex: 0 0 72%; max-width: 300px; scroll-snap-align: start; }
     .js .tiles [data-reveal], .js .aud-grid [data-reveal] { opacity: 1; transform: none; transition: none; }
     /* Картинка карточки считается в em: шрифт подгоняется под ширину карточки, поэтому макет не обрезается на 320–430 px */
-    .tile-vis { height: 19em; padding: 1.2em; font-size: clamp(10.5px, calc((78vw - 34px) / 22), 13px); }
+    .tile-vis { padding: 1.2em; font-size: clamp(10.5px, calc((78vw - 34px) / 22), 13px); }
     .dl-why, .ios-what, .sp-fixes { grid-template-columns: minmax(0, 1fr); }
     .sp-row { grid-template-columns: minmax(0, 1fr); }
     .sp-card { border-radius: 24px; }
@@ -1201,9 +1193,9 @@ main.page { padding: clamp(40px, 6vw, 80px) 0 48px; min-height: 60vh; } /* main:
 @media (max-height: 300.98px) and (min-width: 520px) { .consent { flex-direction: row; align-items: center; } .consent-actions .btn { flex: none; } }
 
 /* ==========================================================================
-   Светлая тема: поправки для блоков, которые написаны под тёмный фон (подвал, окна, внутренние страницы)
+   Панели и внутренние блоки: история, подвал, окна, внутренние страницы
    ========================================================================== */
-/* История «Возможности» живёт на лиловой панели */
+/* История «Возможности» живёт на серой панели */
 .story-sec { margin-inline: var(--pane); margin-top: var(--gap); border-radius: var(--r-xl); background: var(--surface); overflow: visible; } /* без обрезки у предка: Safari ведёт закреплённую сцену проще и ровнее; лишнее и так режет сама сцена */
 .story-stage { padding-top: 24px; }
 @media (min-width: 641px) and (max-width: 980.98px) { .story-stage { padding-top: 86px; } } /* липкая шапка (641–980) не закрывает полоски шагов */
@@ -1348,8 +1340,7 @@ main.page { padding: clamp(40px, 6vw, 80px) 0 48px; min-height: 60vh; } /* main:
 .dl-facts dt { font-size: 14px; color: var(--muted); }
 .dl-facts dd { margin: 0; font-size: 16px; font-weight: 700; color: var(--text); font-variant-numeric: tabular-nums; }
 .dl-support-acts { display: flex; flex-wrap: wrap; align-items: center; justify-content: center; gap: 8px 20px; margin-top: 14px; }
-.dl-support-acts .dl-mail { margin-top: 0; }
-.notfound-links { display: flex; flex-wrap: wrap; justify-content: center; gap: 8px; margin: 0 0 28px; padding: 0; list-style: none; }
+.notfound-links { display: flex; flex-wrap: wrap; gap: 8px; margin: 0 0 28px; padding: 0; list-style: none; }
 .notfound-links a { display: inline-flex; align-items: center; min-height: 44px; padding: 0 16px; border-radius: 12px; background: var(--surface); font-weight: 500; color: var(--text); }
 @media (hover: hover) { .notfound-links a:hover { background: var(--surface); } }
 .notfound-code { color: var(--text); -webkit-text-fill-color: currentColor; }
@@ -1429,7 +1420,7 @@ main.page { padding: clamp(40px, 6vw, 80px) 0 48px; min-height: 60vh; } /* main:
     @supports (height: 1svh) { .st-phone { --w: min(330px, 46vw, calc((100svh - 300px) * .85)); } }
 }
 /* ==========================================================================
-   Для своего бизнеса: развилка сразу после первого экрана. Голубая панель, вверху переключатель
+   Для своего бизнеса: развилка сразу после первого экрана. Серая панель, вверху переключатель
    «Реклама уже идёт» / «Ещё не запускали»; под ним слева заголовок, три шага и кнопка, справа телефон.
    Без скрипта обе вкладки идут друг под другом.
    ========================================================================== */

@@ -26,7 +26,7 @@ $sp_msg  = function ( $field, $key ) use ( $sp_err ) { return isset( $sp_err[ $f
 ?>
 <main id="main" class="sp">
 
-    <!-- Intro -->
+    <?php /* Intro */ ?>
     <section class="hero sp-hero">
         <div class="hero-bg" aria-hidden="true"></div>
         <div class="wrap sp-hero-in">
@@ -40,7 +40,7 @@ $sp_msg  = function ( $field, $key ) use ( $sp_err ) { return isset( $sp_err[ $f
     </section>
 
 <?php if ( dl_on( 'show_sp_fix' ) ) : ?>
-    <!-- Quick fixes -->
+    <?php /* Quick fixes */ ?>
     <section class="section" id="fix">
         <div class="wrap">
             <h2 class="section-title" data-reveal><?= dl_title( 'sp_fix_title' ) ?></h2>
@@ -58,7 +58,7 @@ $sp_msg  = function ( $field, $key ) use ( $sp_err ) { return isset( $sp_err[ $f
 <?php endif; ?>
 
 <?php if ( dl_on( 'show_sp_help' ) && $sp_faq ) : ?>
-    <!-- Common cases -->
+    <?php /* Common cases */ ?>
     <section class="section" id="help">
         <div class="wrap wrap-narrow">
             <h2 class="section-title" data-reveal><?= dl_title( 'sp_help_title' ) ?></h2>
@@ -74,7 +74,7 @@ $sp_msg  = function ( $field, $key ) use ( $sp_err ) { return isset( $sp_err[ $f
     </section>
 <?php endif; ?>
 
-    <!-- Contact form -->
+    <?php /* Contact form */ ?>
     <section class="section sp-end" id="form">
         <div class="wrap">
             <div class="sp-card" data-reveal>

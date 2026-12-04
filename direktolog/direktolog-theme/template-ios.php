@@ -25,7 +25,7 @@ for ( $i = 1; $i <= 4; $i++ ) {
 ?>
 <main id="main" class="ios">
 
-    <!-- Hero: coming soon + the phone with the app inside -->
+    <?php /* Hero: coming soon + the phone with the app inside */ ?>
     <section class="hero ios-hero">
         <div class="hero-bg" aria-hidden="true"></div>
         <div class="wrap ios-hero-in">
@@ -61,7 +61,7 @@ for ( $i = 1; $i <= 4; $i++ ) {
         </div>
     </section>
 
-    <!-- What to expect -->
+    <?php /* What to expect */ ?>
     <section class="section" id="what">
         <div class="wrap wrap-mid">
             <h2 class="section-title" data-reveal><?= dl_title( 'ios_what_title' ) ?></h2>
@@ -78,7 +78,7 @@ for ( $i = 1; $i <= 4; $i++ ) {
     </section>
 
 <?php if ( $steps_on ) : ?>
-    <!-- Launch progress -->
+    <?php /* Launch progress */ ?>
     <section class="section" id="progress">
         <div class="wrap wrap-mid">
             <h2 class="section-title" data-reveal><?= dl_title( 'ios_steps_title' ) ?></h2>
@@ -100,7 +100,7 @@ for ( $i = 1; $i <= 4; $i++ ) {
 <?php endif; ?>
 
 <?php if ( dl_on( 'show_ios_form' ) ) : ?>
-    <!-- Notify me -->
+    <?php /* Notify me */ ?>
     <section class="section ios-end" id="notify">
         <div class="wrap">
             <div class="sp-card ios-card" data-reveal>
@@ -146,7 +146,7 @@ for ( $i = 1; $i <= 4; $i++ ) {
 <?php endif; ?>
 
 <?php if ( dl_on( 'show_ios_faq' ) && $faq ) : ?>
-    <!-- Questions -->
+    <?php /* Questions */ ?>
     <section class="section" id="faq">
         <div class="wrap wrap-narrow">
             <h2 class="section-title" data-reveal><?= dl_title( 'faq_title' ) ?></h2>
@@ -162,7 +162,7 @@ for ( $i = 1; $i <= 4; $i++ ) {
     </section>
 <?php endif; ?>
 
-    <!-- Android users -->
+    <?php /* Android users */ ?>
     <section class="section dl-end">
         <div class="wrap wrap-narrow">
             <div class="dl-support ios-android" data-reveal>

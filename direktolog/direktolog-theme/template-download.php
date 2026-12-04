@@ -28,7 +28,7 @@ foreach ( array( 'version' => 'dl_facts_v', 'size' => 'dl_facts_s', 'android' =>
 ?>
 <main id="main" class="dl">
 
-    <!-- Intro -->
+    <?php /* Intro */ ?>
     <section class="hero dl-hero">
         <div class="hero-bg" aria-hidden="true"></div>
         <div class="wrap dl-hero-in">
@@ -47,7 +47,7 @@ foreach ( array( 'version' => 'dl_facts_v', 'size' => 'dl_facts_s', 'android' =>
     </section>
 
 <?php if ( dl_on( 'show_dl_steps' ) ) : ?>
-    <!-- How to install -->
+    <?php /* How to install */ ?>
     <section class="section" id="steps">
         <div class="wrap dl-split">
             <div class="dl-steps-col">
@@ -72,7 +72,7 @@ foreach ( array( 'version' => 'dl_facts_v', 'size' => 'dl_facts_s', 'android' =>
 <?php endif; ?>
 
 <?php if ( dl_on( 'show_dl_why' ) ) : ?>
-    <!-- Why install -->
+    <?php /* Why install */ ?>
     <section class="section" id="why">
         <div class="wrap wrap-mid">
             <h2 class="section-title" data-reveal><?= dl_title( 'dl_why_title' ) ?></h2>
@@ -90,7 +90,7 @@ foreach ( array( 'version' => 'dl_facts_v', 'size' => 'dl_facts_s', 'android' =>
 <?php endif; ?>
 
 <?php if ( dl_on( 'show_dl_help' ) && $dl_faq ) : ?>
-    <!-- Troubleshooting -->
+    <?php /* Troubleshooting */ ?>
     <section class="section" id="help">
         <div class="wrap wrap-narrow">
             <h2 class="section-title" data-reveal><?= dl_title( 'dl_help_title' ) ?></h2>
@@ -107,7 +107,7 @@ foreach ( array( 'version' => 'dl_facts_v', 'size' => 'dl_facts_s', 'android' =>
 <?php endif; ?>
 
 <?php if ( dl_on( 'show_dl_support' ) ) : ?>
-    <!-- Support: a mail link (when set) and the support form, nothing to download here -->
+    <?php /* Support: a mail link (when set) and the support form, nothing to download here */ ?>
     <section class="section dl-end">
         <div class="wrap wrap-narrow">
             <div class="dl-support" data-reveal>

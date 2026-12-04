@@ -11,7 +11,7 @@ get_header();
 ?>
 <main id="main">
 
-    <!-- Первый экран (заголовок, текст и кнопка видны сразу, без анимации: так быстрее для LCP): крупный заголовок и кнопка, рядом сцена: телефон с рабочими кнопками и герой, который на него показывает -->
+    <?php /* Первый экран (заголовок, текст и кнопка видны сразу, без анимации: так быстрее для LCP): крупный заголовок и кнопка, рядом сцена: телефон с рабочими кнопками и герой, который на него показывает */ ?>
 <?php $dl_demo = dl_on( 'show_sec_demo' ); ?>
     <section class="hero" id="top" data-hero<?= $dl_demo ? ' data-demo' : '' ?>>
         <div class="hero-bg" aria-hidden="true"><canvas class="hero-gl" data-gl></canvas></div>
@@ -42,7 +42,7 @@ get_header();
     if ( $dl_biz ) :
         $dl_tabs = count( $dl_biz ) > 1;
 ?>
-    <!-- Для своего бизнеса: развилка сразу после первого экрана. Человек выбирает, про него ли это: реклама уже идёт или ещё нет -->
+    <?php /* Для своего бизнеса: развилка сразу после первого экрана. Человек выбирает, про него ли это: реклама уже идёт или ещё нет */ ?>
     <section class="section biz" id="business" data-biz>
         <div class="wrap">
             <h2 class="section-title" data-reveal><?= dl_title( 'biz_title' ) ?></h2>
@@ -84,7 +84,7 @@ get_header();
             $dl_keys[] = 'f' . $dl_n;
         }
 ?>
-    <!-- Возможности: закреплённая сцена. Пока листаешь, меняются текст слева и экран в телефоне справа (образец: Sticky Content Wrapper) -->
+    <?php /* Возможности: закреплённая сцена. Пока листаешь, меняются текст слева и экран в телефоне справа (образец: Sticky Content Wrapper) */ ?>
     <section class="section story-sec" id="features" data-story style="--n:<?= (int) count( $dl_sc ) ?>">
         <div class="wrap">
             <h2 class="section-title" data-reveal><?= dl_title( 'f_title' ) ?></h2>
@@ -121,7 +121,7 @@ get_header();
 <?php endif; endif; ?>
 
 <?php if ( direktolog_section_on( 'more' ) ) : ?>
-    <!-- Ещё шесть возможностей — сетка карточек -->
+    <?php /* Ещё шесть возможностей — сетка карточек */ ?>
     <section class="section" id="more">
         <div class="wrap">
             <h2 class="section-title" data-reveal><?= dl_title( 'more_title' ) ?></h2>
@@ -149,7 +149,7 @@ get_header();
         }
     }
     if ( $dl_aud ) : ?>
-    <!-- Кому подойдёт: три карточки, сверху человек (assets/people/aud-N), снизу текст -->
+    <?php /* Кому подойдёт: три карточки, сверху человек (assets/people/aud-N), снизу текст */ ?>
     <section class="section" id="audience">
         <div class="wrap">
             <h2 class="section-title" data-reveal><?= dl_title( 'aud_title' ) ?></h2>
@@ -171,7 +171,7 @@ get_header();
 <?php endif; endif; ?>
 
 <?php if ( dl_on( 'show_sec_faq' ) && dl_faq_items() ) : ?>
-    <!-- Вопросы -->
+    <?php /* Вопросы */ ?>
     <section class="section" id="faq">
         <div class="wrap wrap-narrow">
             <h2 class="section-title" data-reveal><?= dl_title( 'faq_title' ) ?></h2>
@@ -187,7 +187,7 @@ get_header();
     </section>
 <?php endif; ?>
 
-    <!-- Финальный блок -->
+    <?php /* Финальный блок */ ?>
     <section class="section final" data-final>
         <div class="wrap">
             <div class="final-card" data-reveal>
@@ -206,7 +206,7 @@ get_header();
         </div>
     </section>
 
-    <!-- Нижняя кнопка на телефоне (появляется, когда главная кнопка ушла за экран); внутри main, чтобы диктор находил её в ориентирах -->
+    <?php /* Нижняя кнопка на телефоне (появляется, когда главная кнопка ушла за экран); внутри main, чтобы диктор находил её в ориентирах */ ?>
     <div class="dock" data-dock aria-hidden="true">
         <?= dl_cta( 'dock', 'btn-primary btn-lg', 'tabindex="-1"' ) ?>
     </div>

@@ -280,8 +280,8 @@
       var y = window.sessionStorage.getItem('direktolog_y');
       if (y !== null) {
         window.sessionStorage.removeItem('direktolog_y');
-        var back = function () { window.scrollTo(0, parseInt(y, 10) || 0); };
-        if (document.readyState === 'complete') back(); else window.addEventListener('load', back, { once: true });
+        var restoreY = function () { window.scrollTo(0, parseInt(y, 10) || 0); }; /* не «back»: так называется возврат фокуса ниже, и var затирал его */
+        if (document.readyState === 'complete') restoreY(); else window.addEventListener('load', restoreY, { once: true });
       }
     } catch (e) {}
     var banner = document.querySelector('[data-consent]');
@@ -1103,7 +1103,7 @@
     });
   }
 
-  /* Активный пункт меню: подсвечиваем раздел, который сейчас на экране (лиловая «таблетка», как в меню Яндекс Пэй) */
+  /* Активный пункт меню: подсвечиваем раздел, который сейчас на экране (бледно-жёлтая «таблетка») */
   function initSpy() {
     if (!('IntersectionObserver' in window)) return;
     var links = [].slice.call(document.querySelectorAll('.nav a[href*="#"], .m-menu-list a[href*="#"]')); /* и меню на телефоне */
