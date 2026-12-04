@@ -12,7 +12,6 @@ $st      = direktolog_ios_state();
 $status  = $st['status'];
 $err     = $st['errors'];
 $email   = $st['email'];
-$privacy = direktolog_legal_url( 'privacy' );
 
 $steps_on = dl_on( 'show_ios_steps' );
 $step_now = max( 1, min( 4, (int) direktolog_option( 'ios_step' ) ) ); /* 1 = планирование, 2 = разработка, 3 = проверка в App Store, 4 = релиз (Директолог → iPhone) */
@@ -132,7 +131,7 @@ for ( $i = 1; $i <= 4; $i++ ) {
 
                         <label class="sp-consent<?= isset( $err['consent'] ) ? ' has-error' : '' ?>" for="ios_consent">
                             <input id="ios_consent" name="ios_consent" type="checkbox" value="1" required<?= ! empty( $st['consent'] ) ? ' checked' : '' ?><?= isset( $err['consent'] ) ? ' aria-invalid="true" aria-describedby="ios_consent-err"' : '' ?>>
-                            <span><?= dl_t( 'ios_consent' ) ?><?php $dl_cdoc = direktolog_legal_url( 'consent' ); if ( $dl_cdoc || $privacy ) : ?><span class="sp-consent-links"><?php if ( $dl_cdoc ) : ?><a href="<?= esc_url( $dl_cdoc ) ?>" target="_blank" rel="noopener"><?= dl_t( 'consent_doc' ) ?></a><?php endif; ?><?php if ( $privacy ) : ?><a href="<?= esc_url( $privacy ) ?>" target="_blank" rel="noopener"><?= dl_t( 'privacy' ) ?></a><?php endif; ?></span><?php endif; ?>
+                            <span><?= dl_consent_text( 'ios_consent' ) // phpcs:ignore ?>
                             <?php if ( isset( $err['consent'] ) ) : ?><span class="sp-msg" id="ios_consent-err" role="alert"><?= dl_t( 'sp_err_consent' ) ?></span><?php endif; ?></span>
                         </label>
 

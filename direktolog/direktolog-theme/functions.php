@@ -10,7 +10,7 @@ if ( ! defined( 'ABSPATH' ) ) {
     exit;
 }
 
-define( 'DIREKTOLOG_VERSION', '4.23.6' );
+define( 'DIREKTOLOG_VERSION', '4.23.7' );
 define( 'DIREKTOLOG_DIR', get_template_directory() );
 define( 'DIREKTOLOG_URI', get_template_directory_uri() );
 
@@ -314,6 +314,27 @@ function dl_t( $key ) {
     /* A brand or Latin word with a suffix ("Директолог-nı", "Android-ի") must not break at its hyphen: use a non-breaking hyphen. */
     $text = preg_replace( '/([A-Za-z]{3,})-(?=\p{L})/u', '$1&#8209;', $text );
     return $text;
+}
+
+/**
+ * Подпись у галочки согласия. Слова в [квадратных скобках] становятся ссылкой на текст согласия (отдельный документ, 152-ФЗ):
+ * подпись в одну-две строки, без отдельной строки ссылок. Скобок нет (текст переписан в админке): ссылка «Текст согласия» идёт после фразы.
+ * Документа согласия нет: скобки просто убираются.
+ */
+function dl_consent_text( $key ) {
+    $text = dl_t( $key );
+    $url  = direktolog_legal_url( 'consent' );
+    if ( ! $url ) {
+        return str_replace( array( '[', ']' ), '', $text );
+    }
+    $open = '<a href="' . esc_url( $url ) . '" target="_blank" rel="noopener">';
+    if ( preg_match( '/\[[^\[\]]+\]/u', $text ) ) {
+        $text = preg_replace_callback( '/\[([^\[\]]+)\]/u', function ( $m ) use ( $open ) {
+            return $open . $m[1] . '</a>';
+        }, $text, 1 );
+        return str_replace( array( '[', ']' ), '', $text );
+    }
+    return $text . ' ' . $open . dl_t( 'consent_doc' ) . '</a>';
 }
 
 /** Заголовок раздела. Цветного слова больше нет: оранжевый на сайте означает утечку денег, а не украшение. */

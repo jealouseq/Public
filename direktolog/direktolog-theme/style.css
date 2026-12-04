@@ -2,7 +2,7 @@
 Theme Name: Директолог
 Author: Директолог
 Description: Лендинг приложения для контроля рекламы в Директе: приложение для Android, которое скачивают с сайта. Скрытые страницы /download и /support, публичная /ios. Работает вместе с плагином «Директолог — ядро».
-Version: 4.23.6
+Version: 4.23.7
 License: GPL-2.0-or-later
 License URI: https://www.gnu.org/licenses/gpl-2.0.html
 Tags: one-column, custom-logo, light, landing-page
@@ -668,7 +668,7 @@ button.ap-btn:focus-visible { outline: 2px solid #fff; outline-offset: 2px; }
 .tiles > .tile:nth-child(1) .tile-body, .tiles > .tile:nth-child(4) .tile-body { display: flex; flex-direction: column; justify-content: center; }
 .tiles > .tile:nth-child(4) { flex-direction: row-reverse; }
 .tile { position: relative; display: flex; flex-direction: column; min-width: 0; overflow: hidden; border-radius: var(--r-lg); background: var(--surface); border: 0; padding: 10px; transition: box-shadow .35s, transform .35s var(--ease), background-color .3s; }
-@media (hover: hover) { .tile:hover { transform: translateY(-4px); box-shadow: 0 30px 60px -34px rgba(0, 0, 0, .45); } }
+@media (hover: hover) { .tile:hover { transform: translateY(-4px); box-shadow: 0 18px 36px -26px rgba(0, 0, 0, .22); } } /* мягкая тень: плитка чуть приподнялась, без тёмного пятна под ней */
 .tile-vis { display: flex; align-items: center; justify-content: center; height: 250px; padding: 18px 16px; overflow: hidden; border-radius: 20px; font-size: 13px; border: 0; }
 .tile-body { flex: 1; }
 .tile h3 { margin-bottom: 8px; font-size: 22px; font-weight: 700; letter-spacing: -.03em; line-height: 1.2; }
@@ -837,17 +837,15 @@ main.page { padding: clamp(40px, 6vw, 80px) 0 48px; min-height: 60vh; } /* main:
 .st-body p { max-width: 26rem; color: var(--body); font-size: var(--t-text); line-height: 1.55; }
 .dl-why, .sp-fixes { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 20px; margin: 0; padding: 0; list-style: none; }
 .ios-what, .dl-why { grid-template-columns: repeat(3, minmax(0, 1fr)); }
-.dl-reason, .sp-fix { padding: clamp(24px, 3vw, 32px); border-radius: 24px; }
+.dl-reason, .sp-fix { padding: clamp(24px, 3vw, 32px); border-radius: 24px; text-align: center; } /* короткие карточки «Что внутри», «Сначала попробуйте это», «Что будет»: всё по центру, на любой ширине */
+.dl-reason .ico, .sp-fix-n, .dl-reason p, .sp-fix p { margin-inline: auto; }
 .ico { display: grid; place-items: center; width: 46px; height: 46px; margin-bottom: 18px; border-radius: 14px; }
 .dl-reason h3, .sp-fix h3 { margin-bottom: 8px; font-size: 20px; font-weight: 700; letter-spacing: -.02em; }
 .dl-reason p, .sp-fix p { font-size: var(--t-card); line-height: 1.55; color: var(--body); text-wrap: balance; }
-/* Планшет: три узкие колонки давали заголовки в три строки и текст в девять. Карточки — списком: значок слева, текст справа */
+/* Планшет: три узкие колонки давали заголовки в три строки и текст в девять. Карточки — одна под другой, по центру, как на ПК и телефоне */
 @media (min-width: 641px) and (max-width: 1023.98px) {
     .ios-what, .dl-why { grid-template-columns: minmax(0, 1fr); gap: 12px; }
     .dl-reason p { max-width: 62ch; }
-    .dl-reason { display: grid; grid-template-columns: auto minmax(0, 1fr); column-gap: 20px; align-items: start; }
-    .dl-reason .ico { grid-row: 1 / span 2; margin-bottom: 0; }
-    .dl-reason h3 { align-self: end; margin-top: 2px; }
 }
 .sp-fix-n { display: grid; place-items: center; width: 34px; height: 34px; margin-bottom: 18px; border-radius: 50%; font-size: 15px; font-weight: 700; }
 .dl-support { display: flex; flex-direction: column; align-items: center; gap: 8px; padding: clamp(28px, 4vw, 48px); border-radius: 28px; text-align: center; }
@@ -888,11 +886,13 @@ main.page { padding: clamp(40px, 6vw, 80px) 0 48px; min-height: 60vh; } /* main:
 /* Формы поддержки и iPhone: внизу левой колонки человек в светло-жёлтом круге, круг уходит за нижний край карточки.
    Только на широком экране: на телефоне колонка стоит над формой, и человек отодвинул бы форму вниз. */
 .sp-side { display: flex; flex-direction: column; }
-.sp-art { box-sizing: content-box; position: relative; isolation: isolate; width: min(280px, 100%); aspect-ratio: 3 / 4; margin: auto auto calc(-1 * clamp(26px, 4vw, 52px)); padding-top: 32px; pointer-events: none; -webkit-user-select: none; user-select: none; }
+.sp-art { box-sizing: content-box; position: relative; isolation: isolate; width: min(250px, 100%); aspect-ratio: 3 / 4; margin: auto auto calc(-1 * clamp(26px, 4vw, 52px)); padding-top: 32px; pointer-events: none; -webkit-user-select: none; user-select: none; }
 .sp-art::before { bottom: -10%; }
 .sp-art img { display: block; width: 100%; height: auto; }
-.ios-card .sp-art { width: min(250px, 100%); }
 .ios-card .sp-main { align-self: center; } /* человек вытянул карточку вниз: короткая форма стоит посередине, а не прилипает к верху */
+.sp-side { align-items: center; text-align: center; } /* левая колонка форм поддержки и iPhone по центру, на любой ширине */
+.sp-steps { width: fit-content; max-width: 100%; margin-inline: auto; text-align: left; } /* список шагов — ровным блоком по центру: значки стоят в одну линию */
+@media (min-width: 981px) { .sp-side > h2 { margin-top: auto; } } /* текст не прилипает к верху: свободное место делится поровну над текстом и над человеком */
 @media (max-width: 980.98px) { .sp-art { display: none; } }
 .sp-form { display: grid; gap: 18px; }
 .sp-row { display: grid; grid-template-columns: 1fr 1fr; gap: 18px; }
@@ -912,10 +912,7 @@ main.page { padding: clamp(40px, 6vw, 80px) 0 48px; min-height: 60vh; } /* main:
 .sp-consent { display: flex; align-items: flex-start; gap: 14px; color: var(--body); font-size: 16px; line-height: 1.5; cursor: pointer; }
 .sp-consent input { flex: none; width: 22px; height: 22px; margin: 1px 0 0; cursor: pointer; }
 .sp-consent a { text-decoration: underline; text-underline-offset: 3px; }
-.sp-consent-links { display: flex; flex-wrap: wrap; gap: 0 22px; margin-top: 4px; } /* ссылки на документы: своей строкой, каждая не рвётся посередине */
-.sp-consent-links a { white-space: nowrap; padding: 4px 0; }
-.sp-submit { width: 100%; margin-top: 4px; }
-.sp-note { color: var(--muted); font-size: 15px; line-height: 1.5; }
+.sp-submit { width: 100%; margin-top: 4px; padding-block: 8px; white-space: normal; text-wrap: balance; } /* на 280 «Сообщить мне о выходе» шире кнопки и обрезалась по краям: переносится на две строки */
 .sp-alert { display: flex; align-items: flex-start; gap: 12px; margin: 0; padding: 14px 16px; border: 1px solid rgba(196, 38, 44, .3); border-radius: 14px; font-size: 16px; line-height: 1.45; }
 .sp-alert .ic { margin-top: 2px; }
 .sp-hp { position: absolute; left: -9999px; width: 1px; height: 1px; overflow: hidden; }
@@ -1134,10 +1131,12 @@ main.page { padding: clamp(40px, 6vw, 80px) 0 48px; min-height: 60vh; } /* main:
     body:has(> .consent:not([hidden])) { padding-bottom: 140px; }
     html:has(body.has-dock > .consent:not([hidden])) { scroll-padding-bottom: 230px; }
     .consent-actions .btn { flex: 1; }
-    .footer-grid { display: grid; grid-template-columns: minmax(0, 1fr); align-items: start; gap: 26px 20px; } /* все колонки во всю ширину: в половине экрана почта рвалась на две строки */
-    .footer-app { order: 1; } .footer-contacts { order: 2; } .footer-company { order: 3; } .footer-docs { order: 4; }
-    .footer-brand, .footer-col { flex: none; max-width: none; }
-    .footer-docs ul, .footer-app ul { gap: 0; } /* все списки подвала столбиком, как контакты: строкой с переносом на 390 выходило «Конфиденциальность Условия», а остальные по одной */
+    .footer-grid { flex-wrap: wrap; align-items: flex-start; gap: 26px 20px; }
+    .footer-brand, .footer-col { flex: 0 0 100%; max-width: none; } /* контакты и компания во всю ширину: в половине экрана почта рвалась на две строки */
+    .footer-app, .footer-docs { flex: 1 1 0; min-width: auto; } /* «Приложение» и «Документы» — два столбика рядом; не меньше самого длинного слова, а если вдвоём не помещаются, «Документы» сами уходят под «Приложение» */
+    .footer-app ul, .footer-docs ul { overflow-wrap: break-word; } /* «anywhere» обнуляет ширину по словам, и «Конфиденциальность» рвалась посередине */
+    .footer-app { order: 1; } .footer-docs { order: 2; } .footer-contacts { order: 3; } .footer-company { order: 4; }
+    .footer-docs ul, .footer-app ul { gap: 0; } /* пункты по одному в строке, как контакты: строкой с переносом выходило «Конфиденциальность Условия», а остальные по одной */
     .ios-steps { grid-template-columns: minmax(0, 1fr); gap: 0; }
     .ios-track { top: 20px; bottom: 20px; left: 19px; right: auto; width: 2px; height: auto; }
     .ios-fill { top: 0; right: 0; bottom: auto; left: 0; width: 100%; height: 0; transition: height 1.2s var(--ease) .2s; }
@@ -1299,7 +1298,10 @@ main.page { padding: clamp(40px, 6vw, 80px) 0 48px; min-height: 60vh; } /* main:
 /* ==========================================================================
    Доработка: «сцены» в плитках, как у Яндекс Пэй: цветная пастельная панель, на ней тёмная карточка приложения с тенью
    ========================================================================== */
-.tile-vis { position: relative; background: #fff; } /* у всех плиток одна белая подложка: серая на серой плитке сливалась, жёлтые и серые чередовались без смысла */
+.tile-vis { position: relative; background: transparent; } /* без вставки внутри: тёмная карточка лежит прямо на цветной плитке */
+.tiles > .tile:nth-child(1), .tiles > .tile:nth-child(4), .tiles > .tile:nth-child(5) { background: var(--y); }
+.tiles > .tile:nth-child(2), .tiles > .tile:nth-child(3), .tiles > .tile:nth-child(6) { background: var(--surface-2); } /* жёлтый и серый в шахматном порядке: на ПК и планшете соседние плитки в ряду и в столбце разного цвета */
+@media (max-width: 640.98px) { .tiles > .tile:nth-child(odd) { background: var(--y); } .tiles > .tile:nth-child(even) { background: var(--surface-2); } } /* в ленте на телефоне цвета строго чередуются */
 .tile-vis > * { filter: drop-shadow(0 14px 18px rgba(0, 0, 0, .18)) drop-shadow(0 2px 3px rgba(0, 0, 0, .08)); } /* мягкая тень и короткая у края: карточка лежит на подложке, а не висит в дыму */
 @media (min-width: 981px) { .tiles > .tile:nth-child(1) .tile-vis, .tiles > .tile:nth-child(4) .tile-vis { flex-basis: 52%; } } /* только у настоящих широких плиток: ниже 981 px это обычные карточки с картинкой 262 px */
 /* Часть плиток выключена в админке (нечётное число): последняя ложится во всю ширину ряда как широкая, пустых ячеек нет */
@@ -1380,7 +1382,6 @@ main.page { padding: clamp(40px, 6vw, 80px) 0 48px; min-height: 60vh; } /* main:
     .footer-docs a, .footer-col a, .footer-col .footer-link { display: inline-flex; align-items: center; min-height: 44px; }
     .sp-consent input { width: 24px; height: 24px; }
 }
-@media (pointer: coarse) { .sp-consent-links { margin-top: 0; } .sp-consent-links a { display: inline-flex; align-items: center; min-height: 38px; padding: 0; } } /* две ссылки встают столбиком: 38px на строку дают место пальцу и не растягивают подпись */
 /* Точки под лентами, которые листаются вбок (только телефон; рисует theme.js: initRails) */
 .rail-dots { display: none; }
 /* На телефоне панель обрезает телефон сразу под карточкой: список «Недавно» попадал бы на край наполовину. На планшете он виден целиком. */
@@ -1555,7 +1556,8 @@ main.page { padding: clamp(40px, 6vw, 80px) 0 48px; min-height: 60vh; } /* main:
 /* Уведомление — тёмное, как экраны приложения; на жёлтой панели читается сразу */
 .fn { display: flex; align-items: flex-start; gap: 12px; padding: 12px 14px 13px 12px; border-radius: 20px; color: #fff; background: #18181a; box-shadow: inset 0 1px 0 rgba(255, 255, 255, .07), 0 24px 44px -22px rgba(74, 34, 0, .55); }
 .fn + .fn { margin-top: 8px; }
-.fn svg { flex: none; display: block; width: 36px; height: 36px; border-radius: 29%; box-shadow: 0 0 0 1px rgba(255, 255, 255, .1); }
+.fn svg { flex: none; display: block; width: 36px; height: 36px; border-radius: 29%; }
+.fn svg rect { fill: #fff; } .fn svg path { fill: var(--ink); } /* светлый вариант знака (как светлая аватарка Telegram): тёмная плашка на тёмном уведомлении сливалась */
 .fn > span { flex: 1; min-width: 0; }
 .fn-h { display: flex; align-items: baseline; gap: 10px; }
 .fn b { flex: 1; min-width: 0; font-size: 15px; font-weight: 700; line-height: 1.3; }
@@ -1589,8 +1591,7 @@ main.page { padding: clamp(40px, 6vw, 80px) 0 48px; min-height: 60vh; } /* main:
 /* Самые узкие телефоны (Galaxy Fold в сложенном виде, 280px): без прокрутки вбок */
 @media (max-width: 340.98px) {
     body:not(.is-landing):not(.error404):not(.page):not(.is-ios) .site-header:has(.header-end > .btn) .brand-name { display: none; } /* рядом с видимой кнопкой остаётся знак «Д»; где кнопки в шапке нет, название остаётся */
-    .footer-grid { grid-template-columns: minmax(0, 1fr); }
-    .footer-grid > .footer-col { grid-column: 1 / -1; }
+    .footer-app, .footer-docs { flex-basis: 100%; } /* два столбика не помещаются: по одному */
     .launch-steps li { gap: 12px; }
     .launch-steps h4 { font-size: 16.5px; } /* «Запустить рекламу» в кавычках не переносится: на 280px упиралось в край панели */
     .acc-btn { gap: 12px; padding-inline: 16px; }

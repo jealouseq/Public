@@ -17,7 +17,6 @@ for ( $i = 1; $i <= 5; $i++ ) {
         $sp_faq[] = $i;
     }
 }
-$sp_privacy = direktolog_legal_url( 'privacy' );
 
 /* Small helpers keep the form markup readable. */
 $sp_cls  = function ( $field ) use ( $sp_err ) { return isset( $sp_err[ $field ] ) ? ' has-error' : ''; };
@@ -92,7 +91,7 @@ $sp_msg  = function ( $field, $key ) use ( $sp_err ) { return isset( $sp_err[ $f
                     <?php if ( $sp_mail ) : ?>
                     <p class="sp-direct"><?= dl_t( 'sp_direct' ) ?><br><a href="mailto:<?= esc_attr( antispambot( $sp_mail ) ) ?>"><?= esc_html( antispambot( $sp_mail ) ) ?></a></p>
                     <?php endif; ?>
-                    <?= dl_person_art( 'wave', 'sp-art', '280px' ) // phpcs:ignore ?>
+                    <?= dl_person_art( 'wave', 'sp-art', '250px' ) // phpcs:ignore ?>
                 </div>
 
                 <div class="sp-main">
@@ -153,12 +152,11 @@ $sp_msg  = function ( $field, $key ) use ( $sp_err ) { return isset( $sp_err[ $f
 
                         <label class="sp-consent<?= $sp_cls( 'consent' ) ?>" for="sp_consent">
                             <input id="sp_consent" name="sp_consent" type="checkbox" value="1" required<?= $sp_val['consent'] ? ' checked' : '' ?><?= $sp_inv( 'consent' ) ?>>
-                            <span><?= dl_t( 'sp_consent' ) ?><?php $dl_cdoc = direktolog_legal_url( 'consent' ); if ( $dl_cdoc || $sp_privacy ) : ?><span class="sp-consent-links"><?php if ( $dl_cdoc ) : ?><a href="<?= esc_url( $dl_cdoc ) ?>" target="_blank" rel="noopener"><?= dl_t( 'consent_doc' ) ?></a><?php endif; ?><?php if ( $sp_privacy ) : ?><a href="<?= esc_url( $sp_privacy ) ?>" target="_blank" rel="noopener"><?= dl_t( 'privacy' ) ?></a><?php endif; ?></span><?php endif; ?>
+                            <span><?= dl_consent_text( 'sp_consent' ) // phpcs:ignore ?>
                             <?= $sp_msg( 'consent', 'sp_err_consent' ) ?></span>
                         </label>
 
                         <button type="submit" class="btn btn-primary btn-lg sp-submit"><span><?= dl_t( 'sp_submit' ) ?></span></button>
-                        <p class="sp-note"><?= dl_t( 'sp_note' ) ?></p>
                     </form>
 <?php endif; ?>
                 </div>

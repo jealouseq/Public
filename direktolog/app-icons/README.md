@@ -18,7 +18,7 @@
 - `res/mipmap-mdpi … xxxhdpi/` — PNG 48, 72, 96, 144, 192 px для Android 7 и старше (обычный и круглый).
 - `res/drawable/ic_stat_direktolog.xml` — белый значок уведомления для строки состояния.
 - `store/icon-512.png` — значок для RuStore и Google Play.
-- `telegram/avatar-1024.png` — картинка профиля для Telegram (канал, бот или чат): квадрат 1024×1024, Telegram сам обрезает его в круг. Как значок приложения: тёмный фон, оранжевая буква.
+- `telegram/avatar-1024.png` — картинка профиля для Telegram (канал, бот или чат): квадрат 1024×1024, Telegram сам обрезает его в круг. Как значок приложения: тёмный фон, белая буква.
 - `telegram/avatar-light-1024.png` — то же наоборот (светлый фон, тёмная буква): заметнее в тёмной теме Telegram.
 
 Пересборка: `node tools/make-app-icons.mjs`.
