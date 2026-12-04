@@ -10,7 +10,7 @@ if ( ! defined( 'ABSPATH' ) ) {
     exit;
 }
 
-define( 'DIREKTOLOG_VERSION', '4.23.3' );
+define( 'DIREKTOLOG_VERSION', '4.23.4' );
 define( 'DIREKTOLOG_DIR', get_template_directory() );
 define( 'DIREKTOLOG_URI', get_template_directory_uri() );
 
@@ -511,6 +511,9 @@ function direktolog_download_target() {
 
 /** Download button. $place feeds the conversion event; $attrs is trusted markup from templates only. */
 function dl_cta( $place, $class = 'btn-primary btn-lg', $attrs = '', $label = 'cta' ) {
+    if ( 'cta' !== $label && ! direktolog_has_text( $label ) ) {
+        $label = 'cta'; /* пустой текст в админке — обычная «Попробовать» */
+    }
     $t    = direktolog_download_target();
     $rel  = 'nofollow';
     $more = '';

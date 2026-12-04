@@ -2,7 +2,7 @@
 Theme Name: Директолог
 Author: Директолог
 Description: Лендинг приложения для контроля рекламы в Директе: приложение для Android, которое скачивают с сайта. Скрытые страницы /download и /support, публичная /ios. Работает вместе с плагином «Директолог — ядро».
-Version: 4.23.3
+Version: 4.23.4
 License: GPL-2.0-or-later
 License URI: https://www.gnu.org/licenses/gpl-2.0.html
 Tags: one-column, custom-logo, light, landing-page
@@ -1577,6 +1577,7 @@ main.page { padding: clamp(40px, 6vw, 80px) 0 48px; min-height: 60vh; } /* main:
     .launch-steps h4 { font-size: 16.5px; } /* «Запустить рекламу» в кавычках не переносится: на 280px упиралось в край панели */
     .acc-btn { gap: 12px; padding-inline: 16px; }
     .acc-btn > span { min-width: 0; overflow-wrap: anywhere; }
+    .final-act .btn-xl { padding-inline: 12px; font-size: 16px; } /* «Попробовать бесплатно» на 280px в одну строку */
 }
 
 /* Подсказка во встроенном браузере приложения: если файл не скачался — открыть сайт в обычном браузере */

@@ -109,7 +109,7 @@ get_header();
                             </article>
 <?php endforeach; ?>
                         </div>
-                        <?= dl_cta( 'features', 'btn-primary btn-lg st-cta' ) ?>
+                        <?= dl_cta( 'features', 'btn-primary btn-lg st-cta', '', 'cta_free' ) ?>
                     </div>
                     <div class="story-vis">
                         <?= dl_story_phone( $dl_keys ) // phpcs:ignore ?>
@@ -198,7 +198,7 @@ get_header();
                     <p class="final-note"><?= dl_t( 'final_note' ) ?></p>
 <?php endif; ?>
                     <div class="final-act">
-                        <?= dl_cta( 'final', 'btn-primary btn-xl' ) ?>
+                        <?= dl_cta( 'final', 'btn-primary btn-xl', '', 'cta_free' ) ?>
                     </div>
                 </div>
                 <?= dl_final_art() // phpcs:ignore ?>
