@@ -10,7 +10,7 @@ if ( ! defined( 'ABSPATH' ) ) {
     exit;
 }
 
-define( 'DIREKTOLOG_VERSION', '4.20.0' );
+define( 'DIREKTOLOG_VERSION', '4.21.0' );
 define( 'DIREKTOLOG_DIR', get_template_directory() );
 define( 'DIREKTOLOG_URI', get_template_directory_uri() );
 
@@ -287,12 +287,6 @@ function direktolog_more_features() {
 /** Возможности из списка, которые не выключены в админке (порядок тот же). */
 function direktolog_features_shown( $list ) {
     return array_values( array_filter( $list, function ( $n ) { return dl_on( 'show_f' . $n ); } ) );
-}
-
-/** URL of a photo in assets/photos (the «Кому подойдёт» cards). */
-function dl_photo( $file ) {
-    $url = DIREKTOLOG_URI . '/assets/photos/' . ltrim( $file, '/' );
-    return esc_url( $url . '?v=' . direktolog_asset_ver( $url ) ); /* заменённое фото (FTP) не берётся из кэша браузера */
 }
 
 /** Copy as plain text (for attributes; escape on output). */

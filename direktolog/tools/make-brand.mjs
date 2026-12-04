@@ -53,7 +53,7 @@ await og.locator('.og').screenshot({ path: resolve(out, 'og-image.jpg'), type: '
 
 const shot = await browser.newPage({ viewport: { width: 1200, height: 900 } });
 await shot.goto('file://' + resolve(root, 'tools/brand/og.html'));
-await shot.evaluate(() => document.querySelector('.og').setAttribute('style', '--W:1200px;--H:900px;--pad:64px;--lw:640px;--fs:64px;--g1:40px;--g2:40px;--pr:80px;--pt:90px;--pw:340px'));
+await shot.evaluate(() => document.querySelector('.og').setAttribute('style', '--W:1200px;--H:900px;--pad:64px;--lw:470px;--fs:64px;--ps:25px;--g1:40px;--g2:40px;--pl:556px;--pt:236px;--pw:212px;--hr:-30px;--hh:600px;--dr:-50px;--db:90px;--dd:500px'));
 await shot.waitForTimeout(600);
 await shot.locator('.og').screenshot({ path: resolve(root, 'direktolog-theme/screenshot.jpg'), type: 'jpeg', quality: 88 });
 await browser.close();

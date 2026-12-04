@@ -17,12 +17,12 @@ os.makedirs(dst + '/assets/js')
 shutil.copy(T + '/style.min.css', dst + '/style.min.css')
 shutil.copy(T + '/assets/js/theme.min.js', dst + '/assets/js/theme.min.js')
 shutil.copy(T + '/assets/js/qr.min.js', dst + '/assets/js/qr.min.js')
-for d in ('fonts', 'brand', 'photos'):
+for d in ('fonts', 'brand', 'people'):
     shutil.copytree(T + '/assets/' + d, dst + '/assets/' + d)
 
 for name, path in pages.items():
     html = urllib.request.urlopen(BASE + path).read().decode('utf-8')
-    html = re.sub(re.escape(BASE) + r'/wp-content/themes/direktolog-theme/([^"\'\s?)]+)(\?ver?=[^"\'\s)]*)?', r'theme/\1', html)
+    html = re.sub(re.escape(BASE) + r'/wp-content/themes/direktolog-theme/([^"\'\s?)]+)(\?v(?:er)?=[^"\'\s,)]*)?', r'theme/\1', html)
     # предзагрузка шрифта с диска запрещена браузером (CORS) и только пишет ошибку в консоль: сам шрифт грузится из стилей
     html = re.sub(r'<link rel="preload"[^>]*as="font"[^>]*>\n?', '', html)
     html = html.replace(BASE + '/ru/ios/', 'ios.html').replace(BASE + '/ru/', 'index.html').replace(BASE + '/download/', 'download.html').replace(BASE + '/support/', 'support.html')

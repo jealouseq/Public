@@ -2,7 +2,7 @@
 Theme Name: Директолог
 Author: Директолог
 Description: Лендинг приложения для контроля рекламы в Директе: приложение для Android, которое скачивают с сайта. Скрытые страницы /download и /support, публичная /ios. Работает вместе с плагином «Директолог — ядро».
-Version: 4.20.0
+Version: 4.21.0
 License: GPL-2.0-or-later
 License URI: https://www.gnu.org/licenses/gpl-2.0.html
 Tags: one-column, custom-logo, light, landing-page
@@ -809,6 +809,23 @@ main.page { padding: clamp(40px, 6vw, 80px) 0 48px; min-height: 60vh; } /* main:
 .notfound-code { font-family: var(--display); font-size: clamp(4rem, 14vw, 8rem); letter-spacing: -.04em; line-height: 1; }
 .notfound h1 { margin: 12px 0 10px; font-size: clamp(1.4rem, 3.2vw, 2rem); font-weight: 800; letter-spacing: -.03em; }
 .notfound-text { margin-bottom: 28px; color: var(--body); font-size: var(--t-text); }
+/* 404: текст слева, справа человек разводит руками; до 980px — одна колонка по центру, человек под текстом */
+.nf-grid { display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 400px); gap: clamp(32px, 6vw, 88px); align-items: center; }
+.nf-grid .notfound { text-align: left; }
+.nf-grid .notfound-links { justify-content: flex-start; }
+@media (max-width: 980.98px) {
+    .nf-grid { grid-template-columns: minmax(0, 1fr); gap: 0; }
+    .nf-grid .notfound { padding-bottom: 32px; text-align: center; }
+    .nf-grid .notfound-links { justify-content: center; }
+    .nf-grid .nf-art { width: min(280px, 82%); }
+}
+/* Человек в тёплом круге: голова выше круга, ниже центра круга картинка срезана дугой. Круг на 10% шире картинки,
+   чтобы руки и телефон в руке не обрезались (холст 3:4 → коробка 33:40; 82,5% — круг в долях высоты, 58,75% — его центр). */
+.p-art { position: relative; isolation: isolate; width: min(400px, 100%); aspect-ratio: 33 / 40; margin-inline: auto; pointer-events: none; -webkit-user-select: none; user-select: none;
+    -webkit-mask: radial-gradient(closest-side, #000 calc(100% - 1px), transparent) center bottom / 100% 82.5% no-repeat, linear-gradient(#000 0 0) top / 100% 58.75% no-repeat;
+    mask: radial-gradient(closest-side, #000 calc(100% - 1px), transparent) center bottom / 100% 82.5% no-repeat, linear-gradient(#000 0 0) top / 100% 58.75% no-repeat; }
+.p-art::before, .sp-art::before { content: ""; position: absolute; z-index: -1; left: 0; bottom: 0; width: 100%; aspect-ratio: 1; border-radius: 50%; background: radial-gradient(circle at 38% 34%, #fffaf2 0%, var(--peach) 64%, #ffdcbd 100%); }
+.p-art img { position: absolute; left: 4.55%; bottom: 0; width: 90.9%; height: auto; max-width: none; }
 
 /* ==========================================================================
    Страница /download
@@ -868,6 +885,15 @@ main.page { padding: clamp(40px, 6vw, 80px) 0 48px; min-height: 60vh; } /* main:
 .sp-steps span { display: grid; flex: none; place-items: center; width: 40px; height: 40px; border-radius: 12px; }
 .sp-side > .sp-direct { margin: 28px 0 0; color: var(--body); font-size: 16px; line-height: 1.6; }
 .sp-direct a { font-weight: 600; text-decoration: underline; text-underline-offset: 4px; overflow-wrap: anywhere; }
+/* Формы поддержки и iPhone: внизу левой колонки человек в тёплом круге, круг уходит за нижний край карточки.
+   Только на широком экране: на телефоне колонка стоит над формой, и человек отодвинул бы форму вниз. */
+.sp-side { display: flex; flex-direction: column; }
+.sp-art { box-sizing: content-box; position: relative; isolation: isolate; width: min(280px, 100%); aspect-ratio: 3 / 4; margin: auto auto calc(-1 * clamp(26px, 4vw, 52px)); padding-top: 32px; pointer-events: none; -webkit-user-select: none; user-select: none; }
+.sp-art::before { bottom: -10%; }
+.sp-art img { display: block; width: 100%; height: auto; }
+.ios-card .sp-art { width: min(250px, 100%); }
+.ios-card .sp-main { align-self: center; } /* человек вытянул карточку вниз: короткая форма стоит посередине, а не прилипает к верху */
+@media (max-width: 980.98px) { .sp-art { display: none; } }
 .sp-form { display: grid; gap: 18px; }
 .sp-row { display: grid; grid-template-columns: 1fr 1fr; gap: 18px; }
 .sp-field { display: flex; flex-direction: column; gap: 8px; min-width: 0; }
@@ -1310,12 +1336,16 @@ main.page { padding: clamp(40px, 6vw, 80px) 0 48px; min-height: 60vh; } /* main:
 /* Кому подойдёт: три цветные карточки со сценой из жизни, без картинок */
 /* «Кому подойдёт»: фотография на всю карточку, текст белым поверх затемнения снизу */
 .aud-grid { align-items: stretch; }
-.aud { position: relative; isolation: isolate; display: flex; flex-direction: column; justify-content: flex-end; min-width: 0; aspect-ratio: 3 / 4; overflow: hidden; overflow: clip; border-radius: var(--r-lg); background: #262626; } /* clip, а не hidden: с длинным текстом владельца карточка растёт, а не срезает заголовок */
-.aud img { position: absolute; inset: 0; z-index: -2; width: 100%; height: 100%; object-fit: cover; }
-.aud::after { content: ""; position: absolute; inset: 0; z-index: -1; background: linear-gradient(180deg, rgba(0, 0, 0, 0) 30%, rgba(0, 0, 0, .5) 55%, rgba(0, 0, 0, .86) 100%); }
-.aud-body { padding: clamp(20px, 2.4vw, 28px); }
-.aud h3 { margin-bottom: 8px; font-size: 22px; font-weight: 700; letter-spacing: -.03em; line-height: 1.2; color: #fff; }
-.aud p { font-size: var(--t-card); line-height: 1.5; color: rgba(255, 255, 255, .9); }
+/* Карточка как плитка «Что ещё внутри»: сверху сцена в цвете подложки, человек стоит на её нижнем крае, снизу текст.
+   Картинка квадратная (800×800), человек обрезан краем по середине груди; цвет сцены у каждой карточки свой, из палитры сайта */
+.aud { display: flex; flex-direction: column; min-width: 0; padding: 10px; overflow: hidden; overflow: clip; border-radius: var(--r-lg); background: var(--surface); }
+.aud-vis { --stage: var(--peach); position: relative; aspect-ratio: 1; overflow: hidden; border-radius: 20px; background: radial-gradient(70% 80% at 50% 0%, rgba(255, 255, 255, .7), transparent 72%), var(--stage); }
+.aud-1 .aud-vis { --stage: var(--cream); }
+.aud-3 .aud-vis { --stage: var(--stage-n); }
+.aud-vis img { position: absolute; left: 0; bottom: 0; width: 100%; height: 100%; max-width: none; user-select: none; pointer-events: none; }
+.aud-body { flex: 1; padding: 22px 20px 20px; }
+.aud h3 { margin-bottom: 8px; font-size: 22px; font-weight: 700; letter-spacing: -.03em; line-height: 1.2; }
+.aud p { font-size: var(--t-card); line-height: 1.5; color: var(--body); }
 
 /* Финал: три уведомления приложения столбиком (без поворота, без предметов) */
 
@@ -1383,15 +1413,16 @@ main.page { padding: clamp(40px, 6vw, 80px) 0 48px; min-height: 60vh; } /* main:
 /* Переносы: подпись под суммой отдельной строкой; короткие заголовки карточек не рвутся на узких экранах */
 @media (max-width: 1100.98px) { .tile h3 { font-size: 20px; } }
 @media (max-width: 640.98px) {
-    .aud-body { padding: 20px 18px; }
+    .aud-body { padding: 18px 12px 14px; }
     .aud p { font-size: 16px; }
     .aud h3, .tile h3 { font-size: 19px; }
 }
-/* Планшет: в три узкие колонки текст закрывал фото, поэтому карточки выше и шрифт чуть меньше */
+/* Планшет: три узкие колонки, текст карточки чуть мельче */
 @media (min-width: 641px) and (max-width: 1023.98px) {
     .aud-grid { gap: 12px; }
-    .aud { aspect-ratio: 3 / 4.6; }
-    .aud-body { padding: 18px 16px; }
+    .aud { padding: 8px; }
+    .aud-vis { border-radius: 16px; }
+    .aud-body { padding: 16px 10px 12px; }
     .aud h3 { font-size: 18px; }
     .aud p { font-size: 15px; }
 }

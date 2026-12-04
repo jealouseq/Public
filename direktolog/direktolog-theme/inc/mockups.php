@@ -571,6 +571,19 @@ function dl_person_url( $f ) {
 }
 
 /**
+ * Человек из assets/people (name-600/1100.webp, холст 3:4) в тёплом круге. Украшение, читалке не нужно.
+ * $cls: p-art — круг с дугой внизу (404); sp-art — круг уходит за нижний край карточки с формой.
+ */
+function dl_person_art( $name, $cls, $sizes ) {
+    if ( ! file_exists( DIREKTOLOG_DIR . '/assets/people/' . $name . '-600.webp' ) ) {
+        return '';
+    }
+    return '<div class="' . esc_attr( $cls ) . '" aria-hidden="true">'
+        . '<img src="' . dl_person_url( $name . '-600.webp' ) . '" srcset="' . dl_person_url( $name . '-600.webp' ) . ' 600w, ' . dl_person_url( $name . '-1100.webp' ) . ' 1100w" sizes="' . esc_attr( $sizes ) . '" width="600" height="800" alt="" loading="lazy" decoding="async">'
+        . '</div>';
+}
+
+/**
  * Картинка финального блока: человек спокойно пьёт кофе и смотрит в телефон, над телефоном — два уведомления Директолога.
  * На широком экране уведомления стоят слева от головы, нижним краем на верхушке телефона; на телефоне до 640px — над человеком.
  */

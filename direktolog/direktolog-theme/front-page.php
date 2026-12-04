@@ -149,14 +149,16 @@ get_header();
         }
     }
     if ( $dl_aud ) : ?>
-    <!-- Кому подойдёт: три карточки с фотографиями (assets/photos, источники в CREDITS.txt) -->
+    <!-- Кому подойдёт: три карточки, сверху человек (assets/people/aud-N), снизу текст -->
     <section class="section" id="audience">
         <div class="wrap">
             <h2 class="section-title" data-reveal><?= dl_title( 'aud_title' ) ?></h2>
             <div class="aud-grid">
 <?php foreach ( $dl_aud as $dl_i => $dl_n ) : ?>
-                <article class="aud" data-reveal style="--i:<?= (int) $dl_i ?>">
-                    <picture><?php if ( file_exists( DIREKTOLOG_DIR . '/assets/photos/aud-' . $dl_n . '.webp' ) ) : ?><source srcset="<?= dl_photo( 'aud-' . $dl_n . '.webp' ) ?>" type="image/webp"><?php endif; ?><img src="<?= dl_photo( 'aud-' . $dl_n . '.jpg' ) ?>" alt="" width="640" height="853" loading="lazy" decoding="async"></picture>
+                <article class="aud aud-<?= (int) $dl_n ?>" data-reveal style="--i:<?= (int) $dl_i ?>">
+<?php if ( file_exists( DIREKTOLOG_DIR . '/assets/people/aud-' . $dl_n . '-480.webp' ) ) : ?>
+                    <div class="aud-vis"><img src="<?= dl_person_url( 'aud-' . $dl_n . '-480.webp' ) ?>" srcset="<?= dl_person_url( 'aud-' . $dl_n . '-480.webp' ) ?> 480w, <?= dl_person_url( 'aud-' . $dl_n . '-800.webp' ) ?> 800w" sizes="(min-width: 1024px) 370px, (min-width: 641px) 31vw, 280px" width="800" height="800" alt="" loading="lazy" decoding="async"></div>
+<?php endif; ?>
                     <div class="aud-body">
                         <h3><?= dl_t( 'aud' . $dl_n . '_t' ) ?></h3>
                         <p><?= dl_t( 'aud' . $dl_n ) ?></p>

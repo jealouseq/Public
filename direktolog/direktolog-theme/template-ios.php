@@ -107,6 +107,7 @@ for ( $i = 1; $i <= 4; $i++ ) {
                 <div class="sp-side ios-copy">
                     <h2><?= dl_t( 'ios_form_title' ) ?></h2>
                     <p><?= dl_t( 'ios_form_sub' ) ?></p>
+                    <?= dl_person_art( 'wait', 'sp-art', '260px' ) // phpcs:ignore ?>
                 </div>
                 <div class="sp-main">
 <?php if ( 'sent' === $status ) : ?>

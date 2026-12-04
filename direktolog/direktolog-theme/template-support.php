@@ -92,6 +92,7 @@ $sp_msg  = function ( $field, $key ) use ( $sp_err ) { return isset( $sp_err[ $f
                     <?php if ( $sp_mail ) : ?>
                     <p class="sp-direct"><?= dl_t( 'sp_direct' ) ?><br><a href="mailto:<?= esc_attr( antispambot( $sp_mail ) ) ?>"><?= esc_html( antispambot( $sp_mail ) ) ?></a></p>
                     <?php endif; ?>
+                    <?= dl_person_art( 'wave', 'sp-art', '280px' ) // phpcs:ignore ?>
                 </div>
 
                 <div class="sp-main">

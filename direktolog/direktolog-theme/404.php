@@ -6,7 +6,7 @@ if ( ! defined( 'ABSPATH' ) ) { exit; }
 get_header();
 ?>
 <main id="main" class="page page-404">
-    <div class="wrap wrap-narrow">
+    <div class="wrap nf-grid">
         <article class="notfound">
             <p class="notfound-code" aria-hidden="true">404</p>
             <h1><?= dl_t( 'e404_t' ) ?></h1>
@@ -19,6 +19,7 @@ get_header();
             </ul>
             <a class="btn btn-primary btn-lg" href="<?= dl_home_url() ?>"><span><?= dl_t( 'e404_btn' ) ?></span></a>
         </article>
+        <?= dl_person_art( 'shrug', 'p-art nf-art', '(min-width: 981px) 360px, 250px' ) // phpcs:ignore ?>
     </div>
 </main>
 <?php get_footer(); ?>
