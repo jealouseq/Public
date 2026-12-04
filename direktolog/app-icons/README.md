@@ -1,6 +1,6 @@
 # Значки Android-приложения «Директолог»
 
-Знак тот же, что на сайте: тёмная плашка `#1f1f1f`, буква «Д» `#ffb340`. Как выглядит — в `preview.png`.
+Знак тот же, что на сайте: тёмная плашка `#1f1f1f`, буква «Д» `#ffffff`. Как выглядит — в `preview.png`.
 
 ## Как подключить
 
@@ -8,7 +8,7 @@
 2. Скопируйте содержимое папки `res/` в `app/src/main/res/`.
 3. В `AndroidManifest.xml` у `<application>` должно быть:
    `android:icon="@mipmap/ic_launcher"` и `android:roundIcon="@mipmap/ic_launcher_round"`.
-4. Для уведомлений: `.setSmallIcon(R.drawable.ic_stat_direktolog)` и `.setColor(0xFFFFB340)` (или `0xFF1F1F1F`).
+4. Для уведомлений: `.setSmallIcon(R.drawable.ic_stat_direktolog)` и `.setColor(0xFF1F1F1F)`.
 
 ## Что внутри
 
@@ -19,6 +19,6 @@
 - `res/drawable/ic_stat_direktolog.xml` — белый значок уведомления для строки состояния.
 - `store/icon-512.png` — значок для RuStore и Google Play.
 - `telegram/avatar-1024.png` — картинка профиля для Telegram (канал, бот или чат): квадрат 1024×1024, Telegram сам обрезает его в круг. Как значок приложения: тёмный фон, оранжевая буква.
-- `telegram/avatar-orange-1024.png` — то же наоборот (оранжевый фон, тёмная буква): заметнее в тёмной теме Telegram.
+- `telegram/avatar-light-1024.png` — то же наоборот (светлый фон, тёмная буква): заметнее в тёмной теме Telegram.
 
 Пересборка: `node tools/make-app-icons.mjs`.

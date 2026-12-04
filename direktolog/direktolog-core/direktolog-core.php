@@ -2,7 +2,7 @@
 /**
  * Plugin Name: Директолог — ядро
  * Description: Настройки лендинга «Директолог»: ссылка на скачивание приложения, данные компании, юридические страницы (политика, условия, cookies), Яндекс Метрика / Meta Pixel / Google tag с согласием на cookies, SEO.
- * Version: 1.6.2
+ * Version: 1.6.3
  * Author: Директолог
  * Requires at least: 6.2
  * Requires PHP: 7.4
@@ -1799,7 +1799,7 @@ function direktolog_core_admin_css() {
         . '.direktolog-group{background:#fff;border:1px solid #dcdcde;border-radius:6px;margin:12px 0}'
         . '.direktolog-group>summary{cursor:pointer;padding:12px 20px;font-size:15px;font-weight:600;list-style:none;display:flex;align-items:center;gap:10px}'
         . '.direktolog-group>summary::-webkit-details-marker{display:none}'
-        . '.direktolog-group>summary::before{content:"\25B8";color:#ffb340;transition:transform .15s}'
+        . '.direktolog-group>summary::before{content:"\25B8";color:#1f1f1f;transition:transform .15s}'
         . '.direktolog-group[open]>summary::before{transform:rotate(90deg)}'
         . '.direktolog-group>summary span{margin-left:auto;background:#f0f0f1;border-radius:99px;padding:1px 9px;font-size:12px;font-weight:500;color:#50575e}'
         . '.direktolog-group-body{padding:6px 20px 4px;border-top:1px solid #f0f0f1}'

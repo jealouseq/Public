@@ -1133,6 +1133,7 @@
   }
 
   /* Живое свечение за первым экраном: мягкие цветные пятна плывут по шуму. Один фрагментный шейдер, без библиотек.
+     Цвета те же, что у CSS-градиента .hero-bg: фон --surface, пятна белое, --y-light, --y-soft и --surface-2.
      Рисуем в половинном разрешении, останавливаемся за экраном и при скрытой вкладке; без WebGL остаётся CSS-свечение. */
   function initGlow() {
     var canvas = document.querySelector('[data-gl]');
@@ -1157,12 +1158,12 @@
       + 'float g2=smoothstep(.85,0.,length(w-vec2(-.5*asp,.46)));'
       + 'float g3=smoothstep(.62,0.,length(w-vec2(.52*asp,.6+.05*cos(t*4.))));'
       + 'float g4=smoothstep(.6,0.,length(w-vec2(-.05*asp,.1+.06*sin(t*6.))));'
-      + 'vec3 col=vec3(.973,.969,.961);'
+      + 'vec3 col=vec3(.961,.961,.961);'
       + 'float k=mix(.8,1.,smoothstep(.6,1.4,asp));'
-      + 'col=mix(col,vec3(1.,.937,.722),clamp(g2*g2*1.5*k,0.,1.));'
-      + 'col=mix(col,vec3(1.,.871,.776),clamp(g3*g3*1.6*k,0.,1.));'
-      + 'col=mix(col,vec3(1.,.957,.906),clamp(g1*g1*1.3*k,0.,1.));'
-      + 'col=mix(col,vec3(.941,.937,.929),clamp(g4*g4*.8*k,0.,1.));'
+      + 'col=mix(col,vec3(1.,1.,1.),clamp(g2*g2*1.5*k,0.,1.));'
+      + 'col=mix(col,vec3(1.,.941,.702),clamp(g3*g3*1.6*k,0.,1.));'
+      + 'col=mix(col,vec3(1.,.976,.878),clamp(g1*g1*1.3*k,0.,1.));'
+      + 'col=mix(col,vec3(.922,.922,.922),clamp(g4*g4*.8*k,0.,1.));'
       + 'col+=(h(gl_FragCoord.xy+uT)-.5)*.01;'
       + 'gl_FragColor=vec4(col,1.);}';
     function mk(type, src) {

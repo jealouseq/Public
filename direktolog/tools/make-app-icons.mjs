@@ -1,5 +1,5 @@
 // Собирает значки Android-приложения в папку app-icons/: node tools/make-app-icons.mjs
-// Нужен Playwright (как для tools/make-brand.mjs). Знак тот же, что на сайте: тёмная плашка #1f1f1f и буква «Д» #ffb340.
+// Нужен Playwright (как для tools/make-brand.mjs). Знак тот же, что на сайте: тёмная плашка #1f1f1f и белая буква «Д».
 import { createRequire } from 'node:module';
 const { chromium } = createRequire(import.meta.url)('playwright');
 import { fileURLToPath } from 'node:url';
@@ -9,7 +9,7 @@ import { mkdirSync, writeFileSync, rmSync, readFileSync } from 'node:fs';
 const root = resolve(dirname(fileURLToPath(import.meta.url)), '..');
 const out = resolve(root, 'app-icons');
 const res = resolve(out, 'res');
-const INK = '#1f1f1f', GOLD = '#ffb340';
+const INK = '#1f1f1f', MARK = '#ffffff', LIGHT = '#f5f5f5';
 /* Буква «Д» в сетке 24×24 (тот же контур, что в assets/brand/logo-mark.svg) */
 const D = 'M6.02 19V13.92H7.17Q7.38 13.41 7.54 12.78Q7.69 12.15 7.79 11.45Q7.88 10.74 7.94 9.98Q7.99 9.22 7.99 8.43V5.4H16.83V13.92H17.98V19H14.87V16.87H9.14V19ZM10.64 13.92H13.19V8.35H11.19V9.29Q11.19 10.73 11.06 11.9Q10.92 13.06 10.64 13.92Z';
 
@@ -34,7 +34,7 @@ const layer = (color) => xml(`<vector xmlns:android="http://schemas.android.com/
             android:pathData="${D}" />
     </group>
 </vector>`);
-put('res/drawable/ic_launcher_foreground.xml', layer(GOLD));
+put('res/drawable/ic_launcher_foreground.xml', layer(MARK));
 put('res/drawable/ic_launcher_monochrome.xml', layer('#FF000000'));
 put('res/values/ic_launcher_background.xml', xml(`<resources>
     <color name="ic_launcher_background">${INK}</color>
@@ -73,7 +73,7 @@ async function png(svg, size, file, transparent = true) {
   await page.screenshot({ path: p, omitBackground: transparent });
   await page.close();
 }
-const glyph = (s, tx, ty, color = GOLD) => `<path transform="translate(${tx} ${ty}) scale(${s})" d="${D}" fill="${color}"/>`;
+const glyph = (s, tx, ty, color = MARK) => `<path transform="translate(${tx} ${ty}) scale(${s})" d="${D}" fill="${color}"/>`;
 const svg48 = (body) => `<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 48 48">${body}</svg>`;
 /* квадрат со скруглением как у знака на сайте (7/24) и круг; поля 3 и 2 из 48 — как у значков Android до 8-й версии */
 const legacy = svg48(`<rect x="3" y="3" width="42" height="42" rx="12.25" fill="${INK}"/>` + glyph(1.75, 3, 3));
@@ -83,16 +83,16 @@ for (const [dpi, size] of [['mdpi', 48], ['hdpi', 72], ['xhdpi', 96], ['xxhdpi',
   await png(round, size, `res/mipmap-${dpi}/ic_launcher_round.png`);
 }
 /* Магазины (RuStore, Google Play): 512×512, квадрат без скруглений и без прозрачности — форму магазин задаёт сам */
-const store = `<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24"><rect width="24" height="24" fill="${INK}"/><path d="${D}" fill="${GOLD}"/></svg>`;
+const store = `<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24"><rect width="24" height="24" fill="${INK}"/><path d="${D}" fill="${MARK}"/></svg>`;
 await png(store, 512, 'store/icon-512.png', false);
 
 /* Telegram (канал, бот, чат): квадрат 1024×1024 без прозрачности, Telegram сам обрезает его в круг.
    Буква чуть меньше, чем в значке магазина, и стоит по центру круга: её углы не доходят до края. */
 const TG = 0.92;
 const telegram = (bg, fg) => `<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24"><rect width="24" height="24" fill="${bg}"/><path transform="translate(${(12 - 12 * TG).toFixed(3)} ${(12 - 12.2 * TG).toFixed(3)}) scale(${TG})" d="${D}" fill="${fg}"/></svg>`;
-await png(telegram(INK, GOLD), 1024, 'telegram/avatar-1024.png', false);
-/* Второй вариант, наоборот: в тёмной теме Telegram тёмный круг сливается со списком чатов, оранжевый виден в обеих темах */
-await png(telegram(GOLD, INK), 1024, 'telegram/avatar-orange-1024.png', false);
+await png(telegram(INK, MARK), 1024, 'telegram/avatar-1024.png', false);
+/* Второй вариант, наоборот: в тёмной теме Telegram тёмный круг сливается со списком чатов, светлый виден в обеих темах */
+await png(telegram(LIGHT, INK), 1024, 'telegram/avatar-light-1024.png', false);
 
 /* Лист предпросмотра: как значок выглядит под разными формами, в «тематическом» виде и в строке уведомлений */
 const full = (bg, fg) => `<svg xmlns="http://www.w3.org/2000/svg" viewBox="18 18 72 72"><rect x="0" y="0" width="108" height="108" fill="${bg}"/><path transform="translate(18 18) scale(3)" d="${D}" fill="${fg}"/></svg>`;
@@ -118,9 +118,9 @@ await sheet.setContent(`<html><head><meta charset="utf-8"><style>
 </style></head><body><div class="wrap">
   <h1>Значок приложения «Директолог»</h1>
   <div class="row">
-    ${shape('circle', 'border-radius:50%', full(INK, GOLD), 'Круг')}
-    ${shape('squircle', 'border-radius:30%', full(INK, GOLD), 'Скруглённый квадрат')}
-    ${shape('square', 'border-radius:16%', full(INK, GOLD), 'Квадрат')}
+    ${shape('circle', 'border-radius:50%', full(INK, MARK), 'Круг')}
+    ${shape('squircle', 'border-radius:30%', full(INK, MARK), 'Скруглённый квадрат')}
+    ${shape('square', 'border-radius:16%', full(INK, MARK), 'Квадрат')}
     ${shape('mono-l', 'border-radius:50%', full('#dfe3f5', '#2b3a67'), 'Тематический, светлая тема')}
     ${shape('mono-d', 'border-radius:50%', full('#2f3550', '#d7dcff'), 'Тематический, тёмная тема')}
     ${shape('store', 'border-radius:20%', store, 'Магазин, 512×512')}
@@ -128,7 +128,7 @@ await sheet.setContent(`<html><head><meta charset="utf-8"><style>
   <div class="row">
     <div class="col">
       <div class="bar">15:02 ${stat('#fff')}<i>строка состояния</i></div>
-      <div class="note"><span class="dot">${stat('#ffb340')}</span><span><b>Директолог</b><small>Площадка без заявок: 1 840 ₽ за 7 дней</small></span></div>
+      <div class="note"><span class="dot">${stat(MARK)}</span><span><b>Директолог</b><small>Площадка без заявок: 1 840 ₽ за 7 дней</small></span></div>
     </div>
     <figure><div class="ic"><img src="${dataUri('mipmap-xxxhdpi/ic_launcher.png')}" width="96" height="96"></div><figcaption>Android 7 и старше</figcaption></figure>
     <figure><div class="ic"><img src="${dataUri('mipmap-xxxhdpi/ic_launcher_round.png')}" width="96" height="96"></div><figcaption>Android 7.1, круглый</figcaption></figure>
@@ -140,7 +140,7 @@ await browser.close();
 
 put('README.md', `# Значки Android-приложения «Директолог»
 
-Знак тот же, что на сайте: тёмная плашка \`${INK}\`, буква «Д» \`${GOLD}\`. Как выглядит — в \`preview.png\`.
+Знак тот же, что на сайте: тёмная плашка \`${INK}\`, буква «Д» \`${MARK}\`. Как выглядит — в \`preview.png\`.
 
 ## Как подключить
 
@@ -148,7 +148,7 @@ put('README.md', `# Значки Android-приложения «Директол
 2. Скопируйте содержимое папки \`res/\` в \`app/src/main/res/\`.
 3. В \`AndroidManifest.xml\` у \`<application>\` должно быть:
    \`android:icon="@mipmap/ic_launcher"\` и \`android:roundIcon="@mipmap/ic_launcher_round"\`.
-4. Для уведомлений: \`.setSmallIcon(R.drawable.ic_stat_direktolog)\` и \`.setColor(0xFFFFB340)\` (или \`0xFF1F1F1F\`).
+4. Для уведомлений: \`.setSmallIcon(R.drawable.ic_stat_direktolog)\` и \`.setColor(0xFF1F1F1F)\`.
 
 ## Что внутри
 
@@ -159,7 +159,7 @@ put('README.md', `# Значки Android-приложения «Директол
 - \`res/drawable/ic_stat_direktolog.xml\` — белый значок уведомления для строки состояния.
 - \`store/icon-512.png\` — значок для RuStore и Google Play.
 - \`telegram/avatar-1024.png\` — картинка профиля для Telegram (канал, бот или чат): квадрат 1024×1024, Telegram сам обрезает его в круг. Как значок приложения: тёмный фон, оранжевая буква.
-- \`telegram/avatar-orange-1024.png\` — то же наоборот (оранжевый фон, тёмная буква): заметнее в тёмной теме Telegram.
+- \`telegram/avatar-light-1024.png\` — то же наоборот (светлый фон, тёмная буква): заметнее в тёмной теме Telegram.
 
 Пересборка: \`node tools/make-app-icons.mjs\`.
 `);
