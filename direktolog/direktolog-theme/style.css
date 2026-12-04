@@ -2,7 +2,7 @@
 Theme Name: Директолог
 Author: Директолог
 Description: Лендинг приложения для контроля рекламы в Директе: приложение для Android, которое скачивают с сайта. Скрытые страницы /download и /support, публичная /ios. Работает вместе с плагином «Директолог — ядро».
-Version: 4.23.2
+Version: 4.23.3
 License: GPL-2.0-or-later
 License URI: https://www.gnu.org/licenses/gpl-2.0.html
 Tags: one-column, custom-logo, light, landing-page
@@ -286,8 +286,9 @@ html.menu-open body::after { content: ""; position: fixed; inset: 0; z-index: 45
     .scene-phone { left: var(--pl); top: clamp(3cqh, 100cqh - .602 * var(--ph) - .99 * var(--pw), 97cqh - 2.107 * var(--pw)); }
     .scene .phone { transform: perspective(1400px) rotateY(calc(var(--px, 0) * 5deg)) rotateX(calc(var(--py, 0) * -3deg)); transition: transform .35s ease-out; }
 }
+/* Широкий экран: текст на одной линии с логотипом и разделами ниже (--wrap), сцена выходит за сетку вправо (на 70px) */
 @media (min-width: 1440px) {
-    .hero-grid { width: min(1320px, calc(100% - 80px)); }
+    .hero-grid { width: calc(var(--wrap) + 70px); margin-left: calc((100% - var(--wrap)) / 2); grid-template-columns: minmax(0, 28rem) minmax(0, 1fr); column-gap: 40px; }
 }
 
 /* ==========================================================================
@@ -837,6 +838,14 @@ main.page { padding: clamp(40px, 6vw, 80px) 0 48px; min-height: 60vh; } /* main:
 .ico { display: grid; place-items: center; width: 46px; height: 46px; margin-bottom: 18px; border-radius: 14px; }
 .dl-reason h3, .sp-fix h3 { margin-bottom: 8px; font-size: 20px; font-weight: 700; letter-spacing: -.02em; }
 .dl-reason p, .sp-fix p { font-size: var(--t-card); line-height: 1.55; color: var(--body); text-wrap: balance; }
+/* Планшет: три узкие колонки давали заголовки в три строки и текст в девять. Карточки — списком: значок слева, текст справа */
+@media (min-width: 641px) and (max-width: 1023.98px) {
+    .ios-what, .dl-why { grid-template-columns: minmax(0, 1fr); gap: 12px; }
+    .dl-reason p { max-width: 62ch; }
+    .dl-reason { display: grid; grid-template-columns: auto minmax(0, 1fr); column-gap: 20px; align-items: start; }
+    .dl-reason .ico { grid-row: 1 / span 2; margin-bottom: 0; }
+    .dl-reason h3 { align-self: end; margin-top: 2px; }
+}
 .sp-fix-n { display: grid; place-items: center; width: 34px; height: 34px; margin-bottom: 18px; border-radius: 50%; font-size: 15px; font-weight: 700; }
 .dl-support { display: flex; flex-direction: column; align-items: center; gap: 8px; padding: clamp(28px, 4vw, 48px); border-radius: 28px; text-align: center; }
 .dl-support h2 { font-size: 1.4rem; font-weight: 800; letter-spacing: -.02em; }
@@ -1109,7 +1118,7 @@ main.page { padding: clamp(40px, 6vw, 80px) 0 48px; min-height: 60vh; } /* main:
     .sp-card { border-radius: 24px; }
     .sp-links .btn { flex: 1 1 100%; }
     .final-card { padding: 28px 22px; border-radius: 26px; }
-    .acc-btn { padding: 18px 20px; font-size: 18px; }
+    .acc-btn { gap: 16px; padding: 18px 20px; font-size: 18px; } /* зазор до плюса меньше: вопрос в две строки, а не в три */
     .acc-inner { padding: 0 20px 22px; }
     .dock { display: block; }
     .consent { flex-direction: column; align-items: stretch; gap: 10px; padding: 12px 14px; width: calc(100% - 20px); line-height: 1.4; bottom: calc(10px + env(safe-area-inset-bottom, 0px)); } /* компактнее: вместе с нижней кнопкой не закрывает треть маленького экрана */
@@ -1369,6 +1378,8 @@ main.page { padding: clamp(40px, 6vw, 80px) 0 48px; min-height: 60vh; } /* main:
 @media (pointer: coarse) { .sp-consent-links { margin-top: 0; } .sp-consent-links a { display: inline-flex; align-items: center; min-height: 38px; padding: 0; } } /* две ссылки встают столбиком: 38px на строку дают место пальцу и не растягивают подпись */
 /* Точки под лентами, которые листаются вбок (только телефон; рисует theme.js: initRails) */
 .rail-dots { display: none; }
+/* На телефоне панель обрезает телефон сразу под карточкой: список «Недавно» попадал бы на край наполовину. На планшете он виден целиком. */
+@media (max-width: 640.98px) { .scene .ap-recent, .scene .ap-recent-t { visibility: hidden; } }
 @media (max-width: 640.98px) {
     .rail-dots { display: flex; justify-content: center; gap: 6px; margin-top: -4px; }
     .rail-dots i { width: 6px; height: 6px; border-radius: 50%; background: rgba(0, 0, 0, .18); transition: width .3s var(--ease), background-color .3s; }
@@ -1378,7 +1389,7 @@ main.page { padding: clamp(40px, 6vw, 80px) 0 48px; min-height: 60vh; } /* main:
 
 .m-menu:not([open]) .m-menu-sheet { display: none; }
 @media (max-width: 1023.98px) {
-    .scene .ap-recent, .scene .ap-recent-t, .scene .ap-nav, .scene .ap-gesture { visibility: hidden; } /* и заголовок «Недавно»: без списка он висел один у края */
+    .scene .ap-nav, .scene .ap-gesture { visibility: hidden; }
     /* Низ телефона здесь обрезан и закрыт карточкой: сообщение выезжает сверху, под строкой состояния */
     .scene .dm-toast { top: 3em; bottom: auto; z-index: 5; transform: translateY(-.8em); box-shadow: 0 .6em 1.6em -.4em rgba(0, 0, 0, .5); }
     .scene .dm-toast.is-show { transform: none; }
@@ -1544,7 +1555,7 @@ main.page { padding: clamp(40px, 6vw, 80px) 0 48px; min-height: 60vh; } /* main:
     .final-card { grid-template-columns: minmax(0, 1fr) auto; }
     .final-art { --fh: clamp(360px, 33vw, 480px); --nw: 300px; justify-self: end; margin-top: clamp(0px, 4vw - 34px, 24px); }
 }
-@media (max-width: 980.98px) { .final-copy { padding-bottom: 0; } .final-art { margin-top: 8px; } }
+@media (max-width: 980.98px) { .final-copy { padding-bottom: 0; } .final-copy p { text-wrap: balance; } /* текст по центру: строки ровные, без короткой второй */ .final-art { margin-top: 8px; } }
 /* Телефон: места сбоку нет, поэтому уведомления стоят над человеком, а он ниже, обрезан краем панели */
 @media (max-width: 640.98px) {
     .final-card { padding-bottom: 0; }
