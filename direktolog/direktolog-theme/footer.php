@@ -119,7 +119,7 @@ $consent_on   = direktolog_consent_needed();
         <div class="footer-col footer-contacts">
             <h2 class="footer-title"><?= dl_t('f_contacts') ?></h2>
             <ul>
-                <?php if ( $email ) : ?><li><a href="mailto:<?= esc_attr( antispambot( $email ) ) ?>"><?= esc_html( antispambot( $email ) ) ?></a></li><?php endif; ?>
+                <?php if ( $email ) : $dl_at = strrpos( $email, '@' ); /* перенос только перед «@»: в узкой колонке на телефоне адрес рвался посередине имени */ ?><li><a href="mailto:<?= esc_attr( antispambot( $email ) ) ?>"><?= false === $dl_at ? esc_html( antispambot( $email ) ) : esc_html( antispambot( substr( $email, 0, $dl_at ) ) ) . '<wbr>' . esc_html( antispambot( substr( $email, $dl_at ) ) ) ?></a></li><?php endif; ?>
                 <?php $tel = preg_replace( '/[^0-9+]/', '', (string) $phone ); /* "по запросу" or other text without digits stays plain text, not a dead link */ ?>
                 <?php if ( $phone ) : ?><li><?php if ( strlen( ltrim( $tel, '+' ) ) >= 5 ) : ?><a href="tel:<?= esc_attr( $tel ) ?>"><?= esc_html( $phone ) ?></a><?php else : ?><?= esc_html( $phone ) ?><?php endif; ?></li><?php endif; ?>
                 <?php if ( $hours ) : ?><li><?= esc_html( $hours ) ?></li><?php endif; ?>

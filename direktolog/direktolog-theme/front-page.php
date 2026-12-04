@@ -97,7 +97,7 @@ get_header();
 <?php if ( count( $dl_sc ) > 1 ) : /* одна возможность: полоска шагов только повторила бы заголовок */ ?>
                         <div class="st-segs" role="group" aria-label="<?= dl_t('f_title') ?>">
 <?php foreach ( $dl_sc as $dl_i => $dl_n ) : ?>
-                            <button type="button" class="st-seg" data-i="<?= (int) $dl_i ?>" aria-label="<?= esc_attr( ( $dl_i + 1 ) . '. ' . dl_t_raw( 'f' . $dl_n ) ) ?>"><i aria-hidden="true"></i><span class="st-seg-t"><?= dl_t( 'f' . $dl_n ) ?></span></button>
+                            <button type="button" class="st-seg" data-i="<?= (int) $dl_i ?>" aria-label="<?= esc_attr( ( $dl_i + 1 ) . '. ' . dl_t_raw( 'f' . $dl_n ) ) ?>"><i aria-hidden="true"></i><span class="st-seg-t"><?= dl_typo( esc_html( dl_t_raw( 'f' . $dl_n ) ) ) /* без склейки последней пары: «слитый бюджет» шире узкой подписи и наезжал на соседнюю */ ?></span></button>
 <?php endforeach; ?>
                         </div>
 <?php endif; ?>
