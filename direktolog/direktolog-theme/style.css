@@ -226,9 +226,9 @@ html.menu-open body::after { content: ""; position: fixed; inset: 0; z-index: 45
 
 /* ==========================================================================
    Первый экран: большая скруглённая панель с мягким цветным градиентом (как у Яндекс Пэй). Фон: живой градиент (canvas, initGlow),
-   без WebGL остаётся CSS-градиент. На телефоне и планшете всё по центру: заголовок, кнопка, телефон, под ним карточка «Утекает
-   без заявок». На компьютере (от 1024px) две колонки: слева текст и кнопка, справа окно кабинета с найденными строками,
-   под ним карточка, рядом телефон. Сцена считается от своей высоты (cqh), поэтому телефон целиком помещается на экран ноутбука.
+   без WebGL остаётся CSS-градиент. На телефоне и планшете всё по центру: заголовок, кнопка, под ними сцена. На компьютере (от 1024px)
+   две колонки: слева заголовок, текст и кнопка, справа сцена во всю высоту панели.
+   Сцена: крупный телефон с примером (кнопки работают) и герой, который показывает на уведомление; за героем тёплый круг.
    ========================================================================== */
 .hero { position: relative; isolation: isolate; overflow: hidden; margin: 0 var(--pane); border-radius: var(--r-xl); background: #f8f7f5; }
 .hero-bg { position: absolute; inset: 0; z-index: -1; overflow: hidden; pointer-events: none;
@@ -253,34 +253,33 @@ html.menu-open body::after { content: ""; position: fixed; inset: 0; z-index: 45
 .cta-block { display: flex; flex-direction: column; align-items: center; margin-top: 26px; }
 .dl-intro > h1:first-child, .sp-hero-in > h1:first-child, .ios-copy-main > h1:first-child { margin-top: 0; }
 
-/* Сцена: телефон (на узком экране обрезан снизу и тает), под ним карточка. Окно кабинета только на компьютере. */
+/* Сцена. До 1023px под кнопкой: телефон слева, герой выглядывает справа из-за телефона, низ телефона и героя обрезает край панели
+   (обрезку делает .hero, поэтому герой доходит до правого края панели, а не до края колонки). */
 .hero-scene-wrap { width: 100%; margin-top: clamp(26px, 4vh, 40px); }
-.scene { --sw: min(250px, 64vw); position: relative; display: flex; flex-direction: column; width: min(100%, 400px); margin-inline: auto; text-align: left; }
-.scene-glow { position: absolute; z-index: 0; left: 50%; top: 6%; width: 130%; max-width: 760px; aspect-ratio: 1; transform: translateX(-50%); border-radius: 50%; background: radial-gradient(circle, rgba(255, 255, 255, .7), rgba(255, 255, 255, .2) 52%, transparent 70%); filter: blur(24px); pointer-events: none; }
-.scene-phone { position: relative; z-index: 3; align-self: flex-end; margin: -12px 2% 0 0; height: calc(var(--sw) * 1.25); overflow: hidden; overflow: clip; }
-.scene .dm-phone, .scene .stage-plain .phone { --w: var(--sw); }
+.scene { --pw: min(264px, 66vw); position: relative; width: min(100%, 440px); height: calc(var(--pw) * 1.5); margin-inline: auto; text-align: left; }
+.scene-disc { position: absolute; z-index: 0; right: -32%; bottom: 6%; width: 92%; aspect-ratio: 1; border-radius: 50%; background: radial-gradient(circle at 38% 34%, #fffaf2 0%, var(--peach) 64%, #ffdcbd 100%); pointer-events: none; }
+.scene-person { position: absolute; z-index: 1; right: -22%; bottom: 0; width: auto; height: calc(var(--pw) * 1.36); max-width: none; pointer-events: none; -webkit-user-select: none; user-select: none; }
+.scene-phone { position: absolute; z-index: 3; left: 3%; top: 4%; }
+.scene .dm-phone, .scene .stage-plain .phone { --w: var(--pw); }
+@media (max-width: 359.98px) { .scene-person, .scene-disc { display: none; } .scene-phone { left: 50%; transform: translateX(-50%); } } /* Galaxy Fold: от героя остался бы край лица, телефон по центру */
 
-/* Карточка «Утекает без заявок»: оранжевая сумма, пока площадка не заблокирована; потом мятная «Больше не уходит» */
-
-/* Окно рекламного кабинета: три столбца, строки без заявок уже отмечены, внизу сумма */
-
+/* Компьютер: сцена во всю высоту панели (как у сетки первого экрана), герой стоит на нижнем крае; размеры от высоты сцены (cqh) */
 @media (min-width: 1024px) {
     .hero-grid { grid-template-columns: minmax(0, .74fr) minmax(0, 1.26fr); align-items: center; column-gap: clamp(28px, 4vw, 64px); justify-items: stretch; padding-top: 0; text-align: left; min-height: clamp(560px, calc(100vh - var(--hh) - var(--pane) - 8px), 900px); }
     .hero-in { align-items: flex-start; padding-block: 48px; }
-    .hero h1 { font-size: clamp(2.2rem, 3.5vw, 3.25rem); }
+    .hero h1 { font-size: clamp(2.75rem, 4.3vw, 4rem); } /* заметно крупнее заголовков разделов (46 px): 62 px на 1440 */
     .h-sub { max-width: 31rem; }
     .cta-block { align-items: flex-start; margin-top: 32px; }
-    .hero-scene-wrap { display: flex; align-items: center; align-self: stretch; margin: 0; }
-    .scene { --pw: min(232px, 34cqh); container-type: size; display: block; width: 100%; margin: 0; height: clamp(540px, calc(100vh - var(--hh) - var(--pane) - 40px), 820px); }
+    .hero-scene-wrap { display: flex; align-self: stretch; margin: 0; }
+    .scene { container-type: size; width: 100%; height: clamp(560px, calc(100vh - var(--hh) - var(--pane) - 8px), 900px); margin: 0; }
     @supports (height: 1svh) {
         .hero-grid { min-height: clamp(560px, calc(100svh - var(--hh) - var(--pane) - 8px), 900px); }
-        .scene { height: clamp(540px, calc(100svh - var(--hh) - var(--pane) - 40px), 820px); }
+        .scene { height: clamp(560px, calc(100svh - var(--hh) - var(--pane) - 8px), 900px); }
     }
-    .scene-glow { top: 50%; left: auto; right: -10%; width: 90cqw; transform: translateY(-50%); }
-    .scene-phone { position: absolute; right: -10px; bottom: 3%; top: auto; margin: 0; height: auto; overflow: visible; }
-    .scene .scene-win { position: absolute; z-index: 2; left: 0; top: 50%; width: calc(100% - 16px); transform: translateY(-60%); }
-    .scene .scene-win .dr { --dfs: min(12px, calc((100cqw - var(--pw)) / 44), 1.95cqh); box-shadow: 0 0 0 1px rgba(0, 0, 0, .07), 0 40px 80px -36px rgba(0, 0, 0, .5); }
-    .scene .dm-phone, .scene .stage-plain .phone { --w: var(--pw); }
+    .scene-disc { right: -4%; bottom: auto; top: 54%; width: auto; height: 84%; transform: translateY(-50%); }
+    .scene-person { right: auto; left: calc(2% + min(300px, 37cqh) - 1cqh); height: 88%; } /* левый край героя у правого края телефона: рука с указателем видна при любой ширине, лишнее справа обрезает панель */
+    .scene-phone { left: 2%; top: 50%; transform: translateY(-50%); }
+    .scene .dm-phone, .scene .stage-plain .phone { --w: min(300px, 37cqh); }
     .scene .phone { transform: perspective(1400px) rotateY(calc(var(--px, 0) * 5deg)) rotateX(calc(var(--py, 0) * -3deg)); transition: transform .35s ease-out; }
 }
 @media (min-width: 1440px) {
@@ -1156,7 +1155,6 @@ main.page { padding: clamp(40px, 6vw, 80px) 0 48px; min-height: 60vh; } /* main:
     .biz-panel[hidden] { display: grid !important; }
     .biz-panel + .biz-panel { margin-top: 48px !important; }
     .js .biz-tabs { display: none !important; }
-    .js .scene-m:not(.is-gone) .pd-push { transform: none !important; opacity: 1 !important; } /* первый экран на бумаге: уведомление на месте, если его не закрыли */
 }
 
 /* Телефон «на боку»: панель скачивания внизу занимала бы пятую часть экрана */
@@ -1524,146 +1522,6 @@ main.page { padding: clamp(40px, 6vw, 80px) 0 48px; min-height: 60vh; } /* main:
 @media print { .final-phone { display: none; } .final-card { padding-bottom: 32px; } }
 @media (max-width: 380.98px) { .final-card h2 { font-size: 1.8rem; } }
 
-/* ==========================================================================
-   Первый экран: окно кабинета Директа (dl_direct_window) рядом с телефоном
-   ========================================================================== */
-.scene-win { position: relative; z-index: 4; align-self: flex-start; width: min(76%, 300px); container-type: inline-size; transform: rotate(-2.5deg); transform-origin: left top; }
-.dr { --y: #ffdb4d; overflow: hidden; border-radius: 12px; background: #fff; color: #1f1f1f; font: 400 var(--dfs, 11px)/1.3 "Helvetica Neue", Helvetica, Arial, sans-serif; text-align: left; box-shadow: 0 0 0 1px rgba(0, 0, 0, .06), 0 24px 40px -18px rgba(0, 0, 0, .55); }
-.dr svg { flex: none; width: 1.4em; height: 1.4em; fill: currentColor; stroke: currentColor; }
-.dr-chrome { display: flex; align-items: center; gap: .45em; height: 2.5em; padding: 0 .9em; background: #ececee; border-bottom: 1px solid #dcdce0; }
-.dr-chrome > i { width: .78em; height: .78em; border-radius: 50%; background: #d6d6da; } /* кнопки окна нейтральные: цвет на сцене только у смысла */
-.dr-chrome > i:nth-child(2) { background: #d6d6da; }
-.dr-chrome > i:nth-child(3) { background: #d6d6da; }
-.dr-bar { display: flex; align-items: center; gap: 1em; height: 3.3em; padding: 0 1.1em; border-bottom: 1px solid #ededf0; white-space: nowrap; }
-.dr-acc { padding: .3em .7em; border-radius: .6em; background: #f4f4f5; color: #444; }
-.dr-acc em { font-style: normal; font-size: .8em; color: #999; }
-.dr-bal { display: flex; flex-direction: column; align-items: flex-end; margin-left: auto; line-height: 1.1; font-weight: 600; }
-.dr-bal small { font-size: .82em; font-weight: 400; color: #707076; }
-.dr-ic { display: grid; color: #707076; }
-.dr-ava { display: grid; place-items: center; width: 2.1em; height: 2.1em; border-radius: 50%; background: #fff1b8; color: #1f1f1f; font-size: .85em; font-weight: 700; }
-.dr-app { display: flex; }
-.dr-nav { flex: none; display: flex; flex-direction: column; gap: .2em; width: 3.6em; padding: .8em .45em; background: #fafafa; border-right: 1px solid #efeff1; color: #6f6f75; }
-.dr-nav span { display: flex; justify-content: center; padding: .55em .2em; border-radius: .7em; }
-.dr-nav span.on { background: #fff; color: #1f1f1f; box-shadow: 0 1px 3px rgba(0, 0, 0, .08); }
-.dr-main { flex: 1; min-width: 0; padding: 0 1.2em 1em; }
-.dr-head { display: flex; align-items: center; }
-.dr-h { font-size: 1.7em; font-weight: 700; line-height: 1.1; letter-spacing: -.01em; }
-.dr-btn { padding: .6em 1.1em; border-radius: .7em; background: var(--y); font-weight: 600; white-space: nowrap; }
-.dr-tool { display: flex; align-items: center; white-space: nowrap; }
-.dr-in { display: inline-flex; align-items: center; gap: .4em; min-width: 0; overflow: hidden; padding: .45em .7em; border: 1px solid #e3e3e6; border-radius: .6em; color: #76767c; }
-.dr-in svg, .dr-chip svg { width: 1.15em; height: 1.15em; fill: none; }
-.dr-chip { display: inline-flex; align-items: center; gap: .35em; padding: .45em .7em; border-radius: .6em; background: #f4f4f5; color: #333; }
-.dr-t { border-collapse: collapse; font-variant-numeric: tabular-nums; }
-.dr-t th { border-bottom: 1px solid #ebebed; text-align: right; font-size: .9em; font-weight: 400; color: #707076; white-space: nowrap; }
-.dr-t td { border-bottom: 1px solid #f2f2f4; text-align: right; white-space: nowrap; }
-.dr-t tfoot td { border-bottom: 0; font-weight: 700; }
-.dr-t .c-name, .dr-t .c-st { text-align: left; }
-.dr-t .c-name b { display: block; font-weight: 500; color: #0d5bd8; }
-.dr-t .c-name small { display: block; font-size: .82em; color: #76767c; }
-.dr-t .c-chk { width: 1.2em; padding-left: .75em; padding-right: 0; } /* отступ слева: красная полоска выделенной строки не наезжает на галочку */
-.dr-t .c-chk i { display: block; width: 1em; height: 1em; border: 1.5px solid #cfcfd4; border-radius: .28em; }
-.dst { display: inline-flex; align-items: center; gap: .45em; }
-.dst::before { content: ""; flex: none; width: .55em; height: .55em; border-radius: 50%; background: #2fb344; }
-/* Что нашёл Директолог: строки без конверсий; после «Заблокировать» в телефоне первая из них становится спокойной */
-.dr-t tr.is-mark td { background: #fff1ef; transition: background-color .5s; }
-.dr-t tr.is-mark .c-chk { box-shadow: inset 3px 0 0 #e0412f; }
-.dr-t tr.is-mark .c-conv { font-weight: 700; color: #c9352a; }
-.dr-t tr.is-mark .c-name small { color: #65656b; } /* на розовой подсветке серый номер темнее, чтобы читался */
-.hero.is-stopped .dr-t tr.is-first td { background: #effbe6; }
-.hero.is-stopped .dr-t tr.is-first .c-chk { box-shadow: inset 3px 0 0 #2fb344; }
-.hero.is-stopped .dr-t tr.is-first .c-conv { color: #1f1f1f; font-weight: 400; }
-/* Телефон и планшет: окно компактное — только кампании, расход и конверсии */
-@media (max-width: 1023.98px) {
-    .scene-win .dr { --dfs: min(9px, calc(100cqw / 27)); }
-    .scene-win .dr-nav, .scene-win .dr-tool, .scene-win .dr-acc, .scene-win .dr-bal, .scene-win .dr-ic, .scene-win .dr-ava, .scene-win .dr-btn,
-    .scene-win .c-st, .scene-win .c-clk, .scene-win .c-cpa, .scene-win .c-chk, .scene-win tfoot,
-    .scene-win tbody tr:nth-child(3), .scene-win tbody tr:nth-child(4) { display: none; }
-    .scene-win .dr-head { padding: .5em 0 .3em; }
-    .scene-win .dr-h { font-size: 1.35em; }
-    .scene-win .dr-main { padding-bottom: .6em; }
-    .scene-win tr.is-mark .c-name { box-shadow: inset 3px 0 0 #e0412f; }
-    .hero.is-stopped .scene-win tr.is-first .c-name { box-shadow: inset 3px 0 0 #2fb344; }
-}
-
-/* Первый экран на телефоне (до 1023px): в телефоне открыт Директ, сверху уведомление Директолога (dl_direct_phone, initPush) */
-.scene-m { display: none; }
-@media (max-width: 1023.98px) {
-    .scene .scene-win, .scene .scene-phone { display: none !important; }
-    .scene-m { --w: min(320px, 84vw); display: flex; flex-direction: column; align-items: center; width: 100%; }
-    .scene-m .phone { --w: min(320px, 84vw); flex: none; }
-    .pd-crop { height: calc(var(--w) * 1.36); padding-top: 6px; overflow: hidden; overflow: clip; } /* низ телефона уходит за край панели */
-}
-.pd-phone .phone-screen { background: #f2f2f5; color: #141414; font-size: calc(var(--w) / 26); } /* размеры выверены под этот шрифт: уведомление не закрывает строки кампаний */
-.pd-scr { position: relative; display: flex; flex-direction: column; height: 100%; font-family: "Helvetica Neue", Helvetica, Arial, sans-serif; }
-.pd-top { display: flex; align-items: center; justify-content: space-between; padding: 1.3em 1.15em .55em; } /* сверху место под уведомление: оно не закрывает строки кампаний */
-.pd-acc { padding: .3em .7em; border-radius: .6em; background: #e7e7ec; font-size: .85em; color: #444; }
-.pd-h { display: flex; align-items: baseline; justify-content: space-between; padding: 0 1.15em 1.55em; }
-.pd-h b { font-size: 1.75em; font-weight: 700; letter-spacing: -.01em; }
-.pd-h span { font-size: .82em; color: #8a8a91; }
-.pd-list { margin: 0 .65em; overflow: hidden; border-radius: 1.1em; background: #fff; box-shadow: 0 1px 2px rgba(0, 0, 0, .05); }
-.pd-th, .pd-row { display: grid; grid-template-columns: minmax(0, 1fr) auto 2.4em; gap: .7em; align-items: center; padding: .62em .95em; }
-.pd-th { padding-block: .5em; font-size: .78em; color: #707076; }
-.pd-th span:last-child, .pd-c { text-align: right; }
-.pd-row { border-top: 1px solid #f0f0f3; transition: background-color .5s, box-shadow .5s; }
-.pd-n b { display: block; font-weight: 500; color: #0d5bd8; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
-.pd-n small { display: block; font-size: .78em; color: #76767c; }
-.pd-st { display: inline-flex; align-items: center; gap: .4em; font-size: .82em; color: #3a3a40; white-space: nowrap; }
-.pd-st::before { content: ""; flex: none; width: .55em; height: .55em; border-radius: 50%; background: #2fb344; }
-.pd-c { font-weight: 600; font-variant-numeric: tabular-nums; }
-.pd-row.is-mark { background: #fff1ef; box-shadow: inset 3px 0 0 #e0412f; }
-.pd-row.is-mark .pd-c { font-weight: 800; color: #c9352a; }
-.scene-m.is-off .pd-row.is-first { background: #effbe6; box-shadow: inset 3px 0 0 #2fb344; }
-.scene-m.is-off .pd-row.is-first .pd-c { color: #141414; font-weight: 600; }
-/* Уведомление: тёмная плашка поверх шапки Директа, как баннер iOS */
-.pd-push { position: absolute; z-index: 6; left: .6em; right: .6em; top: 2.2em; display: flex; gap: .75em; padding: .72em .85em .75em; border-radius: 1.55em; background: #1c1c1e; color: #fff; font-family: var(--font, "Golos Text"), sans-serif; text-align: left; box-shadow: 0 1.4em 2.4em -1em rgba(0, 0, 0, .55); transition: transform .5s cubic-bezier(.2, .8, .2, 1), opacity .35s; }
-.pd-ic { flex: none; width: 2.5em; height: 2.5em; }
-.pd-ic svg { display: block; width: 100%; height: 100%; }
-.pd-txt { flex: 1; min-width: 0; }
-.pd-who { display: flex; justify-content: space-between; font-size: .95em; }
-.pd-who span { font-size: .85em; color: rgba(255, 255, 255, .55); }
-.pd-txt > p:not(.pd-who) { margin-top: .2em; font-size: .9em; line-height: 1.35; color: rgba(255, 255, 255, .85); }
-.pd-txt em { font-style: normal; font-weight: 700; color: #ff6a5e; }
-.pd-acts { display: flex; gap: .5em; margin-top: .55em; }
-.pd-btn { position: relative; flex: 1; min-height: 2.8em; padding: 0 .8em; border: 0; border-radius: .95em; background: rgba(255, 255, 255, .13); color: #fff; font: 600 .92em/1 var(--font, "Golos Text"), sans-serif; cursor: pointer; }
-.pd-btn::after { content: ""; position: absolute; top: max(-4px, min(0px, calc(100% - 44px))); bottom: min(0px, calc(100% - 40px)); left: 0; right: 0; } /* палец: область нажатия не меньше 44px, кнопка на вид прежняя; вверх не больше 4px (там текст уведомления), остальное вниз */
-.pd-btn.is-ok { background: #ffdb4d; color: #1f1f1f; }
-.pd-btn:focus-visible { outline: 2px solid #ffdb4d; outline-offset: 2px; }
-.scene-m.is-gone .pd-push { transform: translateY(-140%); opacity: 0; pointer-events: none; visibility: hidden; transition: transform .5s cubic-bezier(.2, .8, .2, 1), opacity .35s, visibility 0s .5s; } /* visibility: в браузерах без inert кнопки ушедшего уведомления не ловят фокус */
-.pd-toast { position: absolute; z-index: 5; left: 50%; top: 3.2em; padding: .55em .95em; border-radius: 99px; background: #fff; color: #0a5c34; font: 600 .85em/1.2 var(--font, "Golos Text"), sans-serif; white-space: nowrap; box-shadow: 0 .8em 1.6em -.6em rgba(0, 0, 0, .35); transform: translate(-50%, -.6em); opacity: 0; transition: opacity .3s, transform .4s; pointer-events: none; }
-.pd-toast.is-show { opacity: 1; transform: translate(-50%, 0); }
-.scene-m.is-toast .pd-top { visibility: hidden; } /* подтверждение ложится ровно на кнопку кабинета: пока оно видно, кнопка не выглядывает из-под края */
-@media (prefers-reduced-motion: no-preference) {
-    .js .scene-m:not(.is-in) .pd-push { transform: translateY(-140%); opacity: 0; }
-}
-.pd-scr .ap-status { color: #141414; }
-/* Пока уведомление на месте, шапка Директа под ним не нужна (не просвечивает и не мешает чтению с экрана) */
-.scene-m .pd-top, .scene-m .pd-h, .scene-m .pd-th { transition: visibility 0s; }
-.js .scene-m.is-in:not(.is-gone) .pd-top, .js .scene-m.is-in:not(.is-gone) .pd-h, .js .scene-m.is-in:not(.is-gone) .pd-th { visibility: hidden; transition-delay: .45s; }
-
-/* Окно Директа на компьютере: как в кабинете — шапка со счётом, «Кампании» и «Создать» рядом, вкладки, фильтры, таблица.
-   Главные столбцы слева (статус, расход, конверсии, цена цели); под телефоном справа только клики, CTR и цена клика. */
-.dr-pay { display: inline-flex; padding: .45em .85em; border-radius: .6em; background: #f4f4f5; font-weight: 600; }
-.dr-head { justify-content: flex-start; gap: .9em; padding: .85em 0 .5em; }
-.dr-tabs { display: flex; gap: 1.4em; margin-bottom: .7em; border-bottom: 1px solid #ebebed; color: #707076; white-space: nowrap; }
-.dr-tabs span { padding: .5em 0 .55em; }
-.dr-tabs .on { color: #1f1f1f; font-weight: 600; box-shadow: inset 0 -2px 0 #1f1f1f; }
-.dr-tool { gap: .45em; margin-bottom: .7em; }
-.dr-in { flex: 0 1 17em; }
-.dr-t thead th { background: #f6f6f8; }
-.dr-t thead th:first-child { border-radius: .55em 0 0 .55em; }
-.dr-t thead th:last-child { border-radius: 0 .55em .55em 0; }
-.dr-t td, .dr-t th { padding: .6em .65em; }
-.dr-t .c-name small { white-space: nowrap; }
-.dr-t .c-ctr, .dr-t .c-cpc, .dr-t .c-clk { color: #55555c; }
-/* Таблица по ширине своих столбцов: главные слева; правее только «Клики», дальше место под телефоном (CTR и цену клика не рисуем — их не видно) */
-.dr-t { width: auto; min-width: 0; }
-.dr .c-ctr, .dr .c-cpc { display: none; }
-.dr-main, .dr-tool { overflow: hidden; overflow: clip; }
-@container (max-width: 620.98px) {
-    .scene .scene-win .dr { --dfs: min(12px, calc((100cqw - var(--pw)) / 36), 1.95cqh); }
-    .dr .c-st, .dr .dr-pay, .dr .dr-tool .dr-chip:nth-child(2) { display: none; }
-}
-
 /* Самые узкие телефоны (Galaxy Fold в сложенном виде, 280px): без прокрутки вбок */
 @media (max-width: 340.98px) {
     body:not(.is-landing):not(.error404):not(.page):not(.is-ios) .site-header:has(.header-end > .btn) .brand-name { display: none; } /* рядом с видимой кнопкой остаётся знак «Д»; где кнопки в шапке нет, название остаётся */
@@ -1679,16 +1537,11 @@ main.page { padding: clamp(40px, 6vw, 80px) 0 48px; min-height: 60vh; } /* main:
 .dl-note { position: fixed; z-index: 96; left: 50%; bottom: calc(96px + env(safe-area-inset-bottom, 0px)); width: max-content; max-width: min(92vw, 420px); padding: 12px 16px; border-radius: 14px; background: #1f1f1f; color: #fff; font-size: 15px; line-height: 1.4; text-align: center; box-shadow: 0 18px 40px -16px rgba(0, 0, 0, .55); transform: translate(-50%, 12px); opacity: 0; transition: opacity .25s, transform .25s; pointer-events: none; }
 .dl-note.is-show { opacity: 1; transform: translate(-50%, 0); }
 
-/* Браузеры без контейнерных единиц (Safari 15 и старше): сцена первого экрана получает обычные размеры вместо cqw/cqh */
+/* Браузеры без контейнерных единиц (Safari 15 и старше): телефон первого экрана считается от высоты окна, а не сцены */
 @supports not (width: 1cqw) {
-    .scene { --pw: 220px; }
-    .scene-glow { width: 60vw; }
-    .scene .scene-win .dr { --dfs: 10px; }
-    .scene-win .dr { --dfs: 8px; }
-    /* Как @container (max-width: 620.98px): на узком компьютере без «Статуса» и шрифт мельче, «Конверсии» и «Цена цели» не уходят под телефон */
-    @media (max-width: 1179.98px) {
-        .scene .scene-win .dr { --dfs: 9px; }
-        .dr .c-st, .dr .dr-pay, .dr .dr-tool .dr-chip:nth-child(2) { display: none; }
+    @media (min-width: 1024px) {
+        .scene .dm-phone, .scene .stage-plain .phone { --w: min(300px, calc((100vh - 93px) * .37)); }
+        .scene-person { left: calc(2% + min(300px, calc((100vh - 93px) * .37)) - 8px); }
     }
 }
 
@@ -1738,7 +1591,7 @@ main.page { padding: clamp(40px, 6vw, 80px) 0 48px; min-height: 60vh; } /* main:
    - телефоны, окно кабинета и мини-экраны — это картинки приложения: остаются в своих цветах (иначе пропадают рамка, столбики, кнопки);
    - выбранная вкладка, полоски шагов, значки «меню» и «+/−» нарисованы фоном — даём им системные цвета, чтобы не исчезали */
 @media (forced-colors: active) {
-    .phone, .tile-vis, .scene-win { forced-color-adjust: none; }
+    .phone, .tile-vis { forced-color-adjust: none; }
     .biz-tab[aria-selected="true"] { forced-color-adjust: none; background: Highlight; color: HighlightText; }
     .st-seg i, .m-menu-ic i, .acc-pm::before, .acc-pm::after { forced-color-adjust: none; background: CanvasText; }
     .st-seg i { background: GrayText; }

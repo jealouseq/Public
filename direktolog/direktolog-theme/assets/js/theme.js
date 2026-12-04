@@ -862,8 +862,7 @@
     if (LOW.addEventListener) { LOW.addEventListener('change', relayoutSoon); } else if (LOW.addListener) { LOW.addListener(relayoutSoon); }
   }
 
-  /* Первый экран: стопка уведомлений в телефоне, кнопки работают. После «Заблокировать» на первой карточке строка
-     «Окна — РСЯ» в окне кабинета рядом становится зелёной (.hero.is-stopped); когда всё разобрано, главная кнопка
+  /* Первый экран: стопка уведомлений в телефоне, кнопки работают; когда всё разобрано, главная кнопка
      на пару секунд привлекает внимание (.hero.is-done). */
   function initDemo() {
     var root = document.querySelector('[data-demo]');
@@ -896,7 +895,7 @@
       cards.forEach(function (c) { c.classList.remove('is-out-ok', 'is-out-skip'); c.hidden = false; });
       queue = cards.slice();
       if (done) done.hidden = true;
-      root.classList.remove('is-stopped', 'is-done');
+      root.classList.remove('is-done');
       if (toast) toast.classList.remove('is-show');
       layout();
     }
@@ -923,7 +922,6 @@
       card.classList.remove('is-front');
       card.setAttribute('inert', '');
       queue.shift();
-      if (ok && card.hasAttribute('data-leak')) root.classList.add('is-stopped');
       layout();
       say(card.getAttribute(ok ? 'data-ok' : 'data-skip') || '');
       setTimeout(function () {
@@ -1431,40 +1429,6 @@
   }
 
 
-  /* Первый экран на телефоне: уведомление Директолога поверх Директа. Выезжает, когда сцена появилась на экране;
-     «Заблокировать» — строка «Окна — РСЯ» в Директе становится зелёной, «Позже» — уведомление просто уходит. */
-  function initPush() {
-    var root = document.querySelector('[data-push]');
-    if (!root) return;
-    var toast = root.querySelector('[data-push-toast]');
-    var row = root.querySelector('.pd-row.is-first .pd-st');
-    var card = root.querySelector('[data-push-card]');
-    var timer = 0;
-    /* Пока уведомление не выехало (и после того, как ушло), его кнопки недоступны и с клавиатуры */
-    if (card) card.setAttribute('inert', '');
-    function show() { root.classList.add('is-in'); if (card && !root.classList.contains('is-gone')) card.removeAttribute('inert'); }
-    if ('IntersectionObserver' in window) {
-      var io = new IntersectionObserver(function (es) { if (es[es.length - 1].isIntersecting) { setTimeout(show, 500); io.disconnect(); } }, { threshold: 0.35 });
-      io.observe(root);
-    } else { show(); }
-    root.addEventListener('click', function (e) {
-      var b = e.target.closest && e.target.closest('[data-push-act]');
-      if (!b || root.classList.contains('is-gone')) return;
-      var ok = b.getAttribute('data-push-act') === 'ok';
-      root.classList.add('is-gone');
-      if (card) card.setAttribute('inert', '');
-      if (ok) {
-        root.classList.add('is-off');
-        if (row) row.textContent = 'Площадка заблокирована';
-        if (toast) {
-          toast.textContent = '✓ Площадка заблокирована'; toast.classList.add('is-show'); root.classList.add('is-toast');
-          clearTimeout(timer); timer = setTimeout(function () { toast.classList.remove('is-show'); root.classList.remove('is-toast'); }, 2600);
-        }
-      }
-      heroCta(); /* кнопки уведомления исчезли: фокус на главную кнопку первого экрана */
-    });
-  }
-
   /* Пункты меню из админки, которые ведут на раздел, которого на этой странице нет (раздел выключен), убираются */
   function initNavGuard() {
     Array.prototype.forEach.call(document.querySelectorAll('.nav a[href^="#"], .m-menu-list a[href^="#"], .footer-app a[href^="#"]'), function (a) {
@@ -1474,7 +1438,7 @@
   }
 
   /* Each part starts on its own: if one fails on an unusual browser, the others (the cookie banner above all) still work. */
-  [initNavGuard, initIosLinks, initPush, initRails, initPause, initIosCarousel, initIosSteps, initIosForm, initSupportForm, initReveal, initAccordion,
+  [initNavGuard, initIosLinks, initRails, initPause, initIosCarousel, initIosSteps, initIosForm, initSupportForm, initReveal, initAccordion,
     initHeader, initLanguage, initMenu, initDock, initDownloadFx, initTracking, initConsent,
     initCtaFx, initBizTabs, initLive, initStory, initSwipe, initDemo, initHeroFx, initGlowLater, initSpy].forEach(function (start) {
     try { start(); } catch (error) { if (window.console && console.error) console.error(error); }

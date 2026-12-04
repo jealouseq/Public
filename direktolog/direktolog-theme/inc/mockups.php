@@ -150,7 +150,7 @@ function dl_demo_cards( $live = true ) {
             'big_tone' => 'bad',
             'cap'      => 'pazly-dlya-vseh.app · 0 заявок за 7 дней',
             'actions'  => array( array( 'Заблокировать', 'primary', $live ? 'ok' : '' ), array( 'Оставить', '', $live ? 'skip' : '' ) ),
-            'attrs'    => $live ? ' data-demo-card data-leak data-ok="Площадка заблокирована" data-skip="Оставили как есть" role="group" aria-label="Площадка ест бюджет"' : '',
+            'attrs'    => $live ? ' data-demo-card data-ok="Площадка заблокирована" data-skip="Оставили как есть" role="group" aria-label="Площадка ест бюджет"' : '',
         ),
         array(
             'icon'    => 'wallet',
@@ -539,99 +539,24 @@ function dl_mock_card( $key ) {
 /* ---------- Первый экран ---------- */
 
 /**
- * Сцена первого экрана. На компьютере (две колонки: текст слева, сцена справа): окно рекламного кабинета с уже найденными
- * строками без заявок и поверх его правого нижнего угла телефон с рабочими кнопками. До 1023px вместо них телефон
- * с Директом и уведомлением Директолога (dl_direct_phone). Размеры в cqh/cqw от сцены: всё помещается в высоту окна браузера.
- */
-/**
- * Окно кабинета Директа (список кампаний) для первого экрана: вид как в кабинете, без логотипа Яндекса.
- * Строки без конверсий подсвечены — это то, что нашёл Директолог; на телефоне окно компактное (CSS прячет лишнее).
- */
-function dl_direct_window() {
-    $ic = array(
-        'camp'   => '<rect x="3" y="3" width="6" height="6" rx="1.5"/><rect x="11" y="3" width="6" height="6" rx="1.5"/><rect x="3" y="11" width="6" height="6" rx="1.5"/><rect x="11" y="11" width="6" height="6" rx="1.5"/>',
-        'stat'   => '<path d="M4 16V9M10 16V4M16 16v-5" stroke-width="2.2" stroke-linecap="round" fill="none"/>',
-        'tool'   => '<path d="M12.5 3.5a4 4 0 0 0-4.8 5.3L3.5 13a1.8 1.8 0 0 0 2.5 2.5l4.2-4.2a4 4 0 0 0 5.3-4.8l-2.4 2.4-2-.5-.5-2z" fill="none" stroke-width="1.7" stroke-linejoin="round"/>',
-        'help'   => '<circle cx="10" cy="10" r="7" fill="none" stroke-width="1.8"/><path d="M8 8a2 2 0 1 1 2.8 1.8c-.6.3-.8.7-.8 1.4M10 14h.01" fill="none" stroke-width="1.8" stroke-linecap="round"/>',
-        'bell'   => '<path d="M6 13V9a4 4 0 0 1 8 0v4l1.5 2h-11z" fill="none" stroke-width="1.8" stroke-linejoin="round"/>',
-        'search' => '<circle cx="9" cy="9" r="5" fill="none" stroke-width="2"/><path d="M13 13l4 4" stroke-width="2" stroke-linecap="round"/>',
-        'filter' => '<path d="M3 5h14M6 10h8M8.5 15h3" stroke-width="2" stroke-linecap="round" fill="none"/>',
-        'lock'   => '<rect x="5" y="9" width="10" height="8" rx="2"/><path d="M7 9V7a3 3 0 0 1 6 0v2" fill="none" stroke-width="2"/>',
-        'cal'    => '<rect x="3" y="4.5" width="14" height="12" rx="2.5" fill="none" stroke-width="1.8"/><path d="M3 8.5h14M7 3v3M13 3v3" stroke-width="1.8" stroke-linecap="round" fill="none"/>',
-    );
-    $svg = function ( $k ) use ( $ic ) {
-        return '<svg viewBox="0 0 20 20" aria-hidden="true">' . $ic[ $k ] . '</svg>';
-    };
-    /* название, тип, номер, расход, конверсии, цена цели, клики, CTR, цена клика, подсветка */
-    $rows = array(
-        array( 'Окна — Поиск', 'ЕПК', '104873211', '15&nbsp;240', '38', '401', '1&nbsp;128', '6,4', '13,5', '' ),
-        array( 'Окна — РСЯ', 'ЕПК', '104873212', '4&nbsp;120', '0', '—', '1&nbsp;904', '0,9', '2,2', 'is-mark is-first' ),
-        array( 'Балконы', 'Мастер', '105220087', '11&nbsp;300', '21', '538', '846', '4,1', '13,4', '' ),
-        array( 'Бренд', 'ЕПК', '105220090', '2&nbsp;980', '18', '166', '612', '12,8', '4,9', '' ),
-        array( 'Конкуренты', 'ЕПК', '106004311', '2&nbsp;020', '0', '—', '377', '1,7', '5,4', 'is-mark' ),
-    );
-    $h  = '<div class="dr"><div class="dr-chrome"><i></i><i></i><i></i></div>';
-    $h .= '<div class="dr-bar"><span class="dr-acc">okna-nord <em>▾</em></span>'
-        . '<span class="dr-bal"><small>Общий счёт</small>45&nbsp;900&nbsp;₽</span><span class="dr-pay">Пополнить</span><span class="dr-ic">' . $svg( 'bell' ) . '</span><span class="dr-ava">ОН</span></div>';
-    $h .= '<div class="dr-app"><div class="dr-nav"><span class="on">' . $svg( 'camp' ) . '</span><span>' . $svg( 'stat' ) . '</span><span>' . $svg( 'tool' ) . '</span><span>' . $svg( 'help' ) . '</span></div><div class="dr-main">';
-    $h .= '<div class="dr-head"><b class="dr-h">Кампании</b><span class="dr-btn">+ Создать</span></div>';
-    $h .= '<div class="dr-tabs"><span class="on">Кампании</span><span>Группы</span><span>Объявления</span><span>Ключевые фразы</span></div>';
-    $h .= '<div class="dr-tool"><span class="dr-in">' . $svg( 'search' ) . 'Поиск по&nbsp;названию или&nbsp;№</span><span class="dr-chip">Статус: все</span><span class="dr-chip dr-date">' . $svg( 'cal' ) . '19–25 ноя</span><span class="dr-chip">' . $svg( 'filter' ) . 'Фильтр</span></div>';
-    $h .= '<table class="dr-t"><thead><tr><th scope="col" class="c-chk"><i></i></th><th scope="col" class="c-name">Кампания</th><th scope="col" class="c-st">Статус</th>'
-        . '<th scope="col" class="c-sp">Расход,&nbsp;₽</th><th scope="col" class="c-conv">Конверсии</th><th scope="col" class="c-cpa">Цена цели,&nbsp;₽</th>'
-        . '<th scope="col" class="c-clk">Клики</th><th scope="col" class="c-ctr">CTR,&nbsp;%</th><th scope="col" class="c-cpc">Цена клика,&nbsp;₽</th></tr></thead><tbody>';
-    foreach ( $rows as $r ) {
-        $h .= '<tr' . ( $r[9] ? ' class="' . $r[9] . '"' : '' ) . '><td class="c-chk"><i></i></td><td class="c-name"><b>' . $r[0] . '</b><small>' . $r[1] . ' · №&nbsp;' . $r[2] . '</small></td>'
-            . '<td class="c-st"><span class="dst">Идут показы</span></td><td class="c-sp">' . $r[3] . '</td><td class="c-conv">' . $r[4] . '</td><td class="c-cpa">' . $r[5] . '</td>'
-            . '<td class="c-clk">' . $r[6] . '</td><td class="c-ctr">' . $r[7] . '</td><td class="c-cpc">' . $r[8] . '</td></tr>';
-    }
-    $h .= '</tbody><tfoot><tr><td class="c-chk"></td><td class="c-name">Итого</td><td class="c-st"></td><td class="c-sp">35&nbsp;660</td><td class="c-conv">77</td><td class="c-cpa">463</td><td class="c-clk">4&nbsp;867</td><td class="c-ctr">1,8</td><td class="c-cpc">7,3</td></tr></tfoot></table>';
-    return $h . '</div></div></div>';
-}
-
-/**
- * Первый экран на телефоне: в телефоне открыт Директ (светлый список кампаний), сверху приходит уведомление Директолога.
- * Кнопки работают (theme.js: initPush): «Заблокировать» — уведомление уезжает, строка «Окна — РСЯ» становится зелёной.
- */
-function dl_direct_phone() {
-    $rows = array(
-        array( 'Окна — Поиск', '104873211', '38', '' ),
-        array( 'Окна — РСЯ', '104873212', '0', 'is-mark is-first' ),
-        array( 'Балконы', '105220087', '21', '' ),
-        array( 'Конкуренты', '106004311', '0', 'is-mark' ),
-        array( 'Бренд', '105220090', '18', '' ),
-    );
-    $h  = dl_ap_status();
-    $h .= '<div class="pd-top" aria-hidden="true"><span class="pd-acc">okna-nord ▾</span></div>';
-    $h .= '<div class="pd-h" aria-hidden="true"><b>Кампании</b><span>19–25 ноя</span></div>';
-    $h .= '<div class="pd-list" aria-hidden="true"><div class="pd-th"><span>Кампания</span><span>Статус</span><span>Конв.</span></div>';
-    foreach ( $rows as $r ) {
-        $h .= '<div class="pd-row ' . $r[3] . '"><span class="pd-n"><b>' . $r[0] . '</b><small>№&nbsp;' . $r[1] . '</small></span>'
-            . '<span class="pd-st">Идут показы</span><span class="pd-c">' . $r[2] . '</span></div>';
-    }
-    $h .= '</div>';
-    $h .= '<div class="pd-push" data-push-card role="group" aria-label="' . esc_attr( 'Уведомление Директолога' ) . '"><span class="pd-ic">' . dl_mark( 36 ) . '</span><div class="pd-txt">'
-        . '<p class="pd-who"><b>Директолог</b><span>сейчас</span></p>'
-        . '<p>«Окна — РСЯ»: <em>4&nbsp;120&nbsp;₽</em> и&nbsp;0&nbsp;заявок за&nbsp;7&nbsp;дней. Больше всего съела площадка pazly&#8209;dlya&#8209;vseh.app</p>'
-        . '<div class="pd-acts"><button type="button" class="pd-btn is-ok" data-push-act="ok">Заблокировать</button><button type="button" class="pd-btn" data-push-act="later">Позже</button></div></div></div>';
-    $h .= '<div class="pd-toast" data-push-toast role="status" aria-live="polite"></div>';
-    return '<div class="scene-m" data-push><div class="pd-crop">' . dl_phone( '<div class="pd-scr">' . $h . '</div>', 'pd-phone' ) . '</div></div>';
-}
-
-/**
- * Первый экран: слева окно кабинета Директа (в перспективе), справа телефон с приложением.
- * На телефоне окно компактное сверху слева, телефон ниже справа заходит под его угол.
+ * Сцена первого экрана: крупный телефон с примером (стопка уведомлений, кнопки работают: theme.js, initDemo) и рядом герой,
+ * который показывает на уведомление. На компьютере сцена справа от заголовка, герой стоит на нижнем крае панели (обрезан по пояс),
+ * за ним тёплый круг. До 1023px сцена под кнопкой: телефон слева, герой выглядывает справа, низ телефона уходит за край панели.
+ * Картинка героя: assets/people/hero-800.webp и hero-1400.webp (прозрачный фон, обрезка по пояс), она декоративная (alt пустой).
  */
 function dl_hero_scene( $demo = true ) {
+    $base = DIREKTOLOG_URI . '/assets/people/';
+    $img  = function ( $f ) use ( $base ) {
+        return esc_url( $base . $f . '?v=' . direktolog_asset_ver( $base . $f ) );
+    };
     ob_start();
     ?>
-    <div class="scene scene-dx" data-stage>
-        <div class="scene-glow" aria-hidden="true"></div>
-        <div class="scene-win" aria-hidden="true"><?= dl_direct_window() // phpcs:ignore ?></div>
+    <div class="scene" data-stage>
+        <div class="scene-disc" aria-hidden="true"></div>
+        <img class="scene-person" aria-hidden="true" src="<?= $img( 'hero-800.webp' ) // phpcs:ignore ?>" srcset="<?= $img( 'hero-800.webp' ) // phpcs:ignore ?> 594w, <?= $img( 'hero-1400.webp' ) // phpcs:ignore ?> 1039w" sizes="(min-width: 1024px) 60vh, 66vw" width="1039" height="1400" alt="" fetchpriority="high" decoding="async">
         <div class="scene-phone">
             <?= $demo ? dl_demo_phone() : dl_phone( dl_scr_home() ) // phpcs:ignore ?>
         </div>
-        <?= dl_direct_phone() // phpcs:ignore ?>
     </div>
     <?php
     return ob_get_clean();

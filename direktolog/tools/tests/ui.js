@@ -60,11 +60,14 @@ const ok = (c, m) => { if (!c) fails++; console.log((c ? 'PASS ' : 'FAIL ') + m)
     ok(await p.evaluate(() => document.querySelector('.sc-slide.is-active .sc-screen').classList.contains('is-manual') && document.querySelector('.q-neg [data-word="бесплатно"]').classList.contains('is-added')), 'minus-words card swipes by hand and the word lands in minus words');
   } else { ok(false, 'minus-words deck visible'); }
 
-  // --- hero scene: cabinet window with a scan, phone, meter
+  // --- hero scene: big phone with the demo and the hero pointing at it
   await p.evaluate(() => window.scrollTo(0, 0));
   await p.waitForTimeout(900);
-  ok(await p.locator('.scene .scene-win .dr-t tbody tr').count() === 5 && await p.locator('.scene .dm-phone').count() === 1, 'hero scene: Direct window and demo phone');
-  ok(await p.locator('.dr-t tr.is-mark').count() === 2, 'Direct window marks two campaigns without conversions');
+  ok(await p.locator('.scene .scene-person').count() === 1 && await p.locator('.scene .dm-phone').count() === 1 && await p.locator('.scene-win, .scene-m, [data-push]').count() === 0, 'hero scene: demo phone and the hero, no Direct imitation');
+  ok(await p.evaluate(() => { const i = document.querySelector('.scene-person'); return i.complete && i.naturalWidth > 0 && i.getAttribute('alt') === '' && i.getAttribute('fetchpriority') === 'high'; }), 'hero picture loads, decorative, high priority');
+  ok(await p.evaluate(() => { const h = document.querySelector('.hero').getBoundingClientRect(), i = document.querySelector('.scene-person').getBoundingClientRect(); return Math.abs(i.bottom - h.bottom) < 2; }), 'hero stands on the bottom edge of the panel');
+  ok(await p.evaluate(() => parseFloat(getComputedStyle(document.querySelector('.hero h1')).fontSize) > parseFloat(getComputedStyle(document.querySelector('.section-title')).fontSize) + 8), 'main headline clearly larger than section titles');
+  ok(await p.evaluate(() => parseFloat(getComputedStyle(document.querySelector('.scene .phone-screen')).fontSize) >= 12.5), 'hero phone text is readable (>= 12.5px)');
   const ph = await p.evaluate(() => { const r = document.querySelector('.scene-phone .phone').getBoundingClientRect(); return [Math.round(r.top), Math.round(r.bottom), innerHeight]; });
   ok(ph[1] <= ph[2], 'hero phone fits the 1440x900 screen: ' + ph);
   const order = await p.evaluate(() => [].map.call(document.querySelectorAll('main > section'), s => s.id || (s.classList.contains('final') ? 'final' : '?')).join(','));
@@ -74,10 +77,8 @@ const ok = (c, m) => { if (!c) fails++; console.log((c ? 'PASS ' : 'FAIL ') + m)
   // --- demo
   await p.evaluate(() => document.querySelector('[data-demo]').scrollIntoView({ block: 'center' }));
   await p.waitForTimeout(1200);
-  /* leak card removed: the Direct window shows the leak */
-  ok(await p.locator('.scene-win tr.is-first').count() === 1, 'Direct row linked to the demo');
   await p.click('[data-dm-stack] .is-front [data-demo-act="ok"]'); await p.waitForTimeout(700);
-  ok(await p.evaluate(() => document.querySelector('[data-demo]').classList.contains('is-stopped') && getComputedStyle(document.querySelector('.scene-win tr.is-first td')).backgroundColor === 'rgb(239, 251, 230)'), 'after «Заблокировать» the Direct row turns calm');
+  ok(await p.evaluate(() => /заблокирована/.test(document.querySelector('[data-dm-toast]').textContent)), 'after «Заблокировать» the phone confirms it');
   await p.click('[data-dm-stack] .is-front [data-demo-act="skip"]'); await p.waitForTimeout(700);
   await p.click('[data-dm-stack] .is-front [data-demo-act="ok"]'); await p.waitForTimeout(900);
   ok(await p.evaluate(() => !document.querySelector('[data-dm-done]').hidden && !document.querySelector('[data-dm-again], [data-push-again]')), 'demo finishes: done card, no restart button');
@@ -133,7 +134,7 @@ const ok = (c, m) => { if (!c) fails++; console.log((c ? 'PASS ' : 'FAIL ') + m)
   await p.waitForTimeout(500);
   if (await p.$('.seq-2')) ok(await p.evaluate(() => getComputedStyle(document.querySelector('.seq-2')).opacity) === '1', 'reduced motion: hero feed is static and visible');
   if (await p.$('.seq-2')) ok(await p.evaluate(() => getComputedStyle(document.querySelector('.hf-b')).visibility) === 'hidden' && await p.evaluate(() => getComputedStyle(document.querySelector('.hf-a')).visibility) === 'visible', 'reduced motion: the leak card shows its action state');
-  ok(await p.evaluate(() => getComputedStyle(document.querySelector('.scene-win')).opacity) === '1', 'reduced motion: Direct window is visible');
+  ok(await p.evaluate(() => getComputedStyle(document.querySelector('.hero-scene-wrap')).opacity === '1' && getComputedStyle(document.querySelector('.scene-person')).visibility === 'visible'), 'reduced motion: hero scene is visible');
   await p.evaluate(() => document.querySelector('[data-story]').scrollIntoView());
   const mr = await p.evaluate(() => { const t = document.querySelector('[data-story-track]'); return { top: t.getBoundingClientRect().top + scrollY, h: t.offsetHeight, sh: document.querySelector('.story-stage').offsetHeight }; });
   await p.evaluate(y => scrollTo({ top: y, behavior: 'instant' }), mr.top + .6 * (mr.h - mr.sh));
