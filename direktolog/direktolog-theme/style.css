@@ -2,7 +2,7 @@
 Theme Name: Директолог
 Author: Директолог
 Description: Лендинг приложения для контроля рекламы в Директе: приложение для Android, которое скачивают с сайта. Скрытые страницы /download и /support, публичная /ios. Работает вместе с плагином «Директолог — ядро».
-Version: 4.23.0
+Version: 4.23.1
 License: GPL-2.0-or-later
 License URI: https://www.gnu.org/licenses/gpl-2.0.html
 Tags: one-column, custom-logo, light, landing-page
@@ -596,7 +596,6 @@ button.ap-btn:focus-visible { outline: 2px solid #fff; outline-offset: 2px; }
 .story { position: relative; }
 .story-stage { position: relative; display: flex; align-items: center; min-height: 100vh; min-height: 100svh; overflow: hidden; }
 .story-bg { position: absolute; inset: 0; pointer-events: none; background: radial-gradient(50% 60% at 78% 50%, rgba(255, 255, 255, .7), transparent 70%); }
-.story-bg::before { content: none; background: repeating-linear-gradient(90deg, rgba(0, 0, 0, .04) 0 1px, transparent 1px 110px); -webkit-mask-image: radial-gradient(60% 70% at 70% 50%, #000, transparent); mask-image: radial-gradient(60% 70% at 70% 50%, #000, transparent); }
 .story-in { position: relative; display: grid; grid-template-columns: minmax(0, 1.05fr) minmax(0, .95fr); gap: clamp(32px, 5vw, 80px); align-items: center; }
 .story-copy { display: flex; flex-direction: column; gap: clamp(22px, 4vh, 44px); max-width: 35rem; }
 .st-segs { display: none; gap: 8px; }
@@ -673,7 +672,7 @@ button.ap-btn:focus-visible { outline: 2px solid #fff; outline-offset: 2px; }
 .tile-vis { display: flex; align-items: center; justify-content: center; height: 250px; padding: 18px 16px; overflow: hidden; border-radius: 20px; font-size: 13px; border: 0; }
 .tile-body { flex: 1; }
 .tile h3 { margin-bottom: 8px; font-size: 22px; font-weight: 700; letter-spacing: -.03em; line-height: 1.2; }
-.tile-body p { font-size: var(--t-card); line-height: 1.5; color: var(--body); }
+.tile-body p { font-size: var(--t-card); line-height: 1.5; color: var(--body); text-wrap: balance; } /* короткий текст плитки: без одинокого «расписание» в строке на 390 px */
 
 /* Как это работает: три шага */
 
@@ -760,7 +759,6 @@ html.menu-open .consent { visibility: hidden; } /* открытое меню: б
    Footer, cookies
    ========================================================================== */
 .site-footer { position: relative; }
-.site-footer::before { content: ""; position: absolute; top: 0; left: 0; right: 0; height: 1px; background: linear-gradient(90deg, transparent, rgba(255, 219, 77, .32), transparent); }
 .footer-grid { display: flex; flex-wrap: wrap; justify-content: space-between; align-items: flex-start; gap: 36px clamp(28px, 3.4vw, 56px); }
 .footer-brand { flex: 1 1 220px; min-width: 200px; max-width: 300px; }
 .footer-col { flex: 0 1 auto; min-width: 150px; max-width: 300px; }
@@ -841,7 +839,7 @@ main.page { padding: clamp(40px, 6vw, 80px) 0 48px; min-height: 60vh; } /* main:
 .dl-reason, .sp-fix { padding: clamp(24px, 3vw, 32px); border-radius: 24px; }
 .ico { display: grid; place-items: center; width: 46px; height: 46px; margin-bottom: 18px; border-radius: 14px; }
 .dl-reason h3, .sp-fix h3 { margin-bottom: 8px; font-size: 20px; font-weight: 700; letter-spacing: -.02em; }
-.dl-reason p, .sp-fix p { font-size: var(--t-card); line-height: 1.55; color: var(--body); }
+.dl-reason p, .sp-fix p { font-size: var(--t-card); line-height: 1.55; color: var(--body); text-wrap: balance; }
 .sp-fix-n { display: grid; place-items: center; width: 34px; height: 34px; margin-bottom: 18px; border-radius: 50%; font-size: 15px; font-weight: 700; }
 .dl-support { display: flex; flex-direction: column; align-items: center; gap: 8px; padding: clamp(28px, 4vw, 48px); border-radius: 28px; text-align: center; }
 .dl-support h2 { font-size: 1.4rem; font-weight: 800; letter-spacing: -.02em; }
@@ -899,6 +897,7 @@ main.page { padding: clamp(40px, 6vw, 80px) 0 48px; min-height: 60vh; } /* main:
 .sp-field ::placeholder { color: var(--muted); opacity: 1; }
 
 .sp-field input:focus, .sp-field select:focus, .sp-field textarea:focus { outline: none; }
+.sp-field input { text-overflow: ellipsis; } /* длинная подсказка из админки на узком телефоне кончается «…», а не обрывом буквы */
 
 .sp-msg { display: block; font-size: 15px; line-height: 1.4; }
 .sp-consent { display: flex; align-items: flex-start; gap: 14px; color: var(--body); font-size: 16px; line-height: 1.5; cursor: pointer; }
@@ -1023,7 +1022,7 @@ main.page { padding: clamp(40px, 6vw, 80px) 0 48px; min-height: 60vh; } /* main:
     .is-live .q-n1 { animation: a-pop .4s var(--ease) calc(.4s + 1s * var(--tempo, 1)) both; }
     .is-live .q-n2 { animation: a-pop .4s var(--ease) calc(.4s + 3.85s * var(--tempo, 1)) both; }
     /* Скликивание и ночь: столбцы по очереди; ночные гаснут после «Выключать ночью» */
-    .is-live .bt-bars i { animation: a-grow-y .45s var(--ease) calc(.3s + var(--k) * .07s) both; }
+    .is-live .bt-bars i { animation: a-grow-y .45s var(--ease) calc(.15s + var(--k) * .05s) both; } /* красные столбцы растут вместе со счётчиком кликов (1,1 с) */
     .is-live .nt-bars i { animation: a-grow-y .45s var(--ease) calc(.25s + var(--k) * .03s) both; }
     .is-live .nt-bars i.is-night { animation: a-grow-y .45s var(--ease) calc(.25s + var(--k) * .03s) both, a-off .5s ease calc(2.6s * var(--tempo, 1)) forwards; }
     /* Баланс тает до пятницы */
@@ -1242,7 +1241,6 @@ main.page { padding: clamp(40px, 6vw, 80px) 0 48px; min-height: 60vh; } /* main:
 
 /* Подвал: серая скруглённая панель */
 .site-footer { margin: var(--gap) var(--pane) var(--pane); padding: clamp(40px, 5vw, 64px) 0 32px; border-radius: var(--r-xl); background: var(--surface); }
-.site-footer::before { display: none; }
 .footer-col ul { color: var(--body); }
 .footer-col li.strong { color: var(--text); }
 .footer-social a:hover, .footer-col a:hover, .footer-link:hover { color: var(--text); }
@@ -1313,7 +1311,7 @@ main.page { padding: clamp(40px, 6vw, 80px) 0 48px; min-height: 60vh; } /* main:
     .tiles > .tile:last-child:nth-child(odd) .tile-body { display: flex; flex-direction: column; justify-content: center; }
 }
 .tile-body { padding: 22px 20px 20px; }
-@media (min-width: 861px) { .tile-vis { height: 268px; padding: 22px 20px; font-size: 14.5px; } }
+@media (min-width: 981px) { .tile-vis { height: 284px; padding: 22px 20px; font-size: 14.5px; } } /* высокая карточка «Ночью заявок нет» отстоит от краёв подложки так же, как от боков (~25 px); на 861–980 плитки в два ряда, шрифт макета 13 px, как на планшете */
 
 /* ==========================================================================
    Объёмные «предметы» на CSS (монета, плитка с логотипом, стопка карточек). Размер задаёт font-size родителя.
@@ -1330,7 +1328,7 @@ main.page { padding: clamp(40px, 6vw, 80px) 0 48px; min-height: 60vh; } /* main:
 .aud-vis img { position: absolute; z-index: 1; left: 0; bottom: 0; width: 100%; height: 100%; max-width: none; user-select: none; pointer-events: none; }
 .aud-body { flex: 1; padding: 22px 20px 20px; }
 .aud h3 { margin-bottom: 8px; font-size: 22px; font-weight: 700; letter-spacing: -.03em; line-height: 1.2; }
-.aud p { font-size: var(--t-card); line-height: 1.5; color: var(--body); }
+.aud p { font-size: var(--t-card); line-height: 1.5; color: var(--body); text-wrap: balance; } /* четыре-пять строк в узкой карточке: без короткой строки «только тратят.» посреди абзаца */
 
 /* Финал: три уведомления приложения столбиком (без поворота, без предметов) */
 
@@ -1389,7 +1387,7 @@ main.page { padding: clamp(40px, 6vw, 80px) 0 48px; min-height: 60vh; } /* main:
 
 .m-menu:not([open]) .m-menu-sheet { display: none; }
 @media (max-width: 1023.98px) {
-    .scene .ap-recent, .scene .ap-nav, .scene .ap-gesture { visibility: hidden; }
+    .scene .ap-recent, .scene .ap-recent-t, .scene .ap-nav, .scene .ap-gesture { visibility: hidden; } /* и заголовок «Недавно»: без списка он висел один у края */
     /* Низ телефона здесь обрезан и закрыт карточкой: сообщение выезжает сверху, под строкой состояния */
     .scene .dm-toast { top: 3em; bottom: auto; z-index: 5; transform: translateY(-.8em); box-shadow: 0 .6em 1.6em -.4em rgba(0, 0, 0, .5); }
     .scene .dm-toast.is-show { transform: none; }

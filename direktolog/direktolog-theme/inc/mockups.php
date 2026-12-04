@@ -132,7 +132,7 @@ function dl_ap_head() {
 
 /** Недавние события — низ ленты. */
 function dl_ap_recent() {
-    return '<div class="ap-sec" aria-hidden="true">Недавно</div><div class="ap-list ap-recent" aria-hidden="true">'
+    return '<div class="ap-sec ap-recent-t" aria-hidden="true">Недавно</div><div class="ap-list ap-recent" aria-hidden="true">'
         . dl_ap_row( 'moon', 'ok', 'Ночью без показов', 'с&nbsp;00:00 до&nbsp;07:00', '<span class="tm">Вчера</span>' )
         . dl_ap_row( 'globe', 'warn', 'Сайт не открывался', 'Реклама стояла 40&nbsp;минут', '<span class="tm">Пн</span>' )
         . '</div>';
@@ -284,9 +284,9 @@ function dl_scr_bots() {
         </div>
         <div class="ap-sec rv" style="--d:1.2s">Почему похоже на ботов</div>
         <div class="ap-list bt-list rv" style="--d:1.2s">
-            <?= dl_ap_row( 'clock', 'bad', '3 секунды на сайте', 'обычно 1 минута 40 секунд', '', ' class="rv" style="--d:1.4s"' ) // phpcs:ignore ?>
-            <?= dl_ap_row( 'x', 'bad', '96% уходят сразу', 'с других площадок 31%', '', ' class="rv" style="--d:1.65s"' ) // phpcs:ignore ?>
-            <?= dl_ap_row( 'target', 'bad', '0 заявок', 'за 140 кликов', '', ' class="rv" style="--d:1.9s"' ) // phpcs:ignore ?>
+            <?= dl_ap_row( 'clock', 'bad', '3 секунды на сайте', 'обычно 1 минута 40 секунд', '', ' class="rv" style="--d:1.2s"' ) // phpcs:ignore ?>
+            <?= dl_ap_row( 'x', 'bad', '96% уходят сразу', 'с других площадок 31%', '', ' class="rv" style="--d:1.4s"' ) // phpcs:ignore ?>
+            <?= dl_ap_row( 'target', 'bad', '0 заявок', 'за 140 кликов', '', ' class="rv" style="--d:1.6s"' ) // phpcs:ignore ?>
         </div>
         <div class="ap-cta rv" style="--d:2.2s"><span class="swap" style="--t:3.6s"><span class="s-a"><?= dl_ap_btn( 'Заблокировать площадку', 'primary', '', 'press" style="--t:3.2s' ) // phpcs:ignore ?></span><span class="s-b ap-done"><?= dl_icon( 'check', 16 ) // phpcs:ignore ?>Площадка заблокирована</span></span></div>
     </div>
@@ -308,9 +308,9 @@ function dl_scr_undo() {
         </div>
         <div class="ap-sec rv" style="--d:.6s">Ещё за сегодня</div>
         <div class="ap-list rv" style="--d:.6s">
-            <?= dl_ap_row( 'sliders', 'info', 'Ставка', '38 → 95&nbsp;₽ · 10:05', '<span class="u-undo">' . dl_icon( 'undo', 15 ) . '</span>', ' class="rv" style="--d:.75s"' ) // phpcs:ignore ?>
-            <?= dl_ap_row( 'power', 'info', 'Кампания выключена', 'Ретаргетинг · 09:30', '<span class="u-undo">' . dl_icon( 'undo', 15 ) . '</span>', ' class="rv" style="--d:.9s"' ) // phpcs:ignore ?>
-            <?= dl_ap_row( 'minus', 'info', 'Минус-слово', '«отзывы» · 08:15', '<span class="u-undo">' . dl_icon( 'undo', 15 ) . '</span>', ' class="rv" style="--d:1.05s"' ) // phpcs:ignore ?>
+            <?= dl_ap_row( 'sliders', 'info', 'Ставка', '38 → 95&nbsp;₽ · 10:05', '<span class="u-undo">' . dl_icon( 'undo', 15 ) . '</span>', ' class="rv" style="--d:.6s"' ) // phpcs:ignore ?>
+            <?= dl_ap_row( 'power', 'info', 'Кампания выключена', 'Ретаргетинг · 09:30', '<span class="u-undo">' . dl_icon( 'undo', 15 ) . '</span>', ' class="rv" style="--d:.75s"' ) // phpcs:ignore ?>
+            <?= dl_ap_row( 'minus', 'info', 'Минус-слово', '«отзывы» · 08:15', '<span class="u-undo">' . dl_icon( 'undo', 15 ) . '</span>', ' class="rv" style="--d:.9s"' ) // phpcs:ignore ?>
         </div>
     </div>
     <?php
@@ -341,10 +341,10 @@ function dl_scr_guard() {
         </div>
         <div class="ap-sec rv" style="--d:.6s">Следим каждые 5 минут</div>
         <div class="ap-list g-list rv" style="--d:.6s">
-            <?= dl_ap_row( 'globe', 'bad', 'Сайт', 'okna-nord-msk.ru', '<span class="g-st is-bad">Не отвечает</span>', ' class="rv" style="--d:.75s"' ) // phpcs:ignore ?>
-            <?= dl_ap_row( 'wallet', 'info', 'Баланс', '45&nbsp;900&nbsp;₽', '<span class="g-st">На 9 дней</span>', ' class="rv" style="--d:.9s"' ) // phpcs:ignore ?>
-            <?= dl_ap_row( 'file', 'ok', 'Модерация', '24 объявления', '<span class="g-st is-ok">Всё одобрено</span>', ' class="rv" style="--d:1.05s"' ) // phpcs:ignore ?>
-            <?= dl_ap_row( 'pulse', 'ok', 'Счётчик Метрики', 'цели на месте', '<span class="g-st is-ok">Работает</span>', ' class="rv" style="--d:1.2s"' ) // phpcs:ignore ?>
+            <?= dl_ap_row( 'globe', 'bad', 'Сайт', 'okna-nord-msk.ru', '<span class="g-st is-bad">Не отвечает</span>', ' class="rv" style="--d:.6s"' ) // phpcs:ignore ?>
+            <?= dl_ap_row( 'wallet', 'info', 'Баланс', '45&nbsp;900&nbsp;₽', '<span class="g-st">На 9 дней</span>', ' class="rv" style="--d:.75s"' ) // phpcs:ignore ?>
+            <?= dl_ap_row( 'file', 'ok', 'Модерация', '24 объявления', '<span class="g-st is-ok">Всё одобрено</span>', ' class="rv" style="--d:.9s"' ) // phpcs:ignore ?>
+            <?= dl_ap_row( 'pulse', 'ok', 'Счётчик Метрики', 'цели на месте', '<span class="g-st is-ok">Работает</span>', ' class="rv" style="--d:1.05s"' ) // phpcs:ignore ?>
         </div>
     </div>
     <?php
@@ -372,7 +372,7 @@ function dl_scr_launch() {
             <p class="ap-cap">okna-nord-spb.ru · 30&nbsp;000&nbsp;₽ в месяц</p>
         </div>
         <div class="ap-sec rv" style="--d:.45s">Собираем кампанию</div>
-        <div class="ap-list lw-list">
+        <div class="ap-list lw-list rv" style="--d:.6s">
         <?php foreach ( $rows as $r ) : ?>
             <?= dl_ap_row( $r[0], 'info', $r[1], $r[2], '<span class="swap" style="--t:' . $r[4] . '"><span class="s-a">' . $wait . '</span><b class="s-b is-ok">' . dl_icon( 'check', 14 ) . $r[3] . '</b></span>', ' class="rv" style="--d:' . $r[5] . '"' ) // phpcs:ignore ?>
         <?php endforeach; ?>
@@ -406,7 +406,7 @@ function dl_scr_roi() {
             <span class="roi-leg"><i class="is-sp"></i>расход<i class="is-rv"></i>выручка</span>
         </div>
         <div class="ap-sec rv" style="--d:.5s">По кампаниям</div>
-        <div class="ap-list roi-list">
+        <div class="ap-list roi-list rv" style="--d:.65s">
             <?= dl_ap_row( 'search', 'ok', 'Окна — Поиск', 'потратили 26&nbsp;100&nbsp;₽', '<b class="is-ok">+93&nbsp;900&nbsp;₽</b>', ' class="rv" style="--d:.65s"' ) // phpcs:ignore ?>
             <?= dl_ap_row( 'target', 'ok', 'Окна — Ретаргетинг', 'потратили 12&nbsp;300&nbsp;₽', '<b class="is-ok">+47&nbsp;700&nbsp;₽</b>', ' class="rv" style="--d:.8s"' ) // phpcs:ignore ?>
             <?= dl_ap_row( 'layers', 'bad', 'Окна — РСЯ', 'потратили 9&nbsp;800&nbsp;₽', '<b class="is-bad">−9&nbsp;800&nbsp;₽</b>', ' class="rv roi-minus" style="--d:.95s"' ) // phpcs:ignore ?>
@@ -525,7 +525,7 @@ function dl_mock_card( $key ) {
             break;
         case 'f9': // Все клиенты: строки выезжают, у «Кофейни» статус меняется на красный
             ?>
-            <div class="ap-list acc-list rv" style="--d:.1s">
+            <div class="ap-list acc-list rv" style="--d:.3s">
                 <?= dl_ap_row( 'check', 'ok', 'Окна — Москва', 'всё в порядке', '<u class="st is-ok"></u>', ' class="rv" style="--d:.3s"' ) // phpcs:ignore ?>
                 <div class="ap-row rv" style="--d:.45s"><span class="swap" style="--t:1.9s"><span class="s-a"><?= dl_ap_ic( 'check', 'ok' ) // phpcs:ignore ?></span><span class="s-b"><?= dl_ap_ic( 'globe', 'bad' ) // phpcs:ignore ?></span></span><span class="ap-txt"><b>Кофейня</b><small class="swap" style="--t:1.9s"><span class="s-a">всё в порядке</span><span class="s-b is-bad">сайт не открывается</span></small></span><span class="ap-val"><u class="st swap-dot" style="--t:1.9s"></u></span></div>
                 <?= dl_ap_row( 'wallet', 'warn', 'Ремонт квартир', 'денег на 2 дня', '<u class="st is-warn"></u>', ' class="rv" style="--d:.6s"' ) // phpcs:ignore ?>
