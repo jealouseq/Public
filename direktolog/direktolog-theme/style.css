@@ -1342,7 +1342,7 @@ main.page { padding: clamp(40px, 6vw, 80px) 0 48px; min-height: 60vh; } /* main:
 .dl-support-acts { display: flex; flex-wrap: wrap; align-items: center; justify-content: center; gap: 8px 20px; margin-top: 14px; }
 .notfound-links { display: flex; flex-wrap: wrap; gap: 8px; margin: 0 0 28px; padding: 0; list-style: none; }
 .notfound-links a { display: inline-flex; align-items: center; min-height: 44px; padding: 0 16px; border-radius: 12px; background: var(--surface); font-weight: 500; color: var(--text); }
-@media (hover: hover) { .notfound-links a:hover { background: var(--surface); } }
+@media (hover: hover) { .notfound-links a:hover { background: var(--surface-2); } }
 .notfound-code { color: var(--text); -webkit-text-fill-color: currentColor; }
 .doc-toc { margin: 8px 0 28px; padding: 18px 22px; border-radius: 20px; background: var(--surface); }
 .doc-toc b { display: block; margin-bottom: 8px; font-size: 16px; color: var(--text); }
