@@ -1649,6 +1649,8 @@ main.page { padding: clamp(40px, 6vw, 80px) 0 48px; min-height: 60vh; } /* main:
     .dl-reason p, .sp-fix p { font-size: 15px; }
     .stepper .st-body p { font-size: 16px; text-wrap: balance; }
     .dl-sub, .sp-lead { text-wrap: balance; }
+    /* Строка поиска в плитке «Видно, что искал клиент» одна, как в настоящем поле: на 280 «окон» падало на вторую строку */
+    .lq { gap: .4em; padding-inline: .6em; font-size: .98em; white-space: nowrap; }
     .prose h1 { font-size: 1.4rem; } /* «конфиденциальности» целиком помещается в 240 px */
     .doc-toc { padding: 16px 14px; }
     .doc-toc ol { padding-left: 18px; }
