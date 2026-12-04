@@ -64,8 +64,8 @@ foreach ( array( 'version' => 'dl_facts_v', 'size' => 'dl_facts_s', 'android' =>
 <?php endfor; ?>
                 </ol>
             </div>
-            <div class="hero-visual" data-reveal style="--i:2">
-                <?= dl_stage() // phpcs:ignore ?>
+            <div class="dl-vis" data-reveal style="--i:2">
+                <?= dl_show_art() // phpcs:ignore ?>
             </div>
         </div>
     </section>

@@ -21,7 +21,7 @@
  *   бизнес:    dl_roi_phone() и dl_launch_phone() (блок «Для своего бизнеса» сразу после первого экрана: две вкладки);
  *   история:   dl_scr_audit(), dl_scr_queries(), dl_scr_bots(), dl_scr_undo(), dl_scr_guard();
  *   плитки:    dl_mock_card( 'f5' | 'f12' | 'f13' | 'f15' | 'f14' | 'f9' );
- *   сцены:     dl_hero_scene(), dl_stage(), dl_story_phone().
+ *   сцены:     dl_hero_scene(), dl_final_art(), dl_show_art(), dl_story_phone().
  */
 if ( ! defined( 'ABSPATH' ) ) {
     exit;
@@ -539,23 +539,52 @@ function dl_mock_card( $key ) {
 /* ---------- Первый экран ---------- */
 
 /**
- * Сцена первого экрана: крупный телефон с примером (стопка уведомлений, кнопки работают: theme.js, initDemo) и рядом герой,
- * который показывает на уведомление. На компьютере сцена справа от заголовка, герой стоит на нижнем крае панели (обрезан по пояс),
- * за ним тёплый круг. До 1023px сцена под кнопкой: телефон слева, герой выглядывает справа, низ телефона уходит за край панели.
- * Картинка героя: assets/people/hero-800.webp и hero-1400.webp (прозрачный фон, обрезка по пояс), она декоративная (alt пустой).
+ * Сцена первого экрана: крупный телефон с примером (стопка уведомлений, кнопки работают: theme.js, initDemo) и герой,
+ * который стоит перед телефоном и кончиком пальца показывает на уведомление (расчёт положения — в style.css у .scene).
+ * На компьютере сцена справа от заголовка, на планшете под кнопкой; герой стоит на нижнем крае панели, за ним тёплый круг.
+ * На телефоне до 640px только телефон: картинку героя телефон не скачивает (пустой source в picture).
+ * Картинка: assets/people/point-600.webp и point-1100.webp (прозрачный фон, обрезка по пояс), декоративная (alt пустой).
  */
 function dl_hero_scene( $demo = true ) {
-    $base = DIREKTOLOG_URI . '/assets/people/';
-    $img  = function ( $f ) use ( $base ) {
-        return esc_url( $base . $f . '?v=' . direktolog_asset_ver( $base . $f ) );
-    };
+    $img = 'dl_person_url';
     ob_start();
     ?>
     <div class="scene" data-stage>
-        <div class="scene-disc" aria-hidden="true"></div>
-        <img class="scene-person" aria-hidden="true" src="<?= $img( 'hero-800.webp' ) // phpcs:ignore ?>" srcset="<?= $img( 'hero-800.webp' ) // phpcs:ignore ?> 594w, <?= $img( 'hero-1400.webp' ) // phpcs:ignore ?> 1039w" sizes="(min-width: 1024px) 60vh, 66vw" width="1039" height="1400" alt="" fetchpriority="high" decoding="async">
         <div class="scene-phone">
             <?= $demo ? dl_demo_phone() : dl_phone( dl_scr_home() ) // phpcs:ignore ?>
+        </div>
+        <div class="scene-man" aria-hidden="true">
+            <picture>
+                <source media="(max-width: 640.98px)" srcset="data:image/gif;base64,R0lGODlhAQABAIAAAAAAAP///yH5BAEAAAAALAAAAAABAAEAAAIBRAA7">
+                <img class="scene-person" src="<?= $img( 'point-600.webp' ) // phpcs:ignore ?>" srcset="<?= $img( 'point-600.webp' ) // phpcs:ignore ?> 600w, <?= $img( 'point-1100.webp' ) // phpcs:ignore ?> 1100w" sizes="(min-width: 1024px) 54vh, 320px" width="1100" height="1436" alt="" fetchpriority="high" decoding="async">
+            </picture>
+        </div>
+    </div>
+    <?php
+    return ob_get_clean();
+}
+
+/** Адрес картинки человека из assets/people с меткой версии (сбрасывает кэш, когда файл заменили). */
+function dl_person_url( $f ) {
+    $url = DIREKTOLOG_URI . '/assets/people/' . $f;
+    return esc_url( $url . '?v=' . direktolog_asset_ver( $url ) );
+}
+
+/**
+ * Картинка финального блока: человек спокойно пьёт кофе и смотрит в телефон, над телефоном — два уведомления Директолога.
+ * На широком экране уведомления стоят слева от головы, нижним краем на верхушке телефона; на телефоне до 640px — над человеком.
+ */
+function dl_final_art() {
+    $n = function ( $title, $text, $time ) {
+        return '<div class="fn">' . dl_mark( 30 ) . '<span><span class="fn-h"><b>' . $title . '</b><i>' . $time . '</i></span><small>' . $text . '</small></span></div>';
+    };
+    ob_start();
+    ?>
+    <div class="final-art" aria-hidden="true">
+        <img class="final-person" src="<?= dl_person_url( 'coffee-600.webp' ) // phpcs:ignore ?>" srcset="<?= dl_person_url( 'coffee-600.webp' ) // phpcs:ignore ?> 600w, <?= dl_person_url( 'coffee-1100.webp' ) // phpcs:ignore ?> 1100w" sizes="(min-width: 641px) 360px, 280px" width="1100" height="1473" alt="" loading="lazy" decoding="async">
+        <div class="final-ns">
+            <?= $n( 'Площадка ест бюджет', '1&nbsp;840&nbsp;₽ и&nbsp;0&nbsp;заявок за&nbsp;7&nbsp;дней. Заблокировать?', '15:02' ) // phpcs:ignore ?>
+            <?= $n( 'Подняли бюджет', '«Окна&nbsp;— Поиск»: 1&nbsp;500&nbsp;→&nbsp;6&nbsp;000&nbsp;₽. Вернуть?', '11:21' ) // phpcs:ignore ?>
         </div>
     </div>
     <?php
@@ -564,9 +593,16 @@ function dl_hero_scene( $demo = true ) {
 
 /* ---------- Сцены ---------- */
 
-/** Телефон на сцене (страница установки). */
-function dl_stage() {
-    return '<div class="stage stage-plain" data-stage aria-hidden="true">' . dl_phone( dl_scr_home() ) . '</div>';
+/**
+ * Страница установки: человек показывает телефон экраном к нам и поднимает большой палец. На экране его телефона —
+ * значок Директолога, как сразу после установки. Человек стоит в тёплом круге, низ обрезан дугой круга.
+ * Экран телефона в картинке: 6,8–24,7% ширины, 31,6–59,6% высоты.
+ */
+function dl_show_art() {
+    return '<div class="dl-art" aria-hidden="true">'
+        . '<img class="dl-person" src="' . dl_person_url( 'show-600.webp' ) . '" srcset="' . dl_person_url( 'show-600.webp' ) . ' 600w, ' . dl_person_url( 'show-1100.webp' ) . ' 1100w" sizes="(min-width: 981px) 440px, 320px" width="1100" height="1439" alt="" loading="lazy" decoding="async">'
+        . '<span class="dl-art-scr">' . dl_mark( 40 ) . '</span>'
+        . '</div>';
 }
 
 /**
