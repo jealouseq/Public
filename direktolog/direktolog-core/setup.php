@@ -149,7 +149,6 @@ function direktolog_setup_name_is_default( $name ) {
     return '' === $name || 'WordPress' === $name || 0 === strcasecmp( $name, $host ) || 0 === strcasecmp( $name, preg_replace( '/^www\./', '', $host ) );
 }
 
-/** Список шагов: [название, сделано?, пояснение]. */
 /**
  * Меню «Шапка» и «Подвал» (тема регистрирует обе области). Создаются, только если в области ещё нет меню:
  * то, что владелец собрал или назначил сам, не трогаем. Пункты — разделы главной (#якорь) и страница iPhone;
@@ -211,6 +210,7 @@ function direktolog_setup_menus() {
     return $done;
 }
 
+/** Список шагов: [название, сделано?, пояснение]. */
 function direktolog_setup_steps() {
     $brand = (string) direktolog_core_value( 'brand', 'Директолог' );
     $s     = direktolog_core_settings();
@@ -527,7 +527,8 @@ function direktolog_setup_handle_run() {
     $n = direktolog_setup_run( true );
     update_option( 'direktolog_setup_full', 1 );
     update_option( 'direktolog_setup_v', DIREKTOLOG_SETUP_V );
-    wp_safe_redirect( admin_url( 'admin.php?page=direktolog-setup&ran=' . (int) $n ) );
+    /* false: настройка уже идёт (вторая вкладка, двойной щелчок) — «Изменений: 0» здесь было бы неправдой */
+    wp_safe_redirect( admin_url( 'admin.php?page=direktolog-setup&ran=' . ( false === $n ? 'busy' : (int) $n ) ) );
     exit;
 }
 add_action( 'admin_post_direktolog_setup_run', 'direktolog_setup_handle_run' );
@@ -602,7 +603,9 @@ function direktolog_setup_screen() {
     /* Просьба включить тему выводит direktolog_core_notices() на всех экранах Директолога */
 
     // phpcs:disable WordPress.Security.NonceVerification
-    if ( isset( $_GET['ran'] ) ) {
+    if ( isset( $_GET['ran'] ) && 'busy' === $_GET['ran'] ) {
+        echo '<div class="notice notice-warning"><p>Настройка уже идёт в другой вкладке. Обновите страницу через минуту.</p></div>';
+    } elseif ( isset( $_GET['ran'] ) ) {
         echo '<div class="notice notice-success"><p>Готово. Изменений: ' . (int) $_GET['ran'] . '.</p></div>';
     }
     if ( isset( $_GET['visible'] ) ) {

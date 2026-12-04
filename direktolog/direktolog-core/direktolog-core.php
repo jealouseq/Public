@@ -2,7 +2,7 @@
 /**
  * Plugin Name: Директолог — ядро
  * Description: Настройки лендинга «Директолог»: ссылка на скачивание приложения, данные компании, юридические страницы (политика, условия, cookies), Яндекс Метрика / Meta Pixel / Google tag с согласием на cookies, SEO.
- * Version: 1.6.5
+ * Version: 1.6.6
  * Author: Директолог
  * Requires at least: 6.2
  * Requires PHP: 7.4
@@ -749,7 +749,7 @@ function direktolog_core_sanitize( $input ) {
                 if ( '' !== $raw && ! preg_match( '#^[a-z][a-z0-9+.\-]*:#i', $raw ) && ! preg_match( '#^[/\#?]#', $raw ) ) {
                     $raw = ( 'telegram_url' === $key && preg_match( '/^@?([a-z0-9_]{4,32})$/i', $raw, $m ) ) ? 'https://t.me/' . $m[1] : 'https://' . $raw;
                 }
-                $url  = esc_url_raw( $raw );
+                $url  = esc_url_raw( $raw, array( 'http', 'https' ) ); /* ftp:, mailto: и прочее кнопка на сайте не откроет */
                 $host = (string) wp_parse_url( $url, PHP_URL_HOST );
                 /* «скачать тут», «@direktolog» (давало http://@direktolog), «htps://…» и javascript: не заменяют рабочую ссылку мусором */
                 if ( '' !== $raw && ( '' === $url || ( '/' !== $url[0] && '#' !== $url[0] && ( ( false === strpos( $host, '.' ) && 'localhost' !== $host ) || preg_match( '/%20|\s/', $host ) ) ) ) ) {
@@ -761,12 +761,14 @@ function direktolog_core_sanitize( $input ) {
                 $output[ $key ] = $url;
                 break;
             case 'email':
+                $raw  = preg_replace( '/^mailto:/i', '', $raw ); /* скопировано из ссылки «mailto:info@…» */
                 $mail = sanitize_email( $raw );
-                if ( '' !== $raw && '' === $mail ) {
-                    /* A typo ("info@example" without ".com") must not silently erase the address: the old one stays and the owner is told. */
+                /* A typo ("info@example" without ".com") must not silently erase the address, and two addresses
+                   ("a@b.ru, c@d.ru") must not be glued into one that does not exist: the old one stays and the owner is told. */
+                if ( '' !== $raw && ( '' === $mail || 0 !== strcasecmp( $mail, $raw ) ) ) {
                     $mail = isset( $old[ $key ] ) ? (string) $old[ $key ] : '';
                     if ( function_exists( 'add_settings_error' ) ) {
-                        add_settings_error( DIREKTOLOG_CORE_OPTION, 'bad_' . $key, sprintf( 'Адрес «%s» не похож на адрес почты (поле «%s»). Сохранён прежний адрес — проверьте написание.', esc_html( $raw ), esc_html( $def[0] ) ), 'error' );
+                        add_settings_error( DIREKTOLOG_CORE_OPTION, 'bad_' . $key, sprintf( 'Адрес «%s» не похож на адрес почты (поле «%s»). Укажите один адрес, например info@ваш-сайт.ru. Сохранён прежний адрес.', esc_html( $raw ), esc_html( $def[0] ) ), 'error' );
                     }
                 }
                 $output[ $key ] = $mail;
@@ -855,6 +857,10 @@ function direktolog_core_sanitize( $input ) {
                 $value = preg_match( '#^(https?://|mailto:|tel:)#i', $value ) ? esc_url_raw( $value, array( 'http', 'https', 'mailto', 'tel' ) ) : sanitize_text_field( $value );
                 if ( '' === $label && '' === $value ) {
                     continue;
+                }
+                /* The theme shows a "links" / "social" item only as a link: plain text there would vanish from the site without a word. */
+                if ( '' !== $value && in_array( $col, array( 'links', 'social' ), true ) && ! preg_match( '#^(https?://|mailto:|tel:)#i', $value ) && function_exists( 'add_settings_error' ) ) {
+                    add_settings_error( DIREKTOLOG_CORE_OPTION, 'extra_' . count( $extras ), sprintf( 'Пункт «%s» в подвале не появится: в колонках «Документы» и «Соцсети и мессенджеры» нужна полная ссылка, например https://vk.com/name. Текст без ссылки добавьте в колонку «Компания» или «Контакты».', esc_html( '' !== $label ? $label : $value ) ), 'warning' );
                 }
                 $extras[] = array( 'col' => $col, 'label' => $label, 'value' => $value );
             }
@@ -1271,7 +1277,6 @@ function direktolog_core_checklist() {
     $dl_ok = $has_link( isset( $s['apk_url'] ) ? $s['apk_url'] : '' );
     return array(
         array( 'Ссылка на скачивание приложения', $dl_ok, true, 'download' ),
-        array( 'Цена приложения (ответ на вопрос «Сколько стоит?»)', $has( 'app_price' ), true, 'download' ),
         array( 'Версия, размер файла и нужная версия Android', $has( 'app_version' ) && $has( 'app_size' ) && $has( 'app_android' ), false, 'download' ),
         array( 'Юридическое название компании', $has( 'company' ), true, 'company' ),
         array( 'Юридический адрес', $has( 'address' ), true, 'company' ),
