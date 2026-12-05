@@ -2,7 +2,7 @@
 Theme Name: Директолог
 Author: Директолог
 Description: Лендинг приложения для контроля рекламы в Директе: приложение для Android, которое скачивают с сайта. Скрытые страницы /download и /support, публичная /ios. Работает вместе с плагином «Директолог — ядро».
-Version: 4.23.7
+Version: 4.23.8
 License: GPL-2.0-or-later
 License URI: https://www.gnu.org/licenses/gpl-2.0.html
 Tags: one-column, custom-logo, light, landing-page
@@ -718,11 +718,6 @@ button.ap-btn:focus-visible { outline: 2px solid #fff; outline-offset: 2px; }
 .final-card .btn-primary { color: #fff; background: var(--ink); box-shadow: 0 10px 24px -12px rgba(0, 0, 0, .5); } /* на жёлтой панели жёлтая кнопка потерялась бы: тёмная, как чёрные кнопки на жёлтом у Яндекса */
 @media (hover: hover) { .final-card .btn-primary:hover { background: #3a3a3a; } }
 .final-card .btn-primary::after { background: radial-gradient(closest-side, rgba(255, 255, 255, .6), rgba(255, 255, 255, 0)); }
-/* Кнопка «Попробовать» на телефоне после нажатия: на пару секунд чёрная, с галочкой («Загрузка началась») */
-.btn-primary.is-done { color: #fff; background: var(--ink); box-shadow: inset 0 1px 0 rgba(255, 255, 255, .14), 0 14px 34px -12px rgba(0, 0, 0, .5); }
-.btn-xl.btn-primary.is-done { box-shadow: inset 0 1px 0 rgba(255, 255, 255, .14), 0 0 0 9px rgba(255, 219, 77, .45), 0 20px 50px -12px rgba(0, 0, 0, .5); }
-/* На компьютере (мышь) кнопка открывает окно с QR-кодом, поэтому вместо стрелки скачивания значок QR; на телефоне наоборот */
-
 /* Окно с QR-кодом (рисует theme.js, только компьютер) */
 .qr-dialog { padding: 0; border: 0; background: transparent; color: var(--text); max-width: none; max-height: none; overflow: visible; }
 .qr-dialog::backdrop { -webkit-backdrop-filter: blur(6px); backdrop-filter: blur(6px); }
@@ -1079,6 +1074,18 @@ main.page { padding: clamp(40px, 6vw, 80px) 0 48px; min-height: 60vh; } /* main:
     .footer-brand { flex-basis: 100%; }
     .footer-col { flex: 1 1 150px; }
 }
+/* Подвал на планшете — сеткой, колонка не уже своего самого длинного слова: в четырёх равных колонках на 820 рвались «Конфиденциальность», «данных» и почта */
+@media (min-width: 641px) and (max-width: 980.98px) {
+    .footer-grid { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); }
+    .footer-brand { grid-column: 1 / -1; }
+    .footer-col { min-width: 0; max-width: none; }
+    .footer-col ul { overflow-wrap: break-word; }
+    .footer-app { order: 1; } .footer-docs { order: 2; } .footer-contacts { order: 3; } .footer-company { order: 4; } /* как на телефоне: ссылки сверху, контакты и компания под ними */
+}
+@media (min-width: 900px) and (max-width: 980.98px) {
+    .footer-grid { grid-template-columns: repeat(4, auto); justify-content: start; } /* от 900 четыре колонки помещаются по ширине слов */
+    .footer-app, .footer-docs, .footer-contacts, .footer-company { order: 0; }
+}
 @media (max-width: 640.98px) {
     html { scroll-padding-top: 12px; }
     .site-header { position: relative; } /* на телефоне шапка уезжает вместе со страницей: ничего не прыгает, кнопка «Попробовать» внизу экрана */
@@ -1151,6 +1158,7 @@ main.page { padding: clamp(40px, 6vw, 80px) 0 48px; min-height: 60vh; } /* main:
 /* Второй язык добавляет в шапку переключатель: где рядом с ним ещё и кнопка (страница iPhone), и на самых узких экранах от логотипа остаётся знак «Д» */
 @media (max-width: 430.98px) { body:not(.is-landing):not(.error404):not(.page):not(.is-ios) .site-header:has(.lang):has(.header-end > .btn) .brand-name { display: none; } }
 @media (max-width: 340.98px) { .site-header:has(.lang) .brand-name { display: none; } }
+@media (max-width: 340.98px) { .sp-side { padding-inline: 22px; } .sp-steps li { gap: 12px; } } /* на 320 «Вы присылаете анкету» помещается в одну строку, без «анкету» одной во второй */
 /* На самых узких экранах логотип и кнопка страницы iPhone должны поместиться в одну строку */
 @media (max-width: 360.98px) {
     .header-in { column-gap: 8px; }
@@ -1599,10 +1607,6 @@ main.page { padding: clamp(40px, 6vw, 80px) 0 48px; min-height: 60vh; } /* main:
     .final-act .btn-xl { padding-inline: 12px; font-size: 16px; } /* «Попробовать бесплатно» на 280px в одну строку */
 }
 
-/* Подсказка во встроенном браузере приложения: если файл не скачался — открыть сайт в обычном браузере */
-.dl-note { position: fixed; z-index: 96; left: 50%; bottom: calc(96px + env(safe-area-inset-bottom, 0px)); width: max-content; max-width: min(92vw, 420px); padding: 12px 16px; border-radius: 14px; background: #1f1f1f; color: #fff; font-size: 15px; line-height: 1.4; text-align: center; box-shadow: 0 18px 40px -16px rgba(0, 0, 0, .55); transform: translate(-50%, 12px); opacity: 0; transition: opacity .25s, transform .25s; pointer-events: none; }
-.dl-note.is-show { opacity: 1; transform: translate(-50%, 0); }
-
 /* Браузеры без контейнерных единиц (Safari 15 и старше): телефон первого экрана считается от высоты окна, а не сцены */
 @supports not (width: 1cqw) {
     .scene-man { display: none !important; } /* без cqw героя не поставить точно к телефону: остаётся один телефон по центру */
@@ -1680,6 +1684,6 @@ main.page { padding: clamp(40px, 6vw, 80px) 0 48px; min-height: 60vh; } /* main:
     .st-seg i::after { background: Highlight; }
     .nav a[aria-current], .m-menu-list a[aria-current] { text-decoration: underline; text-underline-offset: 6px; }
     /* тени система убирает: панели поверх страницы получают рамку, поля в фокусе — обводку */
-    .consent, .m-menu-sheet, .qr-in, .dl-note, .dock { border: 1px solid CanvasText; }
+    .consent, .m-menu-sheet, .qr-in, .dock { border: 1px solid CanvasText; }
     .sp-field input:focus, .sp-field select:focus, .sp-field textarea:focus, .post-password-form input[type="password"]:focus { outline: 2px solid Highlight; outline-offset: 1px; }
 }

@@ -2,7 +2,7 @@
 /**
  * Plugin Name: Директолог — ядро
  * Description: Настройки лендинга «Директолог»: ссылка на скачивание приложения, данные компании, юридические страницы (политика, условия, cookies), Яндекс Метрика / Meta Pixel / Google tag с согласием на cookies, SEO.
- * Version: 1.6.7
+ * Version: 1.6.8
  * Author: Директолог
  * Requires at least: 6.2
  * Requires PHP: 7.4
@@ -28,21 +28,11 @@ function direktolog_core_tabs_base() {
                 array(
                     'title'  => 'Кнопка «Попробовать»',
                     'fields' => array(
-                        'apk_url'      => array( 'Куда ведёт кнопка', 'url', 'Один адрес на весь сайт: прямая ссылка на файл .apk (проще всего загрузить его кнопкой выше) или ссылка на другую страницу (страница загрузки, редирект, облако, трекер). На компьютере кнопка показывает QR-код с адресом главной страницы: человек открывает сайт на телефоне и там нажимает «Попробовать». Пока поле пустое, на телефоне кнопка только прокручивает страницу вверх.', 'https://ваш-сайт.ru/files/direktolog.apk' ),
-                        'apk_mode'     => array(
-                            'Что делает кнопка',
-                            'select',
-                            'Если ссылка ведёт на страницу, а выбрано «скачать файл», браузер скачает саму страницу вместо приложения. Режим «Автоматически» выбирает правильно сам: файл скачивается, только если адрес заканчивается на .apk.',
-                            array(
-                                'auto' => 'Автоматически (рекомендуется)',
-                                'file' => 'Скачать файл сразу (ссылка ведёт прямо на .apk)',
-                                'page' => 'Перейти на другую страницу (редирект, страница загрузки, внешний сайт)',
-                            ),
-                        ),
+                        'apk_url'      => array( 'Куда ведёт кнопка', 'url', 'Один адрес на весь сайт: страница, на которую переходит человек после нажатия «Попробовать» (магазин приложений, страница загрузки, редирект, трекер). Пока поле пустое, на телефоне кнопка только прокручивает страницу вверх.', 'https://адрес-страницы-приложения.ru/' ),
                         'apk_target'   => array(
                             'Где открывать страницу',
                             'select',
-                            'Относится к переходу на страницу. Скачивание файла всегда идёт без смены страницы.',
+                            'Страница по ссылке может открыться вместо сайта или рядом, в новой вкладке.',
                             array(
                                 'same' => 'В этой же вкладке',
                                 'new'  => 'В новой вкладке',
@@ -51,13 +41,12 @@ function direktolog_core_tabs_base() {
                         'apk_utm'      => array(
                             'Рекламные метки',
                             'select',
-                            'Если кнопка ведёт на другую страницу, туда можно передать метки рекламы, с которыми человек пришёл на сайт (utm_…, fbclid, gclid, ttclid). Полезно, когда на той странице своя аналитика.',
+                            'На страницу по ссылке можно передать метки рекламы, с которыми человек пришёл на сайт (utm_…, fbclid, gclid, ttclid). Полезно, когда на той странице своя аналитика.',
                             array(
                                 'no'  => 'Не передавать',
                                 'yes' => 'Передавать на страницу, куда ведёт кнопка',
                             ),
                         ),
-                        'apk_filename' => array( 'Имя файла при скачивании', 'text', 'Необязательно. Например: Direktolog.apk. Работает, если файл лежит на этом же сайте; для чужого сайта имя задаёт он сам.', 'Direktolog.apk' ),
                     ),
                 ),
                 array(
@@ -448,8 +437,6 @@ function direktolog_core_text_groups() {
         ),
         'Скачивание'              => array(
             'cta_free'     => 'Кнопка в конце истории «Что умеет Директолог» и в финале («Попробовать бесплатно»). Пусто — там обычный текст главной кнопки',
-            'cta_done'     => 'Кнопка на телефоне после нажатия (когда файл начал скачиваться)',
-            'cta_inapp'    => 'Подсказка во встроенном браузере приложения (VK, Instagram) после нажатия: если файл не скачался',
             'qr_title'     => 'Окно с QR-кодом на компьютере: заголовок',
             'qr_text'      => 'Окно с QR-кодом на компьютере: текст',
             'qr_close'     => 'Окно с QR-кодом: подпись крестика для скринридеров',
@@ -544,10 +531,10 @@ function direktolog_core_pages() {
         'direktolog-link'     => array(
             'menu'   => 'Ссылка на скачивание',
             'title'  => 'Ссылка на скачивание',
-            'desc'   => 'Куда ведут все кнопки «Попробовать» и что они делают: скачивают файл или переводят на другую страницу.',
+            'desc'   => 'Куда ведут все кнопки «Попробовать»: обычный переход по ссылке, без скачивания файла.',
             'intro'  => 'direktolog_core_intro_link',
             'panels' => array(
-                array( 'id' => 'main', 'title' => 'Ссылка и файл', 'sections' => $base['download']['sections'] ),
+                array( 'id' => 'main', 'title' => 'Ссылка', 'sections' => $base['download']['sections'] ),
                 array( 'id' => 'texts', 'title' => 'Тексты', 'texts' => array( 'Скачивание' ) ), /* группа была описана, но ни на одном экране не выводилась */
             ),
         ),
@@ -1416,11 +1403,6 @@ function direktolog_core_render_field( $key, $def ) {
     } else {
         $type = 'url' === $def[1] ? 'url' : ( 'email' === $def[1] ? 'email' : 'text' );
         echo '<input id="' . esc_attr( $id ) . '" name="' . esc_attr( $name ) . '" type="' . esc_attr( $type ) . '" value="' . esc_attr( $value ) . '" placeholder="' . esc_attr( $ph ) . '">';
-        /* Ссылка на приложение: файл можно загрузить прямо сюда, адрес подставится сам */
-        if ( 'url' === $def[1] && 0 === strpos( $key, 'apk_url' ) && current_user_can( 'upload_files' ) ) {
-            echo '<p class="direktolog-media-row"><button type="button" class="button direktolog-media" data-target="' . esc_attr( $id ) . '" data-title="Файл приложения (.apk)" data-use="Взять ссылку на этот файл">Загрузить или выбрать файл .apk</button>'
-                . ' <span class="description">Хостинг принимает файлы до ' . esc_html( size_format( wp_max_upload_size() ) ) . '. Если файл больше, загрузите его в файловом менеджере хостинга и вставьте ссылку в поле.</span></p>';
-        }
     }
     if ( ! empty( $def[2] ) ) {
         echo '<p class="description">' . esc_html( $def[2] ) . '</p>';
@@ -1527,7 +1509,7 @@ function direktolog_core_intro_support() {
         . '<p class="description">Её тоже нет в меню, поиске и карте сайта, она закрыта от индексации и без кнопок скачивания. Анкета приходит на почту: «Почта для анкет со страницы /support» на экране «Компания и контакты» (если пусто — «Почта для связи», затем почта администратора сайта). Если письма не доходят, проверьте отправку почты на сайте (например, плагином SMTP). Тот же адрес с языком: <code>' . esc_html( home_url( '/ru/support/' ) ) . '</code>.</p></div>';
 }
 
-/** What a button does with the saved settings (the same rule the theme uses). Returns [ 'file' | 'page' | 'none', url ]. */
+/** What a button does with the saved settings (the same rule the theme uses). Returns [ 'page' | 'none', url ]. */
 function direktolog_core_download_behaviour( $lang = '' ) {
     $s    = direktolog_core_settings();
     $own  = $lang && ! empty( $s[ 'apk_url_' . $lang ] );
@@ -1535,34 +1517,20 @@ function direktolog_core_download_behaviour( $lang = '' ) {
     if ( '' === $url || 0 === strpos( $url, '#' ) ) {
         return array( 'none', $url );
     }
-    $mode = isset( $s['apk_mode'] ) ? $s['apk_mode'] : 'auto';
-    if ( 'file' === $mode && $own ) {
-        $mode = 'auto'; /* a language's own link: the address decides (see the theme) */
-    }
-    $path = strtolower( (string) parse_url( $url, PHP_URL_PATH ) );
-    if ( 'file' === $mode || ( 'page' !== $mode && '.apk' === substr( $path, -4 ) ) ) {
-        return array( 'file', $url );
-    }
     return array( 'page', $url );
 }
 
 function direktolog_core_intro_link() {
     $s      = direktolog_core_settings();
     $labels = array(
-        'file' => 'скачивает файл прямо на телефон, страница не меняется',
         'page' => ( isset( $s['apk_target'] ) && 'new' === $s['apk_target'] ) ? 'открывает указанную страницу в новой вкладке' : 'переводит посетителя на указанную страницу',
         'none' => 'пока никуда не ведёт: вставьте ссылку ниже',
     );
     $now   = direktolog_core_download_behaviour();
     echo '<div class="direktolog-box"><p><strong>Сейчас кнопка ' . esc_html( $labels[ $now[0] ] ) . '.</strong></p>'
-        . '<p class="description"><strong>На компьютере</strong> кнопка ничего не скачивает: она открывает окно с QR-кодом главной страницы сайта, чтобы человек продолжил на телефоне и там нажал «Попробовать». Длина ссылки на QR-код не влияет.</p>'
-        . '<p class="description"><strong>Как настроить.</strong> Вставьте ссылку в первое поле и выберите, что должна делать кнопка.</p>'
-        . '<ul class="description" style="list-style:disc;margin-left:20px">'
-        . '<li><strong>Файл лежит на этом сайте:</strong> нажмите «Загрузить или выбрать файл .apk» под полем ссылки — адрес подставится сам, останется сохранить. Режим «Автоматически».</li>'
-        . '<li><strong>Файл лежит на другом хостинге или в облаке</strong> и ссылка заканчивается на .apk: вставьте её, режим «Автоматически».</li>'
-        . '<li><strong>Кнопка должна вести на другую страницу</strong> (страница загрузки на другом сайте, редирект, трекер, ссылка вида Google Drive / Dropbox / Mediafire): вставьте адрес страницы, режим «Перейти на другую страницу». Можно открыть её в новой вкладке и передать рекламные метки.</li>'
-        . '</ul>'
-        . '<p class="description">Важно: если ссылка ведёт на страницу, а кнопка настроена скачивать файл, браузер скачает саму страницу сайта вместо приложения. Режим «Автоматически» этого не допускает. Проверьте кнопку с телефона после сохранения. Из встроенных браузеров соцсетей и мессенджеров файлы иногда не скачиваются: надёжнее вести на страницу, где человека просят открыть ссылку в Chrome.</p></div>';
+        . '<p class="description"><strong>На телефоне</strong> кнопка — обычная ссылка: человек переходит на страницу из поля ниже (магазин приложений, страница загрузки, редирект, трекер). Сама кнопка ничего не скачивает.</p>'
+        . '<p class="description"><strong>На компьютере</strong> кнопка открывает окно с QR-кодом главной страницы сайта, чтобы человек продолжил на телефоне и там нажал «Попробовать». Длина ссылки на QR-код не влияет.</p>'
+        . '<p class="description">После сохранения проверьте кнопку с телефона.</p></div>';
 }
 
 function direktolog_core_intro_ios() {
@@ -1810,60 +1778,10 @@ function direktolog_core_admin_css() {
         . '.direktolog-group-body{padding:6px 20px 4px;border-top:1px solid #f0f0f1}'
         . '.direktolog-savebar{position:sticky;bottom:0;z-index:5;display:flex;align-items:center;gap:14px;flex-wrap:wrap;margin:18px -10px 0;padding:12px 10px;background:#f0f0f1;border-top:1px solid #dcdcde}'
         . '.direktolog-warn{color:#b32d2e}.direktolog-saved-note{font-size:12.5px;color:#646970}@media(max-width:782px){.direktolog-saved-note{display:none}}'
-        . '.direktolog-media-row{margin:8px 0 0}'
         . '@media(max-width:800px){.direktolog-check-box ul{columns:1}.direktolog-extra{grid-template-columns:1fr}}'
     );
 }
 add_action( 'admin_enqueue_scripts', 'direktolog_core_admin_css' );
-
-/* Allow admins to upload .apk files into the media library (may still be blocked by the host). */
-function direktolog_core_allow_apk( $mimes ) {
-    if ( current_user_can( 'manage_options' ) ) {
-        $mimes['apk'] = 'application/vnd.android.package-archive';
-    }
-    return $mimes;
-}
-add_filter( 'upload_mimes', 'direktolog_core_allow_apk' );
-
-/* An .apk is a zip archive inside, so the server's file check sees "application/zip" and WordPress refuses the upload
-   ("this file type is not permitted"). For an administrator, a file named .apk that really starts like a zip archive is accepted as an app. */
-function direktolog_core_apk_filetype( $data, $file, $filename ) {
-    if ( ! current_user_can( 'manage_options' ) || '.apk' !== strtolower( substr( (string) $filename, -4 ) ) ) {
-        return $data;
-    }
-    $head = is_readable( $file ) ? (string) file_get_contents( $file, false, null, 0, 4 ) : ''; // phpcs:ignore WordPress.WP.AlternativeFunctions
-    if ( "PK\x03\x04" === $head ) {
-        $data['ext']  = 'apk';
-        $data['type'] = 'application/vnd.android.package-archive';
-    } else {
-        /* Не zip: WordPress сам пропускал любой двоичный файл (finfo: application/octet-stream), посетители скачали бы мусор */
-        $data['ext']  = false;
-        $data['type'] = false;
-    }
-    return $data;
-}
-add_filter( 'wp_check_filetype_and_ext', 'direktolog_core_apk_filetype', 10, 3 );
-
-/* «Загрузить или выбрать файл»: the app file goes into the media library and its address lands in the field by itself. */
-function direktolog_core_media_picker( $hook ) {
-    $page = isset( $_GET['page'] ) ? sanitize_key( wp_unslash( $_GET['page'] ) ) : ''; // phpcs:ignore WordPress.Security.NonceVerification
-    if ( 'direktolog-link' !== $page || ! current_user_can( 'upload_files' ) ) {
-        return;
-    }
-    wp_enqueue_media();
-    wp_register_script( 'direktolog-core-media', false, array( 'media-views' ), false, true );
-    wp_enqueue_script( 'direktolog-core-media' );
-    wp_add_inline_script(
-        'direktolog-core-media',
-        '(function(){document.addEventListener("click",function(e){var b=e.target.closest&&e.target.closest(".direktolog-media");'
-        . 'if(!b||!window.wp||!wp.media)return;e.preventDefault();var input=document.getElementById(b.getAttribute("data-target"));if(!input)return;'
-        . 'var frame=wp.media({title:b.getAttribute("data-title"),button:{text:b.getAttribute("data-use")},library:{type:"application/vnd.android.package-archive"},multiple:false});'
-        . 'frame.on("select",function(){var a=frame.state().get("selection").first().toJSON();if(!a||!a.url)return;'
-        . 'if(!/\\.apk$/i.test(String(a.filename||a.url).split("?")[0])){window.alert("Это не файл приложения .apk. Выберите или загрузите файл с окончанием .apk.");return;}input.value=a.url;'
-        . 'input.dispatchEvent(new Event("input",{bubbles:true}));input.dispatchEvent(new Event("change",{bubbles:true}));input.focus();});frame.open();});})();'
-    );
-}
-add_action( 'admin_enqueue_scripts', 'direktolog_core_media_picker' );
 
 /* =========================================================================
  * Tracking: starts only after the visitor accepted cookies

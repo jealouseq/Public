@@ -10,7 +10,7 @@ if ( ! defined( 'ABSPATH' ) ) {
     exit;
 }
 
-define( 'DIREKTOLOG_VERSION', '4.23.7' );
+define( 'DIREKTOLOG_VERSION', '4.23.8' );
 define( 'DIREKTOLOG_DIR', get_template_directory() );
 define( 'DIREKTOLOG_URI', get_template_directory_uri() );
 
@@ -25,10 +25,8 @@ function direktolog_defaults() {
     return array(
         'brand'       => 'Директолог',
         'apk_url'     => '#top',
-        'apk_mode'    => 'auto',
         'apk_target'  => 'same',
         'apk_utm'     => 'no',
-        'apk_filename' => '',
         'apk_url_ru'  => '',
         'privacy_url' => '',
         'terms_url'   => '',
@@ -529,40 +527,20 @@ function dl_icon( $name, $size = 22 ) {
 }
 
 /**
- * Where the download buttons lead and what they do (settings: Direktolog → «Ссылка на скачивание»).
- *   mode 'file': the link is the app file itself, so the browser downloads it (the "download" attribute is set);
- *   mode 'page': the link is another page (a download page, a redirect, a cloud folder): a normal link, nothing is forced to download;
+ * Where the «Попробовать» buttons lead (settings: Директолог → «Ссылка на скачивание»).
+ *   mode 'page': a link is saved, the button is an ordinary link to it (a store, a download page, a redirect, a tracker);
  *   mode 'none': no link saved yet, the button only scrolls to the top.
- * "Automatic" chooses 'file' only when the address ends with .apk. The "download" attribute on a link to a page is what makes a
- * browser save the site's own page instead of the app, so it is never set for pages.
+ * The button never downloads by itself (no "download" attribute, решение владельца 05.12): with it a link to a page or a redirect
+ * on this same site was saved as a file instead of being opened.
  */
 function direktolog_download_target() {
-    $lang     = direktolog_lang();
-    $url      = trim( (string) direktolog_option( 'apk_url_' . $lang ) );
-    $own_lang = '' !== $url;
-    if ( ! $own_lang ) {
+    $url = trim( (string) direktolog_option( 'apk_url_' . direktolog_lang() ) );
+    if ( '' === $url ) {
         $url = trim( (string) direktolog_option( 'apk_url' ) );
     }
-    $out = array( 'url' => $url, 'mode' => 'none', 'new_tab' => false, 'filename' => '', 'utm' => false );
+    $out = array( 'url' => $url, 'mode' => 'none', 'new_tab' => false, 'utm' => false );
     if ( '' === $url || 0 === strpos( $url, '#' ) ) {
         $out['url'] = '#top';
-        return $out;
-    }
-    $setting = (string) direktolog_option( 'apk_mode' );
-    /* "Download the file" was chosen for the main link; a language's own link may be a page or a tracker,
-       so for it the address decides (a .apk file downloads, anything else opens). */
-    if ( 'file' === $setting && $own_lang ) {
-        $setting = 'auto';
-    }
-    $path = strtolower( (string) parse_url( $url, PHP_URL_PATH ) );
-    if ( 'file' === $setting || ( 'page' !== $setting && '.apk' === substr( $path, -4 ) ) ) {
-        $out['mode'] = 'file';
-        $name        = sanitize_file_name( (string) direktolog_option( 'apk_filename' ) );
-        /* "Директолог" typed without the extension: Android would not offer to install a file without ".apk". */
-        if ( '' !== $name && '.apk' !== strtolower( substr( $name, -4 ) ) ) {
-            $name .= '.apk';
-        }
-        $out['filename'] = $name;
         return $out;
     }
     $out['mode']    = 'page';
@@ -579,13 +557,7 @@ function dl_cta( $place, $class = 'btn-primary btn-lg', $attrs = '', $label = 'c
     $t    = direktolog_download_target();
     $rel  = 'nofollow';
     $more = '';
-    if ( 'file' === $t['mode'] ) {
-        $more = ' download' . ( '' !== $t['filename'] ? '="' . esc_attr( $t['filename'] ) . '"' : '' );
-        /* The file saves quietly in the background, so the button confirms it for a moment (theme.js: initDownloadFx). */
-        if ( direktolog_has_text( 'cta_done' ) ) {
-            $more .= ' data-done="' . esc_attr( dl_t_raw( 'cta_done' ) ) . '"';
-        }
-    } elseif ( 'page' === $t['mode'] ) {
+    if ( 'page' === $t['mode'] ) {
         if ( $t['new_tab'] ) {
             $more = ' target="_blank"';
             $rel  = 'noopener nofollow';
@@ -687,10 +659,10 @@ function direktolog_assets() {
     $js  = direktolog_build_url( 'assets/js/theme.min.js', 'assets/js/theme.js' );
     wp_enqueue_style( 'direktolog-style', $css, array(), direktolog_asset_ver( $css ) );
     wp_enqueue_script( 'direktolog-theme', $js, array(), direktolog_asset_ver( $js ), true );
-    /* On a computer the button opens a window with a QR code instead of downloading (an app file is no use on a PC):
+    /* On a computer the button opens a window with a QR code instead of the link (the app is for a phone):
        the small generator is fetched only by a visitor with a mouse (theme.js: initDownloadFx). QR на компьютере есть всегда
-       (и пока файл приложения не загружен); в коде главная страница сайта: на телефоне человек видит сайт и нажимает
-       «Попробовать» (Android скачает, iPhone попадёт на страницу iPhone). */
+       (и пока ссылка не задана); в коде главная страница сайта: на телефоне человек видит сайт и нажимает
+       «Попробовать» (Android перейдёт по ссылке, iPhone попадёт на страницу iPhone). */
     $qr     = direktolog_build_url( 'assets/js/qr.min.js', 'assets/js/qr.js' );
     $config = array(
         'ym'     => (int) direktolog_option( 'metrika_id' ),
@@ -704,10 +676,6 @@ function direktolog_assets() {
             'iosUrl' => home_url( '/' . direktolog_lang() . '/ios/' ),
         ),
     );
-    /* Встроенный браузер приложения (VK, Instagram, Facebook…) на Android часто молча не скачивает файл: после нажатия подсказка */
-    if ( direktolog_has_text( 'cta_inapp' ) ) {
-        $config['inapp'] = dl_t_raw( 'cta_inapp' );
-    }
     wp_localize_script( 'direktolog-theme', 'direktologConfig', $config );
 }
 add_action( 'wp_enqueue_scripts', 'direktolog_assets' );
@@ -818,7 +786,7 @@ function direktolog_qr_url() {
 }
 
 /* /app/ and /ru/app/: the phone that scans the QR code lands in the right place. An iPhone or iPad opens the iPhone page,
-   an Android phone gets the app link (the file starts downloading), anything else (a computer) the home page.
+   an Android phone goes to the button's link, anything else (a computer) the home page.
    Nothing is stored and nothing is cached: the answer depends on the phone. */
 add_action(
     'parse_request',
@@ -844,7 +812,7 @@ add_action(
             if ( 'none' !== $t['mode'] ) {
                 $to = $t['url'];
                 /* Ad tags of the page the code was shown on travel on, as the button would pass them (setting "pass UTM") */
-                if ( 'page' === $t['mode'] && $t['utm'] ) {
+                if ( $t['utm'] ) {
                     foreach ( $_GET as $key => $value ) { // phpcs:ignore WordPress.Security.NonceVerification
                         if ( is_string( $key ) && is_string( $value ) && preg_match( '/^(utm_[a-z0-9_]+|fbclid|gclid|gbraid|wbraid|ttclid|yclid|msclkid|ad_id|adset_id|campaign_id|placement|site_source_name)$/i', $key ) ) {
                             $to = add_query_arg( $key, rawurlencode( sanitize_text_field( wp_unslash( $value ) ) ), $to );
@@ -1486,7 +1454,7 @@ function direktolog_app_facts() {
     );
 }
 
-/* A red strip for the site owner (only when logged in) while the button has nowhere to lead: then no visitor can download the app. */
+/* A red strip for the site owner (only when logged in) while the button has nowhere to lead: then no visitor gets to the app. */
 function direktolog_owner_warning() {
     if ( ! current_user_can( 'manage_options' ) || 'none' !== direktolog_download_target()['mode'] ) {
         return;
@@ -1494,8 +1462,8 @@ function direktolog_owner_warning() {
     /* Без плагина «Директолог» экрана настроек нет: тогда подсказываем включить плагин */
     $has_core = function_exists( 'direktolog_core_settings' );
     $url      = $has_core ? admin_url( 'admin.php?page=direktolog-link' ) : admin_url( 'plugins.php' );
-    $label    = $has_core ? 'Загрузить файл .apk' : 'Включить плагин «Директолог»';
-    echo '<div class="owner-warn" role="alert">На телефоне кнопка «Попробовать» никуда не ведёт: не загружен файл приложения. <a href="' . esc_url( $url ) . '">' . esc_html( $label ) . '</a> (это сообщение видите только вы)</div>';
+    $label    = $has_core ? 'Указать ссылку' : 'Включить плагин «Директолог»';
+    echo '<div class="owner-warn" role="alert">На телефоне кнопка «Попробовать» никуда не ведёт: не задана ссылка. <a href="' . esc_url( $url ) . '">' . esc_html( $label ) . '</a> (это сообщение видите только вы)</div>';
 }
 add_action( 'wp_body_open', 'direktolog_owner_warning' );
 
@@ -1761,10 +1729,6 @@ function direktolog_head_meta() {
         'inLanguage'          => direktolog_lang(),
         'publisher'           => array( '@id' => $home . '#organization' ),
     );
-    $target = direktolog_download_target();
-    if ( 'file' === $target['mode'] ) {
-        $schema['downloadUrl'] = esc_url_raw( $target['url'] ); /* Only a direct link to the file; a link to another page or the "#top" placeholder is skipped. */
-    }
     $facts = direktolog_app_facts();
     if ( $facts['version'] ) {
         $schema['softwareVersion'] = $facts['version'];

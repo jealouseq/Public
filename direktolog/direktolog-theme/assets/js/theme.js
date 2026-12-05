@@ -82,7 +82,7 @@
       var box = link.closest('.ios-android'), hint = box && box.querySelector('[data-ios-hint]');
       if (box) { link.hidden = true; if (hint) hint.hidden = false; return; }
       link.setAttribute('href', link.getAttribute('data-ios'));
-      ['download', 'data-done', 'target', 'data-pass-utm'].forEach(function (a) { link.removeAttribute(a); });
+      ['target', 'data-pass-utm'].forEach(function (a) { link.removeAttribute(a); });
       link.setAttribute('data-ios-on', '');
     });
   }
@@ -243,15 +243,15 @@
         passAdTags(link);
         /* No download link set yet (the button only scrolls up): not a lead, nothing is counted. Same for an iPhone sent to /ios. */
         if ((link.getAttribute('href') || '').charAt(0) === '#' || link.hasAttribute('data-ios-on')) return;
-        /* Повторное нажатие в течение 4 секунд — то же самое скачивание: цель не считается второй раз, второй файл не качается */
+        /* Повторное нажатие в течение 4 секунд — тот же переход: цель не считается второй раз */
         var now = Date.now();
-        if (link._dlAt && now - link._dlAt < 4000) { if (link.hasAttribute('download')) event.preventDefault(); return; }
+        if (link._dlAt && now - link._dlAt < 4000) return;
         link._dlAt = now;
         var place = link.getAttribute('data-download');
         var hasFb = typeof window.fbq === 'function', hasG = typeof window.gtag === 'function';
         var hasYm = !!config.ym && typeof window.ym === 'function'; /* Яндекс.Метрика (запускается после согласия на cookies) */
         /* A button that leaves for another page in this same tab waits a moment, so the event is sent before the page unloads. */
-        var leaves = (hasFb || hasG || hasYm) && !link.hasAttribute('download') && link.target !== '_blank' &&
+        var leaves = (hasFb || hasG || hasYm) && link.target !== '_blank' &&
           !event.defaultPrevented && event.button === 0 && !event.ctrlKey && !event.metaKey && !event.shiftKey && !event.altKey;
         var gone = false;
         function go() { if (!gone) { gone = true; window.location.href = link.href; } }
@@ -1233,33 +1233,17 @@
     kick();
   }
 
-  /* Кнопка «Попробовать».
-     Телефон: ссылка ведёт на файл, он скачивается, а кнопка на несколько секунд пишет «Загрузка началась» (тихая загрузка иначе выглядит как «ничего не произошло»).
-     Компьютер (есть мышь): приложение ставится на телефон, поэтому вместо скачивания открывается окно с QR-кодом. В коде адрес /app/:
-     Android по нему скачивает приложение, iPhone попадает на страницу iPhone (functions.php, parse_request).
+  /* Кнопка «Попробовать». Телефон: обычный переход по ссылке из настроек, кнопка сама ничего не скачивает.
+     Компьютер (есть мышь): приложение ставится на телефон, поэтому вместо перехода открывается окно с QR-кодом главной страницы сайта.
      Генератор кода (qr.js) грузится только на компьютере. Если код сделать не удалось (скрипт не загрузился, ссылка слишком длинная, старый браузер),
-     кнопка работает как обычная ссылка. Запускается раньше initTracking: на компьютере нажатие считается как «app_qr», а не как скачивание. */
+     кнопка работает как обычная ссылка. Запускается раньше initTracking: на компьютере нажатие считается как «app_qr», а не как переход. */
   function initDownloadFx() {
     var links = Array.prototype.slice.call(document.querySelectorAll('a[data-download]'));
     if (!links.length) return;
-    var live = null;
-    /* Область для «Загрузка началась» создаётся заранее: появившись вместе с текстом, она может промолчать (NVDA, TalkBack) */
-    if (document.querySelector('a[data-download][data-done]')) { live = document.createElement('div'); live.className = 'screen-reader-text'; live.setAttribute('role', 'status'); document.body.appendChild(live); }
-
-    function announce(text) {
-      if (!live) {
-        live = document.createElement('div');
-        live.className = 'screen-reader-text';
-        live.setAttribute('role', 'status');
-        document.body.appendChild(live);
-      }
-      live.textContent = '';
-      setTimeout(function () { live.textContent = text; }, 40);
-    }
     function absolute(href) {
       try { return new URL(href, window.location.href).href; } catch (e) { return ''; }
     }
-    /* В коде адрес /app/: телефон, который его откроет, сам попадёт куда нужно (iPhone на страницу iPhone, Android на загрузку).
+    /* В коде главная страница сайта: на телефоне человек видит сайт и нажимает «Попробовать».
        Метки рекламы со страницы едут дальше, если кнопка их передаёт. */
     function qrTarget(link) {
       if (!config.qrUrl || !window.URL) return absolute(link.getAttribute('href'));
@@ -1278,8 +1262,8 @@
     }
 
     /* 1. Компьютер: окно с QR-кодом */
-    /* Компьютер: не Android и не iPhone/iPad, и есть мышь или тачпад. Android с мышью (планшет, DeX) скачивает файл как телефон;
-       Android в режиме «Версия для ПК» прячет слово Android, но остаётся сенсорным без мыши и тоже скачивает. */
+    /* Компьютер: не Android и не iPhone/iPad, и есть мышь или тачпад. Android с мышью (планшет, DeX) переходит по ссылке как телефон;
+       Android в режиме «Версия для ПК» прячет слово Android, но остаётся сенсорным без мыши и тоже переходит. */
     var ANDROID = /Android/i.test(navigator.userAgent);
     var mq = function (q) { return !!(window.matchMedia && window.matchMedia(q).matches); };
     function isComputer() {
@@ -1288,7 +1272,7 @@
       return !(mq('(pointer: coarse)') && !mq('(any-pointer: fine)'));
     }
     var canQr = !!config.qr && typeof window.HTMLDialogElement === 'function';
-    /* На компьютере кнопка открывает окно с QR-кодом: диктор заранее слышит «диалог», а не ждёт скачивания */
+    /* На компьютере кнопка открывает окно с QR-кодом: диктор заранее слышит «диалог», а не ждёт перехода */
     if (canQr && isComputer()) links.forEach(function (l) { if (!l.hasAttribute('data-ios-on')) l.setAttribute('aria-haspopup', 'dialog'); });
     var state = 0, queue = [], bypass = false, dialog = null, pending = false;
 
@@ -1387,59 +1371,6 @@
       idle(function () { withQr(function () {}, function () {}); });
     }
     warm();
-
-    /* Встроенный браузер приложения на Android (WebView: «; wv)», Instagram, Facebook, VK, Одноклассники) */
-    var INAPP = ANDROID && /; wv\)|FBAN|FBAV|Instagram|VKAndroidApp|OKApp/.test(navigator.userAgent);
-    var noteEl = null, noteTimer = 0;
-    function inappNote(text) {
-      if (!noteEl) {
-        noteEl = document.createElement('div');
-        noteEl.className = 'dl-note';
-        noteEl.setAttribute('role', 'status');
-        document.body.appendChild(noteEl);
-      }
-      noteEl.textContent = text;
-      noteEl.hidden = false;
-      requestAnimationFrame(function () { noteEl.classList.add('is-show'); });
-      clearTimeout(noteTimer);
-      noteTimer = setTimeout(function () { noteEl.classList.remove('is-show'); setTimeout(function () { noteEl.hidden = true; }, 300); }, 9000);
-    }
-
-    /* 2. Телефон: «Загрузка началась» */
-    links.forEach(function (link) {
-      var done = link.getAttribute('data-done');
-      var label = link.querySelector('span');
-      if (!done || !label) return;
-      var timer = 0, saved = null;
-      function restore() {
-        if (!saved) return;
-        label.textContent = saved.text;
-        link.style.minWidth = '';
-        link.classList.remove('is-done');
-        saved = null;
-      }
-      link.addEventListener('click', function () {
-        if (!saved) {
-          saved = { text: label.textContent };
-          link.style.minWidth = link.offsetWidth + 'px'; /* кнопка не прыгает, если новая подпись чуть длиннее */
-        }
-        label.textContent = done;
-        link.classList.add('is-done');
-        announce(done);
-        clearTimeout(timer);
-        timer = setTimeout(restore, 3800);
-      });
-    });
-    /* Подсказка встроенного браузера — при любом режиме ссылки (файл, страница или переадресация на файл), кроме «прокрутить вверх» и iPhone */
-    if (INAPP && config.inapp) {
-      links.forEach(function (link) {
-        link.addEventListener('click', function () {
-          if ((link.getAttribute('href') || '').charAt(0) === '#' || link.hasAttribute('data-ios-on')) return;
-          inappNote(config.inapp);
-        });
-      });
-    }
-
   }
 
 
