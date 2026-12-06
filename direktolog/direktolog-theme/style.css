@@ -2,7 +2,7 @@
 Theme Name: Директолог
 Author: Директолог
 Description: Лендинг приложения для контроля рекламы в Директе: приложение для Android, которое скачивают с сайта. Скрытые страницы /download и /support, публичная /ios. Работает вместе с плагином «Директолог — ядро».
-Version: 4.23.9
+Version: 4.23.10
 License: GPL-2.0-or-later
 License URI: https://www.gnu.org/licenses/gpl-2.0.html
 Tags: one-column, custom-logo, light, landing-page
@@ -1141,6 +1141,8 @@ main.page { padding: clamp(40px, 6vw, 80px) 0 48px; min-height: 60vh; } /* main:
     .footer-grid { flex-wrap: wrap; align-items: flex-start; gap: 26px 20px; }
     .footer-brand, .footer-col { flex: 0 0 100%; max-width: none; } /* контакты и компания во всю ширину: в половине экрана почта рвалась на две строки */
     .footer-app, .footer-docs { flex: 1 1 0; min-width: auto; } /* «Приложение» и «Документы» — два столбика рядом; не меньше самого длинного слова, а если вдвоём не помещаются, «Документы» сами уходят под «Приложение» */
+    .footer-col ul { font-size: 15px; } /* на 16px два столбика на 360–389 не вмещали «Скоро на iPhone» рядом с «Конфиденциальностью», пункт переносился */
+    .footer-app { min-width: fit-content; } /* пункты «Приложения» не переносятся: не помещаются рядом — «Документы» уходят вниз; длинный пункт из админки всё равно переносится по ширине подвала */
     .footer-app ul, .footer-docs ul { overflow-wrap: break-word; } /* «anywhere» обнуляет ширину по словам, и «Конфиденциальность» рвалась посередине */
     .footer-app { order: 1; } .footer-docs { order: 2; } .footer-contacts { order: 3; } .footer-company { order: 4; }
     .footer-docs ul, .footer-app ul { gap: 0; } /* пункты по одному в строке, как контакты: строкой с переносом выходило «Конфиденциальность Условия», а остальные по одной */
