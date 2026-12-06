@@ -2,7 +2,7 @@
 Theme Name: Директолог
 Author: Директолог
 Description: Лендинг приложения для контроля рекламы в Директе: приложение для Android, которое скачивают с сайта. Скрытые страницы /download и /support, публичная /ios. Работает вместе с плагином «Директолог — ядро».
-Version: 4.23.11
+Version: 4.23.12
 License: GPL-2.0-or-later
 License URI: https://www.gnu.org/licenses/gpl-2.0.html
 Tags: one-column, custom-logo, light, landing-page
@@ -1169,7 +1169,7 @@ main.page { padding: clamp(40px, 6vw, 80px) 0 48px; min-height: 60vh; } /* main:
     .sp-side, .sp-main { padding-inline: 18px; }
     .sp-steps { width: 100%; text-align: center; } /* номер над подписью: рядом с ним подписи нужно 233px, а места 196px */
     .sp-steps li { flex-direction: column; gap: 8px; text-wrap: balance; }
-    .sp-form .sp-submit { padding-inline: 10px; font-size: 16px; } /* сильнее «.btn-lg» до 400px ниже */
+    .sp-form .sp-submit { padding-inline: 10px; font-size: min(16px, 5.4vw); } /* сильнее «.btn-lg» до 400px ниже; на 280 шрифт 15px, иначе «Сообщить мне о выходе» не влезает в строку */
     .sp-field input, .sp-field select, .sp-field textarea { padding-inline: 12px; font-size: 16px; } /* не меньше 16px: иначе iOS увеличивает страницу при вводе */
     .sp-field select { padding-right: 36px; background-position: right 12px center; }
 }
