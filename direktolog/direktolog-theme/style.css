@@ -2,7 +2,7 @@
 Theme Name: Директолог
 Author: Директолог
 Description: Лендинг приложения для контроля рекламы в Директе: приложение для Android, которое скачивают с сайта. Скрытые страницы /download и /support, публичная /ios. Работает вместе с плагином «Директолог — ядро».
-Version: 4.23.10
+Version: 4.23.11
 License: GPL-2.0-or-later
 License URI: https://www.gnu.org/licenses/gpl-2.0.html
 Tags: one-column, custom-logo, light, landing-page
@@ -1160,7 +1160,19 @@ main.page { padding: clamp(40px, 6vw, 80px) 0 48px; min-height: 60vh; } /* main:
 /* Второй язык добавляет в шапку переключатель: где рядом с ним ещё и кнопка (страница iPhone), и на самых узких экранах от логотипа остаётся знак «Д» */
 @media (max-width: 430.98px) { body:not(.is-landing):not(.error404):not(.page):not(.is-ios) .site-header:has(.lang):has(.header-end > .btn) .brand-name { display: none; } }
 @media (max-width: 340.98px) { .site-header:has(.lang) .brand-name { display: none; } }
-@media (max-width: 340.98px) { .sp-side { padding-inline: 22px; } .sp-steps li { gap: 12px; } } /* на 320 «Вы присылаете анкету» помещается в одну строку, без «анкету» одной во второй */
+/* Самые узкие телефоны, карточки поддержки, установки и iPhone: на 280 «Остались вопросы?», шаги «Вы присылаете анкету» и «Отвечаем на почту»
+   и кнопка «Отправить обращение» шли в две строки, подсказки в полях обрывались «…», кнопка «Написать в поддержку» стояла в 7px от края карточки */
+@media (max-width: 340.98px) {
+    .dl-support { padding-inline: 18px; } /* как у причин на /download */
+    .dl-support h2 { font-size: min(1.4rem, 7.2vw); }
+    .dl-support .btn { padding-inline: 16px; font-size: 16px; }
+    .sp-side, .sp-main { padding-inline: 18px; }
+    .sp-steps { width: 100%; text-align: center; } /* номер над подписью: рядом с ним подписи нужно 233px, а места 196px */
+    .sp-steps li { flex-direction: column; gap: 8px; text-wrap: balance; }
+    .sp-form .sp-submit { padding-inline: 10px; font-size: 16px; } /* сильнее «.btn-lg» до 400px ниже */
+    .sp-field input, .sp-field select, .sp-field textarea { padding-inline: 12px; font-size: 16px; } /* не меньше 16px: иначе iOS увеличивает страницу при вводе */
+    .sp-field select { padding-right: 36px; background-position: right 12px center; }
+}
 /* На самых узких экранах логотип и кнопка страницы iPhone должны поместиться в одну строку */
 @media (max-width: 360.98px) {
     .header-in { column-gap: 8px; }
