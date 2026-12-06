@@ -29,9 +29,9 @@ $sp_msg  = function ( $field, $key ) use ( $sp_err ) { return isset( $sp_err[ $f
     <section class="hero sp-hero">
         <div class="hero-bg" aria-hidden="true"></div>
         <div class="wrap sp-hero-in">
-            <h1 data-reveal style="--i:1"><?= dl_t( 'sp_h1' ) ?> <span class="accent"><?= dl_t( 'sp_h1b' ) ?></span></h1>
-            <p class="dl-sub sp-sub" data-reveal style="--i:2"><?= dl_t( 'sp_sub' ) ?></p>
-            <div class="sp-links" data-reveal style="--i:3">
+            <h1><?= dl_t( 'sp_h1' ) ?> <span class="accent"><?= dl_t( 'sp_h1b' ) ?></span></h1>
+            <p class="dl-sub sp-sub"><?= dl_t( 'sp_sub' ) ?></p>
+            <div class="sp-links">
                 <?php if ( dl_on( 'show_sp_fix' ) ) : ?><a class="btn btn-ghost btn-md" href="#fix"><?= dl_t( 'sp_link1' ) ?></a><?php endif; ?>
                 <a class="btn btn-primary btn-md" href="#form"><?= dl_t( 'sp_link2' ) ?></a>
             </div>

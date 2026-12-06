@@ -33,10 +33,10 @@ foreach ( array( 'version' => 'dl_facts_v', 'size' => 'dl_facts_s', 'android' =>
         <div class="hero-bg" aria-hidden="true"></div>
         <div class="wrap dl-hero-in">
             <div class="dl-intro">
-                <h1 data-reveal style="--i:0"><?= dl_t( 'dl_h1' ) ?> <span class="accent"><?= dl_t( 'dl_h1b' ) ?></span></h1>
-                <p class="dl-sub" data-reveal style="--i:1"><?= dl_t( 'dl_sub' ) ?></p>
+                <h1><?= dl_t( 'dl_h1' ) ?> <span class="accent"><?= dl_t( 'dl_h1b' ) ?></span></h1>
+                <p class="dl-sub"><?= dl_t( 'dl_sub' ) ?></p>
 <?php if ( $dl_facts ) : ?>
-                <dl class="dl-facts" data-reveal style="--i:2">
+                <dl class="dl-facts">
 <?php foreach ( $dl_facts as $dl_fact ) : ?>
                     <div><dt><?= $dl_fact[0] // phpcs:ignore ?></dt><dd><?= $dl_fact[1] // phpcs:ignore ?></dd></div>
 <?php endforeach; ?>

@@ -10,7 +10,7 @@ if ( ! defined( 'ABSPATH' ) ) {
     exit;
 }
 
-define( 'DIREKTOLOG_VERSION', '4.23.8' );
+define( 'DIREKTOLOG_VERSION', '4.23.9' );
 define( 'DIREKTOLOG_DIR', get_template_directory() );
 define( 'DIREKTOLOG_URI', get_template_directory_uri() );
 
@@ -973,7 +973,9 @@ function direktolog_cache_headers() {
     }
     if ( ! $per_visitor ) {
         /* 404 общий кэш (CDN) держит минуту, а не десять: адрес, который был недоступен во время смены темы или до сброса правил
-           адресов (/ru/ из рекламы), не должен ещё 10 минут отдавать «не найдено» */
+           адресов (/ru/ из рекламы), не должен ещё 10 минут отдавать «не найдено»; Expires 1984 от nocache_headers() WordPress
+           на 404 спорил бы с этим заголовком */
+        header_remove( 'Expires' );
         header( 'Cache-Control: public, max-age=0, s-maxage=' . ( is_404() ? 60 : 600 ) . ', must-revalidate' );
     } else {
         header( 'Cache-Control: private, no-cache, max-age=0, must-revalidate' );
@@ -1568,6 +1570,7 @@ function direktolog_share_tags( $type, $title, $desc, $url ) {
     }
     echo '<meta property="og:url" content="' . esc_url( $url ) . '">' . "\n";
     echo '<meta property="og:image" content="' . esc_url( $image ) . '">' . "\n";
+    echo '<meta property="og:image:alt" content="' . esc_attr( direktolog_option( 'brand' ) ) . '">' . "\n"; /* подпись картинки для экранного диктора в соцсетях */
     if ( ! $own ) {
         echo '<meta property="og:image:type" content="image/jpeg">' . "\n" . '<meta property="og:image:width" content="1200">' . "\n" . '<meta property="og:image:height" content="630">' . "\n";
     }
@@ -1577,6 +1580,7 @@ function direktolog_share_tags( $type, $title, $desc, $url ) {
         echo '<meta name="twitter:description" content="' . esc_attr( $desc ) . '">' . "\n";
     }
     echo '<meta name="twitter:image" content="' . esc_url( $image ) . '">' . "\n";
+    echo '<meta name="twitter:image:alt" content="' . esc_attr( direktolog_option( 'brand' ) ) . '">' . "\n";
 }
 
 /* Documents get a description built from their own first lines. */

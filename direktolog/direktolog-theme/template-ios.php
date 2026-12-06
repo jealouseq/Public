@@ -29,16 +29,16 @@ for ( $i = 1; $i <= 4; $i++ ) {
         <div class="hero-bg" aria-hidden="true"></div>
         <div class="wrap ios-hero-in">
             <div class="hero-copy ios-copy-main">
-                <h1 data-reveal style="--i:1"><?= dl_t( 'ios_h1' ) ?> <span class="accent"><?= dl_t( 'ios_h1b' ) ?></span></h1>
-                <?php if ( direktolog_has_text( 'ios_sub' ) ) : ?><p class="dl-sub ios-sub" data-reveal style="--i:2"><?= dl_t( 'ios_sub' ) ?></p><?php endif; ?>
+                <h1><?= dl_t( 'ios_h1' ) ?> <span class="accent"><?= dl_t( 'ios_h1b' ) ?></span></h1>
+                <?php if ( direktolog_has_text( 'ios_sub' ) ) : ?><p class="dl-sub ios-sub"><?= dl_t( 'ios_sub' ) ?></p><?php endif; ?>
 <?php if ( dl_on( 'show_ios_form' ) && 'sent' !== $status ) : ?>
-                <div class="ios-cta" data-reveal style="--i:3">
+                <div class="ios-cta">
                     <a class="btn btn-primary btn-xl" href="#notify"><span><?= dl_t( 'ios_notify' ) ?></span></a>
                 </div>
 <?php endif; ?>
             </div>
 
-            <div class="ios-stage" data-stage data-reveal style="--i:3">
+            <div class="ios-stage" data-stage>
 <?php
     /* Телефон с тремя экранами приложения (те же, что в истории на главной). */
     $ios_inner = dl_ap_status() . '<div class="ap-body ios-slides" aria-live="off">';

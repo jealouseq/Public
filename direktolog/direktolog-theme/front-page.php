@@ -25,7 +25,8 @@ get_header();
                     <?= dl_cta( 'hero', 'btn-primary btn-xl', 'data-hero-cta' ) ?>
                 </div>
             </div>
-            <div class="hero-scene-wrap" data-reveal style="--i:3">
+            <?php /* без появления: герой и телефон — самый крупный элемент первого экрана (LCP), он рисуется сразу */ ?>
+            <div class="hero-scene-wrap">
                 <?= dl_hero_scene( $dl_demo ) // phpcs:ignore ?>
             </div>
         </div>
