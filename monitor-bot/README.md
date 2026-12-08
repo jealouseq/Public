@@ -69,21 +69,25 @@ docker compose up -d --build
 
 Логи: `docker compose logs -f`. Данные бота (состояния и кэш сроков) лежат в `./data`.
 
-## Запуск без Docker (systemd)
+## Установка на сервер одной командой (Ubuntu/Debian, systemd)
 
-Нужен Python 3.11 или новее.
+На сервере от root:
 
 ```bash
-sudo useradd --system --create-home monitorbot
-sudo mkdir -p /opt/monitor-bot && sudo cp -r bot deploy requirements.txt .env.example /opt/monitor-bot/
-cd /opt/monitor-bot
-sudo python3 -m venv .venv && sudo .venv/bin/pip install -r requirements.txt
-sudo cp .env.example .env && sudo nano .env
-sudo chown -R monitorbot /opt/monitor-bot && sudo chmod 600 .env
-sudo cp deploy/monitor-bot.service /etc/systemd/system/
-sudo systemctl daemon-reload && sudo systemctl enable --now monitor-bot
-journalctl -u monitor-bot -f
+curl -fsSL https://raw.githubusercontent.com/jealouseq/Public/claude/youthful-allen-n7cq1k/monitor-bot/deploy/install.sh -o install.sh
+bash install.sh
 ```
+
+Скрипт `deploy/install.sh` делает следующее:
+1. Ставит Python и создаёт пользователя `monitorbot`.
+2. Кладёт код в `/opt/monitor-bot` и ставит зависимости.
+3. Спрашивает токен бота, ключ ping-admin и ваш Telegram ID. Ввод токена и ключа скрыт, на экран они не выводятся.
+4. Проверяет, что токен и ключ работают, а Telegram и ping-admin доступны с сервера (`deploy/check.py`).
+5. Запускает службу `monitor-bot`.
+
+Повторный запуск (`bash /opt/monitor-bot/deploy/install.sh`) обновляет код с GitHub и перезапускает бота. `.env` и `data/` при этом не трогаются. Если ваш ID ещё не вписан, скрипт спросит его снова.
+
+Журнал: `journalctl -u monitor-bot -f`. Настройки: `/opt/monitor-bot/.env` (права 600), после правки — `systemctl restart monitor-bot`.
 
 Для проверки на своём компьютере: `pip install -r requirements.txt && python -m bot` (запускать из папки `monitor-bot` с заполненным `.env`).
 
@@ -158,6 +162,7 @@ bot/
   storage.py    SQLite
   config.py     настройки из .env
 tests/          модульные и сквозные тесты
+deploy/         install.sh — установка на сервер, check.py — проверка токена и ключа, systemd-юнит
 ```
 
 ## Что можно добавить позже

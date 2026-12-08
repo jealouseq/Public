@@ -1,5 +1,5 @@
 # systemd-юнит для запуска без Docker.
-# Установка: см. README.md, раздел «Без Docker (systemd)».
+# Ставится скриптом deploy/install.sh (см. README.md).
 [Unit]
 Description=Telegram-бот мониторинга сайтов (ping-admin)
 After=network-online.target
@@ -12,6 +12,11 @@ WorkingDirectory=/opt/monitor-bot
 ExecStart=/opt/monitor-bot/.venv/bin/python -m bot
 Restart=always
 RestartSec=10
+Environment=PYTHONUNBUFFERED=1
+NoNewPrivileges=true
+PrivateTmp=true
+ProtectSystem=strict
+ReadWritePaths=/opt/monitor-bot/data
 
 [Install]
 WantedBy=multi-user.target
