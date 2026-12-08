@@ -87,7 +87,8 @@ class PingAdmin:
             elif isinstance(value, (list, tuple, set)):
                 value = ",".join(str(v) for v in value)
             query[key] = value
-        url = URL(self._base + "?" + urlencode(query, encoding=self._enc, errors="ignore"), encoded=True)
+        # Символы вне cp1251 (эмодзи, казахские буквы) уходят как &#NNNN; — ping-admin хранит их как HTML.
+        url = URL(self._base + "?" + urlencode(query, encoding=self._enc, errors="xmlcharrefreplace"), encoded=True)
         try:
             async with self._session.get(url, timeout=self._timeout) as resp:
                 raw = await resp.read()
@@ -106,7 +107,7 @@ class PingAdmin:
             text = raw.decode("cp1251", errors="replace")
         text = text.strip().lstrip("﻿")
         if not text:
-            return []
+            return None
         try:
             data = json.loads(text)
         except json.JSONDecodeError:
@@ -131,20 +132,33 @@ class PingAdmin:
             raise PingAdminError("в ответе нет баланса")
         return float(first["balance"])
 
+    # Значения по умолчанию для пустых/null-полей: «работает», «не найден», «выключено».
+    _TASK_INT_DEFAULTS = {"status": 1, "log_status": 1, "period": 5, "period_error": 0, "sb": 0,
+                          "sb_log_status": 1, "rk": 0, "rk_log_status": 1, "uptime_w": 0, "uptime_nw": 0, "rrd": 0}
+
     async def tasks(self, task_id: int | None = None) -> list[dict]:
         data = await self.call("tasks", task_id=task_id)
         if not isinstance(data, list):
-            raise PingAdminError("список задач пришёл в неожиданном формате")
+            # Пустой ответ или незнакомый формат ошибки нельзя принимать за «задач нет»:
+            # монитор забыл бы все состояния и пропустил бы падения.
+            raise PingAdminError("список задач пришёл в неожиданном формате", transient=True)
         result = []
         for item in data:
             if isinstance(item, dict) and "tid" in item:
                 item = dict(item)
                 item["tid"] = _as_int(item["tid"])
-                for key in ("status", "log_status", "period", "period_error", "sb", "sb_log_status", "rk",
-                            "rk_ip", "rk_log_status", "uptime_w", "uptime_nw", "rrd"):
-                    if key in item and item[key] is not None:
-                        item[key] = _as_int(item[key])
+                for key, default in self._TASK_INT_DEFAULTS.items():
+                    item[key] = _as_int(item.get(key), default) if item.get(key) not in (None, "") else default
+                if item.get("rk_ip") not in (None, ""):
+                    item["rk_ip"] = _as_int(item["rk_ip"], 0)
+                else:
+                    item.pop("rk_ip", None)
+                for key in ("log_data", "last_data", "rk_log_data", "sb_log_data"):
+                    if not item.get(key) or str(item[key]).startswith("0000-00-00"):
+                        item[key] = None
                 result.append(item)
+        if data and not result:
+            raise PingAdminError("список задач пришёл в неожиданном формате", transient=True)
         return result
 
     async def task(self, task_id: int) -> dict | None:

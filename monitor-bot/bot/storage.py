@@ -14,11 +14,9 @@ CREATE TABLE IF NOT EXISTS task_state (
     data TEXT NOT NULL,
     updated_at REAL NOT NULL
 );
-CREATE TABLE IF NOT EXISTS task_prefs (
+CREATE TABLE IF NOT EXISTS prefs (
     tid INTEGER PRIMARY KEY,
-    regions INTEGER NOT NULL DEFAULT 0,
-    points TEXT NOT NULL DEFAULT '',
-    rk_ip INTEGER
+    data TEXT NOT NULL            -- JSON: servers, points, rk_ip, alerts, expiry
 );
 CREATE TABLE IF NOT EXISTS expiry (
     kind TEXT NOT NULL,          -- 'ssl' | 'domain'
@@ -46,7 +44,19 @@ class Storage:
         self._lock = threading.Lock()
         with self._lock:
             self._db.executescript(_SCHEMA)
+            self._migrate()
             self._db.commit()
+
+    def _migrate(self) -> None:
+        """Перенос настроек из старой таблицы task_prefs (версия 1)."""
+        old = self._db.execute("SELECT name FROM sqlite_master WHERE type='table' AND name='task_prefs'").fetchone()
+        if not old:
+            return
+        for row in self._db.execute("SELECT tid, regions, points, rk_ip FROM task_prefs").fetchall():
+            data = {"servers": "rueu" if row["regions"] else "auto",
+                    "points": [p for p in (row["points"] or "").split(",") if p], "rk_ip": row["rk_ip"]}
+            self._db.execute("INSERT OR IGNORE INTO prefs(tid, data) VALUES(?,?)", (row["tid"], json.dumps(data)))
+        self._db.execute("DROP TABLE task_prefs")
 
     def _exec(self, sql: str, args: tuple = ()) -> list[sqlite3.Row]:
         with self._lock:
@@ -70,28 +80,34 @@ class Storage:
         self._exec("DELETE FROM task_state WHERE tid=?", (tid,))
 
     # ------------------------------------------------------------ настройки задач
+    PREF_DEFAULTS = {
+        "servers": "auto",  # auto | ru | eu | rueu — откуда проверяет ping-admin
+        "points": [],       # выбранные точки мониторинга (для servers != auto)
+        "rk_ip": None,      # режим проверки РКН (ping-admin не всегда возвращает его в списке задач)
+        "alerts": True,     # присылать оповещения о падении/восстановлении
+        "expiry": True,     # напоминать об окончании SSL-сертификата и домена
+    }
+
     def get_prefs(self, tid: int) -> dict:
-        rows = self._exec("SELECT regions, points, rk_ip FROM task_prefs WHERE tid=?", (tid,))
-        if not rows:
-            return {"regions": 0, "points": [], "rk_ip": None}
-        row = rows[0]
-        return {
-            "regions": row["regions"],
-            "points": [p for p in row["points"].split(",") if p],
-            "rk_ip": row["rk_ip"],
-        }
+        rows = self._exec("SELECT data FROM prefs WHERE tid=?", (tid,))
+        prefs = dict(self.PREF_DEFAULTS)
+        if rows:
+            prefs.update(json.loads(rows[0]["data"]))
+        return prefs
+
+    def all_prefs(self) -> dict[int, dict]:
+        return {row["tid"]: {**self.PREF_DEFAULTS, **json.loads(row["data"])}
+                for row in self._exec("SELECT tid, data FROM prefs")}
 
     def set_prefs(self, tid: int, **changes: Any) -> None:
-        prefs = self.get_prefs(tid)
-        prefs.update(changes)
-        self._exec(
-            "INSERT INTO task_prefs(tid, regions, points, rk_ip) VALUES(?,?,?,?) "
-            "ON CONFLICT(tid) DO UPDATE SET regions=excluded.regions, points=excluded.points, rk_ip=excluded.rk_ip",
-            (tid, int(prefs["regions"]), ",".join(prefs["points"]), prefs["rk_ip"]),
-        )
+        rows = self._exec("SELECT data FROM prefs WHERE tid=?", (tid,))
+        data = json.loads(rows[0]["data"]) if rows else {}
+        data.update(changes)
+        self._exec("INSERT INTO prefs(tid, data) VALUES(?,?) ON CONFLICT(tid) DO UPDATE SET data=excluded.data",
+                   (tid, json.dumps(data, ensure_ascii=False)))
 
     def delete_prefs(self, tid: int) -> None:
-        self._exec("DELETE FROM task_prefs WHERE tid=?", (tid,))
+        self._exec("DELETE FROM prefs WHERE tid=?", (tid,))
 
     # ------------------------------------------------------------ сроки SSL / доменов
     def get_expiry(self, kind: str, name: str) -> dict | None:

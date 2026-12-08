@@ -11,7 +11,7 @@ from bot.costs import daily_cost
 from bot.monitor import threshold
 from bot.render import fit
 from bot.pingadmin import PingAdmin, PingAdminError
-from bot.sites import parse_sites, split_for_api, task_host, task_title, task_url
+from bot.sites import normalize_url, parse_sites, split_for_api, task_host, task_port, task_title, task_url
 from bot.storage import Storage
 
 
@@ -123,20 +123,100 @@ async def test_api_parsing_and_cp1251_response():
     async def handler(request):
         seen.update(request.query)
         if request.query["sa"] == "tasks":
-            body = '[{"tid":"5","name":"site.ru","nazv":"Сайт","status":"1","log_status":"0","rk":"1"}]'
+            body = ('[{"tid":"5","name":"site.ru","nazv":"Сайт","status":"1","log_status":"0","rk":"1",'
+                    '"rk_log_status":null,"rk_log_data":"0000-00-00 00:00:00","period":""}]')
             return web.Response(body=body.encode("cp1251"), content_type="application/json")
+        if request.query["sa"] == "empty":
+            return web.Response(text="")
         return web.json_response([{"tid": "77"}])
 
     api, session, runner = await _client(handler)
     try:
-        tasks = await api.tasks()
-        assert tasks == [{"tid": 5, "name": "site.ru", "nazv": "Сайт", "status": 1, "log_status": 0, "rk": 1}]
+        (task,) = await api.tasks()
+        assert task["tid"] == 5 and task["nazv"] == "Сайт" and task["status"] == 1 and task["log_status"] == 0
+        # null, пустая строка и «нулевая» дата не должны читаться как «найден в реестре» или ронять бота.
+        assert task["rk"] == 1 and task["rk_log_status"] == 1 and task["rk_log_data"] is None
+        assert task["period"] == 5 and task["sb"] == 0
         assert seen["enc"] == "utf8" and seen["a"] == "api"
         assert await api.new_task(url="x.ru", tip="https", rk=True) == 77
         assert seen["rk"] == "1"
     finally:
         await session.close()
         await runner.cleanup()
+
+
+async def test_empty_task_list_reply_is_an_error():
+    async def handler(request):
+        return web.Response(text="")
+
+    api, session, runner = await _client(handler)
+    try:
+        with pytest.raises(PingAdminError):
+            await api.tasks()  # пустой ответ — не «задач нет»
+    finally:
+        await session.close()
+        await runner.cleanup()
+
+
+def test_normalize_url_rejects_garbage():
+    for bad in ("example.com:abc", "example.com:99999", "[abc", "привет..мир", "т.е.", "x" * 64 + ".com",
+                "файл.txt", ""):
+        assert normalize_url(bad) is None, bad
+    assert normalize_url("пример.рф")[0] == "https://xn--e1afmkfd.xn--p1ai/"
+    assert normalize_url("1.2.3.4")[0] == "https://1.2.3.4/"
+    assert normalize_url("example.com.")[0] == "https://example.com/"
+
+
+def test_task_url_with_query_and_port():
+    assert task_url({"name": "example.com?utm=1", "tip": "https"}) == "https://example.com/?utm=1"
+    assert task_port({"name": "example.com:8443/x"}) == 8443 and task_port({"name": "example.com"}) is None
+    assert registrable_domain("1.2.3.4") == ""
+
+
+def test_stub_detector_ignores_ordinary_registry_words():
+    assert _detect_stub("shop.ru", "https://shop.ru/", "Мы внесены в единый реестр российского ПО") == ""
+    assert _detect_stub("shop.ru", "https://shop.ru/", "Доступ к информационному ресурсу ограничен")
+
+
+def test_expired_after_zero_day_is_a_new_level():
+    from bot.monitor import SSL_LEVELS
+
+    assert threshold(0, SSL_LEVELS) == 0 and threshold(-1, SSL_LEVELS) == -1
+
+
+def test_fit_single_huge_line():
+    short = fit("<b>" + "я" * 5000 + "</b>")
+    assert 100 < len(short) <= 4000 and "<b>" not in short
+
+
+def test_icons_text_and_buttons():
+    from aiogram.types import InlineKeyboardButton
+
+    from bot.icons import Icons, menu_variants
+
+    icons = Icons(None)
+    html = icons.decorate_text("⚙️ <b>Настройки</b> <code>⚙️</code> 🟢 <a href=\"https://x.ru/⚙\">⚙</a>")
+    assert html.count("<tg-emoji") == 2 and "<code>⚙️</code>" in html and "🟢" in html and 'href="https://x.ru/⚙"' in html
+    btn = icons.decorate_button(InlineKeyboardButton(text="🗑 Удалить", callback_data="x"))
+    assert btn.text == "Удалить" and btn.icon_custom_emoji_id
+    same = icons.decorate_button(InlineKeyboardButton(text="🟢 site.ru", callback_data="x"))
+    assert same.text == "🟢 site.ru" and same.icon_custom_emoji_id is None
+    assert menu_variants("📋 Мои сайты") == {"📋 Мои сайты", "Мои сайты"}
+
+
+def test_storage_migrates_old_prefs(tmp_path):
+    import sqlite3
+
+    path = tmp_path / "old.db"
+    db = sqlite3.connect(path)
+    db.execute("CREATE TABLE task_prefs (tid INTEGER PRIMARY KEY, regions INTEGER NOT NULL DEFAULT 0, "
+               "points TEXT NOT NULL DEFAULT '', rk_ip INTEGER)")
+    db.execute("INSERT INTO task_prefs VALUES (7, 1, 'ru20,de2', 2)")
+    db.commit()
+    db.close()
+    prefs = Storage(str(path)).get_prefs(7)
+    assert prefs["servers"] == "rueu" and prefs["points"] == ["ru20", "de2"] and prefs["rk_ip"] == 2
+    assert prefs["alerts"] is True
 
 
 def test_fit_cuts_on_line_boundary():

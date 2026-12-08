@@ -16,6 +16,7 @@ from aiogram.types import BotCommand, CallbackQuery, Message, TelegramObject
 
 from . import handlers
 from .config import Config, load_config
+from .icons import IconMiddleware, Icons
 from .monitor import Monitor
 from .pingadmin import PingAdmin
 from .service import Service
@@ -30,6 +31,7 @@ COMMANDS = [
     BotCommand(command="report", description="Сводка"),
     BotCommand(command="balance", description="Баланс ping-admin"),
     BotCommand(command="settings", description="Настройки новых сайтов"),
+    BotCommand(command="icons", description="Иконки"),
     BotCommand(command="help", description="Помощь"),
     BotCommand(command="cancel", description="Отменить действие"),
 ]
@@ -74,16 +76,32 @@ def build(cfg: Config, session: aiohttp.ClientSession) -> tuple[Bot, Dispatcher,
         session=AiohttpSession(**tg_session_kwargs) if tg_session_kwargs else None,
         default=DefaultBotProperties(parse_mode=ParseMode.HTML, link_preview_is_disabled=True),
     )
+    icons = Icons(store, cfg.icon_packs)
+    bot.session.middleware(IconMiddleware(icons))
+
     dp = Dispatcher(storage=MemoryStorage())
     access = AccessMiddleware(cfg.admin_ids)
     dp.message.outer_middleware(access)
     dp.callback_query.outer_middleware(access)
     dp.include_router(handlers.router)
+    dp.startup.register(on_startup)
 
-    monitor = Monitor(svc, bot, cfg.alert_chat_ids or sorted(cfg.admin_ids))
+    monitor = Monitor(svc, bot, cfg.alert_chat_ids or sorted(cfg.admin_ids), fallback_ids=sorted(cfg.admin_ids))
     dp["svc"] = svc
     dp["monitor"] = monitor
+    dp["icons"] = icons
     return bot, dp, monitor
+
+
+async def on_startup(bot: Bot, icons: Icons) -> None:
+    if icons.packs:
+        await icons.load(bot)
+        loaded = [f"{p['name']}: {p['count']}" for p in icons.pack_info if "count" in p]
+        log.info("Иконки: %s", ", ".join(loaded) or "наборы не загрузились — используются ID по умолчанию")
+    try:
+        await bot.set_my_commands(COMMANDS)
+    except Exception as exc:  # не критично
+        log.warning("Не удалось установить список команд: %s", exc)
 
 
 async def run(cfg: Config | None = None) -> None:
@@ -92,15 +110,15 @@ async def run(cfg: Config | None = None) -> None:
         log.warning("ADMIN_IDS пуст: бот никого не пустит. Напишите боту /start — он покажет ваш ID.")
     async with aiohttp.ClientSession(trust_env=True) as session:
         bot, dp, monitor = build(cfg, session)
-        try:
-            await bot.set_my_commands(COMMANDS)
-        except Exception as exc:  # не критично
-            log.warning("Не удалось установить список команд: %s", exc)
         monitor_task = asyncio.create_task(monitor.run(), name="monitor")
         try:
             await dp.start_polling(bot, allowed_updates=dp.resolve_used_update_types(), handle_signals=True)
         finally:
             monitor_task.cancel()
+            try:
+                await monitor_task
+            except (asyncio.CancelledError, Exception):
+                pass
             await bot.session.close()
 
 

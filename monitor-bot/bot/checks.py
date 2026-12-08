@@ -10,6 +10,7 @@
 from __future__ import annotations
 
 import asyncio
+import ipaddress
 import calendar
 import os
 import re
@@ -29,17 +30,17 @@ USER_AGENT = "Mozilla/5.0 (compatible; SiteMonitorBot/1.0)"
 
 # Признаки страницы-заглушки провайдера / Роскомнадзора.
 _STUB_HOST_MARKERS = ("warning.rt.ru", "rkn.gov.ru", "zapret", "blocked", "blocklist", "blacklist", "stop.", "block.")
+# Только фразы со страниц-заглушек: «единый реестр» и т.п. встречаются и на обычных сайтах.
 _STUB_TEXT_MARKERS = (
     "доступ к информационному ресурсу ограничен",
     "доступ к ресурсу ограничен",
-    "ресурс заблокирован",
-    "единый реестр",
-    "единого реестра",
-    "внесён в реестр",
-    "внесен в реестр",
+    "доступ ограничен на основании федерального закона",
+    "149-фз «об информации",
+    "ресурс заблокирован по решению",
     "eais.rkn.gov.ru",
     "blocklist.rkn.gov.ru",
 )
+DISPLAY_TZ = None  # часовой пояс для дат в сообщениях; задаёт Service из настроек
 
 
 @dataclass
@@ -87,7 +88,11 @@ def _decode(body: bytes, charset: str | None) -> str:
     for enc in filter(None, (charset, "utf-8", "cp1251")):
         try:
             return body.decode(enc)
-        except (UnicodeDecodeError, LookupError):
+        except UnicodeDecodeError:
+            # Страница могла обрезаться посреди символа — для объявленной кодировки это не повод её менять.
+            if enc == charset:
+                return body.decode(enc, errors="replace")
+        except LookupError:
             continue
     return body.decode("utf-8", errors="replace")
 
@@ -107,7 +112,13 @@ async def check_http(session: aiohttp.ClientSession, url: str, timeout: float = 
             method, url, allow_redirects=True, timeout=aiohttp.ClientTimeout(total=timeout),
             headers={"User-Agent": USER_AGENT, "Accept": "text/html,*/*;q=0.8"},
         ) as resp:
-            body = await resp.content.read(300_000) if method == "GET" else b""
+            body = b""
+            if method == "GET":  # content.read(n) отдаёт только то, что уже пришло, — читаем до лимита
+                while len(body) < 300_000:
+                    chunk = await resp.content.read(300_000 - len(body))
+                    if not chunk:
+                        break
+                    body += chunk
             result.elapsed = time.monotonic() - started
             result.status = resp.status
             result.final_url = str(resp.url)
@@ -244,9 +255,17 @@ _extractor = None
 
 
 def registrable_domain(host: str) -> str:
-    """sub.shop.example.co.uk → example.co.uk (по Public Suffix List, без сети)."""
+    """sub.shop.example.co.uk → example.co.uk (по Public Suffix List, без сети). Для IP — пустая строка."""
     global _extractor
-    host = to_ascii_host(host)
+    try:
+        ipaddress.ip_address(host.strip("[]"))
+        return ""
+    except ValueError:
+        pass
+    try:
+        host = to_ascii_host(host)
+    except (UnicodeError, ValueError):
+        return ""
     try:
         import tldextract
 
@@ -371,7 +390,7 @@ async def _whois(domain: str, timeout: float) -> DomainResult:
         server = match.group(1)
     text = await _whois_query(server, domain, timeout)
     expires, registrar = parse_whois(text)
-    referral = re.search(r"Registrar WHOIS Server:\s*(\S+)", text)
+    referral = re.search(r"Registrar WHOIS Server:[ \t]*(\S+)", text)
     if not expires and referral and referral.group(1).lower() != server:
         extra = await _whois_query(referral.group(1), domain, timeout)
         expires, extra_registrar = parse_whois(extra)
@@ -397,12 +416,12 @@ async def _rdap_base(session: aiohttp.ClientSession, tld: str, timeout: float) -
                                    headers={"User-Agent": USER_AGENT}) as resp:
                 data = await resp.json(content_type=None)
             mapping = {}
-            for tlds, urls in data.get("services", []):
+            for tlds, urls in (data.get("services", []) if isinstance(data, dict) else []):
                 https = [u for u in urls if u.startswith("https://")] or urls
                 for item in tlds:
                     mapping[item.lower()] = https[0] if https[0].endswith("/") else https[0] + "/"
             _rdap_bootstrap, _rdap_bootstrap_at = mapping, time.time()
-        except (aiohttp.ClientError, asyncio.TimeoutError, ValueError):
+        except (aiohttp.ClientError, asyncio.TimeoutError, ValueError, TypeError):
             if not _rdap_bootstrap:
                 return None
     return _rdap_bootstrap.get(tld.lower())
@@ -420,13 +439,17 @@ async def _rdap(session: aiohttp.ClientSession, domain: str, timeout: float) -> 
             data = await resp.json(content_type=None)
     except (aiohttp.ClientError, asyncio.TimeoutError, ValueError):
         return None
+    if not isinstance(data, dict):
+        return None
     expires = None
-    for event in data.get("events", []):
+    for event in data.get("events") or []:
+        if not isinstance(event, dict):
+            continue
         if event.get("eventAction") in ("expiration", "registration expiration"):
             expires = parse_date(event.get("eventDate", ""))
     registrar = ""
-    for entity in data.get("entities", []):
-        if "registrar" in entity.get("roles", []):
+    for entity in data.get("entities") or []:
+        if isinstance(entity, dict) and "registrar" in (entity.get("roles") or []):
             for item in (entity.get("vcardArray") or [None, []])[1]:
                 if item and item[0] == "fn":
                     registrar = str(item[3])
@@ -441,12 +464,13 @@ async def check_domain(session: aiohttp.ClientSession, host: str, timeout: float
     if result:
         return result
     try:
-        return await _whois(domain, timeout)
-    except (OSError, asyncio.TimeoutError) as exc:
+        # Общий лимит на весь запрос, включая переход к WHOIS регистратора.
+        return await asyncio.wait_for(_whois(domain, timeout), timeout * 2)
+    except (OSError, asyncio.TimeoutError, UnicodeError) as exc:
         return DomainResult(domain, error=f"WHOIS недоступен ({exc.__class__.__name__})")
 
 
 def fmt_date(ts: float | None, tz=None) -> str:
     if ts is None:
         return "—"
-    return datetime.fromtimestamp(ts, tz or timezone.utc).strftime("%d.%m.%Y")
+    return datetime.fromtimestamp(ts, tz or DISPLAY_TZ or timezone.utc).strftime("%d.%m.%Y")

@@ -4,10 +4,18 @@ from __future__ import annotations
 import asyncio
 import itertools
 import json
+import re
 import time
 from urllib.parse import parse_qsl
 
 from aiohttp import web
+
+_TG_EMOJI = re.compile(r"<tg-emoji[^>]*>(.*?)</tg-emoji>", re.S)
+
+
+def plain(text: str) -> str:
+    """Текст без тегов <tg-emoji> — как его видит пользователь (иконка вместо эмодзи)."""
+    return _TG_EMOJI.sub(r"\1", text or "")
 
 
 class FakePingAdmin:
@@ -26,12 +34,15 @@ class FakePingAdmin:
             2: self._task(2, "down.example.net", "http (get)", log_status=0, rk=0),
         }
         self.logs: dict[int, list[dict]] = {}
+        # Как в настоящем списке: ID не всегда совпадает со страной (ru0 — Франция).
         self.points = [
-            {"id": "ru20", "name": "Россия, Москва, центр 1", "name_en": "Russia, Moscow, center 1", "status": 1},
-            {"id": "ru30", "name": "Россия, Санкт-Петербург, центр 1", "name_en": "St Petersburg", "status": 1},
+            {"id": "ru21", "name": "Россия, Москва, юг 3", "name_en": "Moscow south", "status": 0},
+            {"id": "ru0", "name": "Франция, Сент-Уан-Л&#39;Омон", "name_en": "France", "status": 1},
+            {"id": "ru9", "name": "Россия, Москва, восток 1", "name_en": "Moscow", "status": 1},
             {"id": "ru40", "name": "Россия, Екатеринбург, восток", "name_en": "Ekaterinburg", "status": 1},
-            {"id": "de2", "name": "Германия, Франкфурт-на-Майне 1", "name_en": "Frankfurt", "status": 1},
-            {"id": "ru99", "name": "Россия, Москва, юг 3", "name_en": "Moscow south", "status": 0},
+            {"id": "ru19", "name": "Россия, Санкт-Петербург, центр 1", "name_en": "St Petersburg", "status": 1},
+            {"id": "de3", "name": "Германия, Франкфурт-на-Майне 1", "name_en": "Frankfurt", "status": 1},
+            {"id": "nl1", "name": "Нидерланды, Амстердам, юг 1", "name_en": "Amsterdam", "status": 1},
         ]
 
     @staticmethod
@@ -88,9 +99,16 @@ class FakePingAdmin:
             task = self.tasks.get(int(params["id"]))
             if not task:
                 return web.json_response([{"error": "Задача не найдена"}])
-            for key in ("rk", "rk_ip", "sb", "period", "status"):
+            for key in ("rk", "rk_ip", "sb", "period", "status", "algoritm", "vid2_nw"):
                 if key in params:
                     task[key] = int(params[key])
+            # Как настоящий API: не переданный rk_ip сбрасывается в 0 (РКН + Spamhaus).
+            if "rk_ip" not in params:
+                task["rk_ip"] = 0
+            if "nazv" in params:
+                task["nazv"] = params["nazv"]
+            if "tm" in params:
+                task["tm"] = params["tm"]
             return web.json_response([{"status": "OK"}])
         if sa == "del_task":
             if self.tasks.pop(int(params["id"]), None) is None:
@@ -111,6 +129,8 @@ class FakeTelegram:
         self._message_id = itertools.count(1000)
         self._cb_id = itertools.count(1)
         self.bot_user = {"id": 999, "is_bot": True, "first_name": "Monitor", "username": "monitor_test_bot"}
+        self.reject_custom_emoji = False  # как Telegram без Premium у владельца бота
+        self.sticker_sets: dict[str, list[tuple[str, str]]] = {}  # имя → [(эмодзи, custom_emoji_id)]
 
     def app(self) -> web.Application:
         app = web.Application()
@@ -121,11 +141,14 @@ class FakeTelegram:
     def user(self, user_id: int) -> dict:
         return {"id": user_id, "is_bot": False, "first_name": f"U{user_id}"}
 
-    def push_text(self, user_id: int, text: str) -> None:
+    def push_text(self, user_id: int, text: str, entities: list[dict] | None = None,
+                  chat_type: str = "private", chat_id: int | None = None) -> None:
         msg = {"message_id": next(self._message_id), "date": int(time.time()),
-               "chat": {"id": user_id, "type": "private"}, "from": self.user(user_id), "text": text}
+               "chat": {"id": chat_id or user_id, "type": chat_type}, "from": self.user(user_id), "text": text}
         if text.startswith("/"):
             msg["entities"] = [{"type": "bot_command", "offset": 0, "length": len(text.split()[0])}]
+        if entities:
+            msg["entities"] = msg.get("entities", []) + entities
         self.updates.put_nowait({"update_id": next(self._update_id), "message": msg})
 
     def push_callback(self, user_id: int, message: dict, data: str) -> None:
@@ -139,7 +162,7 @@ class FakeTelegram:
         return [c for c in self.sent if method is None or c["method"] == method]
 
     def texts(self) -> list[str]:
-        return [c["text"] for c in self.sent if c["method"] in ("sendMessage", "editMessageText")]
+        return [plain(c["text"]) for c in self.sent if c["method"] in ("sendMessage", "editMessageText")]
 
     def last_markup_message(self) -> dict:
         for call in reversed(self.sent):
@@ -155,6 +178,10 @@ class FakeTelegram:
             for btn in row:
                 result[btn["text"]] = btn.get("callback_data", "")
         return result
+
+    @staticmethod
+    def raw_buttons(message: dict) -> list[dict]:
+        return [btn for row in (message.get("reply_markup") or {}).get("inline_keyboard", []) for btn in row]
 
     # ----------------------------------------------------------- сервер
     async def handle(self, request: web.Request) -> web.Response:
@@ -184,19 +211,34 @@ class FakeTelegram:
             while not self.updates.empty():
                 items.append(self.updates.get_nowait())
             return self.ok(items)
+        if method == "getStickerSet":
+            name = data.get("name", "")
+            if name not in self.sticker_sets:
+                return web.json_response({"ok": False, "error_code": 400, "description": "Bad Request: STICKERSET_INVALID"},
+                                         status=400)
+            stickers = [{"file_id": f"f{cid}", "file_unique_id": f"u{cid}", "type": "custom_emoji", "width": 100,
+                         "height": 100, "is_animated": True, "is_video": False, "emoji": emoji, "custom_emoji_id": cid,
+                         "needs_repainting": True} for emoji, cid in self.sticker_sets[name]]
+            return self.ok({"name": name, "title": name.title(), "sticker_type": "custom_emoji", "stickers": stickers})
         if method in ("sendMessage", "editMessageText", "editMessageReplyMarkup"):
+            markup_raw = json.dumps(data.get("reply_markup") or {})
+            if self.reject_custom_emoji and ("<tg-emoji" in str(data.get("text", ""))
+                                             or "icon_custom_emoji_id" in markup_raw):
+                self.sent.append({"method": method + ":rejected", **data})
+                return web.json_response({"ok": False, "error_code": 400,
+                                          "description": "Bad Request: CUSTOM_EMOJI_NOT_ALLOWED"}, status=400)
             chat_id = int(data.get("chat_id", 0))
             if method == "sendMessage":
                 message_id = next(self._message_id)
                 msg = {"message_id": message_id, "date": int(time.time()), "chat": {"id": chat_id, "type": "private"},
-                       "from": self.bot_user, "text": data.get("text", "")}
+                       "from": self.bot_user, "text": plain(data.get("text", ""))}
             else:
                 message_id = int(data["message_id"])
                 msg = dict(self.messages.get(message_id) or {
                     "message_id": message_id, "date": int(time.time()), "chat": {"id": chat_id, "type": "private"},
                     "from": self.bot_user, "text": ""})
                 if "text" in data:
-                    msg["text"] = data["text"]
+                    msg["text"] = plain(data["text"])
             # Как и настоящий Telegram, в сообщении возвращаем только inline-клавиатуру.
             markup = data.get("reply_markup")
             if isinstance(markup, dict) and "inline_keyboard" in markup:
@@ -204,7 +246,7 @@ class FakeTelegram:
             elif method in ("editMessageText", "editMessageReplyMarkup"):
                 msg.pop("reply_markup", None)
             self.messages[message_id] = msg
-            self.sent.append({"method": method, "message_id": message_id, **data})
+            self.sent.append({**data, "method": method, "message_id": message_id})
             return self.ok(msg)
         self.sent.append({"method": method, **data})
         return self.ok(True)

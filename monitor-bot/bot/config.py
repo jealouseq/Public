@@ -27,7 +27,12 @@ def _load_dotenv(path: Path) -> None:
 
 def _int(name: str, default: int) -> int:
     value = os.environ.get(name, "").strip()
-    return int(value) if value else default
+    if not value:
+        return default
+    try:
+        return int(value)
+    except ValueError:
+        raise SystemExit(f"{name}: «{value}» — нужно целое число") from None
 
 
 def _bool(name: str, default: bool) -> bool:
@@ -60,7 +65,7 @@ class Config:
     default_method: str = "auto"  # auto | head | get
     default_rk: bool = True
     default_rk_ip: int = 3
-    default_sb: bool = False
+    default_servers: str = "auto"  # auto | ru | eu | rueu
     default_ssl: bool = True
     # Резервные уведомления от самого ping-admin (контакты должны быть заведены в кабинете).
     notify_mails: list[str] = field(default_factory=list)
@@ -68,8 +73,9 @@ class Config:
     # Отчёты и пороги.
     daily_report_hour: int = 10  # -1 — не присылать
     low_balance_days: int = 7
-    region_points: list[str] = field(default_factory=list)
     check_timeout: int = 15
+    # Наборы кастомных эмодзи для иконок (нужен Telegram Premium у владельца бота). Пусто — без иконок.
+    icon_packs: list[str] = field(default_factory=lambda: ["tgmacicons", "TgAndroidIcons"])
 
 
 def load_config(env_file: str | None = None) -> Config:
@@ -98,9 +104,21 @@ def load_config(env_file: str | None = None) -> Config:
             raise SystemExit(f"ALERT_CHAT_IDS: «{part}» не похоже на числовой ID чата")
 
     rk_ip = _int("DEFAULT_RK_IP", 3)
+    if rk_ip not in (0, 1, 2, 3, 11, 12):
+        raise SystemExit("DEFAULT_RK_IP должен быть 0, 1, 2, 3, 11 или 12 (см. README)")
+    period = _int("DEFAULT_PERIOD", 5)
+    if period not in (1, 2, 3, 4, 5, 6, 10, 15, 20, 30, 60):
+        raise SystemExit("DEFAULT_PERIOD должен быть одним из: 1, 2, 3, 4, 5, 6, 10, 15, 20, 30, 60")
+    report_hour = _int("DAILY_REPORT_HOUR", 10)
+    if not -1 <= report_hour <= 23:
+        raise SystemExit("DAILY_REPORT_HOUR должен быть от 0 до 23 (или -1 — без сводки)")
     method = os.environ.get("DEFAULT_METHOD", "auto").strip().lower() or "auto"
     if method not in {"auto", "head", "get"}:
         raise SystemExit("DEFAULT_METHOD должен быть auto, head или get")
+    servers = os.environ.get("DEFAULT_SERVERS", "auto").strip().lower() or "auto"
+    if servers not in {"auto", "ru", "eu", "rueu"}:
+        raise SystemExit("DEFAULT_SERVERS должен быть auto, ru, eu или rueu")
+    icon_packs = _list("ICON_PACKS") if "ICON_PACKS" in os.environ else ["tgmacicons", "TgAndroidIcons"]
 
     return Config(
         bot_token=token,
@@ -114,16 +132,16 @@ def load_config(env_file: str | None = None) -> Config:
         pingadmin_url=os.environ.get("PING_ADMIN_URL", "https://ping-admin.com/"),
         pingadmin_input_encoding=os.environ.get("PING_ADMIN_INPUT_ENCODING", "cp1251"),
         telegram_api_url=os.environ.get("TELEGRAM_API_URL", "").strip(),
-        default_period=_int("DEFAULT_PERIOD", 5),
+        default_period=period,
         default_method=method,
         default_rk=_bool("DEFAULT_RKN", True),
         default_rk_ip=rk_ip,
-        default_sb=_bool("DEFAULT_VIRUS", False),
+        default_servers=servers,
         default_ssl=_bool("DEFAULT_SSL_CHECK", True),
         notify_mails=_list("PING_ADMIN_NOTIFY_MAILS"),
         notify_ims=_list("PING_ADMIN_NOTIFY_IMS"),
-        daily_report_hour=_int("DAILY_REPORT_HOUR", 10),
+        daily_report_hour=report_hour,
         low_balance_days=_int("LOW_BALANCE_DAYS", 7),
-        region_points=_list("REGION_POINTS"),
         check_timeout=_int("CHECK_TIMEOUT", 15),
+        icon_packs=icon_packs,
     )

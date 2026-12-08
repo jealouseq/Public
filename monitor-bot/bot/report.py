@@ -4,9 +4,9 @@ from __future__ import annotations
 from .checks import days_until, fmt_date, registrable_domain
 from .costs import money
 from .pingadmin import PingAdminError
-from .render import e, flags, host_of, short_time, status_icon, summary_counts
+from .render import e, host_of, is_blocked, short_time, status_icon, summary_counts
 from .service import Service
-from .sites import task_host, task_scheme, task_title
+from .sites import task_host, task_scheme, task_title, to_display_host
 
 
 async def balance_text(svc: Service, tasks: list[dict]) -> str:
@@ -28,12 +28,16 @@ def expiring(svc: Service, tasks: list[dict], within: int = 30) -> list[str]:
     seen: set[tuple[str, str]] = set()
     for task in tasks:
         host = task_host(task)
-        if not host or task_scheme(task) is None:
+        if not host or task_scheme(task) is None or int(task.get("status", 1)) != 1:
+            continue
+        if not svc.store.get_prefs(task["tid"])["expiry"]:
             continue
         candidates = []
         if task_scheme(task) == "https":
             candidates.append(("ssl", host, "🔒 SSL"))
-        candidates.append(("domain", registrable_domain(host), "🌐 Домен"))
+        domain = registrable_domain(host)
+        if domain:
+            candidates.append(("domain", domain, "🌐 Домен"))
         for kind, name, label in candidates:
             if (kind, name) in seen:
                 continue
@@ -42,7 +46,7 @@ def expiring(svc: Service, tasks: list[dict], within: int = 30) -> list[str]:
             days = days_until(info.get("expires_at")) if info else None
             if days is not None and days <= within:
                 when = f"истёк {abs(days)} дн. назад" if days < 0 else f"через {days} дн."
-                out.append(f"{label} {e(name if kind == 'domain' else host_of(task))}: "
+                out.append(f"{label} {e(to_display_host(name) if kind == 'domain' else host_of(task))}: "
                            f"{fmt_date(info['expires_at'])} ({when})")
     return out
 
@@ -61,14 +65,10 @@ async def build_report(svc: Service, title: str = "📈 Сводка") -> str:
         if down:
             lines.append("\n🔴 <b>Не работают:</b>")
             lines += [f"• {e(task_title(t))} — с {short_time(t.get('log_data'))}" for t in down]
-        blocked = [t for t in tasks if "🚫" in flags(t)]
+        blocked = [t for t in tasks if is_blocked(t)]
         if blocked:
             lines.append("\n🚫 <b>В реестре РКН / чёрных списках:</b>")
             lines += [f"• {e(task_title(t))} — проверено {short_time(t.get('rk_log_data'))}" for t in blocked]
-        virus = [t for t in tasks if "🦠" in flags(t)]
-        if virus:
-            lines.append("\n🦠 <b>Найдены вирусы:</b>")
-            lines += [f"• {e(task_title(t))}" for t in virus]
         no_rk = [t for t in tasks if int(t.get("rk") or 0) == 0 and int(t.get("status", 1)) == 1]
         if no_rk:
             lines.append(f"\nℹ️ Без проверки РКН: {len(no_rk)} — " + ", ".join(e(host_of(t)) for t in no_rk[:10]))
@@ -76,7 +76,7 @@ async def build_report(svc: Service, title: str = "📈 Сводка") -> str:
         if soon:
             lines.append("\n⏳ <b>Скоро истекает (≤ 30 дн.):</b>")
             lines += [f"• {line}" for line in soon]
-        if not down and not blocked and not virus and not soon:
+        if not down and not blocked and not soon:
             lines.append("\n✅ Всё в порядке.")
     lines.append("")
     lines.append(await balance_text(svc, tasks))

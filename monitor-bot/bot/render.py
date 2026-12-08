@@ -1,6 +1,7 @@
 """Тексты сообщений бота (HTML-разметка Telegram)."""
 from __future__ import annotations
 
+import re
 from datetime import datetime
 from html import escape
 
@@ -24,6 +25,9 @@ def fit(text: str, limit: int = TELEGRAM_LIMIT) -> str:
     out, size = [], 0
     for line in text.split("\n"):
         if size + len(line) + 1 > limit - 40:
+            if not out:  # одна огромная строка: без разметки, чтобы не разорвать тег или сущность
+                plain = re.sub(r"<[^>]+>", "", line)[: limit - 40]
+                out.append(re.sub(r"&[#a-zA-Z0-9]*$", "", plain))
             break
         out.append(line)
         size += len(line) + 1
@@ -36,13 +40,12 @@ def status_icon(task: dict) -> str:
     return "🟢" if int(task.get("log_status", 1)) == 1 else "🔴"
 
 
+def is_blocked(task: dict) -> bool:
+    return int(task.get("rk") or 0) == 1 and int(task.get("rk_log_status", 1)) == 0 and bool(task.get("rk_log_data"))
+
+
 def flags(task: dict) -> str:
-    out = ""
-    if int(task.get("rk") or 0) == 1 and int(task.get("rk_log_status", 1)) == 0:
-        out += " 🚫"
-    if int(task.get("sb") or 0) == 1 and int(task.get("sb_log_status", 1)) == 0:
-        out += " 🦠"
-    return out
+    return " 🚫" if is_blocked(task) else ""
 
 
 def button_label(task: dict) -> str:
@@ -80,37 +83,44 @@ def uptime_total(task: dict) -> str:
     return f"{100 * up / (up + down):.2f} %"
 
 
-def flag_for(tm_id: str) -> str:
-    code = "".join(ch for ch in (tm_id or "")[:2].lower() if ch.isalpha())
-    if len(code) != 2:
-        return "📍"
-    return "".join(chr(0x1F1E6 + ord(ch) - ord("a")) for ch in code)
-
-
 def summary_counts(tasks: list[dict]) -> str:
     up = sum(1 for t in tasks if status_icon(t) == "🟢")
     down = sum(1 for t in tasks if status_icon(t) == "🔴")
     paused = sum(1 for t in tasks if status_icon(t) == "⏸")
-    blocked = sum(1 for t in tasks if "🚫" in flags(t))
-    virus = sum(1 for t in tasks if "🦠" in flags(t))
+    blocked = sum(1 for t in tasks if is_blocked(t))
     parts = [f"🟢 {up}", f"🔴 {down}"]
     if paused:
         parts.append(f"⏸ {paused}")
     if blocked:
         parts.append(f"🚫 {blocked}")
-    if virus:
-        parts.append(f"🦠 {virus}")
     return " · ".join(parts)
 
 
-def sites_list(tasks: list[dict], page: int, pages: int) -> str:
+def sites_list(tasks: list[dict], page: int, pages: int, *, only_problems: bool = False) -> str:
     if not tasks:
+        if only_problems:
+            return "✅ <b>Проблемных сайтов нет.</b> Все сайты работают и не найдены в реестре РКН."
         return ("📋 <b>Сайтов пока нет.</b>\n\nНажмите «➕ Добавить» и пришлите адрес — бот поставит его на "
                 "мониторинг в ping-admin (доступность + реестр РКН).")
-    head = f"📋 <b>Сайты ({len(tasks)})</b>: {summary_counts(tasks)}"
+    title = "Проблемные сайты" if only_problems else "Сайты"
+    head = f"📋 <b>{title} ({len(tasks)})</b>: {summary_counts(tasks)}"
     if pages > 1:
         head += f"\nСтраница {page + 1} из {pages}"
     return head + "\n\nВыберите сайт:"
+
+
+def regions_lines(rows: list[dict] | None) -> list[str]:
+    """Строки о проверке с выбранных серверов: флаг страны и результат каждой точки."""
+    if not rows:
+        return ["    данных пока нет — появятся после ближайших проверок"]
+    lines = ["    " + "  ".join(f"{r.get('flag', '📍')}{'✅' if r.get('status') == 1 else '❌'}" for r in rows)]
+    ru = [r for r in rows if r.get("country") == "Россия"]
+    other = [r for r in rows if r.get("country") and r.get("country") != "Россия"]
+    if ru and other and all(r.get("status") == 0 for r in ru) and any(r.get("status") == 1 for r in other):
+        lines.append("    ⚠️ <b>Из России не открывается, из Европы — работает.</b> Похоже на блокировку.")
+    elif other and ru and all(r.get("status") == 0 for r in other) and any(r.get("status") == 1 for r in ru):
+        lines.append("    ⚠️ Из Европы не открывается, из России — работает (возможно, гео-фильтр хостинга).")
+    return lines
 
 
 def expiry_line(icon: str, label: str, info: dict | None, warn_days: int) -> str:
@@ -129,20 +139,24 @@ def expiry_line(icon: str, label: str, info: dict | None, warn_days: int) -> str
 
 
 def card(task: dict, *, now: datetime, since: datetime | None, cost_day: float, rk_mode: int,
-         ssl_info: dict | None, domain_info: dict | None, regions: list[dict] | None,
-         regions_enabled: bool) -> str:
+         ssl_info: dict | None, domain_info: dict | None, prefs: dict, servers: str,
+         regions: list[dict] | None) -> str:
     icon = status_icon(task)
     state = {"🟢": "работает", "🔴": "НЕ РАБОТАЕТ", "⏸": "мониторинг на паузе"}[icon]
     url = task_url(task) or task.get("name", "")
     lines = [
         f"{icon} <b>{e(task_title(task))}</b> — {state}",
         f"<code>{e(url)}</code>",
-        f"Проверка: {e(((task_scheme(task) or '').upper() + ' ' + task_method(task)).strip())} · "
+        "",
+        f"⏱ {e(((task_scheme(task) or '').upper() + ' ' + task_method(task)).strip())} · "
         f"раз в {task.get('period')} мин · ID {task['tid']}",
     ]
     if since and icon != "⏸":
-        lines.append(f"Состояние с {short_time(task.get('log_data'))} ({duration((now - since).total_seconds())})")
-    lines.append(f"Последняя проверка: {short_time(task.get('last_data'))} · uptime {uptime_total(task)}")
+        lines.append(f"🕒 Состояние с {short_time(task.get('log_data'))} "
+                     f"({duration((now - since).total_seconds())}) · uptime {uptime_total(task)}")
+    lines.append(f"    последняя проверка: {short_time(task.get('last_data'))}")
+    if not prefs.get("alerts", True):
+        lines.append("🔕 Оповещения о падении выключены")
     lines.append("")
 
     if int(task.get("rk") or 0) == 1:
@@ -153,41 +167,25 @@ def card(task: dict, *, now: datetime, since: datetime | None, cost_day: float, 
             rk_state = f"🚫 <b>НАЙДЕН</b> · проверено {short_time(checked)}"
         else:
             rk_state = f"✅ не найден · проверено {short_time(checked)}"
-        lines.append(f"🛡 Реестр РКН / чёрные списки: {rk_state}")
+        lines.append(f"🛡 Реестр РКН: {rk_state}")
         lines.append(f"    режим: {e(RK_MODES.get(rk_mode, rk_mode))}")
     else:
-        lines.append("🛡 Реестр РКН: выключено")
+        lines.append("🛡 Реестр РКН: не проверяется")
 
-    if int(task.get("sb") or 0) == 1:
-        if not task.get("sb_log_data"):
-            sb_state = "⏳ ещё не проверялся"
-        elif int(task.get("sb_log_status", 1)) == 0:
-            sb_state = f"🦠 <b>ВИРУСЫ НАЙДЕНЫ</b> · {short_time(task.get('sb_log_data'))}"
-        else:
-            sb_state = f"✅ чисто · {short_time(task.get('sb_log_data'))}"
-        lines.append(f"🦠 Вирусы (Google/Яндекс): {sb_state}")
+    lines.append(f"🗺 Серверы: {e(servers)}")
+    if prefs.get("servers", "auto") != "auto":
+        lines += regions_lines(regions)
+
+    if prefs.get("expiry", True):
+        if ssl_info is not None or (task_url(task) or "").startswith("https"):
+            lines.append(expiry_line("🔒", "SSL", ssl_info, 14))
+        if task_url(task):
+            domain_label = "Домен"
+            if domain_info and domain_info.get("name"):
+                domain_label = f"Домен {e(to_display_host(domain_info['name']))}"
+            lines.append(expiry_line("🌐", domain_label, domain_info, 30))
     else:
-        lines.append("🦠 Вирусы: выключено")
-
-    if ssl_info is not None or (task_url(task) or "").startswith("https"):
-        lines.append(expiry_line("🔒", "SSL", ssl_info, 14))
-    if task_url(task):
-        domain_label = "Домен"
-        if domain_info and domain_info.get("name"):
-            domain_label = f"Домен {e(to_display_host(domain_info['name']))}"
-        lines.append(expiry_line("🌐", domain_label, domain_info, 30))
-
-    if regions_enabled:
-        if regions:
-            lines.append("🌍 Из регионов: " + " · ".join(
-                f"{flag_for(r.get('tm_id', ''))}{'✅' if r.get('status') == 1 else '❌'}" for r in regions))
-            ru = [r for r in regions if str(r.get("tm_id", "")).startswith("ru")]
-            other = [r for r in regions if not str(r.get("tm_id", "")).startswith("ru")]
-            if ru and other and all(r.get("status") == 0 for r in ru) and any(r.get("status") == 1 for r in other):
-                lines.append("    ⚠️ <b>Из России не открывается, из-за рубежа — работает.</b> "
-                             "Похоже на блокировку провайдерами.")
-        else:
-            lines.append("🌍 Из регионов: данных пока нет (появятся после ближайших проверок)")
+        lines.append("🔒 Сроки SSL и домена: не отслеживаются")
 
     lines.append(f"💸 ≈ {money(cost_day)}/сутки · {money(cost_day * 30)}/мес")
     return "\n".join(lines)
@@ -244,6 +242,7 @@ def http_result(res: HttpResult, ssl_info: dict | None, domain_info: dict | None
     if domain_info is not None:
         lines.append(expiry_line("🌐", f"Домен {e(to_display_host(domain_info.get('name', '')))}", domain_info, 30))
     if task:
+        lines.append("")
         if int(task.get("rk") or 0) == 1 and task.get("rk_log_data"):
             found = int(task.get("rk_log_status", 1)) == 0
             lines.append(f"🛡 РКН (ping-admin): {'🚫 НАЙДЕН' if found else '✅ не найден'} · "
